@@ -1,6 +1,7 @@
 HANDOFF.md
 REPORT.md
 REPORT-*
+tools/hygiene.local
 
 target/
 node_modules/
