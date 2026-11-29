@@ -171,3 +171,33 @@ and the MSYS `kill` has no delivery path; the signal path of rule 5
 stays unverified there. `tools/hygiene.sh` scans in batches
 (`80789a5`): 103 s → 0.86 s on that host; the debug step 875 s →
 135 s, the release step 1,257 s → 351 s.
+
+## The `audit` step (§361, 2026-11-29)
+
+Owner decisions of 2026-11-29: the gate reads the local advisory
+database with an age limit, and only `full` runs the step.
+
+Measured at `facccce8`, `aarch64-apple-darwin`, `cargo-audit` 0.23.0:
+
+- `cargo audit --no-fetch`: 0.29 wall seconds, 169 crate
+  dependencies, 0 vulnerabilities, exit 0.
+- `cargo audit` with a fetch, where the home directory of cargo is
+  read-only: exit 1, it cannot take `advisory-db.lock`.
+- `--no-fetch` on a database with a last commit of 2026-05-29: exit
+  0 and no message about the age.
+
+Red at the contract pin: 6 of 22 cases of `cli/tests/gate.rs` failed
+against the script without the step.
+
+`cli/tests/gate.rs` after the Phase Review: 19 cases, 23.03 s. Three
+cases are new runs of the stub gate (361.3 item 1 (b), (c), (d)).
+
+`tools/gate.sh full` at `a316f86e`:
+`gate full a316f86e203cd231dc4d4a5897e8f0733647fee1 clean debug 4266/0/10 release 4244/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0`.
+The `audit` step: 0 wall seconds, exit 0, database commit
+`3eebb903ba6c43f60c57dc0e15fa61eef06231d1`, `age-days 0`, 1,571
+advisories loaded.
+
+The Linux host and the Windows host have no record of this step.
+Each one needs `cargo-audit` and a fetched database before its next
+full gate.
