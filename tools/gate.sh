@@ -21,6 +21,8 @@ TSC=${TSC:-node_modules/.bin/tsc}
 CC=${CC:-cc}
 GIT=${GIT:-git}
 HYGIENE=${HYGIENE:-tools/hygiene.sh}
+# compiler.md section 361 rule 2: the default of cargo audit.
+ADVISORY_DB=${ADVISORY_DB:-${CARGO_HOME:-$HOME/.cargo}/advisory-db}
 record=
 scratch=
 interrupted=0
@@ -76,6 +78,7 @@ version() {
     version "$NODE" -v
     version "$TSC" -v
     version "$CC" --version | sed -n '1p'
+    version "$CARGO" audit --version
     printf '```\n'
 } >>"$record" 2>&1
 
@@ -87,6 +90,8 @@ release_skips=0
 release_ran=0
 clippy_ran=0
 clippy=0/0/0
+# compiler.md section 361 rule 5: the age limit of the advisory database.
+audit_age_limit=90
 
 # Quote shell arguments only when the plain form is not exact.
 command_text() {
@@ -112,6 +117,29 @@ command_text() {
 # (specs/tracking/windows-portability.md, 2026-09-06), so the bound is
 # just under three times that.
 gate_step_timeout=${GATE_STEP_TIMEOUT:-3600}
+
+# Writes the advisory-db lines of compiler.md section 361 rule 7 to
+# the notes file. Returns 1 if rule 5 fails. The argument is the start
+# time of the step.
+audit_database() {
+    commit_time=$("$GIT" -C "$ADVISORY_DB" log -1 --format=%ct 2>/dev/null) || commit_time=
+    commit_hash=$("$GIT" -C "$ADVISORY_DB" log -1 --format=%H 2>/dev/null) || commit_hash=
+    case "$commit_time" in
+        ''|*[!0-9]*) commit_hash= ;;
+    esac
+    if [ -z "$commit_hash" ]; then
+        printf 'advisory-db: %s unreadable\n' "$ADVISORY_DB" >"$scratch/step-notes"
+        return 1
+    fi
+    age_days=$(( ($1 - commit_time) / 86400 ))
+    printf 'advisory-db: %s commit %s age-days %s\n' "$ADVISORY_DB" "$commit_hash" "$age_days" >"$scratch/step-notes"
+    if [ "$age_days" -gt "$audit_age_limit" ]; then
+        printf 'gate-audit-stale: the advisory database is %s days old; the limit is %s\n' \
+            "$age_days" "$audit_age_limit" >>"$scratch/step-notes"
+        return 1
+    fi
+    return 0
+}
 
 # Runs one step under that bound.
 #
@@ -160,6 +188,12 @@ run() {
     step_env=none
     start=$(date +%s)
     command_status=0
+    : >"$scratch/step-notes"
+    database_failed=0
+    # compiler.md section 361 rule 8: the command runs in each case.
+    if [ "$step" = audit ]; then
+        audit_database "$start" || database_failed=1
+    fi
     if [ "$step" = release ]; then
         release_ran=1
         step_env='SUBSCRIPT_FULL_INTERPRETER_SWEEP=1'
@@ -192,6 +226,7 @@ run() {
     step_failed=0
     if [ "$command_status" -ne 0 ]; then step_failed=1; fi
     if [ "$step_timed_out" -eq 1 ]; then step_failed=1; fi
+    if [ "$database_failed" -eq 1 ]; then step_failed=1; fi
     case "$step" in
         build)
             if grep -Eq '^[[:space:]]*warning(\[|:)' "$scratch/stdout" "$scratch/stderr"; then
@@ -229,6 +264,7 @@ run() {
         printf '\n## %s\ncommand: ' "$step"
         command_text "$@"
         printf 'environment: %s\nwall seconds: %s\nexit status: %s\n' "$step_env" "$seconds" "$command_status"
+        cat "$scratch/step-notes"
         if [ "$step_timed_out" -eq 1 ]; then
             printf 'gate-timeout: step %s stopped at the %s second bound (compiler.md 102 rule 3b)\n' \
                 "$step" "$gate_step_timeout"
@@ -296,5 +332,6 @@ if [ "$shape" = full ]; then
     run clippy "$CARGO" clippy --offline --locked --workspace --all-targets || :
     run tsc "$TSC" -p tsconfig.json || :
     run hygiene "$HYGIENE" || :
+    run audit "$CARGO" audit --no-fetch --no-yanked --db "$ADVISORY_DB" || :
 fi
 finish

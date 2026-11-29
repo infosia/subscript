@@ -6,6 +6,7 @@ use std::process::Command;
 use std::sync::Mutex;
 
 static GATE_LOCK: Mutex<()> = Mutex::new(());
+const AUDIT_HASH: &str = "fedcba9876543210fedcba9876543210fedcba98";
 
 struct Stubs {
     dir: PathBuf,
@@ -23,6 +24,13 @@ impl Stubs {
             std::process::id()
         ));
         std::fs::create_dir(&dir).unwrap();
+        // compiler.md section 361 rule 2: each case makes its own database.
+        std::fs::create_dir(dir.join("advisory-db")).unwrap();
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let commit_time = now - if case == "audit-stale" { 91 } else { 1 } * 86_400;
         let stubs = Self {
             dir,
             records_before: gate_records(),
@@ -81,6 +89,14 @@ case "$1" in
         echo 'warning: `subscript-compiler` (test "fixture") generated 99 warnings' >&2
         echo 'warning: `another-crate` (lib) generated 99 warnings' >&2
         ;;
+    audit)
+        if [ "$2" = --version ]; then echo 'cargo-audit stub'; exit 0; fi
+        echo 'audit stub ran'
+        if [ '{case}' = audit-vulnerable ]; then
+            echo 'ID:        RUSTSEC-0000-0001'
+            exit 1
+        fi
+        ;;
     *) exit 91 ;;
 esac
 "#
@@ -116,6 +132,14 @@ case "$*" in
             echo ' M codegen/src/lib.rs'
         fi
         ;;
+    "-C $ADVISORY_DB log -1 --format=%ct")
+        if [ '{case}' = audit-unreadable ]; then exit 1; fi
+        echo '{commit_time}'
+        ;;
+    "-C $ADVISORY_DB log -1 --format=%H")
+        if [ '{case}' = audit-unreadable ]; then exit 1; fi
+        echo '{AUDIT_HASH}'
+        ;;
     *) exit 93 ;;
 esac
 "#
@@ -146,8 +170,13 @@ esac
             .env("TSC", self.dir.join("tsc"))
             .env("CC", self.dir.join("cc"))
             .env("GIT", self.dir.join("git"))
-            .env("HYGIENE", self.dir.join("hygiene"));
+            .env("HYGIENE", self.dir.join("hygiene"))
+            .env("ADVISORY_DB", self.advisory_db());
         command
+    }
+
+    fn advisory_db(&self) -> PathBuf {
+        self.dir.join("advisory-db")
     }
 
     fn run(&self, shape: &str) -> std::process::Output {
@@ -201,6 +230,9 @@ fn command_argument(argument: &str) -> String {
     }
 }
 
+/// Checks the record path, the verdict line, and the header. The header
+/// check holds compiler.md section 361.3 item 1 (f) for every case: the
+/// `cargo audit` version line follows the `cc` line.
 fn assert_record(output: &std::process::Output, shape: &str, expected: &str) -> String {
     let stdout = String::from_utf8(output.stdout.clone()).unwrap();
     let lines: Vec<_> = stdout.lines().collect();
@@ -220,7 +252,9 @@ fn assert_record(output: &std::process::Output, shape: &str, expected: &str) -> 
     assert!(record.starts_with(&format!(
         "shape: {shape}\nUTC: {stamp}\nrevision: 0123456789abcdef0123456789abcdef01234567\ndirty: "
     )));
-    assert!(record.contains("cargo stub\nv22.0.0-stub\nVersion stub\ncc stub\n```"));
+    assert!(
+        record.contains("cargo stub\nv22.0.0-stub\nVersion stub\ncc stub\ncargo-audit stub\n```\n")
+    );
     record
 }
 
@@ -307,6 +341,10 @@ fn quick_sums_results_and_lists_skip() {
         record.contains(" test --offline --locked --workspace --no-fail-fast\nenvironment: none\n")
     );
     assert!(!record.contains("## release\n"));
+    // compiler.md section 361.3 item 1 (e): `quick` runs no audit step.
+    assert!(!record.contains("## audit\n"));
+    assert!(!record.contains("audit stub ran"));
+    assert!(!record.contains("advisory-db:"));
 }
 
 #[test]
@@ -372,7 +410,7 @@ fn full_continues_after_failed_tests() {
             .lines()
             .filter(|line| line.starts_with("## "))
             .collect::<Vec<_>>(),
-        ["## Modified or deleted goldens"]
+        ["## audit", "## Modified or deleted goldens"]
     );
 
     assert!(record.contains(&format!(
@@ -431,6 +469,8 @@ fn full_stops_at_build_warning_without_unrun_fields() {
     assert!(!record.contains("## clippy\n"));
 }
 
+/// The plain stub run in `full`. compiler.md section 361.3 item 1 (a):
+/// a recent database passes, and `audit` is the last step block.
 #[test]
 fn full_passes_at_all_clippy_baselines() {
     let _guard = GATE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -447,6 +487,14 @@ fn full_passes_at_all_clippy_baselines() {
         command_argument(&stubs.dir.join("hygiene").display().to_string())
     )));
     assert!(record.contains("tests: 5/0/3\ngate-skip count: 0\n"));
+    let audit = audit_block(&record);
+    assert!(audit.starts_with(&audit_command(&stubs)), "| {audit}");
+    assert!(audit.contains(&format!(
+        "\nexit status: 0\nadvisory-db: {} commit {AUDIT_HASH} age-days 1\ntests: ",
+        stubs.advisory_db().display()
+    )));
+    assert!(audit.contains("stdout:\n```text\naudit stub ran\n"));
+    assert!(!audit.contains("gate-audit-stale:"));
 }
 
 #[test]
@@ -632,4 +680,90 @@ fn hygiene_script_appears_only_as_the_default() {
         .collect();
     assert_eq!(lines, ["HYGIENE=${HYGIENE:-tools/hygiene.sh}"]);
     assert!(script.contains("run hygiene \"$HYGIENE\""));
+}
+
+/// Returns the `audit` block, and checks that it is the last step block.
+fn audit_block(record: &str) -> &str {
+    let audit = record.split("\n## audit\n").nth(1).unwrap();
+    assert!(record.find("\n## hygiene\n").unwrap() < record.find("\n## audit\n").unwrap());
+    assert_eq!(
+        audit
+            .lines()
+            .filter(|line| line.starts_with("## "))
+            .collect::<Vec<_>>(),
+        ["## Modified or deleted goldens"]
+    );
+    audit
+}
+
+fn audit_command(stubs: &Stubs) -> String {
+    format!(
+        "command: {} audit --no-fetch --no-yanked --db {}\n",
+        command_argument(&stubs.dir.join("cargo").display().to_string()),
+        command_argument(&stubs.advisory_db().display().to_string())
+    )
+}
+
+/// compiler.md section 361.3 item 1 (b): a vulnerability fails the step.
+#[test]
+fn full_audit_fails_on_a_vulnerability() {
+    let _guard = GATE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let stubs = Stubs::new("audit-vulnerable");
+    let output = stubs.run("full");
+    assert_eq!(output.status.code(), Some(1));
+    let record = assert_record(
+        &output,
+        "full",
+        "gate full 0123456789abcdef0123456789abcdef01234567 clean debug 5/0/3 release 5/0/3 skips 0/0 clippy 7/18/13 goldens-moved 0 exit 1",
+    );
+    let audit = audit_block(&record);
+    assert!(audit.starts_with(&audit_command(&stubs)), "| {audit}");
+    assert!(audit.contains("\nexit status: 1\nadvisory-db: "));
+    assert!(audit.contains("stdout:\n```text\naudit stub ran\nID:        RUSTSEC-0000-0001\n"));
+    assert!(!audit.contains("gate-audit-stale:"));
+}
+
+/// compiler.md section 361.3 item 1 (c): a stale database fails the
+/// step, and the command still runs (rule 8).
+#[test]
+fn full_audit_fails_on_a_stale_database() {
+    let _guard = GATE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let stubs = Stubs::new("audit-stale");
+    let output = stubs.run("full");
+    assert_eq!(output.status.code(), Some(1));
+    let record = assert_record(
+        &output,
+        "full",
+        "gate full 0123456789abcdef0123456789abcdef01234567 clean debug 5/0/3 release 5/0/3 skips 0/0 clippy 7/18/13 goldens-moved 0 exit 1",
+    );
+    let audit = audit_block(&record);
+    assert!(audit.starts_with(&audit_command(&stubs)), "| {audit}");
+    assert!(audit.contains(&format!(
+        "\nexit status: 0\nadvisory-db: {} commit {AUDIT_HASH} age-days 91\ngate-audit-stale: the advisory database is 91 days old; the limit is 90\ntests: ",
+        stubs.advisory_db().display()
+    )));
+    assert!(audit.contains("stdout:\n```text\naudit stub ran\n"));
+}
+
+/// compiler.md section 361.3 item 1 (d): an unreadable database fails
+/// the step, and the command still runs (rule 8).
+#[test]
+fn full_audit_fails_on_an_unreadable_database() {
+    let _guard = GATE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let stubs = Stubs::new("audit-unreadable");
+    let output = stubs.run("full");
+    assert_eq!(output.status.code(), Some(1));
+    let record = assert_record(
+        &output,
+        "full",
+        "gate full 0123456789abcdef0123456789abcdef01234567 clean debug 5/0/3 release 5/0/3 skips 0/0 clippy 7/18/13 goldens-moved 0 exit 1",
+    );
+    let audit = audit_block(&record);
+    assert!(audit.starts_with(&audit_command(&stubs)), "| {audit}");
+    assert!(audit.contains(&format!(
+        "\nexit status: 0\nadvisory-db: {} unreadable\ntests: ",
+        stubs.advisory_db().display()
+    )));
+    assert!(audit.contains("stdout:\n```text\naudit stub ran\n"));
+    assert!(!audit.contains("gate-audit-stale:"));
 }

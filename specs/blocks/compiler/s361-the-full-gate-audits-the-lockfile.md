@@ -124,3 +124,38 @@ Problem, measured at `facccce8` on this host:
    fetched database before their next full gate. The default path of
    rule 2 is unverified on the Windows host; the
    windows-portability note records the result of that run.
+
+### 361.4 Phase Review
+
+One fresh review of the diff from `facccce8`. No CRITICAL or MAJOR
+finding. Eight MINOR findings.
+
+Fixed, each realistic:
+
+1. §85.1 rule 5 did not hold the `advisory-db:` line. It holds it now.
+2. §276.1 rules 4 and 6 named `hygiene` as the last step of `full`.
+   Rule 12 amends them.
+3. The header check that each case makes had lost its end. It reads
+   the full header again, and it holds 361.3 item 1 (f).
+4. Cases (a) and (e) each repeated the run of an existing case, at
+   1.05 s and 0.78 s. Each one is now part of that case.
+
+Recorded in 361.5: findings 5 to 8.
+
+### 361.5 Open
+
+1. *(realistic)* `cargo audit` reads `$CARGO_HOME/audit.toml` when
+   the checkout has no `.cargo/audit.toml` (`cargo-audit` 0.23.0,
+   `src/commands.rs`, read from the source). An `ignore` list in that
+   file changes the result of the step, and the record does not show
+   the file. No such file exists on this host.
+2. *(realistic)* The step fails from an age of 91 days. The `rustsec`
+   crate calls a database stale from 90 days. No case holds the
+   boundary of rule 5.
+3. *(contrived)* No case gives a readable commit time with an
+   unreadable hash, or a commit time that is not a decimal number.
+   `git` prints a decimal number for `%ct`.
+4. *(contrived)* With `ADVISORY_DB`, `CARGO_HOME`, and `HOME` all
+   unset, the script stops before it makes the record.
+5. *(contrived)* A commit time after the start of the step gives an
+   age below zero, and the step passes.
