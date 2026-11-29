@@ -72,6 +72,7 @@ and names no command either.
    round that closes it measures every target's count first, because
    the baseline it proposes is that measurement and not a guess.
    `tools/hygiene.sh`.
+   The `audit` step of §361, last.
    `full` does not stop at the first failure of a test command,
    because the record must hold every failing suite; it stops at a
    failed build.
@@ -93,11 +94,13 @@ and names no command either.
    rev-parse HEAD`; the dirty state as the count and the list of
    `git status --porcelain` lines; the host triple; `rustc -V`,
    `cargo -V`, `node -v`, `tsc -v`, and the first line of `cc
-   --version`; then one block per command with the exact command, the
+   --version`, and the output of `cargo audit --version` (§361); then
+   one block per command with the exact command, the
    environment variables the script set, the wall seconds, the exit
    status, the sum of every `test result:` line as
    `passed/failed/ignored`, the count of `gate-skip:` lines and the
-   lines themselves; then the list of pre-existing golden or
+   lines themselves; the `audit` block also holds the lines of §361
+   rule 7 after the exit status; then the list of pre-existing golden or
    `.expected` files that `git status --porcelain` reports modified
    or deleted under `corpus/`, `examples/`, and
    `codegen/tests/lir-goldens/` (`M`, `D`); then the verdict line.
@@ -159,7 +162,8 @@ and names no command either.
    checkout it is in. `CARGO`, `NODE`, `TSC`, `CC`, `GIT`, and
    `HYGIENE` (§276) are read from the environment with the defaults
    `cargo`, `node`, `node_modules/.bin/tsc`, `cc`, `git`, and
-   `tools/hygiene.sh`, so a test can substitute a stub. `GIT` serves
+   `tools/hygiene.sh`, so a test can substitute a stub. `ADVISORY_DB`
+   (§361) names the advisory database in the same way. `GIT` serves
    every `git` call the script makes.
 
 ### 85.2 Sites

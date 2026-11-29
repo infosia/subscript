@@ -36,14 +36,15 @@ Problem, measured in the full gate record of 2026-11-13 at `8a36c8c1`
    control of rule 2.
 4. The case that reads the hygiene block (§85.3 case (d)) reads the
    stub's line and the stub's path in that block. So the case shows
-   that the step ran after `tsc`, as the last step of `full`.
+   that the step ran after `tsc`. *(Amended by §361: the `audit`
+   step follows it.)*
 5. `cli/tests/gate.rs` compiles only with `debug_assertions`
    (`#![cfg(debug_assertions)]`). In the release step it runs no test
    and prints no `gate-skip:` line. This is a profile policy, not a
    skip: the script's behaviour does not depend on the Rust profile
    of the driver.
 6. The real `tools/hygiene.sh` runs once in each full gate, as the
-   gate's own last step. No other test runs it.
+   gate's own step after `tsc`. No other test runs it.
 7. This section replaces the sentence of §85.3 item 1 that says
    `hygiene.sh` runs for real in the script tests. §85.1 rule 7 gains
    `HYGIENE` in its list of overrides.

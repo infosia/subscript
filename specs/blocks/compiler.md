@@ -30,7 +30,7 @@ The stages of the current form and the sections that hold their rules:
 | runtime Context, allocation, traps, collection | §18, §19 (history), §21, §22, §80, §84, §223, §224, §342, §344, §345, §346, §347, §348, §351, §352, §353, §355, §356, §357, §358 |
 | interop and bindgen (C headers, boundary structs, handles) | §12, §13, §14, §23, §33, §44, §52, §56–§65 |
 | workers | §38–§40, §84, §152, §349 |
-| the gate, the corpus, the inventory | §2, §3, §8.3, §85, §88, §100, §213, §222, §225, §226 |
+| the gate, the corpus, the inventory | §2, §3, §8.3, §85, §88, §100, §213, §222, §225, §226, §276, §361 |
 
 Every section, with its status:
 
@@ -126,7 +126,7 @@ Every section, with its status:
 | §82 | R39 — six requests decided at `e1c2be1` | active | [`s082-r39-six-requests-decided-at-e1c2be1.md`](compiler/s082-r39-six-requests-decided-at-e1c2be1.md) |
 | §83 | The operation-signature table is a total function of the HIR | active | [`s083-the-operation-signature-table-is-a-total-function-of-the-hir.md`](compiler/s083-the-operation-signature-table-is-a-total-function-of-the-hir.md) |
 | §84 | Worker messages carry `string` fields by copy | active | [`s084-worker-messages-carry-string-fields-by-copy.md`](compiler/s084-worker-messages-carry-string-fields-by-copy.md) |
-| §85 | One gate command, two shapes | active; rule 4a deleted and rule 6 amended by §114 | [`s085-one-gate-command-two-shapes.md`](compiler/s085-one-gate-command-two-shapes.md) |
+| §85 | One gate command, two shapes | active; rule 4a deleted and rule 6 amended by §114; rules 3, 5, and 7 amended by §361 | [`s085-one-gate-command-two-shapes.md`](compiler/s085-one-gate-command-two-shapes.md) |
 | §86 | C emission is linear in the function it emits | active | [`s086-c-emission-is-linear-in-the-function-it-emits.md`](compiler/s086-c-emission-is-linear-in-the-function-it-emits.md) |
 | §87 | A synthetic owner is one scoped operation | active | [`s087-a-synthetic-owner-is-one-scoped-operation.md`](compiler/s087-a-synthetic-owner-is-one-scoped-operation.md) |
 | §88 | The corpus index is the inventory | active | [`s088-the-corpus-index-is-the-inventory.md`](compiler/s088-the-corpus-index-is-the-inventory.md) |
@@ -317,7 +317,7 @@ Every section, with its status:
 | §273 | The suspension live-in analysis reaches a fixed point | active | [`s273-the-suspension-live-in-analysis-reaches-a-fixed-point.md`](compiler/s273-the-suspension-live-in-analysis-reaches-a-fixed-point.md) |
 | §274 | A capturing lambda that escapes owns its environment | active | [`s274-a-capturing-lambda-that-escapes-owns-its-environment.md`](compiler/s274-a-capturing-lambda-that-escapes-owns-its-environment.md) |
 | §275 | A Worker Context spawns no Worker | active | [`s275-a-worker-context-spawns-no-worker.md`](compiler/s275-a-worker-context-spawns-no-worker.md) |
-| §276 | The gate script tests run once, with a hygiene stub | active | [`s276-the-gate-script-tests-run-once-with-a-hygiene-stub.md`](compiler/s276-the-gate-script-tests-run-once-with-a-hygiene-stub.md) |
+| §276 | The gate script tests run once, with a hygiene stub | active; rules 4 and 6 amended by §361 | [`s276-the-gate-script-tests-run-once-with-a-hygiene-stub.md`](compiler/s276-the-gate-script-tests-run-once-with-a-hygiene-stub.md) |
 | §277 | The interpreter runs a small matrix witness, not the a22 benchmark | active | [`s277-the-interpreter-runs-a-small-matrix-witness.md`](compiler/s277-the-interpreter-runs-a-small-matrix-witness.md) |
 | §278 | The golden sweep runs each entry once | active | [`s278-the-golden-sweep-runs-each-entry-once.md`](compiler/s278-the-golden-sweep-runs-each-entry-once.md) |
 | §279 | The frame-root corpus check runs its entries on a pool | active | [`s279-the-frame-root-corpus-check-runs-its-entries-on-a-pool.md`](compiler/s279-the-frame-root-corpus-check-runs-its-entries-on-a-pool.md) |
@@ -401,3 +401,4 @@ Every section, with its status:
 | §358 | `Context.free` releases an array | active | [`s358-context-free-releases-an-array.md`](compiler/s358-context-free-releases-an-array.md) |
 | §359 | A `filter` of a new array writes into its buffer | active | [`s359-a-filter-of-a-new-array-writes-into-its-buffer.md`](compiler/s359-a-filter-of-a-new-array-writes-into-its-buffer.md) |
 | §360 | A byte conversion accepts a scalar | active | [`s360-a-byte-conversion-accepts-a-scalar.md`](compiler/s360-a-byte-conversion-accepts-a-scalar.md) |
+| §361 | The full gate audits the lockfile | active | [`s361-the-full-gate-audits-the-lockfile.md`](compiler/s361-the-full-gate-audits-the-lockfile.md) |
