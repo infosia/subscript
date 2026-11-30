@@ -117,10 +117,16 @@ impl<'p> Checker<'p> {
         let initial_loop_notes = fx.loop_ended_narrowing.clone();
         let initial_notes = fx.ended_shared_narrowing.clone();
 
-        // Check the nonliteral arm first so either literal arm can take its context.
-        let reverse = ctx.is_none()
-            && self.takes_literal_place(&c.consequent, fx)
-            && !self.takes_literal_place(&c.alternate, fx);
+        // §367 rule 2a: check the stronger arm first, so that a weaker arm
+        // can take its place.
+        let consequent_strength = self.place_strength(&c.consequent, fx);
+        let alternate_strength = self.place_strength(&c.alternate, fx);
+        let reverse = ctx.is_none() && consequent_strength < alternate_strength;
+        let (first_strength, second_strength) = if reverse {
+            (alternate_strength, consequent_strength)
+        } else {
+            (consequent_strength, alternate_strength)
+        };
         let (first_ast, second_ast, first_extra, second_extra) = if reverse {
             (&c.alternate, &c.consequent, else_extra, then_extra)
         } else {
@@ -166,7 +172,7 @@ impl<'p> Checker<'p> {
         // so a literal does not take a sized or alias type from its peer.
         let literal_ctx = if void_leaves != Some(super::VoidLeafPlace::Statement)
             && ctx.is_none()
-            && self.takes_literal_place(second_ast, fx)
+            && second_strength.takes_place_from(first_strength)
         {
             self.literal_context(&first.ty)
         } else {

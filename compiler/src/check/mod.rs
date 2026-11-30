@@ -634,6 +634,8 @@ pub(crate) struct Scope<'p> {
     pub const_keys: Shared<HashMap<String, String>>,
     /// Literal initializers of local const bindings (§299 rule 2a).
     literal_operands: Shared<HashMap<String, literal_operand::LiteralOperand>>,
+    /// The literal of each local numeric literal `const` (compiler.md §367 rule 1).
+    numeric_literals: Shared<HashMap<String, expr::literal::PlacedNumber>>,
     /// Prior own-value comparisons in this body (compiler.md §330 rule 3a).
     pub literal_tests: Shared<HashMap<String, u32>>,
     /// Prior case labels exempt equality only (compiler.md §330 rule 3a).

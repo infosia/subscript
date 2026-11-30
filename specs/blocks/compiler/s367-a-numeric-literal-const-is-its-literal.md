@@ -18,10 +18,14 @@ at module level and `const L = 7;` in the function:
 2. **An operation on two literals has the type `i32` in an integer
    place.** `const f: u32 = 1 | 2`, `const g: u32 = 1 << 3`, and
    `const u: u64 = 1 << 40` are S007. `tsc` accepts each.
-3. **The same operation takes its place if the place is a float.**
-   `const d: f32 = 1 / 2` is accepted and gives 0.5, and `const e:
-   f64 = 7 / 2` gives 3.5. `const q: i32 = 7 / 2` and `const g = 7 /
-   2` give 3. So the rule exists for one kind of place.
+3. **An arithmetic operation takes its place.** `const d: f32 = 1 /
+   2` is accepted and gives 0.5, and `const e: f64 = 7 / 2` gives
+   3.5. `const q: i32 = 7 / 2` and `const g = 7 / 2` give 3. `const
+   z: u32 = 1 + 2` is accepted. *(Corrected 2026-11-30 by the
+   implementation round: the first text stated that only a float
+   place gives its type. The operators `+`, `-`, `*`, `/`, and `%`
+   give each numeric place to their literal operands at the pin.
+   The bitwise operators and the shifts do not.)*
 4. **A literal operation wraps.** `const x: i32 = 2147483647 + 1`
    gives -2147483648, and `b + 100` for `b: u8 = 200` gives 44. The
    checker has no evaluation of a constant expression.
@@ -43,6 +47,23 @@ at module level and `const L = 7;` in the function:
    place** (§364 rule 4a). The checker gives it the type that the
    place gives the literal of its value. If the place gives no
    type, the reference has the type of the declaration, as today.
+2a. **Where operands give each other a place, there are three
+   strengths.** An expression that is not a literal form has its
+   type. A name that stands for a literal (a numeric literal
+   `const`, a mirror constant) has the type of its declaration. A
+   literal has no type of its own. A weaker operand takes its place
+   from a stronger one. Two names with different declared types
+   give each other no place. A literal form that holds a name has
+   the strength of a name. A place from outside gives its type to
+   each literal form. The consumers are the operands of a binary
+   operation and of a comparison, the branches of a conditional,
+   the elements of an array literal, and the candidates of a type
+   parameter. So `1 / H` for `const H = 0.5` has the type `f64`, as
+   at the pin, and `1 | Flags_A` has the type of `Flags_A`.
+   *(Added 2026-11-30 after the Phase Review.)*
+2b. **A `-` before a name that stands for a literal is the literal
+   of the negated value in a numeric place.** `const a: u32 = -K`
+   for `const K = 64` is S008. *(Added 2026-11-30.)*
 3. **The range rule of a literal applies.** `const a: u8 = K` with
    `const K = 300` is S008. An integer literal `const` in a float
    place has the float type, and a float literal `const` in an
@@ -91,8 +112,8 @@ at module level and `const L = 7;` in the function:
    one if the entry form allows a second module. It prints: each in
    a `u8`, a `u32`, an `i64`, and an `f32` place; an argument; a
    field initializer; an array element; a compound assignment; a
-   conditional branch; `K | 1`, `1 | 2`, `1 << 3`, `K * 2 + L`, and
-   `-NEG` in a `u32` place; `K / 4` in an `f64` place and with no
+   conditional branch; `K | 1`, `1 | 2`, `1 << 3`, and `K * 2 + L` in a
+   `u32` place; `-NEG` in an `i64` place; `K / 4` in an `f64` place and with no
    place; and `1 << 40` in a `u64` place. The golden is checked by
    hand. The entry is `js-comparable: yes` if `node` prints the
    golden; a line that `node` prints in a different way moves to a
@@ -139,4 +160,71 @@ at module level and `const L = 7;` in the function:
   expression. `tsc` accepts `const b: u32 = M`.
 - A range diagnostic for an operation on literals that wraps
   (`const x: u8 = 200 + 100`).
-- A comparison, a logical operation, and `**`.
+- A logical operation and `**`. A comparison is not an operation
+  of rule 6; its operands follow rule 2a.
+
+### 367.5 Phase Review
+
+Form.
+
+- One record states a name that stands for a numeric literal, with
+  two sources: a mirror constant and a numeric literal `const`
+  (`LiteralName`, `compiler/src/check/mirror_constant.rs`). A scope
+  holds its local numeric literal `const`s. A module `const` is read
+  from its declaration, also through an import and a re-export.
+- `place_strength` returns one of three strengths for an expression
+  (rule 2a). Each consumer reads it.
+- A reference folds to a literal only if its place gives a numeric
+  type that is not the type of the declaration. In each other place
+  it stays a read of the binding, so the HIR of a program that the
+  pin accepts does not change.
+- The bitwise operators and the shifts give a numeric place to
+  operands that are literal forms.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a518` at the contract pin | 40 diagnostics S007 |
+| `a518` | Equal output in the interpreter, the development tier, the ship tier, and `node` |
+| `a519` (`js-comparable: no`, C3) | Equal output in the three tiers; `node` prints `shift 256 8`, `divide 3.5 3.5 3.5`, `wrap 257 2147483648 6400000000` |
+| The goldens of `a518` and `a519`, by hand | Correct |
+| `r570` under `tsc` | Accepted |
+| A CLI built at the pin against the first round, `const H = 0.5` | `1 / H`, `2 * H`, `1 - H`, `0 < H`, `t ? 1 : H`, `pair(H, 3)`: accepted at the pin, rejected by the first round |
+| The derived test of rule 11, 998 forms | 376 results differ on the first round; 0 after rule 2a; 1.7 s |
+| The class that the derived test excludes by rule | An equality of two literal forms with different values (48 forms): S100, and `tsc` gives TS2367 |
+| `const a: u32 = -K` | Accepted with 4294967232 on the first round; S008 after rule 2b |
+| `1 \| Flags_A` for a `u32` alias | `i32` before rule 2a; the alias type after |
+| The review probes of values in the two native tiers | Equal to the operation of the place type |
+
+Phase Review (a subagent with no context, with a CLI built at the
+pin): no CRITICAL, 2 MAJOR, 2 MINOR.
+
+- MAJOR: rule 11 did not hold for a float literal `const` after an
+  integer literal. The cause was the form: a name had the strength
+  of a literal. Rule 2a changes the form.
+- MAJOR: the test of rule 11 was a hand list and did not have the
+  class. The derived test compares each generated form with the
+  same form over annotated declarations.
+- The two MINOR are §367.6 items 1 and 2.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 83827f8e4a9bd615f3c56aa05b57fbd6eeeef48e dirty:24 debug 4333/0/10 release 4310/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 367.6 Open
+
+1. `a518` has no imported `const`. A unit test holds the import and
+   the re-export, and the review ran both in the development tier.
+2. A comparison of a typed operand with a numeric literal `const`
+   (`u === K` for `u: u8`) is accepted now. It follows from rule 2a.
+3. `[LIMIT, NEG]` for a `u32` constant and an `i32` constant is S007
+   (rule 2a: two names). The literal form `[5, -40]` is accepted as
+   `i32[]`.
+4. The range message of `-K` has the value with its sign, and the
+   message of the literal `-64` has `64`.
+5. The items of §367.4.

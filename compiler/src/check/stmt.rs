@@ -508,20 +508,20 @@ impl<'p> Checker<'p> {
                 self.bind_pattern(&pattern, source, mutable, annotated, fx, out);
                 continue;
             }
-            // Only direct integer literals, mirror constants (§364 rule 4a),
-            // and their const aliases share a value identity.
+            // Only direct integer literals, names that stand for a literal
+            // (§364 rule 4a, §367 rule 2), and their const aliases share a
+            // value identity. A name that is not its literal in the place is
+            // a const alias.
             let integer_key = if !mutable {
-                match d.init.as_ref() {
-                    Some(source)
+                match (d.init.as_ref(), &init.kind) {
+                    (Some(source), hir::ExprKind::Int(value))
                         if matches!(source, ast::Expression::NumericLiteral(_))
-                            || self.placed_mirror_constant(source, fx).is_some() =>
+                            || self.literal_name(source, fx).is_some() =>
                     {
-                        match &init.kind {
-                            hir::ExprKind::Int(value) => Some(format!("int:{value}")),
-                            _ => None,
-                        }
+                        Some(format!("int:{value}"))
                     }
-                    Some(ast::Expression::Identifier(ident)) => fx
+                    (Some(ast::Expression::NumericLiteral(_)), _) => None,
+                    (Some(ast::Expression::Identifier(ident)), _) => fx
                         .scopes
                         .iter()
                         .rev()
@@ -539,6 +539,18 @@ impl<'p> Checker<'p> {
                     d.init
                         .as_ref()
                         .and_then(|source| self.checked_literal_operand(source, &init, fx))
+                })
+                .flatten();
+            // §367 rule 1: a numeric literal `const` carries its literal.
+            let numeric_literal = (!mutable && !dispose && pattern_type_ann(d).is_none())
+                .then(|| {
+                    let source = d.init.as_ref()?;
+                    super::mirror_constant::numeric_literal_initializer(source, |name| {
+                        match self.literal_name_of(name, fx)? {
+                            super::mirror_constant::LiteralName::Const(number) => Some(number),
+                            super::mirror_constant::LiteralName::Mirror(_) => None,
+                        }
+                    })
                 })
                 .flatten();
             let async_origins = self.expr_async_origins(&init, fx);
@@ -564,6 +576,9 @@ impl<'p> Checker<'p> {
             );
             if let (Some(text), Some(scope)) = (literal_operand, fx.scopes.last_mut()) {
                 scope.literal_operands.insert(name.clone(), text);
+            }
+            if let (Some(number), Some(scope)) = (numeric_literal, fx.scopes.last_mut()) {
+                scope.numeric_literals.insert(name.clone(), number);
             }
             if pattern_type_ann(d).is_none() {
                 if let Some(source) = &d.init {

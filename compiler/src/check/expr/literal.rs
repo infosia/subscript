@@ -60,7 +60,8 @@ pub(in crate::check) fn literal_default_type(expr: &ast::Expression) -> Option<T
 }
 
 /// A numeric value that takes its type from its place: a literal, or a
-/// reference to a mirror constant (compiler.md §364 rule 4).
+/// name that stands for a literal (compiler.md §364 rule 4, §367 rule 2).
+#[derive(Debug, Clone)]
 pub(in crate::check) struct PlacedNumber {
     /// The spelling that a range diagnostic names.
     pub spelling: String,
@@ -71,6 +72,48 @@ pub(in crate::check) struct PlacedNumber {
     /// The exact value of a spelling (§56.1): `Some(None)` for a spelling
     /// outside `i128`, and `None` for a synthesized node with no spelling.
     pub exact: Option<Option<i128>>,
+}
+
+impl PlacedNumber {
+    /// The numeric literal `n`, with a `-` before it if `negate` is true.
+    pub(in crate::check) fn of_literal(n: &ast::NumericLiteral, negate: bool) -> Self {
+        PlacedNumber {
+            spelling: n.raw.as_deref().unwrap_or("").to_string(),
+            value: if negate { -n.value } else { n.value },
+            fractional: is_fractional(n),
+            exact: n
+                .raw
+                .as_deref()
+                .map(|raw| crate::check::parse_integer_spelling(raw, negate)),
+        }
+    }
+
+    /// The literal with a `-` before it: the value and the spelling have
+    /// the other sign (compiler.md §367 rule 3).
+    pub(in crate::check) fn negated(&self) -> Self {
+        let spelling = match self.spelling.strip_prefix('-') {
+            Some(positive) => positive.to_string(),
+            None => format!("-{}", self.spelling),
+        };
+        PlacedNumber {
+            spelling,
+            value: -self.value,
+            fractional: self.fractional,
+            exact: self
+                .exact
+                .map(|exact| exact.and_then(|value| value.checked_neg())),
+        }
+    }
+
+    /// The type of the literal where its place gives no numeric type
+    /// (C4): `f64` for a fractional literal, and `i32` for each other.
+    pub(in crate::check) fn default_type(&self) -> Type {
+        if self.fractional {
+            Type::F64
+        } else {
+            Type::I32
+        }
+    }
 }
 
 fn numeric_literal_type(n: &ast::NumericLiteral) -> Type {
@@ -227,18 +270,8 @@ impl<'p> Checker<'p> {
         ctx: Option<&Type>,
         pos: Pos,
     ) -> hir::Expr {
-        let raw: &str = n.raw.as_ref().map(|a| a.as_ref()).unwrap_or("");
-        let fractional = is_fractional(n);
-        let literal = PlacedNumber {
-            spelling: raw.to_string(),
-            value: if negate { -n.value } else { n.value },
-            fractional,
-            exact: n
-                .raw
-                .as_deref()
-                .map(|raw| crate::check::parse_integer_spelling(raw, negate)),
-        };
-        let default = if fractional { Type::F64 } else { Type::I32 };
+        let literal = PlacedNumber::of_literal(n, negate);
+        let default = literal.default_type();
         self.number_at_place(literal, default, ctx, pos)
     }
 
@@ -619,6 +652,14 @@ impl<'p> Checker<'p> {
             if self.reject_caught_read(&name, &local, &pos, fx, false) {
                 return self.err_expr(pos);
             }
+            // §367 rule 2: a numeric literal `const` is its literal.
+            if let Some(crate::check::mirror_constant::LiteralName::Const(number)) =
+                self.literal_name_of(&name, fx)
+            {
+                if let Some(literal) = self.numeric_literal_reference(number, ctx, pos.clone()) {
+                    return literal;
+                }
+            }
             let mut expr = hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Local(name, local.ty.clone(), local.annotated),
@@ -666,6 +707,14 @@ impl<'p> Checker<'p> {
                 // A mirror constant folds to its value (§364 rule 6).
                 if let Some(constant) = self.ambient_int_consts.get(&g).cloned() {
                     return self.mirror_constant_reference(constant, ctx, pos);
+                }
+                // §367 rule 2: a numeric literal `const` is its literal, also
+                // through an import.
+                if let Some(number) = self.global_numeric_literal(&g, &mut Default::default()) {
+                    if let Some(literal) = self.numeric_literal_reference(number, ctx, pos.clone())
+                    {
+                        return literal;
+                    }
                 }
                 let shared = self.global_sigs.get(&g).is_none_or(|sig| sig.mutable);
                 let ty = self.decide_global(&g, pos.clone());

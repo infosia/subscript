@@ -181,6 +181,10 @@ fn an_operator_gives_the_hint_to_its_literal_operands() {
         ("[a, 1 > 0 ? 2 + 1 : 3]", Type::F32),
         ("[u, ~1]", Type::U8),
         ("[1 as u8, 2 * 3]", Type::U8),
+        // compiler.md §367 rule 6: a bitwise operation on literals takes
+        // the hint, as an arithmetic operation does.
+        ("[u, 1 << 2]", Type::U8),
+        ("[u, 1 & 3]", Type::U8),
     ] {
         let body = format!("function f(): void {{ {locals} const xs = {list}; }}");
         let module = accepts(&body);
@@ -191,14 +195,6 @@ fn an_operator_gives_the_hint_to_its_literal_operands() {
         );
     }
     for (list, message) in [
-        (
-            "[u, 1 << 2]",
-            "implicit numeric conversion from `i32` to `u8`; spell it `as u8`",
-        ),
-        (
-            "[u, 1 & 3]",
-            "implicit numeric conversion from `i32` to `u8`; spell it `as u8`",
-        ),
         (
             "[a, Math.abs(1)]",
             "implicit numeric conversion from `f64` to `f32`; spell it `as f32`",

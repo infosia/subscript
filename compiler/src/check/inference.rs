@@ -3,30 +3,44 @@
 use super::*;
 use crate::check::expr::unparen_expr;
 use crate::check::instance_chain::ParameterEdge;
+use crate::check::mirror_constant::PlaceStrength;
 use crate::check::rejection::RejectionSite;
 
-/// Whether a generic call checks `expr` after the arguments that fix its
-/// type parameters: a form that takes a literal place (§364 rule 4a), a
-/// numeric literal with a `+` before it, or an array literal of such forms.
-fn deferred_literal(
+/// The strength of an argument of a generic call (compiler.md §367 rule
+/// 2a): the strength of a form that takes a literal place (§364 rule 4a),
+/// a plain literal for a numeric literal with a `+` before it, and the
+/// strongest element for an array literal. An array literal with a spread
+/// or a hole is typed.
+fn argument_strength(
     expr: &ast::Expression,
-    takes_literal_place: &impl Fn(&ast::Expression) -> bool,
-) -> bool {
+    strength: &impl Fn(&ast::Expression) -> PlaceStrength,
+) -> PlaceStrength {
     match unparen_expr(expr) {
         ast::Expression::UnaryExpression(unary)
             if unary.operator == ast::UnaryOperator::UnaryPlus =>
         {
-            matches!(
+            if matches!(
                 unparen_expr(&unary.argument),
                 ast::Expression::NumericLiteral(_)
-            )
+            ) {
+                PlaceStrength::Literal
+            } else {
+                PlaceStrength::Typed
+            }
         }
-        ast::Expression::ArrayExpression(array) => array.elements.iter().all(|element| {
-            element
-                .as_expression()
-                .is_some_and(|element| deferred_literal(element, takes_literal_place))
-        }),
-        _ => takes_literal_place(expr),
+        ast::Expression::ArrayExpression(array) => array
+            .elements
+            .iter()
+            .map(|element| {
+                element
+                    .as_expression()
+                    .map_or(PlaceStrength::Typed, |element| {
+                        argument_strength(element, strength)
+                    })
+            })
+            .max()
+            .unwrap_or(PlaceStrength::Literal),
+        _ => strength(expr),
     }
 }
 
@@ -424,9 +438,9 @@ impl<'p> Checker<'p> {
         }
     }
 
-    /// [`deferred_literal`] with the predicate of §364 rule 4a.
-    fn deferred_literal(&self, expr: &ast::Expression, fx: &FnCtx) -> bool {
-        deferred_literal(expr, &|expr| self.takes_literal_place(expr, fx))
+    /// [`argument_strength`] with the strength of §367 rule 2a.
+    fn argument_strength(&self, expr: &ast::Expression, fx: &FnCtx) -> PlaceStrength {
+        argument_strength(expr, &|expr| self.place_strength(expr, fx))
     }
 
     /// The context of an operand that keeps the context of its expression
@@ -584,7 +598,10 @@ impl<'p> Checker<'p> {
         if name == "Set" {
             if let [argument] = args {
                 if !argument.is_spread() {
-                    let literal = self.deferred_literal(argument_expression(argument), fx);
+                    // A place from outside gives its type to each literal form.
+                    let literal = self
+                        .argument_strength(argument_expression(argument), fx)
+                        .is_literal_form();
                     if !literal || contextual.is_none() {
                         let source = self.check_expr(argument_expression(argument), None, fx);
                         let element = match self.apparent_type(&source.ty) {
@@ -741,10 +758,41 @@ impl<'p> Checker<'p> {
                     .filter(|index| context_sensitive(argument_expression(&args[*index]))),
             )
             .collect();
+        // §367 rule 2a: an argument is checked after the others if it takes
+        // its place from a stronger argument of a type parameter. A place
+        // from outside is stronger than each literal form.
+        let strengths: Vec<PlaceStrength> = args
+            .iter()
+            .map(|argument| self.argument_strength(argument_expression(argument), fx))
+            .collect();
+        let no_parameter = vec![false; parameters.len()];
+        let strongest =
+            if contextual.iter().any(Option::is_some) {
+                PlaceStrength::Typed
+            } else {
+                args.iter()
+                    .zip(&strengths)
+                    .enumerate()
+                    .filter(|(index, (argument, _))| {
+                        !argument.is_spread()
+                            && annotations.get(*index).copied().flatten().is_some_and(
+                                |annotation| {
+                                    type_mentions_missing(annotation, parameters, &no_parameter)
+                                },
+                            )
+                    })
+                    .map(|(_, (_, strength))| *strength)
+                    .max()
+                    .unwrap_or(PlaceStrength::Literal)
+            };
+        let deferred: Vec<bool> = strengths
+            .iter()
+            .map(|strength| strength.takes_place_from(strongest))
+            .collect();
         let mut fixed_by_others = false;
         for index in order {
             let argument = &args[index];
-            if argument.is_spread() || self.deferred_literal(argument_expression(argument), fx) {
+            if argument.is_spread() || deferred[index] {
                 continue;
             }
             if context_sensitive(argument_expression(argument)) && !fixed_by_others {
@@ -929,7 +977,7 @@ impl<'p> Checker<'p> {
             }
         }
         for (index, argument) in args.iter().enumerate() {
-            if argument.is_spread() || !self.deferred_literal(argument_expression(argument), fx) {
+            if argument.is_spread() || !deferred[index] {
                 continue;
             }
             let Some(Some(annotation)) = annotations.get(index) else {
@@ -1389,19 +1437,29 @@ mod ast_migration_tests {
             &allocator,
             "[(value) => value]"
         )));
-        let literal = &crate::check::expr::literalish;
-        assert!(!deferred_literal(
-            &source_arrow(&allocator, "[1, ...other]"),
-            literal
-        ));
-        assert!(!deferred_literal(
-            &source_arrow(&allocator, "[1,,2]"),
-            literal
-        ));
-        assert!(deferred_literal(
-            &source_arrow(&allocator, "[1, 2]"),
-            literal
-        ));
+        let literal = &|expr: &ast::Expression| {
+            if crate::check::expr::literalish(expr) {
+                PlaceStrength::Literal
+            } else {
+                PlaceStrength::Typed
+            }
+        };
+        assert_eq!(
+            argument_strength(&source_arrow(&allocator, "[1, ...other]"), literal),
+            PlaceStrength::Typed
+        );
+        assert_eq!(
+            argument_strength(&source_arrow(&allocator, "[1,,2]"), literal),
+            PlaceStrength::Typed
+        );
+        assert_eq!(
+            argument_strength(&source_arrow(&allocator, "[1, 2]"), literal),
+            PlaceStrength::Literal
+        );
+        assert_eq!(
+            argument_strength(&source_arrow(&allocator, "+1"), literal),
+            PlaceStrength::Literal
+        );
     }
 
     // Cost (debug): <0.01 s in the isolated AST helper harness.

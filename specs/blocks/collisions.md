@@ -104,8 +104,14 @@ it is an error in an integer context. Out-of-range literals for the
 contextual type are rejected at compile time. Context-free integer
 literals (e.g. `const x = 3` with no annotation) default to `i32`;
 context-free fractional literals default to `f64`.
-Accept: `a03`. Reject: `r09-int-literal-overflow` (`const x: i32 =
-3000000000`; `tsc`-clean).
+*(Added 2026-11-30, `compiler.md` §364 and §367.)* A reference to a
+`const` with no annotation whose initializer is a numeric literal,
+and a reference to a mirror constant, adopt the type of the context
+as the literal does. An operation whose operands are all such forms
+adopts the context for each operand. With no context the reference
+has its declared type.
+Accept: `a03`, `a518`, `a519`. Reject: `r09-int-literal-overflow`
+(`const x: i32 = 3000000000`; `tsc`-clean), `r570`.
 
 ### C5. Closures (Q10) — const capture; no capture into C
 

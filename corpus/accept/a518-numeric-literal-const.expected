@@ -1,0 +1,12 @@
+K 64 64 64 64
+L 7 7 7 7
+KK 64 64 64 64
+NEG -3 -3 -3 -3
+H 0.5
+argument 64 7 64
+field 64 64
+array 3 64 7 64
+compound 58
+conditional 64 7
+operation 65 3 8 135 3 384
+divide 16 16

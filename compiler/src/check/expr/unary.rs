@@ -78,6 +78,16 @@ impl<'p> Checker<'p> {
         if let ast::Expression::NumericLiteral(n) = arg {
             return self.check_num_lit(n, true, ctx, pos);
         }
+        // compiler.md §367 rule 3: in a numeric place, a `-` before a name
+        // that stands for a literal is the literal of the negated value.
+        if self.numeric_place(ctx).is_some() {
+            let name = self.literal_name(arg, fx);
+            if let Some((number, declared)) =
+                name.and_then(|name| Some((name.number(), name.declared_type()?)))
+            {
+                return self.number_at_place(number.negated(), declared, ctx, pos);
+            }
+        }
         self.mark_operand_calls(&u.argument);
         let operand = self.check_expr(&u.argument, ctx, fx);
         self.finish_negation(operand, pos)

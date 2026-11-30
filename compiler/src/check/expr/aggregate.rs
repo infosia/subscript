@@ -5,6 +5,7 @@ use oxc_ast::ast;
 use oxc_span::GetSpan;
 
 use super::entry::ContextKind;
+use crate::check::mirror_constant::PlaceStrength;
 use crate::check::{Checker, ContainerSlot, FnCtx};
 use crate::diag::Pos;
 use crate::hir::{self, ExprKind};
@@ -113,6 +114,7 @@ impl<'p> Checker<'p> {
                     );
                     return self.err_expr(pos);
                 }
+                let first_strength = self.place_strength(elems[0], fx);
                 let first = self.check_expr(elems[0], None, fx);
                 let mut elem_ty = first.ty.clone();
                 // compiler.md §248 rule 1: a list of function values is
@@ -124,8 +126,11 @@ impl<'p> Checker<'p> {
                 for e in &elems[1..] {
                     // §212 rule 1a: the first element gives a hint, except an
                     // alias must let string elements widen it (§299 rule 1.6).
+                    // §367 rule 2a: a name takes no place from a peer that
+                    // is not stronger.
                     let context = (!self.involves_type_parameter(&elem_ty)
-                        && !matches!(self.apparent_type(&elem_ty), Type::StringAlias(_)))
+                        && !matches!(self.apparent_type(&elem_ty), Type::StringAlias(_))
+                        && self.hint_reaches(e, first_strength, fx))
                     .then_some(&elem_ty);
                     let checked = if function_list {
                         self.check_function_list_element(e, context, fx)
@@ -191,6 +196,14 @@ impl<'p> Checker<'p> {
         };
         out.push(checked);
         elem_ty
+    }
+
+    /// True if an element after the first reads the hint that an element
+    /// of the strength `source` gives (§212 rule 1a, §367 rule 2a). A name
+    /// reads the hint of a typed element only.
+    fn hint_reaches(&self, element: &ast::Expression, source: PlaceStrength, fx: &FnCtx) -> bool {
+        let strength = self.place_strength(element, fx);
+        !strength.is_literal_form() || strength.takes_place_from(source)
     }
 
     pub(super) fn check_descriptor_lit(
@@ -365,6 +378,8 @@ impl<'p> Checker<'p> {
         };
         let mut checked = Vec::new();
         let mut inferred: Option<Type> = context_elem.clone();
+        // The strength of the element that gave `inferred` (§367 rule 2a).
+        let mut inferred_strength = PlaceStrength::Typed;
         let mut element_types = Vec::new();
         let mut function_list = false;
         for slot in &a.elements {
@@ -383,12 +398,20 @@ impl<'p> Checker<'p> {
             } else {
                 ContextKind::Hint
             };
+            let strength = if is_spread {
+                PlaceStrength::Typed
+            } else {
+                self.place_strength(expression, fx)
+            };
+            let hint = inferred.as_ref().filter(|_| {
+                context_elem.is_some() || self.hint_reaches(expression, inferred_strength, fx)
+            });
             let expr = if function_list && !is_spread {
                 self.check_function_list_element(expression, inferred.as_ref(), fx)
             } else {
                 self.check_expr_as(
                     expression,
-                    if is_spread { None } else { inferred.as_ref() },
+                    if is_spread { None } else { hint },
                     element_kind,
                     fx,
                 )
@@ -457,6 +480,7 @@ impl<'p> Checker<'p> {
                     && matches!(self.apparent_type(&admitted), Type::Func(_))
                     && !self.involves_type_parameter(&admitted);
                 inferred = Some(admitted);
+                inferred_strength = strength;
             }
             element_types.push(element_ty);
             checked.push(hir::ArrayLitElem { expr, spread });

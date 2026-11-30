@@ -230,7 +230,7 @@ gate full d9632da3702ef9cf469f4e81b2a86c63055ca0b0 dirty:46 debug 4296/0/10 rele
 
 ### 364.6 Open
 
-1. *(contrived)* `const x: u32 = -LIMIT;` is accepted and has the
+1. Closed by §367 rule 2b. *(contrived)* `const x: u32 = -LIMIT;` is accepted and has the
    wrapped value 4294967291. The literal form `-5` is S008.
 2. *(contrived)* An operation on constants of a narrow type in a
    place with no type has the width of `T`: `BYTE + BYTE` with
@@ -245,7 +245,7 @@ gate full d9632da3702ef9cf469f4e81b2a86c63055ca0b0 dirty:46 debug 4296/0/10 rele
    mirror that `tsc` rejects (TS2451) and that `check` accepts.
 6. `enum E { A = LIMIT }` is rejected ("enum members must have
    integer literal values"). `tsc` accepts it.
-7. `pair(LIMIT, NEG)` for `pair<T>(a: T, b: T)` is S100 with the
+7. *(§367 rule 2a states this result.)* `pair(LIMIT, NEG)` for `pair<T>(a: T, b: T)` is S100 with the
    candidates `u32` and `i32`. `pair(5, -40)` is accepted. Each
    constant takes its `T` where the place gives no type (rule 4).
 8. *(contrived)* A `readonly` field with a constant initializer does

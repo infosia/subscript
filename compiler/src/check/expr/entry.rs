@@ -322,11 +322,13 @@ impl<'p> Checker<'p> {
             }
         }
         // compiler.md §249 rule 1a: only the forms that `reads_hint` names
-        // read a hint. Each other form reads a hint as no context. A mirror
-        // constant reads it as the literal of its value (§364 rule 4a).
+        // read a hint. Each other form reads a hint as no context. A literal
+        // form reads it as the literal of its value (§364 rule 4a). The
+        // giver of a hint gives none to a name that does not take its place
+        // (§367 rule 2a).
         let expected = match kind {
             ContextKind::Hint | ContextKind::FunctionListHint
-                if !reads_hint(e) && !self.takes_literal_place(e, fx) =>
+                if !reads_hint(e) && !self.place_strength(e, fx).is_literal_form() =>
             {
                 None
             }

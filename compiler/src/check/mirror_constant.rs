@@ -1,5 +1,6 @@
 //! Mirror constants: the form `declare const X: T & V;` (compiler.md
-//! §364).
+//! §364), and the names that stand for a numeric literal: a mirror
+//! constant and a numeric literal `const` (§364 rule 4a, §367 rule 1).
 
 use super::expr::literal::PlacedNumber;
 use super::initializer::TypeState;
@@ -9,6 +10,92 @@ use crate::diag::Pos;
 use crate::hir;
 use crate::types::Type;
 use oxc_ast::ast;
+use std::collections::HashSet;
+
+/// A name that stands for a numeric literal (compiler.md §364 rule 4a,
+/// §367 rule 1). A reference takes the type that its place gives the
+/// literal of its value.
+#[derive(Debug, Clone)]
+pub(super) enum LiteralName<'c> {
+    /// A typed mirror constant.
+    Mirror(&'c MirrorConstant),
+    /// A numeric literal `const`: the literal of its initializer.
+    Const(PlacedNumber),
+}
+
+impl LiteralName<'_> {
+    /// The type of a reference where the place gives a literal no type:
+    /// `T` for a mirror constant, and the type of the declaration for a
+    /// numeric literal `const` (§364 rule 4, §367 rule 2).
+    pub(super) fn declared_type(&self) -> Option<Type> {
+        match self {
+            LiteralName::Mirror(constant) => constant.ty.clone(),
+            LiteralName::Const(number) => Some(number.default_type()),
+        }
+    }
+
+    /// The literal of the value of the name.
+    pub(super) fn number(&self) -> PlacedNumber {
+        match self {
+            LiteralName::Mirror(constant) => constant.number(),
+            LiteralName::Const(number) => number.clone(),
+        }
+    }
+}
+
+/// How firmly an operand holds its type where operands give each other a
+/// place (compiler.md §367 rule 2a). The order is the order of strength.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum PlaceStrength {
+    /// A literal form with no name in it: it has no type of its own.
+    Literal,
+    /// A literal form that holds a name that stands for a literal: it has
+    /// the type of the declaration.
+    Name,
+    /// Each other expression: it has its type.
+    Typed,
+}
+
+impl PlaceStrength {
+    /// True if an operand of this strength takes its place from a peer of
+    /// the strength `peer` (§367 rule 2a). A plain literal takes the place
+    /// of each peer. A name takes the place of a typed expression only.
+    pub(super) fn takes_place_from(self, peer: PlaceStrength) -> bool {
+        self == PlaceStrength::Literal || self < peer
+    }
+
+    /// True for a literal form: an operand that a place from outside
+    /// gives its type (§364 rule 4a, §367 rule 2a).
+    pub(super) fn is_literal_form(self) -> bool {
+        self != PlaceStrength::Typed
+    }
+}
+
+/// The literal of the initializer of a numeric literal `const` (§367
+/// rule 1): a numeric literal, a `-` before a numeric literal, or a name
+/// that `name` gives the literal of.
+pub(super) fn numeric_literal_initializer(
+    init: &ast::Expression,
+    name: impl FnOnce(&str) -> Option<PlacedNumber>,
+) -> Option<PlacedNumber> {
+    match super::expr::unparen_expr(init) {
+        ast::Expression::NumericLiteral(number) => Some(PlacedNumber::of_literal(number, false)),
+        ast::Expression::UnaryExpression(unary)
+            if unary.operator == ast::UnaryOperator::UnaryNegation =>
+        {
+            let ast::Expression::NumericLiteral(number) =
+                super::expr::unparen_expr(&unary.argument)
+            else {
+                return None;
+            };
+            let mut literal = PlacedNumber::of_literal(number, true);
+            literal.spelling = format!("-{}", literal.spelling);
+            Some(literal)
+        }
+        ast::Expression::Identifier(id) => name(id.name.as_str()),
+        _ => None,
+    }
+}
 
 /// The value and the type of a mirror constant.
 #[derive(Debug, Clone)]
@@ -17,6 +104,18 @@ pub(crate) struct MirrorConstant {
     pub value: i128,
     /// The declared type, or `None` after a diagnostic at the name.
     pub ty: Option<Type>,
+}
+
+impl MirrorConstant {
+    /// The integer literal of the value (§364 rule 4).
+    pub(super) fn number(&self) -> PlacedNumber {
+        PlacedNumber {
+            spelling: self.value.to_string(),
+            value: self.value as f64,
+            fractional: false,
+            exact: Some(Some(self.value)),
+        }
+    }
 }
 
 /// The intersection of a mirror variable declarator in the form
@@ -167,16 +266,10 @@ impl<'p> Checker<'p> {
         ctx: Option<&Type>,
         pos: Pos,
     ) -> hir::Expr {
-        let Some(ty) = constant.ty else {
+        let Some(ty) = constant.ty.clone() else {
             return self.err_expr(pos);
         };
-        let number = PlacedNumber {
-            spelling: constant.value.to_string(),
-            value: constant.value as f64,
-            fractional: false,
-            exact: Some(Some(constant.value)),
-        };
-        self.number_at_place(number, ty, ctx, pos)
+        self.number_at_place(constant.number(), ty, ctx, pos)
     }
 
     /// The typed mirror constant that `expr` reads directly, in
@@ -186,41 +279,102 @@ impl<'p> Checker<'p> {
         expr: &ast::Expression,
         fx: &FnCtx,
     ) -> Option<&MirrorConstant> {
-        self.mirror_constant_reference_of(expr, |name| {
-            fx.scopes.iter().any(|scope| scope.owns(name))
-        })
+        match self.literal_name(expr, fx)? {
+            LiteralName::Mirror(constant) => Some(constant),
+            LiteralName::Const(_) => None,
+        }
     }
 
-    /// The typed mirror constant that `expr` reads directly, in
-    /// parentheses or not, where `shadowed` names each local binding.
-    pub(super) fn mirror_constant_reference_of(
+    /// The name that `expr` reads directly, in parentheses or not, if the
+    /// name stands for a numeric literal (§364 rule 4a, §367 rule 1). A
+    /// local of the same name hides a module name.
+    pub(super) fn literal_name(
         &self,
         expr: &ast::Expression,
-        shadowed: impl Fn(&str) -> bool,
-    ) -> Option<&MirrorConstant> {
+        fx: &FnCtx,
+    ) -> Option<LiteralName<'_>> {
         let ast::Expression::Identifier(id) = super::expr::unparen_expr(expr) else {
             return None;
         };
-        let name = id.name.as_str();
+        self.literal_name_of(id.name.as_str(), fx)
+    }
+
+    /// [`Self::literal_name`] for the name `name`.
+    pub(super) fn literal_name_of(&self, name: &str, fx: &FnCtx) -> Option<LiteralName<'_>> {
+        if let Some(scope) = fx.scopes.iter().rev().find(|scope| scope.owns(name)) {
+            return scope
+                .numeric_literals
+                .get(name)
+                .cloned()
+                .map(LiteralName::Const);
+        }
+        self.module_literal_name(name, |_| false)
+    }
+
+    /// The module name `name` that stands for a numeric literal, where
+    /// `shadowed` names each local binding.
+    fn module_literal_name(
+        &self,
+        name: &str,
+        shadowed: impl Fn(&str) -> bool,
+    ) -> Option<LiteralName<'_>> {
         if shadowed(name) {
             return None;
         }
         let Some(ScopeItem::Global(symbol)) = self.type_scope_item(name) else {
             return None;
         };
-        self.ambient_int_consts
-            .get(&symbol)
-            .filter(|constant| constant.ty.is_some())
+        if let Some(constant) = self.ambient_int_consts.get(&symbol) {
+            return constant
+                .ty
+                .is_some()
+                .then_some(LiteralName::Mirror(constant));
+        }
+        self.global_numeric_literal(&symbol, &mut HashSet::new())
+            .map(LiteralName::Const)
     }
 
-    /// The type `T` of a mirror constant that a parameter property reads
-    /// as its default (§364 rule 4: the place gives a literal no type). A
-    /// constructor parameter of the same name hides the constant.
-    pub(super) fn default_mirror_constant_type(
+    /// The literal of the module numeric literal `const` `symbol` (§367
+    /// rule 1). An import and a re-export bind the symbol of the
+    /// declaration, so each reaches the literal. A mirror constant is not
+    /// a numeric literal `const`.
+    pub(super) fn global_numeric_literal(
+        &self,
+        symbol: &str,
+        seen: &mut HashSet<String>,
+    ) -> Option<PlacedNumber> {
+        if self.ambient_int_consts.contains_key(symbol) || !seen.insert(symbol.to_string()) {
+            return None;
+        }
+        let sig = self.global_sigs.get(symbol)?;
+        if sig.mutable || sig.annotated {
+            return None;
+        }
+        let init = sig.initializer.as_ref()?;
+        numeric_literal_initializer(&init.expression, |name| {
+            let binding = self.file_scopes.get(init.file)?.get(name)?;
+            let ScopeItem::Global(next) = &binding.item else {
+                return None;
+            };
+            if binding.type_only {
+                return None;
+            }
+            self.global_numeric_literal(next, seen)
+        })
+    }
+
+    /// The type of a module name that stands for a numeric literal and
+    /// that a parameter property reads as its default (§364 rule 4, §367
+    /// rule 2: the place gives a literal no type). A constructor parameter
+    /// of the same name hides the name.
+    pub(super) fn default_literal_name_type(
         &self,
         class: &ast::Class,
         default: &ast::Expression,
     ) -> Option<Type> {
+        let ast::Expression::Identifier(id) = super::expr::unparen_expr(default) else {
+            return None;
+        };
         let parameters = class.body.body.iter().find_map(|member| match member {
             ast::ClassElement::MethodDefinition(method)
                 if method.kind == ast::MethodDefinitionKind::Constructor =>
@@ -237,16 +391,100 @@ impl<'p> Checker<'p> {
                 })
             })
         };
-        self.mirror_constant_reference_of(default, shadowed)?
-            .ty
-            .clone()
+        self.module_literal_name(id.name.as_str(), shadowed)?
+            .declared_type()
     }
 
-    /// True for an operand that takes its type from its place: a numeric
-    /// literal (C4), a string literal in a Q32 alias place, or a typed
-    /// mirror constant (§364 rule 4).
-    pub(super) fn takes_literal_place(&self, expr: &ast::Expression, fx: &FnCtx) -> bool {
-        super::expr::literalish(expr) || self.placed_mirror_constant(expr, fx).is_some()
+    /// A reference to a numeric literal `const` in the place `ctx`. If the
+    /// place has a numeric type other than the type of the declaration,
+    /// the reference is the literal of its value at that type (§367 rules
+    /// 2 and 3). Otherwise it is `None`, and the reference is a read of
+    /// the binding.
+    pub(super) fn numeric_literal_reference(
+        &mut self,
+        number: PlacedNumber,
+        ctx: Option<&Type>,
+        pos: Pos,
+    ) -> Option<hir::Expr> {
+        let declared = number.default_type();
+        let place = self.numeric_place(ctx)?;
+        if place == declared {
+            return None;
+        }
+        Some(self.number_at_place(number, declared, ctx, pos))
+    }
+
+    /// The numeric type `T` of a place (§367 rules 2 and 6). A place with
+    /// a type parameter of a numeric constraint gives a literal no width
+    /// (§143), so it is not such a place.
+    pub(super) fn numeric_place(&self, ctx: Option<&Type>) -> Option<Type> {
+        let ctx = ctx?;
+        let place = self.apparent_type(ctx);
+        (place.is_numeric()
+            && place != Type::GenericNumber
+            && !self.instance_restriction(super::opaque::InstanceRestriction::SizedNumeric, ctx))
+        .then_some(place)
+    }
+
+    /// How firmly `expr` holds its type where operands give each other a
+    /// place (§367 rule 2a). A literal form holds the strength of the
+    /// strongest name in it: a name that stands for a numeric literal
+    /// (§364 rule 4a, §367 rule 2) gives [`PlaceStrength::Name`]. A literal
+    /// form with no name is [`PlaceStrength::Literal`]: a numeric literal
+    /// (C4), a string literal in a Q32 alias place, and an operation of
+    /// §367 rule 6 on such operands.
+    pub(super) fn place_strength(&self, expr: &ast::Expression, fx: &FnCtx) -> PlaceStrength {
+        if super::expr::literalish(expr) {
+            return PlaceStrength::Literal;
+        }
+        self.numeric_literal_strength(expr, fx)
+            .unwrap_or(PlaceStrength::Typed)
+    }
+
+    /// The strength of a numeric literal form of §367 rule 6: a numeric
+    /// literal, a name that stands for one, and the operations of the rule
+    /// on such operands, in parentheses or not. Each other form is `None`.
+    fn numeric_literal_strength(
+        &self,
+        expr: &ast::Expression,
+        fx: &FnCtx,
+    ) -> Option<PlaceStrength> {
+        use ast::BinaryOperator as B;
+        match super::expr::unparen_expr(expr) {
+            ast::Expression::NumericLiteral(_) => Some(PlaceStrength::Literal),
+            ast::Expression::Identifier(_) => {
+                self.literal_name(expr, fx).map(|_| PlaceStrength::Name)
+            }
+            ast::Expression::UnaryExpression(unary)
+                if matches!(
+                    unary.operator,
+                    ast::UnaryOperator::UnaryNegation | ast::UnaryOperator::BitwiseNot
+                ) =>
+            {
+                self.numeric_literal_strength(&unary.argument, fx)
+            }
+            ast::Expression::BinaryExpression(binary)
+                if matches!(
+                    binary.operator,
+                    B::Addition
+                        | B::Subtraction
+                        | B::Multiplication
+                        | B::Division
+                        | B::Remainder
+                        | B::BitwiseOR
+                        | B::BitwiseAnd
+                        | B::BitwiseXOR
+                        | B::ShiftLeft
+                        | B::ShiftRight
+                        | B::ShiftRightZeroFill
+                ) =>
+            {
+                let left = self.numeric_literal_strength(&binary.left, fx)?;
+                let right = self.numeric_literal_strength(&binary.right, fx)?;
+                Some(left.max(right))
+            }
+            _ => None,
+        }
     }
 
     /// Rejects an equality test of a mirror constant with a different

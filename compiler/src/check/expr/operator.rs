@@ -347,21 +347,44 @@ impl<'p> Checker<'p> {
                     b.operator,
                     B::Addition | B::Subtraction | B::Multiplication | B::Division | B::Remainder
                 );
-                let outer: Option<Type> = if arith { ctx.cloned() } else { None };
+                // §367 rule 6: an operation whose operands each take a
+                // literal place gives the type of its place to each operand.
+                let bitwise = matches!(
+                    b.operator,
+                    B::BitwiseOR
+                        | B::BitwiseAnd
+                        | B::BitwiseXOR
+                        | B::ShiftLeft
+                        | B::ShiftRight
+                        | B::ShiftRightZeroFill
+                );
+                // §367 rule 2a: the strength of each operand decides the
+                // order of the checks and the place that one gives the other.
+                let left_strength = self.place_strength(&b.left, fx);
+                let right_strength = self.place_strength(&b.right, fx);
+                let outer: Option<Type> = if arith
+                    || (bitwise
+                        && self.numeric_place(ctx).is_some()
+                        && left_strength.is_literal_form()
+                        && right_strength.is_literal_form())
+                {
+                    ctx.cloned()
+                } else {
+                    None
+                };
                 if outer.is_some() {
                     self.mark_operand_calls(&b.left);
                     self.mark_operand_calls(&b.right);
                 }
-                // §364 rule 4: a typed mirror constant takes the place of a literal.
-                let (mut left, mut right) = if self.takes_literal_place(&b.left, fx)
-                    && !self.takes_literal_place(&b.right, fx)
-                {
+                // The stronger operand is checked first, and a weaker
+                // operand takes its place from it.
+                let (mut left, mut right) = if left_strength < right_strength {
                     let r = self.check_expr(&b.right, outer.as_ref(), fx);
                     let c = self.binary_literal_context(&r.ty, b.operator).or(outer);
                     (self.check_expr(&b.left, c.as_ref(), fx), r)
                 } else {
                     let left = self.check_expr(&b.left, outer.as_ref(), fx);
-                    let c = if self.takes_literal_place(&b.right, fx) {
+                    let c = if right_strength.takes_place_from(left_strength) {
                         self.binary_literal_context(&left.ty, b.operator).or(outer)
                     } else {
                         outer

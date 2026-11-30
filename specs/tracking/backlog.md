@@ -51,10 +51,10 @@ No item is open in this group.
 22. `bind` does not emit a `float` or a `double` constant, as a
     `static const` or as a macro (§365.3). The form of §364 rule 1
     has an integer value only. Medium.
-42. A module `const K = 64` has the type `i32` at each use: `const
-    b: u32 = K` is S007, and `tsc` accepts it. An operation on two
-    literals in a place of a different type is S007 (`const f: u32 =
-    1 | 2`). Measured at `07a5a6b1` (§364.4). Medium.
+42. A `const` whose initializer is an operation (`const M = K *
+    2`) has its type in each place: `const b: u32 = M` is S007, and
+    `tsc` accepts it (§367.4). The checker evaluates no constant
+    expression. Medium.
 
 ## 5. Measured cost
 
@@ -120,6 +120,7 @@ tier alone ranks below groups 2 to 5a.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.
+- Numeric literal `const`: §367.6 items 1–4.
 - Mirror constants: §364.6 items 1–9, §365.5 items 1–9.
 - Tutorial: §323.4 item 4.
 - Tests: §337.5 item 1, §338.5 items 1–5, §348.5 item 5, §349.6

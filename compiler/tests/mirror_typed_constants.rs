@@ -99,36 +99,28 @@ fn a_reference_takes_the_type_that_its_place_gives_a_literal() {
     assert_eq!(local_type(&module, "sum"), Type::I64);
 }
 
-/// §364 rule 4: an operation on two constants has the type `T`, so a
-/// place of a wider type is S007, as for an operation on two literals.
+/// §367 rules 6 and 9: an operation on two constants takes the type of
+/// its place, as an operation on two literals does. With no place it has
+/// the type `T` (§364 rule 4).
 #[test]
-fn an_operation_on_two_constants_has_their_type() {
+fn an_operation_on_two_constants_takes_the_type_of_its_place() {
     for (mirror_body, literal_body) in [
         ("const f: u64 = Flags_A | Flags_B;", "const f: u64 = 1 | 2;"),
         (
-            "const s: u64 = Flags_A << Flags_B;",
-            "const s: u64 = 1 << 2;",
+            "const f: u64 = Flags_A << Flags_B;",
+            "const f: u64 = 1 << 2;",
         ),
     ] {
-        let mirror = check(
-            MIRROR,
-            &format!("export function main(): void {{ {mirror_body} }}"),
-        )
-        .expect_err(mirror_body);
-        let literal = check(
-            MIRROR,
-            &format!("export function main(): void {{ {literal_body} }}"),
-        )
-        .expect_err(literal_body);
-        assert_eq!(mirror.len(), 1, "{:?}", triples(&mirror));
-        assert_eq!(mirror[0].code, RuleCode::S007, "{:?}", triples(&mirror));
-        assert_eq!(literal[0].code, RuleCode::S007, "{:?}", triples(&literal));
-        assert!(
-            mirror[0].message.contains("`u32`"),
-            "{:?}",
-            triples(&mirror)
-        );
+        for body in [mirror_body, literal_body] {
+            let module = accepted(&format!(
+                "export function main(): void {{ {body} print(`${{f}}`); }}"
+            ));
+            assert_eq!(local_type(&module, "f"), Type::U64, "{body}");
+        }
     }
+    let module =
+        accepted("export function main(): void { const f = Flags_A << Flags_B; print(`${f}`); }");
+    assert_eq!(local_type(&module, "f"), Type::U32);
 }
 
 /// §364 rule 5: a reference out of the range of its place is the
@@ -488,11 +480,13 @@ fn a_reference_takes_each_literal_place_that_a_literal_takes() {
             "integer literal 40 out of range for `u32`".to_string()
         )])
     );
+    // Two constants with different types give each other no place
+    // (§367 rule 2a): `NEG` keeps its type `i32`.
     assert_eq!(
         place_outcome("", "const a = [LIMIT, NEG];"),
         Err(vec![(
-            RuleCode::S008,
-            "integer literal -40 out of range for `u32`".to_string()
+            RuleCode::S007,
+            "implicit numeric conversion from `i32` to `u32`; spell it `as u32`".to_string()
         )])
     );
 }
@@ -536,6 +530,29 @@ fn a_reference_with_no_type_from_its_place_has_its_type() {
             "a parameter property requires a type annotation".to_string()
         )])
     );
+}
+
+/// §367 rule 2a: a literal takes its place from a constant on each side,
+/// and a `-` before a constant has the range rule of the negative literal
+/// (§367 rule 3). The literal form is the control.
+#[test]
+fn a_literal_takes_its_place_from_a_constant() {
+    let module = accepted(
+        "export function main(): void { const l = 1 | Flags_A; const r = Flags_A | 1; \
+         const n: i64 = -LIMIT; print(`${l} ${r} ${n}`); }",
+    );
+    assert_eq!(local_type(&module, "l"), Type::U32);
+    assert_eq!(local_type(&module, "r"), Type::U32);
+    assert_eq!(local_type(&module, "n"), Type::I64);
+    for body in ["const x: u32 = -LIMIT;", "const x: u32 = -64;"] {
+        let errors = check(
+            MIRROR,
+            &format!("export function main(): void {{ {body} }}"),
+        )
+        .expect_err(body);
+        assert_eq!(errors.len(), 1, "{:?}", triples(&errors));
+        assert_eq!(errors[0].code, RuleCode::S008, "{body}");
+    }
 }
 
 /// §364 rule 4a: a `const` with a constant initializer has the element
