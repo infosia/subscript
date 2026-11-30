@@ -411,3 +411,4 @@ Every section, with its status:
 | §368 | A mirror constant can be a float | active | [`s368-a-mirror-constant-can-be-a-float.md`](compiler/s368-a-mirror-constant-can-be-a-float.md) |
 | §369 | A `bind` constant has the scalar of its canonical C type | active | [`s369-a-bind-constant-has-the-scalar-of-its-canonical-c-type.md`](compiler/s369-a-bind-constant-has-the-scalar-of-its-canonical-c-type.md) |
 | §370 | A `const` of an operation on literals is the literal of its value | active | [`s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md`](compiler/s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md) |
+| §371 | A lambda captures a binding that has no assignment | active | [`s371-a-lambda-captures-a-binding-that-has-no-assignment.md`](compiler/s371-a-lambda-captures-a-binding-that-has-no-assignment.md) |
