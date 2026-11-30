@@ -1,6 +1,6 @@
 # Backlog: open items in priority order
 
-Status: triage at `2551f81a` (2026-11-17), updated by §324–§341. The
+Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30). It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
@@ -24,9 +24,6 @@ No item is open in this group.
     so a null test of a narrowed interface result is S100 there
     (§335.5 items 1, 2). A class instance type would need the type
     arguments of each use site. Medium to large.
-14. A non-capturing lambda as a `Worker.spawn` entry stays rejected
-    (§339.5 item 2). `tsc` accepts it. Small. Measured at `a1677fed`:
-    S100.
 15. C24 rows with no decided lowering (§154.4 items 4–13): `x!`,
     `**`, labels, string `<`/`>`, `yield*`, type-parameter defaults,
     local class or enum, generic aliases, `typeof`, and others. Each
@@ -55,9 +52,6 @@ No item is open in this group.
 
 22. `bind` drops a `static const` whose type is not a flag alias. A use
     gives S016.
-33. A scalar argument of `Promise.race` or `Promise.all` shows a
-    "TypeScript accepts" block, and `tsc` rejects the form with TS2769
-    (§350.6 item 3). Small. Measured at `a1677fed`.
 23. §157.4 item 1, §167.4 items 1, 3,
     the S009 async-arrow example, §149.4 item 2, §186.4 items 1, 5,
     §321.4 item 1, §312.4 item 2, `text-module-measure.md` §9.7 item 1.
@@ -126,6 +120,7 @@ tier alone ranks below groups 2 to 5a.
   2, 4, §351.4 items 1, 3, 5, 6, §352.4 items 2, 3, §353.6 items
   3–5, §356.5 items 8, 9, §358.6 items 1, 2.
 - Modules: §354.4 items 1–4.
+- Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Tutorial: §323.4 item 4.
 - Tests: §337.5 item 1, §338.5 items 1–5, §348.5 item 5, §349.6
   items 3, 6, §350.6 item 1, §351.4 item 4, §352.4 items 1, 4, 5, 7,

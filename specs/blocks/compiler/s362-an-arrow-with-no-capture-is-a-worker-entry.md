@@ -168,3 +168,62 @@ Problem, measured at `9c169e90` with `tsc` 5.9.2 and the options of
 - An arrow entry with more than two parameters. It gives the S100
   of `WorkerEntryParameterCount`, also where each later parameter
   has a default. A named entry accepts that form (§339 rule 6).
+
+### 362.5 Phase Review
+
+Form.
+
+- An arrow argument of `Worker.spawn` goes to `check_worker_arrow`
+  (`compiler/src/check/expr/worker_arrow.rs`). The checker checks it
+  against the place type and registers it as a synthesized function
+  with the symbol `[[worker-arrow#N]]`.
+- A lookup that crosses the frame of the entry arrow is a capture
+  (`compiler/src/check/lookup.rs`). The entry site reports the first
+  one, and the general capture diagnostics do not fire for it.
+- `iteration_subject` (`compiler/src/check/stmt.rs`) gives the
+  iteration kind of a type. `for…of` and the input check of a
+  Promise aggregate read it.
+- The named path and the arrow path give one shape message from one
+  constant.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a514` at the contract pin | 6 diagnostics, each the S100 of problem 1 |
+| `a514` after | `11`, `22`, `one`, `44`, `150`, `66` in the development tier and the ship tier; 0.20 s for the two tiers in a debug build, 1 C build |
+| An arrow inside the entry that reads a `let` of the function that spawns | S100 with the name, at the read |
+| An arrow inside the entry that reads a local of the entry | Accepted; correct output |
+| `Promise.race(x)` with `x: i32`, before | S013 with the "TypeScript accepts" block |
+| The same, after | S013 with the text of rule 14 and no block |
+| `tsc` 5.9.2 on the argument of an aggregate | TS2769 for `i32`, `boolean`, a class instance, an enum, a function, `Promise<i32>`, and `i32[] \| null`; no diagnostic for an array, a `string`, a `Set`, a `Map`, a generator, and a `FixedArray` |
+| `r567`, and the "accepts" form of each changed block, under `tsc` | Accepted |
+| `r568` under `tsc` | TS2769 |
+
+The implementation rounds found four errors of the first contract
+text. A function expression has the site of rule 9, not a site of
+its own. An arrow with one parameter has no outbox, so it posts no
+message. `for…of` rejects a bare `Map` and `tsc` iterates it, so
+rule 13 names the iteration kind and not the `for…of` result. An
+arrow with more than two parameters is rejected (§362.4).
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR, 4
+MINOR. Three are fixed: the tutorial text, the purpose line of
+`r106`, and three messages that stated a named function as the only
+entry form. The fourth is §362.6 item 1.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 3eb29cd3f6d370914c1d0b868d8c760309231aea dirty:36 debug 4278/0/10 release 4256/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 362.6 Open
+
+1. *(realistic)* The block of `r567` shows a named entry with one
+   parameter. A site has one block, and the site of the entry shape
+   has that one. Rule 4 holds: the alternative has the two type
+   arguments.
+2. The items of §362.4.

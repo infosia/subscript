@@ -85,7 +85,7 @@ fn workers_keep_endpoint_async_and_named_entry_controls() {
             "entry",
             false,
         ),
-        ("", "(i: Inbox<M>, o: Outbox<M>): void => {}", false),
+        ("", "(i: Inbox<M>, o: Outbox<M>): void => {}", true),
     ] {
         let source = format!("class M {{ x: i32 = 1; }} {entry} export function main(): void {{ const w = Worker.spawn<M,M>({argument}); w.close(); w.join(); }}");
         let result = check_program(&[SourceFile::new("main.ts", source)]);

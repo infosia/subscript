@@ -1269,8 +1269,9 @@ on the result, for a host that drives one step per frame.
 
 ## Workers are threads with copied messages
 
-A `Worker` runs one named, module-level, synchronous function on an OS
-thread with a **fresh Context**. Nothing is shared. A message is
+A `Worker` runs one synchronous entry on an OS thread with a **fresh
+Context**. The entry is a module-level function, as in the example
+below, or an arrow with no capture. Nothing is shared. A message is
 copied into the receiving Context, so no reference crosses a thread.
 
 ```ts

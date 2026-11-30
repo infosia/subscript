@@ -337,12 +337,22 @@ impl<'p> Checker<'p> {
             return Some(local);
         }
         if crossed > 0 {
-            let async_capture = fx
+            // compiler.md §362 rule 5: the worker entry site reports a capture.
+            let crossed_lambdas: Vec<_> = fx
                 .frames
                 .iter()
                 .rev()
                 .take(crossed)
-                .any(|frame| frame.is_lambda && frame.is_async);
+                .map(|frame| frame.lambda_id)
+                .collect();
+            let worker_capture = self.worker_arrow_capture(&crossed_lambdas, name, pos);
+            let async_capture = !worker_capture
+                && fx
+                    .frames
+                    .iter()
+                    .rev()
+                    .take(crossed)
+                    .any(|frame| frame.is_lambda && frame.is_async);
             if async_capture && local.mutable {
                 self.reject_subset(
                     RejectionSite::AsyncArrowCapture,
@@ -350,12 +360,12 @@ impl<'p> Checker<'p> {
                     pos.clone(),
                 );
             }
-            if self.is_context_affine_type(&local.ty) {
+            if !worker_capture && self.is_context_affine_type(&local.ty) {
                 self.reject_subset(RejectionSite::ContextAffineCapture, format!(
                         "lambda captures Context-affine `{name}`; Worker, Inbox, and Outbox values may not be captured"
                     ), pos.clone());
             }
-            if local.mutable && !async_capture {
+            if local.mutable && !async_capture && !worker_capture {
                 self.reject_subset(
                     if fx.parameter_local(name) {
                         RejectionSite::ParameterCapture

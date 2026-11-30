@@ -78,6 +78,24 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
             };
             Some(&ENTRY)
         }
+        RejectionSite::WorkerEntryCapture => {
+            const ENTRY: DivergenceEntry = DivergenceEntry {
+                ts: "class M { x: i32 = 1; } export function main(): void { const n: i32 = 1; Worker.spawn<M, M>((i, o) => { const v: i32 = n; }); }",
+                subscript: "class M { x: i32 = 1; } function entry(i: Inbox<M>, o: Outbox<M>): void { const v: i32 = 1; } export function main(): void { Worker.spawn(entry); }",
+                why: "A worker runs in a Context of its own, so its entry cannot read a local of the function that spawns it. Compute the value in a module-level function.",
+                ..Divergence::WorkerEntryShape.entry()
+            };
+            Some(&ENTRY)
+        }
+        RejectionSite::WorkerEntryGenericBody => {
+            const ENTRY: DivergenceEntry = DivergenceEntry {
+                ts: "class M { x: i32 = 1; } function start<T>(): void { Worker.spawn<M, M>((i, o) => {}); } export function main(): void { start<i32>(); }",
+                subscript: "class M { x: i32 = 1; } function entry(i: Inbox<M>, o: Outbox<M>): void {} function start<T>(): void { Worker.spawn<M, M>(entry); }",
+                why: "A worker entry in a generic function has no instance of its own. Name a module-level function.",
+                ..Divergence::WorkerEntryShape.entry()
+            };
+            Some(&ENTRY)
+        }
         RejectionSite::WorkerEntryDefaultPrefix => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
                 ts: "class M { x: i32 = 1; static inbox(): Inbox<M> { throw new Error(\"default\"); } } function entry(i: Inbox<M> = M.inbox()): void {} export function main(): void { Worker.spawn<M,M>(entry); }",

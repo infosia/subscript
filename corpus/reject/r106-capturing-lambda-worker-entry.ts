@@ -1,9 +1,9 @@
 // corpus: reject/r106-capturing-lambda-worker-entry
-// purpose: Rejects a capturing lambda where Worker.spawn requires a directly named module function.
+// purpose: Rejects an arrow worker entry because the arrow captures a local of the function that spawns it.
 // exercises: Worker.spawn, capturing-lambda-entry, direct-entry-affinity
 // questions: Q35, C5
 // tsc: accepts
-// expected-error: S100 at the capturing lambda passed to Worker.spawn
+// expected-error: S100 at the read of `increment` inside the arrow passed to Worker.spawn
 
 class Message {
   value: i32 = 0;

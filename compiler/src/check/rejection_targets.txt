@@ -515,13 +515,13 @@ MirrorAliasStaticValue	a-s186	S100	type alias `Fn186` used as a value
 LiteralAliasStaticValue	a-s187	S100	string-literal union alias `T` has no static values
 GlobalPrototypeRead	a-s188	S003	no prototype mutation
 WorkerMessageNotTransferable	a-s190	S100	message class `M` is not transferable: innermost field `M.a` has non-transferable type `i32[]`
-WorkerSpawnSpread	a-s191	S100	`Worker.spawn` expects one directly named entry function, got 1 argument(s)
-WorkerEntryNotNamedFunction	a-s192	S100	`Worker.spawn` entry must be a directly named module-level function; lambdas and other values are not worker entries
+WorkerSpawnSpread	a-s191	S100	`Worker.spawn` expects one entry, a module-level function or an arrow with no capture, got 1 argument(s)
+WorkerEntryNotNamedFunction	a-s192	S100	`Worker.spawn` entry must be a module-level function or an arrow with no capture
 WorkerEntryLocalValue	a-s193	S100	`Worker.spawn` entry must name a module-level function directly, not a local function value
 WorkerEntryGeneric	a-s194	S100	`Worker.spawn` entry must name a non-generic module-level function directly
 WorkerEntryAsync	a-s195	S100	`Worker.spawn` entry must be synchronous; async worker entries are rejected
-WorkerEntryShape	a-s196	S100	`Worker.spawn` requires a directly named synchronous module-level function assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
-WorkerEntryStructuralEndpoints	a-s197	S100	`Worker.spawn` requires a directly named synchronous module-level function assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
+WorkerEntryShape	a-s196	S100	`Worker.spawn` requires a synchronous module-level function or an arrow with no capture assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
+WorkerEntryStructuralEndpoints	a-s197	S100	`Worker.spawn` requires a synchronous module-level function or an arrow with no capture assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
 WorkerSpawnTypeArgumentCount	a-s198	S100	`Worker.spawn` takes exactly two explicit type arguments
 WorkerExplicitMessageIdentity	a-s199	S100	`Worker.spawn` type arguments must exactly match its entry's Inbox/Outbox message classes
 RegexConstructorTypeArguments	a-s200	S100	`RegExp` is not generic
@@ -732,9 +732,9 @@ SynchronousMethodValue	synchronous-method-value	S100	method `f` may only be call
 GenericSynchronousMethodValue	generic-synchronous-method-value	S100	method `f` may only be called, not read as a value
 GeneratorFunctionValue	generator-function-value	S100	generators may only be called, not passed as values
 ByteArgumentTypeMismatch	byte-argument-type-mismatch	S100	type mismatch: `Context.bytesOf` expects exactly `FixedArray<i32, 1>`, got `i32`
-WorkerSpawnArgumentCount	worker-spawn-argument-count	S100	`Worker.spawn` expects one directly named entry function, got 0 argument(s)
-WorkerEntryParameterCount	worker-entry-parameter-count	S100	`Worker.spawn` requires a directly named synchronous module-level function assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
-WorkerEntryEndpointMismatch	worker-entry-endpoint-mismatch	S100	`Worker.spawn` requires a directly named synchronous module-level function assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
+WorkerSpawnArgumentCount	worker-spawn-argument-count	S100	`Worker.spawn` expects one entry, a module-level function or an arrow with no capture, got 0 argument(s)
+WorkerEntryParameterCount	worker-entry-parameter-count	S100	`Worker.spawn` requires a synchronous module-level function or an arrow with no capture assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
+WorkerEntryEndpointMismatch	worker-entry-endpoint-mismatch	S100	`Worker.spawn` requires a synchronous module-level function or an arrow with no capture assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
 ArrayCallbackArgumentCount	array-callback-argument-count	S100	`map` expects 1 argument (the callback), got 0
 MapCallbackArgumentCount	map-callback-argument-count	S100	`Map.forEach` expects exactly 1 callback, got 0
 SetCallbackArgumentCount	set-callback-argument-count	S100	`Set.forEach` expects exactly 1 callback, got 0
@@ -1405,11 +1405,13 @@ PromiseAllArguments	s166-PromiseAllArguments	S013	Promise.all requires one Promi
 PromiseAllVoidValue	s166-PromiseAllVoidValue	S013	the language has no void[] value
 PromiseAllTypeArguments	s166-PromiseAllTypeArguments	S013	Promise.all takes no explicit type arguments
 PromiseAllInput	s166-PromiseAllInput	S013	Promise.all requires Promise<T>[]
+PromiseAllNotIterable	s362-PromiseAllNotIterable	S013	Promise.all requires Promise<T>[]; `i32` is not an array
 PromiseAllCountedResult	s166-PromiseAllCountedResult	S013	Promise.all cannot store a counted result
 PromiseAllSpread	s166-PromiseAllSpread	S013	spread arguments require variadic parameters, which the language does not have
 PromiseRaceArguments	s350-PromiseRaceArguments	S013	Promise.race requires one Promise<T>[] argument
 PromiseRaceTypeArguments	s350-PromiseRaceTypeArguments	S013	Promise.race takes no explicit type arguments
 PromiseRaceInput	s350-PromiseRaceInput	S013	Promise.race requires Promise<T>[]
+PromiseRaceNotIterable	s362-PromiseRaceNotIterable	S013	Promise.race requires Promise<T>[]; `i32` is not an array
 PromiseRaceCountedResult	s350-PromiseRaceCountedResult	S013	Promise.race cannot store a counted result
 PromiseRaceSpread	s350-PromiseRaceSpread	S013	Promise.race takes one Promise<T>[] argument, not a spread argument
 TaskGroupPosition	s170-position	S009	TaskGroup requires one const local or a synchronous borrowed parameter
@@ -1594,7 +1596,9 @@ FunctionDefaultsAdapterNeedsConstName	s320-selected-local.ts	S100	function value
 FunctionDefaultsCallbackNeedsConstName	s320-callback.ts	S100	`sort` callback `l` needs an adapter for this place, but its defaults are not known at check time; write a lambda that calls the function
 DisjointLiteralEquality	s330-equality	S100	comparison of different literals 1 and 2
 DisjointLiteralCase	s330-case	S100	case literal 2 differs from subject literal 1
-WorkerEntryGenerator	worker-entry-generator	S100	`Worker.spawn` requires a directly named synchronous module-level function assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
-WorkerEntryAsyncResult	worker-entry-async-result	S100	`Worker.spawn` requires a directly named synchronous module-level function assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
-WorkerEntryDefaultPrefix	worker-entry-default-prefix	S100	`Worker.spawn` requires a directly named synchronous module-level function assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
+WorkerEntryGenerator	worker-entry-generator	S100	`Worker.spawn` requires a synchronous module-level function or an arrow with no capture assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
+WorkerEntryAsyncResult	worker-entry-async-result	S100	`Worker.spawn` requires a synchronous module-level function or an arrow with no capture assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
+WorkerEntryDefaultPrefix	worker-entry-default-prefix	S100	`Worker.spawn` requires a synchronous module-level function or an arrow with no capture assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result
 OptionalAnnotation	optional-annotation-postfix	S100	type annotation form outside the decided surface
+WorkerEntryCapture	worker-entry-capture	S100	`Worker.spawn` entry captures `n`; a worker runs in a Context of its own and cannot read a local of the function that spawns it
+WorkerEntryGenericBody	worker-entry-generic-body	S100	a `Worker.spawn` arrow entry in a generic function has no instance of its own; name a module-level function

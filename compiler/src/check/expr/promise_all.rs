@@ -1,16 +1,17 @@
 use super::*;
-use crate::check::{rejection::RejectionSite, FnCtx};
+use crate::check::{rejection::RejectionSite, stmt::IterationSubject, FnCtx};
 use hir::AsyncAggregate;
 
 /// The rejection sites of one aggregate: type arguments, arguments,
-/// spread, input, counted result.
-fn sites(mode: AsyncAggregate) -> [RejectionSite; 5] {
+/// spread, input, input with no iteration protocol, counted result.
+fn sites(mode: AsyncAggregate) -> [RejectionSite; 6] {
     match mode {
         AsyncAggregate::Race => [
             RejectionSite::PromiseRaceTypeArguments,
             RejectionSite::PromiseRaceArguments,
             RejectionSite::PromiseRaceSpread,
             RejectionSite::PromiseRaceInput,
+            RejectionSite::PromiseRaceNotIterable,
             RejectionSite::PromiseRaceCountedResult,
         ],
         _ => [
@@ -18,6 +19,7 @@ fn sites(mode: AsyncAggregate) -> [RejectionSite; 5] {
             RejectionSite::PromiseAllArguments,
             RejectionSite::PromiseAllSpread,
             RejectionSite::PromiseAllInput,
+            RejectionSite::PromiseAllNotIterable,
             RejectionSite::PromiseAllCountedResult,
         ],
     }
@@ -34,7 +36,7 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: Pos,
     ) -> hir::Expr {
-        let [type_arguments, arguments, spread, input, counted] = sites(mode);
+        let [type_arguments, arguments, spread, input, not_iterable, counted] = sites(mode);
         let name = match mode {
             AsyncAggregate::Race => "Promise.race",
             _ => "Promise.all",
@@ -72,8 +74,25 @@ impl<'p> Checker<'p> {
         let origins = self.expr_async_origins(&jobs, fx);
         fx.handle_async_origins(&origins);
         let Type::Array(element) = self.apparent_type(&jobs.ty) else {
-            if self.apparent_type(&jobs.ty) != Type::Error {
-                self.reject_subset(input, format!("{name} requires Promise<T>[]"), pos.clone());
+            // §362 rule 13: the class follows the `for…of` decision, so a
+            // type with no iteration protocol is the site that `tsc` rejects.
+            let iteration = match self.apparent_type(&jobs.ty) {
+                Type::Error => None,
+                _ => Some(self.iteration_subject(&jobs.ty)),
+            };
+            match iteration {
+                None => {}
+                Some(IterationSubject::NotIterable) => {
+                    let actual = self.type_name(&jobs.ty);
+                    self.reject_subset(
+                        not_iterable,
+                        format!("{name} requires Promise<T>[]; `{actual}` is not an array"),
+                        pos.clone(),
+                    );
+                }
+                Some(IterationSubject::Elements { .. } | IterationSubject::BareMap) => {
+                    self.reject_subset(input, format!("{name} requires Promise<T>[]"), pos.clone());
+                }
             }
             return self.err_expr(pos);
         };

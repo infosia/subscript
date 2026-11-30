@@ -20,6 +20,23 @@ fn pattern_type_ann<'a, 'p>(
     declaration.type_annotation.as_deref()
 }
 
+/// A subject type as `for…of` sees it (compiler.md §104.1).
+pub(super) enum IterationSubject {
+    /// `for…of` accepts the subject and binds `element`.
+    Elements {
+        /// The fused traversal, or `None` for a generator.
+        kind: Option<hir::ForOfKind>,
+        /// The type of each bound value.
+        element: Type,
+        /// True for a C8 generator subject.
+        generator: bool,
+    },
+    /// A bare `Map`: `for…of` rejects it, and `tsc` iterates it.
+    BareMap,
+    /// No iteration protocol: neither `for…of` nor `tsc` iterates it.
+    NotIterable,
+}
+
 pub(super) fn root_of(key: &str) -> &str {
     key.split('.').next().unwrap_or(key)
 }
@@ -1214,6 +1231,31 @@ impl<'p> Checker<'p> {
         )
     }
 
+    /// Classifies a subject type as `for…of` sees it. This is the one
+    /// decision of `for…of` (compiler.md §104.1), and the input site of
+    /// a Promise aggregate reads it (compiler.md §362 rule 13).
+    pub(super) fn iteration_subject(&self, ty: &Type) -> IterationSubject {
+        let apparent = self.apparent_type(ty);
+        if matches!(apparent, Type::Map(..)) {
+            return IterationSubject::BareMap;
+        }
+        if let Some((kind, element)) = apparent.iteration_element() {
+            return IterationSubject::Elements {
+                kind: Some(hir::ForOfKind::from(kind)),
+                element,
+                generator: false,
+            };
+        }
+        match apparent {
+            Type::Generator(value) => IterationSubject::Elements {
+                kind: None,
+                element: *value,
+                generator: true,
+            },
+            _ => IterationSubject::NotIterable,
+        }
+    }
+
     /// Selects the fused traversal for a checked `for…of` subject that
     /// is not a container view.
     fn for_of_subject_from(
@@ -1223,7 +1265,8 @@ impl<'p> Checker<'p> {
         // compiler.md §104.1 rules 1, 2 and 4: the check reads the
         // resolved subject type, and it does not read how the bound
         // value is used.
-        if matches!(self.apparent_type(&subject.ty), Type::Map(..)) {
+        let iteration = self.iteration_subject(&subject.ty);
+        if matches!(iteration, IterationSubject::BareMap) {
             self.reject_subset(
                 RejectionSite::ForOfMap,
                 "a bare `Map` is not a `for…of` subject: Map traversal binds `K`; \
@@ -1233,14 +1276,14 @@ impl<'p> Checker<'p> {
             return (subject, None, Type::Error, false);
         }
         let subject = self.apparent_expr(subject);
-        let selected = subject
-            .ty
-            .iteration_element()
-            .map(|(kind, element)| (Some(hir::ForOfKind::from(kind)), element, false))
-            .or_else(|| match &self.apparent_type(&subject.ty) {
-                Type::Generator(value) => Some((None, (**value).clone(), true)),
-                _ => None,
-            });
+        let selected = match iteration {
+            IterationSubject::Elements {
+                kind,
+                element,
+                generator,
+            } => Some((kind, element, generator)),
+            IterationSubject::BareMap | IterationSubject::NotIterable => None,
+        };
         if matches!(self.apparent_type(&subject.ty), Type::Error) {
             return (subject, None, Type::Error, false);
         }

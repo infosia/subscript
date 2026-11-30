@@ -166,6 +166,6 @@ by §339.3. One is open (§339.5 item 1).
    match its entry's Inbox/Outbox message classes". The type arguments
    match, and the cause is the parameter kind. `tsc` also rejects the
    program, so only the message is wrong.
-2. A lambda entry stays rejected (r106, §40.1). A non-capturing lambda
+2. Closed by §362 for an arrow with no capture. A lambda entry stays rejected (r106, §40.1). A non-capturing lambda
    has no environment, so the reason of §40.1 does not apply to it.
    `tsc` accepts it. It is not selected.

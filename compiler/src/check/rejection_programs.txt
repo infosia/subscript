@@ -1311,8 +1311,8 @@ END FILE
 END PROGRAM
 PROGRAM	a-s192			0
 FILE	E	target/s154/forms/a-s192/main.ts
-class M { x: i32 = 1; }
-export function main(): void { Worker.spawn((i: Inbox<M>, o: Outbox<M>): void => {}); }
+class M { x: i32 = 1; } class H { static e(i: Inbox<M>, o: Outbox<M>): void {} }
+export function main(): void { Worker.spawn(H.e); }
 END FILE
 END PROGRAM
 PROGRAM	a-s193			0
@@ -8976,6 +8976,16 @@ FILE	E	target/s154/forms/s350-PromiseRaceArguments/main.ts
 export async function main(): Promise<void> { await Promise.race(); }
 END FILE
 END PROGRAM
+PROGRAM	s362-PromiseAllNotIterable	TS2769		0
+FILE	E	target/s154/forms/s362-PromiseAllNotIterable/main.ts
+export async function main(): Promise<void> { const x: i32 = 1; await Promise.all(x); }
+END FILE
+END PROGRAM
+PROGRAM	s362-PromiseRaceNotIterable	TS2769		0
+FILE	E	target/s154/forms/s362-PromiseRaceNotIterable/main.ts
+export async function main(): Promise<void> { const x: i32 = 1; await Promise.race(x); }
+END FILE
+END PROGRAM
 PROGRAM	s350-PromiseRaceSpread			0
 FILE	E	target/s154/forms/s350-PromiseRaceSpread/main.ts
 async function value(): Promise<i32> { return 1; }
@@ -10319,6 +10329,16 @@ END PROGRAM
 PROGRAM	worker-entry-async-result			0
 FILE	E	main.ts
 class M { x: i32 = 1; } async function job(): Promise<void> {} function entry(i: Inbox<M>, o: Outbox<M>): Promise<void> { return job(); } export function main(): void { Worker.spawn<M,M>(entry); }
+END FILE
+END PROGRAM
+PROGRAM	worker-entry-capture			0
+FILE	E	main.ts
+class M { x: i32 = 1; } export function main(): void { const n: i32 = 1; Worker.spawn<M, M>((i, o) => { const v: i32 = n; }); }
+END FILE
+END PROGRAM
+PROGRAM	worker-entry-generic-body			0
+FILE	E	main.ts
+class M { x: i32 = 1; } function start<T>(): void { Worker.spawn<M, M>((i, o) => {}); } export function main(): void { start<i32>(); }
 END FILE
 END PROGRAM
 PROGRAM	worker-entry-default-prefix			0

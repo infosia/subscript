@@ -1636,13 +1636,15 @@ fn q35_annotated_affine_container_reports_exactly_one_diagnostic() {
 #[test]
 fn q35_spawn_rejects_every_non_entry_argument_form() {
     let arguments = [
-        "(inbox: Inbox<WorkerMessage>, outbox: Outbox<WorkerMessage>): void => {}",
+        "(inbox: Inbox<WorkerMessage>, outbox: Outbox<WorkerMessage>): void => { const v: i32 = captured; }",
         "localEntry",
         "new WorkerMessage()",
     ];
     for argument in arguments {
         let local = if argument == "localEntry" {
             "  const localEntry: (inbox: Inbox<WorkerMessage>, outbox: Outbox<WorkerMessage>) => void = workerEntry;\n"
+        } else if argument.contains("captured") {
+            "  const captured: i32 = 1;\n"
         } else {
             ""
         };

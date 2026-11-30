@@ -222,7 +222,7 @@ gate full 80b3f15f9940ea0c093131e496113b7daa953c1e dirty:69 debug 4044/0/5 relea
    API and in the interpreter test only.
 2. An array literal with handles of different result types is
    rejected by the array rule (S100); `tsc` gives a union (§350.4).
-3. A scalar argument (`Promise.race(x)` with `x: i32`) is rejected at
+3. Closed by §362 rule 13. A scalar argument (`Promise.race(x)` with `x: i32`) is rejected at
    a site whose class states that `tsc` accepts the form, and `tsc`
    rejects it (TS2769). `Promise.all` has the same class at its site.
 4. A `Worker.receive` that lost a race takes the next message of its

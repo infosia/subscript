@@ -131,6 +131,7 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ("r560-worker-field-receive.ts", RuleCode::S100, 18),
     ("r561-promise-race-handle-result.ts", RuleCode::S013, 17),
     ("r562-promise-race-spread-argument.ts", RuleCode::S013, 11),
+    ("r568-promise-race-scalar.ts", RuleCode::S013, 10),
     ("r534-conditional-handle-binding.ts", RuleCode::S013, 8),
     ("r507-c-callback-through-method.ts", RuleCode::S100, 8),
     ("r508-nested-lambda-calls-outer-name.ts", RuleCode::S100, 8),
@@ -526,7 +527,7 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ("r102-async-generator-method.ts", RuleCode::S100, 8),
     ("r103-async-valuetype-method.ts", RuleCode::S100, 9),
     ("r105-floating-async-method-call.ts", RuleCode::S013, 16),
-    ("r106-capturing-lambda-worker-entry.ts", RuleCode::S100, 15),
+    ("r106-capturing-lambda-worker-entry.ts", RuleCode::S100, 18),
     ("r107-async-worker-entry.ts", RuleCode::S100, 20),
     ("r109-worker-module-global.ts", RuleCode::S100, 18),
     ("r110-new-worker.ts", RuleCode::S100, 13),
@@ -879,6 +880,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ("r564-free-counted-array.ts", RuleCode::S014, 11),
     ("r565-free-string.ts", RuleCode::S100, 10),
     ("r566-bytes-of-string.ts", RuleCode::S100, 8),
+    (
+        "r567-worker-arrow-entry-no-message-types.ts",
+        RuleCode::S100,
+        12,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

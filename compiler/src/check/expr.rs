@@ -27,6 +27,7 @@ mod namespace;
 mod operator;
 mod self_call;
 mod unary;
+pub(super) mod worker_arrow;
 
 use oxc_ast::ast;
 

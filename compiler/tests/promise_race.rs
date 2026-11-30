@@ -97,8 +97,8 @@ fn each_race_rejection_names_promise_race() {
         ),
         (
             "const x: i32 = 1; await Promise.race(x);",
-            "Promise.race requires Promise<T>[]",
-            Some(Divergence::PromiseAllInput),
+            "Promise.race requires Promise<T>[]; `i32` is not an array",
+            None,
         ),
     ];
     for (body, message, divergence) in cases {

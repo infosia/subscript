@@ -16,8 +16,10 @@ mod nullable_array;
 mod nullable_string;
 mod poisoned_containers;
 mod private_names;
+mod promise_input;
 mod removal;
 mod type_alias;
+mod worker_arrow;
 mod worker_receive;
 
 #[test]

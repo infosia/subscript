@@ -508,6 +508,7 @@ impl<'p> Checker<'p> {
             self.next_lambda_id += 1;
             id
         };
+        self.note_worker_arrow_lambda(a.span, id);
         let called_at_once = std::mem::take(&mut self.lambda_called_at_once);
         let frame = Frame {
             ret: ret.clone().unwrap_or(Type::Error),

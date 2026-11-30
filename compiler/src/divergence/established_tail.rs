@@ -777,7 +777,7 @@ pub(super) const WORKERENTRYSHAPE: DivergenceEntry = DivergenceEntry {
                             function run(): void { \
                             const w: Worker<Message, Message> = Worker.spawn(entry); }",
     why: "A worker starts on another thread with its own Context, so its entry \
-                      is a named, non-capturing, synchronous module function.",
+                      is a synchronous module-level function or an arrow with no capture.",
     collision: "compiler.md §40",
 };
 

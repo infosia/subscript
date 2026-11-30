@@ -1471,6 +1471,8 @@ pub(crate) struct Checker<'p> {
     /// The next lambda is the callee of a call, so its body runs at once
     /// (compiler.md §241 rule 2).
     lambda_called_at_once: bool,
+    /// The arrow that is the active worker entry (compiler.md §362 rule 5).
+    worker_arrow: Option<expr::worker_arrow::WorkerArrow>,
     /// The lambda written at a Promise callback argument (§329 rule 2).
     reaction_lambda: Option<oxc_span::Span>,
     /// The parameters and the result of a built-in callback place with an

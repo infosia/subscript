@@ -223,7 +223,7 @@ pub(super) const UNINFERRED_CONTAINER_CONSTRUCTION: DivergenceEntry = Divergence
 pub(super) const WORKER_SPAWN_SPREAD: DivergenceEntry = DivergenceEntry {
     ts: "class M { x: i32 = 1; } function entry(i: Inbox<M>, o: Outbox<M>): void {} function f(): void { Worker.spawn(...[entry] as const); }",
     subscript: "class M { x: i32 = 1; } function entry(i: Inbox<M>, o: Outbox<M>): void {}\nexport function main(): void { Worker.spawn(entry); }",
-    why: "Worker.spawn takes one directly named entry function; a spread argument does not supply that direct source form.",
+    why: "Worker.spawn takes one entry, a module-level function or an arrow with no capture; a spread argument does not supply that source form.",
     collision: "compiler.md §40.1",
 };
 
@@ -348,7 +348,7 @@ pub(super) const MAP_GROUP_BY_VOID_KEY: DivergenceEntry = DivergenceEntry {
 
 pub(super) const WORKER_ENTRY_SIGNATURE: DivergenceEntry = DivergenceEntry {
     ts: "class M { x: i32 = 1; } function entry(i: Inbox<M>): void {}\nexport function main(): void { Worker.spawn(entry); }",
-    subscript: "class M { x: i32 = 1; } function entry(i: Inbox<M>, o: Outbox<M>): void {}\nexport function main(): void { Worker.spawn(entry); }",
+    subscript: "class M { x: i32 = 1; } function entry(i: Inbox<M>): void {}\nexport function main(): void { Worker.spawn<M, M>(entry); }",
     why: "An omitted endpoint supplies no message class for inference. Give both message types explicitly.",
     collision: "compiler.md §339 rule 6",
 };

@@ -6,7 +6,7 @@ use oxc_span::GetSpan;
 
 use crate::check::{static_member_symbol, Checker, FnCtx, ParamSig, ScopeItem};
 use crate::diag::Pos;
-use crate::hir::{self, Callee, DateFn, ExprKind, MathFn, NumFn, RegexFn, StrFn, WorkerFn};
+use crate::hir::{self, Callee, DateFn, ExprKind, MathFn, NumFn, RegexFn, StrFn};
 use crate::types::{ClassId, Type};
 
 use super::regex_literal;
@@ -710,7 +710,7 @@ impl<'p> Checker<'p> {
         }
     }
 
-    fn validate_message_class(&mut self, id: ClassId) -> bool {
+    pub(super) fn validate_message_class(&mut self, id: ClassId) -> bool {
         let class = self.classes[id.0].clone();
         for field in &class.fields {
             let path = format!("{}.{}", class.name, field.name);
@@ -752,7 +752,7 @@ impl<'p> Checker<'p> {
                     RejectionSite::WorkerSpawnArgumentCount
                 },
                 format!(
-                    "`Worker.spawn` expects one directly named entry function, got {} argument(s)",
+                    "`Worker.spawn` expects one entry, a module-level function or an arrow with no capture, got {} argument(s)",
                     c.arguments.len()
                 ),
                 pos.clone(),
@@ -764,8 +764,15 @@ impl<'p> Checker<'p> {
         while let ast::Expression::ParenthesizedExpression(paren) = entry_expr {
             entry_expr = &paren.expression;
         }
+        if let ast::Expression::ArrowFunctionExpression(arrow) = entry_expr {
+            return self.check_worker_arrow(c, arrow, fx, pos);
+        }
         let ast::Expression::Identifier(ident) = entry_expr else {
-            self.reject_subset(RejectionSite::WorkerEntryNotNamedFunction, "`Worker.spawn` entry must be a directly named module-level function; lambdas and other values are not worker entries", self.pos(argument.span()));
+            self.reject_subset(
+                RejectionSite::WorkerEntryNotNamedFunction,
+                "`Worker.spawn` entry must be a module-level function or an arrow with no capture",
+                self.pos(argument.span()),
+            );
             return self.err_expr(pos);
         };
         if fx.owns_local_name(ident.name.as_ref()) {
@@ -804,7 +811,7 @@ impl<'p> Checker<'p> {
             );
             return self.err_expr(pos);
         }
-        let shape_message = "`Worker.spawn` requires a directly named synchronous module-level function assignable to `(inbox: Inbox<In>, outbox: Outbox<Out>) => void`; it calls the declared endpoint prefix and discards the result";
+        let shape_message = super::worker_arrow::WORKER_ENTRY_SHAPE_MESSAGE;
         let rejected_shape = if sig.params.len() > 2
             && sig.params[2..]
                 .iter()
@@ -825,21 +832,8 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         }
         // compiler.md §339 rule 6: explicit message arguments supply omitted endpoints.
-        let explicit = if let Some(type_args) = &c.type_arguments {
-            if type_args.params.len() != 2 {
-                self.reject_subset(
-                    RejectionSite::WorkerSpawnTypeArgumentCount,
-                    "`Worker.spawn` takes exactly two explicit type arguments",
-                    pos.clone(),
-                );
-                return self.err_expr(pos);
-            }
-            Some((
-                self.resolve_type(&type_args.params[0]),
-                self.resolve_type(&type_args.params[1]),
-            ))
-        } else {
-            None
+        let Some(explicit) = self.worker_type_arguments(c, &pos) else {
+            return self.err_expr(pos);
         };
         let inferred_input = sig
             .params
@@ -895,19 +889,9 @@ impl<'p> Checker<'p> {
                 return self.err_expr(pos);
             }
         }
-        let (Type::Class(input_id), Type::Class(output_id)) =
-            (&self.apparent_type(&input), &self.apparent_type(&output))
-        else {
+        let Some((input_id, output_id)) = self.worker_message_classes(&input, &output) else {
             return self.err_expr(pos);
         };
-
-        let mut valid = self.validate_message_class(*input_id);
-        if input_id != output_id {
-            valid &= self.validate_message_class(*output_id);
-        }
-        if !valid {
-            return self.err_expr(pos);
-        }
         let worker_function = if sig.params.len() > 2 {
             let mut value = hir::Expr {
                 pending_work: None,
@@ -951,29 +935,7 @@ impl<'p> Checker<'p> {
         } else {
             hir::Symbol::from_full_text(function)
         };
-        let worker_entry = hir::WorkerEntry {
-            function: worker_function,
-            input: *input_id,
-            output: *output_id,
-        };
-        let entry_index = self
-            .worker_entries
-            .iter()
-            .position(|entry| entry == &worker_entry)
-            .unwrap_or_else(|| {
-                let index = self.worker_entries.len();
-                self.worker_entries.push(worker_entry);
-                index
-            });
-        hir::Expr {
-            pending_work: None,
-            kind: ExprKind::Call {
-                callee: Callee::Worker(WorkerFn::Spawn(entry_index)),
-                args: Vec::new(),
-            },
-            ty: Type::worker(input, output),
-            pos,
-        }
+        self.worker_spawn_call(worker_function, (input, output), (input_id, output_id), pos)
     }
 
     pub(super) fn check_regex_new(

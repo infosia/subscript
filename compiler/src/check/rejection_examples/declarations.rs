@@ -438,8 +438,9 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
         }
         RejectionSite::WorkerEntryNotNamedFunction => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
-                ts: "class M { x: i32 = 1; } Worker.spawn((i: Inbox<M>, o: Outbox<M>): void => {});",
+                ts: "class M { x: i32 = 1; } class H { static e(i: Inbox<M>, o: Outbox<M>): void {} } Worker.spawn(H.e);",
                 subscript: "class M { x: i32 = 1; } function entry(i: Inbox<M>, o: Outbox<M>): void {} Worker.spawn(entry);",
+                why: "A worker entry is a module-level function or an arrow with no capture. A member read, a call result, and each other value have no entry identity.",
                 ..Divergence::WorkerEntryShape.entry()
             };
             Some(&ENTRY)

@@ -482,7 +482,7 @@ pub enum Divergence {
     ByteArgumentIdentity,
     /// A Map or Set construction with no type arguments and no contextual type has no candidate for its type arguments.
     UninferredContainerConstruction,
-    /// Worker.spawn takes one directly named entry function; a spread argument does not supply that direct source form.
+    /// Worker.spawn takes one entry, a module-level function or an arrow with no capture; a spread argument does not supply that source form.
     WorkerSpawnSpread,
     /// A worker entry must directly name a module-level function; a local function value has no entry identity.
     WorkerEntryLocalValue,
