@@ -406,3 +406,4 @@ Every section, with its status:
 | §363 | The audit step takes no user configuration, and the stress sweep resolves the runtime archive one time | active | [`s363-the-audit-step-takes-no-user-configuration.md`](compiler/s363-the-audit-step-takes-no-user-configuration.md) |
 | §364 | A mirror constant has the type of its C declaration | active; rules 10 and 11 amended by §365 | [`s364-a-mirror-constant-has-the-type-of-its-c-declaration.md`](compiler/s364-a-mirror-constant-has-the-type-of-its-c-declaration.md) |
 | §365 | `bind` emits an integer macro | active | [`s365-bind-emits-an-integer-macro.md`](compiler/s365-bind-emits-an-integer-macro.md) |
+| §366 | `Promise.resolve` | active | [`s366-promise-resolve.md`](compiler/s366-promise-resolve.md) |
