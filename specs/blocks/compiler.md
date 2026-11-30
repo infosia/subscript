@@ -407,3 +407,4 @@ Every section, with its status:
 | §364 | A mirror constant has the type of its C declaration | active; rules 10 and 11 amended by §365 | [`s364-a-mirror-constant-has-the-type-of-its-c-declaration.md`](compiler/s364-a-mirror-constant-has-the-type-of-its-c-declaration.md) |
 | §365 | `bind` emits an integer macro | active | [`s365-bind-emits-an-integer-macro.md`](compiler/s365-bind-emits-an-integer-macro.md) |
 | §366 | `Promise.resolve` | active | [`s366-promise-resolve.md`](compiler/s366-promise-resolve.md) |
+| §367 | A numeric literal const is its literal, and an operation on literals has the type of its place | active | [`s367-a-numeric-literal-const-is-its-literal.md`](compiler/s367-a-numeric-literal-const-is-its-literal.md) |
