@@ -403,7 +403,7 @@ fn flag_value_above_f64_exact_range_is_emitted_exactly() {
     p.constants = vec![crate::clangfe::Constant {
         name: "SUB_BIG_ONE".into(),
         type_base: "SubBig".into(),
-        value: (1i64 << 53) + 1,
+        value: crate::clangfe::ConstantValue::Integer((1i64 << 53) + 1),
         long_width: None,
     }];
     let mirror = emit(&p).expect("flag value above 2^53 emits");
@@ -493,7 +493,7 @@ impl From<Constant> for crate::clangfe::Constant {
         crate::clangfe::Constant {
             name: c.0.into(),
             type_base: c.1.into(),
-            value: c.2,
+            value: crate::clangfe::ConstantValue::Integer(c.2),
             long_width: None,
         }
     }

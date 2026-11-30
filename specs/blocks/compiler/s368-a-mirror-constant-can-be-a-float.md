@@ -31,7 +31,9 @@ Problem, measured at `7d00e05c` with `tsc` 5.9.2 and the options of
    literal, with a `-` before it for a negative value: an integer
    literal or a literal with a fraction or an exponent.
 2. **The value of the constant is `V` read as a literal of the
-   scalar of `T`** (the nearest value of the type). If that value
+   scalar of `T`** (the nearest value of the type). An `f32 & 0.1`
+   constant in an `f64` place has the value 0.10000000149011612,
+   which is the value of `(double)x` in C. If that value
    is not finite, the declaration is S100 at the declared name.
 3. **A `T` of an integer type keeps §364 rule 1**: a `V` with a
    fraction or an exponent is S100.
@@ -44,7 +46,9 @@ Problem, measured at `7d00e05c` with `tsc` 5.9.2 and the options of
 5. **A reference lowers to a float constant of its type.** The
    three tiers give the same value.
 6. **§364 rule 7 applies**: a comparison of a float constant with a
-   constant or a literal of a different value is rejected.
+   constant or a literal of a different value is rejected. A float
+   operand has the `f64` value of its text, which is the literal
+   type that `tsc` gives it.
 7. **`bind` emits a file-scope constant of the C type `float` or
    `double`** in the form of rule 1, with `f32` or `f64`, or with
    the alias if the C type is a scalar alias of the mirror. It is
@@ -84,7 +88,9 @@ Problem, measured at `7d00e05c` with `tsc` 5.9.2 and the options of
    value; rule 10.
 5. **`corpus/interop/interop.h` gains** a `float` constant, a
    `double` constant, and a float macro. The mirror is regenerated.
-6. **An accept entry**, `corpus/accept/a519-interop-float-constants.ts`:
+6. **An accept entry**, `corpus/accept/a520-interop-float-constants.ts`
+   *(corrected 2026-12-01: the first text had the id `a519`, which
+   §367 uses)*:
    each constant in an `f32` place and an `f64` place, one in an
    operation, and one as an argument of a script function. The
    golden is checked by hand.
@@ -107,3 +113,67 @@ Problem, measured at `7d00e05c` with `tsc` 5.9.2 and the options of
 - `f16`, and a C type of `long double`.
 - A string macro.
 - A value that is not finite.
+
+### 368.5 Phase Review
+
+Form.
+
+- A mirror constant holds the record of a placed number that a
+  numeric literal `const` holds (`PlacedNumber`,
+  `compiler/src/check/mirror_constant.rs`). A float constant has no
+  path of its own: the place, the three strengths, and a `-` before
+  the name are the paths of §367.
+- The value of a `bind` constant is an integer or a float
+  (`ConstantValue`, `bindgen/src/clangfe.rs`). The macro pass and
+  the alias block do not change.
+- `bind` prints a float with the shortest text that reads back to
+  the value: a `float` goes to `f32` first.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `declare const SCALE: f32 & 0.5;` at the contract pin | S100, the message of the integer form |
+| `bind` of a `float` constant and a float macro at the pin | Neither is in the mirror |
+| The new lines of `interop.generated.d.ts` | `f32 & 0.1`, `f64 & -0.001`, `f64 & 3.141592653589793` |
+| `0.1f`, `1.0`, `1e-7`, `1e21`, `1.0f/3.0f` | `0.1`, `1`, `0.0000001`, `1000000000000000000000`, `0.33333334` |
+| C (`%.17g` and the bits), the `bind` text, and the ship-tier value in an `f32` and an `f64` place | Equal for each constant and each macro of the review: the limits of `float` and `double`, the denormals, a signed zero, a `float` from a `double` expression, a hex float macro |
+| The line of `DBL_MAX` (309 digits) under `tsc` and the checker | Read back to the value |
+| A value that is not finite, and `long double` | Not in the mirror; `bind` exits 0 |
+| `-0.0` | `f64 & -0`; `tsc` and the checker accept it; `1 / x` gives -Infinity |
+| The integer constants of §364 and §365 after the change of the record | Equal: the `u64` all-bits value, the `i64` minimum, a value above 2^53, a `long` constant, the range diagnostics |
+| A mirror `f64` constant against an unannotated `const` of the same value, about 45 forms | Equal results; `tsc` accepts each form |
+| `a520` | Equal output in the development tier and the ship tier; the golden is correct by hand |
+| `bind` on `corpus/interop/interop.h`, median of 5 | 0.029 s at the pin and after |
+
+Phase Review (a subagent with no context, with a C compiler for the
+values): no CRITICAL, no MAJOR, 6 MINOR. Each is in §368.6.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 20f4fafc174f57f70a24d6ad6c1594fe499a2e04 dirty:20 debug 4347/0/10 release 4324/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 368.6 Open
+
+1. *(realistic)* A constant whose type is a typedef of an included
+   header is not in the mirror, and `bind` gives no message:
+   `static const GLfloat K = 0.5f;` and a `GLuint` constant, with the
+   typedef in another header. The type of a constant comes from the
+   text of its type, not from its canonical type (§364.6 item 9).
+2. *(contrived)* A `V` of a float constant that is a hex integer
+   above the range of `i128` gives S100 "is not a numeric literal".
+3. *(contrived)* The two assertions that a module has no global for
+   a float constant have no control that makes a global.
+4. *(contrived)* The node runner reads `f32 & 0.1` as 0.1. No entry
+   that `node` runs reads an `f32` constant in an `f64` place.
+5. Two doc comments have a broken line fill, and two lines are
+   longer than 100 characters (`bindgen/src/clangfe.rs`,
+   `bindgen/src/emit/constant.rs`, `bindgen/src/clangfe/macro_value.rs`,
+   `bindgen/tests/macro_constant.rs`).
+6. `SCALE === HALF` for an `f32` constant and an `f64` constant of
+   one value is S007 (§367 rule 2a: two names). `tsc` accepts it.
+7. The items of §368.4.

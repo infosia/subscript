@@ -192,9 +192,10 @@ pub fn emit_for_header(
             .iter()
             .filter(|c| c.type_base == alias.name)
         {
-            // §364 rule 11: an alias of a type that is not a sized integer
-            // type has no constant in the mirror. §365 rule 5a: a reserved
-            // name is not a constant of the mirror.
+            // §364 rule 11 and §368 rule 7: an alias of a type that is not a
+            // sized integer type, `f32`, or `f64` has no constant in the
+            // mirror. §365 rule 5a: a reserved name is not a constant of
+            // the mirror.
             if !constant::is_declaration_name(&c.name) {
                 continue;
             }
@@ -208,10 +209,11 @@ pub fn emit_for_header(
         }
         blocks.push(block);
     }
-    // §364 rules 10 and 11: each file-scope constant of a plain sized
-    // integer type, in source order, as one block after the aliases. `T` is
-    // the type of §364 rule 10 and §365 rule 3a. §365 rule 5a: a reserved
-    // name is not a constant of the mirror.
+    // §364 rules 10 and 11, §368 rule 7: each file-scope constant of a
+    // plain sized integer type, of `float`, or of `double`, in source order,
+    // as one block after the aliases. `T` is the type of §364 rule 10 and
+    // §365 rule 3a. §365 rule 5a: a reserved name is not a constant of the
+    // mirror.
     let plain: Vec<String> = parsed
         .constants
         .iter()
@@ -227,8 +229,8 @@ pub fn emit_for_header(
     if !plain.is_empty() {
         blocks.push(plain.join("\n"));
     }
-    // compiler.md §365 rules 3, 5, 5a, and 6: the integer macros, as one
-    // block after the plain constants.
+    // compiler.md §365 rules 3, 5, 5a, and 6, §368 rule 8: the integer and
+    // the floating macros, as one block after the plain constants.
     declared.extend(alias_names.iter().copied());
     if let Some(block) = constant::macro_block(parsed, &alias_names, &declared) {
         blocks.push(block);

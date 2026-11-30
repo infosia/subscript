@@ -21,25 +21,29 @@
 //! - length-carrying string-view struct (`{ const char*; size_t; }`) →
 //!   `string` at use sites (no named type emitted);
 //! - enum → an ambient `declare enum` carrying its constant values;
-//! - scalar typedef (`typedef <intN> X;` + `static const X …`) → a type
-//!   alias of the sized scalar plus one `declare const NAME: X & V;` per
-//!   member, where `V` is the C value in that scalar (§13.2, §364 rule 9);
-//! - file-scope integer constant of a plain sized integer type →
-//!   `declare const NAME: T & V;` in source order, where `T` is the type
-//!   that a function signature gives the C type (§364 rule 10); a
-//!   constant of `long`, `unsigned long`, `long long`, or `unsigned long
-//!   long` has the sized type of its width and its sign on the target
-//!   (§365 rule 3a); a constant of any other type is not in the mirror
-//!   (§364 rule 11);
+//! - scalar typedef (`typedef <intN> X;` or `typedef float X;` + `static
+//!   const X …`) → a type alias of the sized scalar plus one `declare
+//!   const NAME: X & V;` per member, where `V` is the C value in that
+//!   scalar (§13.2, §364 rule 9, §368 rule 7);
+//! - file-scope constant of a plain sized integer type, of `float`, or of
+//!   `double` → `declare const NAME: T & V;` in source order, where `T` is
+//!   the type that a function signature gives the C type (§364 rule 10,
+//!   §368 rule 7); a constant of `long`, `unsigned long`, `long long`, or
+//!   `unsigned long long` has the sized type of its width and its sign on
+//!   the target (§365 rule 3a); the `V` of a float value is the shortest
+//!   decimal text that reads back to the same value of `T`, with no
+//!   exponent (§368 rule 9); a value that is not finite, a `long double`,
+//!   and a constant of any other type are not in the mirror (§364 rule 11,
+//!   §368 rule 10);
 //! - object-like `#define` of the main file whose expression `(NAME)` at
-//!   the end of the header is an integer constant → `declare const NAME:
-//!   T & V;`, one block in source order after the plain constants (§365).
-//!   clang gives the C type and the value, and `T` is the type of a plain
-//!   constant of that C type, or the scalar alias of the mirror. A
-//!   function-like macro, an empty macro (an include guard), a macro that
-//!   `#undef` removes, a macro of another expression or of a C type with
-//!   no sized integer type, and a macro with the name of another mirror
-//!   declaration are not in the mirror;
+//!   the end of the header is an integer or a floating constant →
+//!   `declare const NAME: T & V;`, one block in source order after the
+//!   plain constants (§365, §368 rule 8). clang gives the C type and the
+//!   value, and `T` is the type of a plain constant of that C type, or the
+//!   scalar alias of the mirror. A function-like macro, an empty macro (an
+//!   include guard), a macro that `#undef` removes, a macro of another
+//!   expression or of a C type with no type of the form, and a macro with
+//!   the name of another mirror declaration are not in the mirror;
 //! - a constant or a macro whose name is a reserved word of TypeScript
 //!   (`true`, `false`, `let`, …) is not in the mirror (§365 rule 5a);
 //! - descriptor-embedded `(count, pointer)` array pair inside a struct
@@ -124,7 +128,7 @@ mod cparse;
 mod emit;
 mod read_lowering;
 
-pub use clangfe::{parse, Alias, CEnumMapping, Constant, LongWidth, Macro, Parsed};
+pub use clangfe::{parse, Alias, CEnumMapping, Constant, ConstantValue, LongWidth, Macro, Parsed};
 pub use cparse::{CField, Decl, ParseError};
 pub use read_lowering::StructPasses;
 

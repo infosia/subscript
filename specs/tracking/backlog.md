@@ -48,9 +48,11 @@ No item is open in this group.
 
 ## 4. Interop surface
 
-22. `bind` does not emit a `float` or a `double` constant, as a
-    `static const` or as a macro (§365.3). The form of §364 rule 1
-    has an integer value only. Medium.
+22. `bind` does not emit a constant whose type is a typedef of an
+    included header (`static const GLfloat K = 0.5f;`, a `GLuint`
+    constant), and gives no message (§368.6 item 1, §364.6 item 9).
+    A library that keeps its types in a common header has this
+    form. Small to medium.
 42. A `const` whose initializer is an operation (`const M = K *
     2`) has its type in each place: `const b: u32 = M` is S007, and
     `tsc` accepts it (§367.4). The checker evaluates no constant
@@ -121,7 +123,8 @@ tier alone ranks below groups 2 to 5a.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.
 - Numeric literal `const`: §367.6 items 1–4.
-- Mirror constants: §364.6 items 1–9, §365.5 items 1–9.
+- Mirror constants: §364.6 items 2–8, §365.5 items 1–9, §368.6
+  items 2–6.
 - Tutorial: §323.4 item 4.
 - Tests: §337.5 item 1, §338.5 items 1–5, §348.5 item 5, §349.6
   items 3, 6, §350.6 item 1, §351.4 item 4, §352.4 items 1, 4, 5, 7,

@@ -63,10 +63,11 @@ pub struct Parsed {
     /// `#define` macros defined in the main file, in source order.
     pub macros: Vec<Macro>,
     /// File-scope constants (`static const …`, `const …`) with an integer
-    /// value, in source order.
+    /// or a floating value, in source order.
     pub constants: Vec<Constant>,
     /// Object-like macros of the main file whose expression `(NAME)` at
-    /// the end of the header is an integer constant, with the C type and
+    /// the end of the header is an integer or a floating constant, with the
+    /// C type and
     /// the value that clang gives that expression, in source order
     /// (compiler.md §365 rules 1 and 2).
     pub macro_constants: Vec<Constant>,
@@ -99,21 +100,33 @@ pub struct Macro {
     pub empty: bool,
 }
 
-/// A file-scope integer constant.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A file-scope integer or float constant.
+#[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct Constant {
     /// Declared name.
     pub name: String,
     /// Base type spelling (`const`/`struct` stripped), e.g. `int`,
-    /// `SubFlags`.
+    /// `SubFlags`, `float`.
     pub type_base: String,
-    /// Evaluated integer value, as the two's-complement bits of the C value.
-    pub value: i64,
+    /// The evaluated value.
+    pub value: ConstantValue,
     /// The width and the sign on the target when the canonical C type is
     /// `long`, `unsigned long`, `long long`, or `unsigned long long`
     /// (compiler.md §365 rule 3a). `None` for each other C type.
     pub long_width: Option<LongWidth>,
+}
+
+/// The value of a [`Constant`], as clang evaluates it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
+pub enum ConstantValue {
+    /// An integer value, as the two's-complement bits of the C value.
+    Integer(i64),
+    /// A floating value, as a `double` (compiler.md §368 rules 7 and 8).
+    /// A `float` constant has a value of `float`, which a `double` holds
+    /// exactly.
+    Float(f64),
 }
 
 /// The width and the sign of a `long`, `unsigned long`, `long long`, or
@@ -130,13 +143,20 @@ pub struct LongWidth {
 
 impl Constant {
     /// The value `V` of this constant in the mirror form `declare const X:
-    /// T & V;` (compiler.md §364 rules 9 and 10), where `scalar` is the
-    /// language scalar of `T`. An unsigned scalar gives the unsigned value
-    /// of its width, and a signed scalar gives the signed value of its
-    /// width. A scalar that is not a sized integer type gives `None`
-    /// (rule 11).
+    /// T & V;` (compiler.md §364 rules 9 and 10, §368 rule 9), where
+    /// `scalar` is the language scalar of `T`. An unsigned scalar gives the
+    /// unsigned value of its width, and a signed scalar gives the signed
+    /// value of its width. A float value with the scalar `f32` or `f64` gives
+    /// the shortest decimal text that reads back to the same value of the
+    /// scalar, with no exponent. Each other pair gives `None`: a value that
+    /// is not finite, and a scalar that is not in the form (§364 rule 11,
+    /// §368 rule 10).
     pub(crate) fn mirror_value(&self, scalar: &str) -> Option<String> {
-        let bits = self.value as u64;
+        let value = match self.value {
+            ConstantValue::Integer(value) => value,
+            ConstantValue::Float(value) => return float_mirror_value(value, scalar),
+        };
+        let bits = value as u64;
         let value = match scalar {
             "u8" => (bits as u8).to_string(),
             "u16" => (bits as u16).to_string(),
@@ -145,11 +165,28 @@ impl Constant {
             "i8" => (bits as u8 as i8).to_string(),
             "i16" => (bits as u16 as i16).to_string(),
             "i32" => (bits as u32 as i32).to_string(),
-            "i64" => self.value.to_string(),
+            "i64" => value.to_string(),
             _ => return None,
         };
         Some(value)
     }
+}
+
+/// The text `V` of the float value `value` at the scalar `f32` or `f64`
+/// (compiler.md §368 rules 9 and 10). `Display` of `f32` and `f64` gives
+/// the shortest decimal text that reads back to the same value, with no
+/// exponent. A value that is not finite, and each other scalar, give
+/// `None`.
+fn float_mirror_value(value: f64, scalar: &str) -> Option<String> {
+    let text = match scalar {
+        "f32" => {
+            let single = value as f32;
+            single.is_finite().then(|| single.to_string())?
+        }
+        "f64" => value.is_finite().then(|| value.to_string())?,
+        _ => return None,
+    };
+    Some(text)
 }
 
 /// A scalar `typedef` alias (`typedef <base> <name>;`).
@@ -1339,8 +1376,9 @@ unsafe fn base_spelling(t: CXType) -> String {
 }
 
 /// Builds a [`Constant`] from a file-scope `VarDecl` whose type has the
-/// `const` qualifier and whose initializer evaluates to an integer;
-/// returns `None` otherwise. A variable with no `const` qualifier is not a
+/// `const` qualifier and whose initializer evaluates to an integer or to a
+/// floating value (compiler.md §368 rules 7 and 8); returns `None`
+/// otherwise. A variable with no `const` qualifier is not a
 /// constant (compiler.md §364 rule 10).
 unsafe fn constant_from_var(cursor: CXCursor) -> Option<Constant> {
     let ty = clang_getCursorType(cursor);
@@ -1355,7 +1393,11 @@ unsafe fn constant_from_var(cursor: CXCursor) -> Option<Constant> {
     }
     let kind = clang_EvalResult_getKind(eval);
     let value = if kind == CXEval_Int {
-        Some(clang_EvalResult_getAsLongLong(eval) as i64)
+        Some(ConstantValue::Integer(
+            clang_EvalResult_getAsLongLong(eval) as i64
+        ))
+    } else if kind == CXEval_Float {
+        Some(ConstantValue::Float(clang_EvalResult_getAsDouble(eval)))
     } else {
         None
     };

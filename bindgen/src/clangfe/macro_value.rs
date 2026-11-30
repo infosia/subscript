@@ -1,5 +1,5 @@
-//! The type and the value of an integer macro (`specs/blocks/compiler.md`
-//! §365 rules 1, 2, and 4). The C front end gives both: a second parse of
+//! The type and the value of an integer or a floating macro
+//! (`specs/blocks/compiler.md` §365 rules 1, 2, and 4, §368 rule 8). The C front end gives both: a second parse of
 //! the header declares one constant per object-like macro after the end of
 //! the header, `static const __auto_type V = (NAME);`, and clang evaluates
 //! each declaration. `bind` reads no token of a replacement. `__auto_type`
@@ -48,7 +48,8 @@ unsafe fn expansion_line(location: CXSourceLocation) -> u32 {
 }
 
 /// Gives each object-like macro of `macros` that is defined at the end of
-/// `source` and whose expression `(NAME)` is an integer constant, as a
+/// `source` and whose expression `(NAME)` is an integer or a floating
+/// constant, as a
 /// [`Constant`] with the C type and the value of that expression, in
 /// source order. A name that the header defines more than once has the
 /// place of its last definition. Each other macro is not in the result

@@ -221,27 +221,32 @@ fn plain_integer_constants_have_their_sized_type_in_source_order() {
     );
 }
 
-/// compiler.md §364 rule 11: a constant whose C type has no sized integer
-/// type is not in the mirror, and `bind` does not fail. A control constant
-/// of the same header is in the mirror.
+/// compiler.md §364 rule 11 and §368 rules 7 and 10: a constant whose C
+/// type has no sized integer type, `float`, or `double` is not in the
+/// mirror, and `bind` does not fail. A control constant of the same
+/// header is in the mirror, and so are the `float` and the `double`
+/// constants.
 #[test]
 fn a_constant_with_no_sized_integer_type_is_not_in_the_mirror() {
     let header = "#include <stdint.h>\n#include <stdbool.h>\n\
                   static const float K_FLOAT = 1.5f;\n\
                   static const double K_DOUBLE = 2;\n\
+                  static const long double K_LDOUBLE = 2.5L;\n\
                   static const bool K_BOOL = true;\n\
                   static const char *K_TEXT = \"x\";\n\
                   static const char K_CHAR = 'a';\n\
                   typedef float Ratio; static const Ratio K_RATIO = 1;\n\
                   static const uint32_t K_CONTROL = 9;\n";
     let mirror = generate(header).expect("a constant with no sized integer type binds");
-    assert!(
-        mirror.contains("declare const K_CONTROL: u32 & 9;"),
-        "{mirror}"
-    );
-    for name in [
-        "K_FLOAT", "K_DOUBLE", "K_BOOL", "K_TEXT", "K_CHAR", "K_RATIO",
+    for expect in [
+        "declare const K_CONTROL: u32 & 9;",
+        "declare const K_FLOAT: f32 & 1.5;",
+        "declare const K_DOUBLE: f64 & 2;",
+        "declare const K_RATIO: Ratio & 1;",
     ] {
+        assert!(mirror.contains(expect), "missing `{expect}` in:\n{mirror}");
+    }
+    for name in ["K_LDOUBLE", "K_BOOL", "K_TEXT", "K_CHAR"] {
         assert!(!mirror.contains(name), "`{name}` is in:\n{mirror}");
     }
 }

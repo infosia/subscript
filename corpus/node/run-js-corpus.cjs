@@ -7,10 +7,11 @@ const pathModule = require("node:path");
 const ts = require("typescript");
 
 const shimNames = [...require("./js-corpus-shim.cjs")];
-// Mirror integer constants (`declare const X: T & V;`, compiler.md §364)
-// supply the host values declared by the fixture.
+// Mirror constants (`declare const X: T & V;`, compiler.md §364 and §368)
+// supply the host values declared by the fixture. A float value is the
+// number of its text, as `tsc` reads the literal type.
 const mirror = fs.readFileSync(pathModule.join(__dirname, "../interop/interop.generated.d.ts"), "utf8");
-for (const match of mirror.matchAll(/^declare const (\w+): \w+ & (-?\d+);$/gm)) {
+for (const match of mirror.matchAll(/^declare const (\w+): \w+ & (-?\d+(?:\.\d+)?);$/gm)) {
   globalThis[match[1]] = Number(match[2]);
   shimNames.push(match[1]);
 }

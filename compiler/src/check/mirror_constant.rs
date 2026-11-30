@@ -1,5 +1,5 @@
-//! Mirror constants: the form `declare const X: T & V;` (compiler.md
-//! §364), and the names that stand for a numeric literal: a mirror
+//! Mirror constants: the form `declare const X: T & V;` with an integer or
+//! a float `T` (compiler.md §364, §368), and the names that stand for a numeric literal: a mirror
 //! constant and a numeric literal `const` (§364 rule 4a, §367 rule 1).
 
 use super::expr::literal::PlacedNumber;
@@ -100,20 +100,30 @@ pub(super) fn numeric_literal_initializer(
 /// The value and the type of a mirror constant.
 #[derive(Debug, Clone)]
 pub(crate) struct MirrorConstant {
-    /// The exact value.
-    pub value: i128,
+    /// The literal of the value: an integer literal for an integer `T`, and
+    /// a float literal with the value of the scalar of `T` for an `f32` or
+    /// an `f64` `T` (compiler.md §364 rule 2, §368 rule 2).
+    pub(super) number: PlacedNumber,
     /// The declared type, or `None` after a diagnostic at the name.
     pub ty: Option<Type>,
 }
 
 impl MirrorConstant {
-    /// The integer literal of the value (§364 rule 4).
+    /// The literal of the value (§364 rule 4, §368 rule 4).
     pub(super) fn number(&self) -> PlacedNumber {
-        PlacedNumber {
-            spelling: self.value.to_string(),
-            value: self.value as f64,
-            fractional: false,
-            exact: Some(Some(self.value)),
+        self.number.clone()
+    }
+
+    /// The integer literal of `value`.
+    fn integer(value: i128, ty: Option<Type>) -> Self {
+        MirrorConstant {
+            number: PlacedNumber {
+                spelling: value.to_string(),
+                value: value as f64,
+                fractional: false,
+                exact: Some(Some(value)),
+            },
+            ty,
         }
     }
 }
@@ -138,26 +148,56 @@ pub(super) fn typed_mirror_constant<'b, 'a>(
     }
 }
 
-/// The exact value of an integer literal type `V`, with a `-` before it
-/// for a negative value (§364 rule 2). The reader is the one reader of an
-/// integer spelling (§72 rule 1), so a fraction or an exponent gives `None`.
-fn integer_literal_type(ty: &ast::TSType) -> Option<i128> {
+/// The numeric literal of a literal type `V`, with a `-` before it for a
+/// negative value: the literal and the sign.
+fn numeric_literal_type<'b>(ty: &'b ast::TSType) -> Option<(&'b ast::NumericLiteral<'b>, bool)> {
     let ast::TSType::TSLiteralType(literal) = ty else {
         return None;
     };
-    let (number, negate) = match &literal.literal {
-        ast::TSLiteral::NumericLiteral(number) => (number, false),
+    match &literal.literal {
+        ast::TSLiteral::NumericLiteral(number) => Some((number, false)),
         ast::TSLiteral::UnaryExpression(unary)
             if unary.operator == ast::UnaryOperator::UnaryNegation =>
         {
             let ast::Expression::NumericLiteral(number) = &unary.argument else {
                 return None;
             };
-            (number, true)
+            Some((number, true))
         }
-        _ => return None,
-    };
+        _ => None,
+    }
+}
+
+/// The exact value of an integer literal type `V` (§364 rule 2). The
+/// reader is the one reader of an integer spelling (§72 rule 1), so a
+/// fraction or an exponent gives `None`.
+fn integer_literal_type(ty: &ast::TSType) -> Option<i128> {
+    let (number, negate) = numeric_literal_type(ty)?;
     super::parse_integer_spelling(number.raw.as_deref()?, negate)
+}
+
+/// The value of the numeric literal `raw` read as a literal of `f32` or
+/// `f64`: the nearest value of the type (§368 rule 2). An integer spelling
+/// is read exactly first, so a hexadecimal spelling has its value too.
+fn float_literal_value(raw: &str, negate: bool, single: bool) -> Option<f64> {
+    if let Some(integer) = super::parse_integer_spelling(raw, negate) {
+        // `-0` is the negative zero, as the C value `-0.0` is.
+        if integer == 0 && negate {
+            return Some(-0.0);
+        }
+        return Some(if single {
+            f64::from(integer as f32)
+        } else {
+            integer as f64
+        });
+    }
+    let digits: String = raw.chars().filter(|c| *c != '_').collect();
+    let text = if negate { format!("-{digits}") } else { digits };
+    if single {
+        text.parse::<f32>().ok().map(f64::from)
+    } else {
+        text.parse::<f64>().ok()
+    }
 }
 
 impl<'p> Checker<'p> {
@@ -173,13 +213,13 @@ impl<'p> Checker<'p> {
     ) {
         let checked = self.typed_mirror_constant_value(name, intersection, pos);
         let symbol = self.declaration_symbol(file, name);
-        let ty = checked.as_ref().map_or(Type::Error, |(_, ty)| ty.clone());
+        let ty = checked
+            .as_ref()
+            .and_then(|constant| constant.ty.clone())
+            .unwrap_or(Type::Error);
         self.ambient_int_consts.insert(
             symbol.clone(),
-            MirrorConstant {
-                value: checked.as_ref().map_or(0, |(value, _)| *value),
-                ty: checked.map(|(_, ty)| ty),
-            },
+            checked.unwrap_or_else(|| MirrorConstant::integer(0, None)),
         );
         self.global_sigs.insert(
             symbol,
@@ -200,7 +240,7 @@ impl<'p> Checker<'p> {
         name: &str,
         intersection: &ast::TSIntersectionType,
         pos: Pos,
-    ) -> Option<(i128, Type)> {
+    ) -> Option<MirrorConstant> {
         let [scalar, literal] = intersection.types.as_slice() else {
             self.reject_mirror_constant(
                 format!(
@@ -213,15 +253,20 @@ impl<'p> Checker<'p> {
             return None;
         };
         let ty = self.resolve_type(scalar);
-        if matches!(self.apparent_type(&ty), Type::Error) {
+        let apparent = self.apparent_type(&ty);
+        if matches!(apparent, Type::Error) {
             return None;
         }
-        let Some((lo, hi)) = self.apparent_type(&ty).int_bounds() else {
+        if matches!(apparent, Type::F32 | Type::F64) {
+            return self.float_mirror_constant(name, ty, apparent == Type::F32, literal, pos);
+        }
+        let Some((lo, hi)) = apparent.int_bounds() else {
             let type_name = self.type_name(&ty);
             self.reject_mirror_constant(
                 format!(
                     "mirror constant `{name}` has the type `{type_name}`; the form is \
-                     `declare const X: T & V;` with a sized integer type `T` or an alias of one"
+                     `declare const X: T & V;` with a sized integer type, `f32`, or `f64` as \
+                     `T`, or an alias of one"
                 ),
                 pos,
             );
@@ -231,7 +276,8 @@ impl<'p> Checker<'p> {
             self.reject_mirror_constant(
                 format!(
                     "the value of mirror constant `{name}` is not an integer literal; the form \
-                     is `declare const X: T & V;` with an integer literal `V`"
+                     is `declare const X: T & V;` with an integer literal `V` for an integer \
+                     type `T`"
                 ),
                 pos,
             );
@@ -249,7 +295,61 @@ impl<'p> Checker<'p> {
             );
             return None;
         }
-        Some((value, ty))
+        Some(MirrorConstant::integer(value, Some(ty)))
+    }
+
+    /// The constant of an `f32` or an `f64` `T` (§368 rules 1 and 2). The
+    /// value is `V` read as a literal of the scalar of `T`. It is a float
+    /// literal at each place, also for an integer spelling (rule 4).
+    fn float_mirror_constant(
+        &mut self,
+        name: &str,
+        ty: Type,
+        single: bool,
+        literal: &ast::TSType,
+        pos: Pos,
+    ) -> Option<MirrorConstant> {
+        let read = numeric_literal_type(literal).and_then(|(number, negate)| {
+            let raw = number.raw.as_deref()?;
+            let value = float_literal_value(raw, negate, single)?;
+            let spelling = if negate {
+                format!("-{raw}")
+            } else {
+                raw.to_string()
+            };
+            Some((spelling, value))
+        });
+        let Some((spelling, value)) = read else {
+            self.reject_mirror_constant(
+                format!(
+                    "the value of mirror constant `{name}` is not a numeric literal; the form \
+                     is `declare const X: T & V;` with a numeric literal `V`"
+                ),
+                pos,
+            );
+            return None;
+        };
+        if !value.is_finite() {
+            let type_name = self.type_name(&ty);
+            self.reject_mirror_constant(
+                format!(
+                    "mirror constant `{name}` has the value {spelling}, which is not a finite \
+                     value of `{type_name}`; the form is `declare const X: T & V;` with a value \
+                     `V` of `T`"
+                ),
+                pos,
+            );
+            return None;
+        }
+        Some(MirrorConstant {
+            number: PlacedNumber {
+                spelling,
+                value,
+                fractional: true,
+                exact: Some(None),
+            },
+            ty: Some(ty),
+        })
     }
 
     fn reject_mirror_constant(&mut self, message: String, pos: Pos) {
@@ -257,9 +357,10 @@ impl<'p> Checker<'p> {
     }
 
     /// A reference to a mirror constant. A typed constant takes the type
-    /// that the place gives the integer literal of its value, and the type
-    /// `T` where a literal takes `i32` (§364 rules 4 and 5). It is an
-    /// integer constant in HIR, so no tier has a global for it (rule 6).
+    /// that the place gives the literal of its value, and the type `T`
+    /// where a literal takes `i32` or `f64` (§364 rules 4 and 5, §368 rule
+    /// 4). It is a numeric constant in HIR, so no tier has a global for it
+    /// (§364 rule 6, §368 rule 5).
     pub(super) fn mirror_constant_reference(
         &mut self,
         constant: MirrorConstant,
@@ -510,30 +611,56 @@ impl<'p> Checker<'p> {
         let (Some(left), Some(right)) = (left, right) else {
             return;
         };
-        if left.value == right.value || (left.name.is_none() && right.name.is_none()) {
+        if left.name.is_none() && right.name.is_none() {
+            return;
+        }
+        let equal = match (left.value, right.value) {
+            (OperandValue::Exact(left), OperandValue::Exact(right)) => left == right,
+            // A float literal in the place of an integer constant has the
+            // diagnostic of that place, so the test adds none.
+            (OperandValue::Exact(_), OperandValue::Number(_)) if !right.float_constant => true,
+            (OperandValue::Number(_), OperandValue::Exact(_)) if !left.float_constant => true,
+            (left, right) => left.number() == right.number(),
+        };
+        if equal {
             return;
         }
         let message = format!(
             "comparison of {} and {} with different values {} and {}",
             left.spelling(),
             right.spelling(),
-            left.value,
-            right.value
+            left.text,
+            right.text
         );
         let pos = self.pos(oxc_span::GetSpan::span(binary));
         self.reject_subset(RejectionSite::DisjointMirrorConstantEquality, message, pos);
     }
 
     /// An operand of §364 rule 7: a direct reference to a mirror constant,
-    /// or an integer literal with a `-` before it or not.
+    /// or a numeric literal with a `-` before it or not. A float operand has
+    /// the value that `tsc` gives its literal type: the `f64` value of its
+    /// spelling (§368 rule 6).
     fn equality_operand(&self, expr: &ast::Expression, fx: &FnCtx) -> Option<EqualityOperand> {
         if let Some(constant) = self.placed_mirror_constant(expr, fx) {
             let name = super::expr::unparen_expr(expr)
                 .get_identifier_reference()
                 .map(|id| id.name.to_string());
+            let number = &constant.number;
+            let value = match number.exact {
+                Some(Some(value)) if !number.fractional => OperandValue::Exact(value),
+                _ => {
+                    let (raw, negate) = match number.spelling.strip_prefix('-') {
+                        Some(raw) => (raw, true),
+                        None => (number.spelling.as_str(), false),
+                    };
+                    OperandValue::Number(float_literal_value(raw, negate, false)?)
+                }
+            };
             return Some(EqualityOperand {
                 name,
-                value: constant.value,
+                float_constant: number.fractional,
+                text: number.spelling.clone(),
+                value,
             });
         }
         let (number, negate) = match super::expr::unparen_expr(expr) {
@@ -550,25 +677,67 @@ impl<'p> Checker<'p> {
             }
             _ => return None,
         };
-        let value = super::parse_integer_spelling(number.raw.as_deref()?, negate)?;
-        Some(EqualityOperand { name: None, value })
+        let raw = number.raw.as_deref()?;
+        if let Some(value) = super::parse_integer_spelling(raw, negate) {
+            return Some(EqualityOperand {
+                name: None,
+                float_constant: false,
+                text: value.to_string(),
+                value: OperandValue::Exact(value),
+            });
+        }
+        let value = if negate { -number.value } else { number.value };
+        Some(EqualityOperand {
+            name: None,
+            float_constant: false,
+            text: if negate {
+                format!("-{raw}")
+            } else {
+                raw.to_string()
+            },
+            value: OperandValue::Number(value),
+        })
+    }
+}
+
+/// The value of an operand of §364 rule 7.
+#[derive(Debug, Clone, Copy)]
+enum OperandValue {
+    /// The exact value of an integer literal or of an integer constant.
+    Exact(i128),
+    /// The `f64` value of a float literal or of a float constant.
+    Number(f64),
+}
+
+impl OperandValue {
+    /// The value as `tsc` reads a numeric literal type.
+    fn number(self) -> f64 {
+        match self {
+            OperandValue::Exact(value) => value as f64,
+            OperandValue::Number(value) => value,
+        }
     }
 }
 
 /// One operand of an equality test that §364 rule 7 reads.
 struct EqualityOperand {
-    /// The name of a mirror constant, or `None` for an integer literal.
+    /// The name of a mirror constant, or `None` for a literal.
     name: Option<String>,
-    /// The exact value.
-    value: i128,
+    /// True for a mirror constant of an `f32` or an `f64` type.
+    float_constant: bool,
+    /// The value as the diagnostic names it.
+    text: String,
+    /// The value.
+    value: OperandValue,
 }
 
 impl EqualityOperand {
     /// The operand as a diagnostic names it.
     fn spelling(&self) -> String {
-        match &self.name {
-            Some(name) => format!("mirror constant `{name}`"),
-            None => "an integer literal".to_string(),
+        match (&self.name, self.value) {
+            (Some(name), _) => format!("mirror constant `{name}`"),
+            (None, OperandValue::Exact(_)) => "an integer literal".to_string(),
+            (None, OperandValue::Number(_)) => "a numeric literal".to_string(),
         }
     }
 }

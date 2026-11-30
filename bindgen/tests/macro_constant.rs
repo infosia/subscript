@@ -193,8 +193,8 @@ fn a_macro_of_an_alias_type_has_the_alias() {
     }
 }
 
-/// compiler.md §365 rule 4: each other macro is not in the mirror, and
-/// `bind` exits 0. A rejected macro before and after a good macro does not
+/// compiler.md §365 rule 4 and §368 rule 10: each other macro is not in
+/// the mirror, and `bind` exits 0. A rejected macro before and after a good macro does not
 /// change the good macro. A `long` macro is in the mirror by rule 3a, so
 /// it is not here.
 #[test]
@@ -210,8 +210,8 @@ fn each_other_macro_is_not_in_the_mirror() {
          #define X_GONE 3\n\
          #undef X_GONE\n\
          #define X_TEXT \"text\"\n\
-         #define X_FLOAT 1.5\n\
-         #define X_DOUBLE 2.0e3\n\
+         #define X_LDOUBLE 1.5L\n\
+         #define X_INF (1.0 / 0.0)\n\
          #define X_ATTR __attribute__((visibility(\"default\")))\n\
          #define X_TYPE int\n\
          #define X_CHAR ((char)1)\n\

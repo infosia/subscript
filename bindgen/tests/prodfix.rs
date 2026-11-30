@@ -12,7 +12,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use subscript_bindgen::{parse, CField, Decl, Parsed};
+use subscript_bindgen::{parse, CField, ConstantValue, Decl, Parsed};
 
 fn prodfix() -> Parsed {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../corpus/interop/prodfix.h");
@@ -77,12 +77,12 @@ fn flag_typedef_and_members_extracted() {
         .iter()
         .find(|c| c.name == "SUB_FLAG_READ")
         .expect("SUB_FLAG_READ");
-    assert_eq!(read.value, 1);
+    assert_eq!(read.value, ConstantValue::Integer(1));
     let exec = members
         .iter()
         .find(|c| c.name == "SUB_FLAG_EXEC")
         .expect("SUB_FLAG_EXEC");
-    assert_eq!(exec.value, 4);
+    assert_eq!(exec.value, ConstantValue::Integer(4));
 }
 
 #[test]
@@ -94,7 +94,7 @@ fn static_const_scalar_constants_extracted() {
         .find(|c| c.name == "SUB_MAX_ATTACHMENTS")
         .expect("SUB_MAX_ATTACHMENTS constant");
     assert_eq!(max.type_base, "int");
-    assert_eq!(max.value, 8);
+    assert_eq!(max.value, ConstantValue::Integer(8));
 
     let mask = p
         .constants
@@ -102,7 +102,7 @@ fn static_const_scalar_constants_extracted() {
         .find(|c| c.name == "SUB_DEFAULT_MASK")
         .expect("SUB_DEFAULT_MASK constant");
     assert_eq!(mask.type_base, "uint32_t");
-    assert_eq!(mask.value, 0xFF);
+    assert_eq!(mask.value, ConstantValue::Integer(0xFF));
 }
 
 #[test]
@@ -146,12 +146,12 @@ fn integer_macros_have_their_type_and_value() {
     assert!(empty("SUB_NULLABLE"));
     assert!(!empty("SUB_VERSION"));
     assert!(!empty("SUB_EXPORT"));
-    let found: Vec<(&str, &str, i64)> = p
+    let found: Vec<(&str, &str, ConstantValue)> = p
         .macro_constants
         .iter()
         .map(|c| (c.name.as_str(), c.type_base.as_str(), c.value))
         .collect();
-    assert_eq!(found, [("SUB_VERSION", "int", 5)]);
+    assert_eq!(found, [("SUB_VERSION", "int", ConstantValue::Integer(5))]);
 }
 
 #[test]

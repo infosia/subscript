@@ -254,3 +254,34 @@ fn typed_mirror_constants_print_their_values_in_the_interpreter() {
     assert_eq!(run_jit(&files).expect("dev JIT"), expected);
     eprintln!("typed mirror constants: {:?}", start.elapsed());
 }
+
+/// compiler.md §368 rules 2, 4, and 5: a float mirror constant is a float
+/// constant of its type. The program has no global for it, and the
+/// interpreter and the development tier print the value of each constant
+/// at its type. `TENTH` is the `f32` value nearest 0.1, so it prints as
+/// `0.1` at `f32` and as that `f32` value at `f64`.
+#[test]
+fn float_mirror_constants_print_their_values_in_the_interpreter() {
+    let start = std::time::Instant::now();
+    let files = [
+        SourceFile::ambient(
+            "mirror.d.ts",
+            "type Real = f32;\ndeclare const SCALE: f32 & 0.5;\ndeclare const TENTH: f32 & 0.1;\n\
+             declare const NEG: f64 & -2.5;\ndeclare const QUARTER: Real & 0.25;\n",
+        ),
+        SourceFile::entry(
+            "main.ts",
+            "function twice(x: f32): f32 { return x * 2; }\n\
+             export function main(): void { const wide: f64 = TENTH; let acc = SCALE; acc += QUARTER; \
+             print(`${SCALE} ${TENTH} ${wide} ${NEG} ${SCALE * 2} ${1 / TENTH} ${-NEG} ${acc} \
+             ${twice(QUARTER)} ${TENTH === 0.1}`); }",
+        ),
+    ];
+    let hir = check_program(&files).expect("float mirror constants");
+    assert!(hir.globals.is_empty(), "{:?}", hir.globals);
+    let module = lower_module(&hir).expect("LIR");
+    let expected = b"0.5 0.1 0.10000000149011612 -2.5 1 10 2.5 0.75 0.5 true\n";
+    assert_eq!(interpret(&module).expect("interpreter"), expected);
+    assert_eq!(run_jit(&files).expect("dev JIT"), expected);
+    eprintln!("float mirror constants: {:?}", start.elapsed());
+}

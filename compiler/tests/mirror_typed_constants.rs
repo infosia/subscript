@@ -214,24 +214,26 @@ fn a_value_out_of_the_range_of_its_type_is_rejected_at_the_name() {
     .unwrap_or_else(|errors| panic!("{:?}", triples(&errors)));
 }
 
-/// §364 rule 1: `T` is a sized integer type and `V` is an integer
-/// literal. Each other form is one S100 at the declared name.
+/// §364 rule 1 and §368 rules 1 and 3: `T` is a sized integer type, `f32`,
+/// or `f64`, and `V` of an integer `T` is an integer literal. Each other
+/// form is one S100 at the declared name.
 #[test]
 fn a_type_or_a_value_outside_the_form_is_rejected_at_the_name() {
     let not_integer = |name: &str| {
         format!(
             "the value of mirror constant `{name}` is not an integer literal; the form is \
-             `declare const X: T & V;` with an integer literal `V`"
+             `declare const X: T & V;` with an integer literal `V` for an integer type `T`"
         )
     };
     let not_sized = |ty: &str| {
         format!(
             "mirror constant `N` has the type `{ty}`; the form is `declare const X: T & V;` \
-             with a sized integer type `T` or an alias of one"
+             with a sized integer type, `f32`, or `f64` as `T`, or an alias of one"
         )
     };
     for (declaration, message) in [
-        ("declare const N: f32 & 1;", not_sized("f32")),
+        ("declare const N: f16 & 1;", not_sized("f16")),
+        ("declare const N: boolean & 1;", not_sized("boolean")),
         ("declare const N: string & 1;", not_sized("string")),
         ("declare const N: u32 & 1.5;", not_integer("N")),
         ("declare const N: u32 & 1e3;", not_integer("N")),

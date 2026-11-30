@@ -1,6 +1,6 @@
 //! The type and the name of a constant of the mirror
 //! (`specs/blocks/compiler.md` §364 rules 9–11, §365 rules 3, 3a, 5, 5a,
-//! and 6).
+//! and 6, §368 rules 7–10).
 
 use std::collections::HashSet;
 
@@ -90,7 +90,8 @@ pub(super) fn is_declaration_name(name: &str) -> bool {
     !RESERVED.contains(&name)
 }
 
-/// The block of the integer macros (§365 rules 3, 5, 5a, and 6), in
+/// The block of the integer and the floating macros (§365 rules 3, 5, 5a,
+/// and 6, §368 rule 8), in
 /// source order. `T` is the scalar alias of the mirror when the C type is
 /// one (rule 3), else the type of [`constant_scalar`]. A macro with the
 /// name of another declaration of the mirror (`declared`), or with a

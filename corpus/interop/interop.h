@@ -1488,4 +1488,13 @@ static const uint64_t SUB_TYPED_ALL = ~(uint64_t)0;
 #define SUB_MACRO_BIT (1u << 4)
 #define SUB_MACRO_NEG -12
 
+/* compiler.md §368: a `float` or a `double` constant, and a macro whose
+ * expression is a floating constant, are `declare const NAME: T & V;`
+ * with `f32` or `f64` (a520). `V` is the shortest decimal text that reads
+ * back to the same value of the type, so `0.1f` is `0.1`. No function
+ * reads them. */
+static const float SUB_FLOAT_SCALE = 0.1f;
+static const double SUB_FLOAT_TOLERANCE = -0.001;
+#define SUB_MACRO_PI 3.14159265358979323846
+
 #endif /* SUBSCRIPT_INTEROP_H */
