@@ -30,7 +30,7 @@ The stages of the current form and the sections that hold their rules:
 | runtime Context, allocation, traps, collection | §18, §19 (history), §21, §22, §80, §84, §223, §224, §342, §344, §345, §346, §347, §348, §351, §352, §353, §355, §356, §357, §358 |
 | interop and bindgen (C headers, boundary structs, handles) | §12, §13, §14, §23, §33, §44, §52, §56–§65 |
 | workers | §38–§40, §84, §152, §349, §362 |
-| the gate, the corpus, the inventory | §2, §3, §8.3, §85, §88, §100, §213, §222, §225, §226, §276, §361 |
+| the gate, the corpus, the inventory | §2, §3, §8.3, §85, §88, §100, §213, §222, §225, §226, §276, §361, §363 |
 
 Every section, with its status:
 
@@ -401,5 +401,6 @@ Every section, with its status:
 | §358 | `Context.free` releases an array | active | [`s358-context-free-releases-an-array.md`](compiler/s358-context-free-releases-an-array.md) |
 | §359 | A `filter` of a new array writes into its buffer | active | [`s359-a-filter-of-a-new-array-writes-into-its-buffer.md`](compiler/s359-a-filter-of-a-new-array-writes-into-its-buffer.md) |
 | §360 | A byte conversion accepts a scalar | active | [`s360-a-byte-conversion-accepts-a-scalar.md`](compiler/s360-a-byte-conversion-accepts-a-scalar.md) |
-| §361 | The full gate audits the lockfile | active | [`s361-the-full-gate-audits-the-lockfile.md`](compiler/s361-the-full-gate-audits-the-lockfile.md) |
+| §361 | The full gate audits the lockfile | active; rules 7 and 11 amended by §363 | [`s361-the-full-gate-audits-the-lockfile.md`](compiler/s361-the-full-gate-audits-the-lockfile.md) |
 | §362 | An arrow with no capture is a worker entry, and a scalar argument of a Promise aggregate has the class of `tsc` | active | [`s362-an-arrow-with-no-capture-is-a-worker-entry.md`](compiler/s362-an-arrow-with-no-capture-is-a-worker-entry.md) |
+| §363 | The audit step takes no user configuration, and the stress sweep resolves the runtime archive one time | active | [`s363-the-audit-step-takes-no-user-configuration.md`](compiler/s363-the-audit-step-takes-no-user-configuration.md) |
