@@ -45,14 +45,13 @@ No item is open in this group.
 
 ## 4. Diagnostic messages
 
-22. `bind` drops a `static const` whose type is not a flag alias. A use
-    gives S016.
-23. §157.4 item 1, §167.4 items 1, 3,
-    the S009 async-arrow example, §149.4 item 2, §186.4 items 1, 5,
-    §321.4 item 1, §312.4 item 2, `text-module-measure.md` §9.7 item 1.
-24. §143.4 item 2, §153.4 item 2, §170.4 items 3, 4, §174.4 item 4,
-    §291.4 item 1, §303.4 items 1, 3, §313.4 item 1, §324.4 item 3,
-    §326.5 item 2.
+22. `bind` drops a plain integer `static const` and an integer
+    `#define` with no message, and a flag constant has the type `u64`
+    at each use. Measured at `a1677fed`: `static const uint32_t
+    MAX_ITEMS = 64;` and `#define LIMIT 16` are not in the mirror, and
+    `const m: u32 = Flags_A` is S007. Owner decision 2026-11-30: a
+    mirror constant is a literal const, and `bind` emits the two
+    forms. Medium.
 
 ## 5. Measured cost
 
@@ -67,8 +66,6 @@ No item is open in this group.
 
 ## 5a. The collector and the memory surface
 
-35. `subscript_rt_ctx_live_bytes` is the capacity on the ship tier
-    and the payload on the dev tier (§346.5 item 2). Small.
 37. Pauses with no budget: the large blocks at the end of a sweep
     (§357.5 item 2), the marks of §348 inside the end (§356.5 item
     4), and an operation root of the size of the data (§356.5 item
@@ -111,7 +108,8 @@ tier alone ranks below groups 2 to 5a.
 - Code hygiene: §174.4 items 1, 6, §166.4 item 3, §220.4 item 3,
   §321.4 item 2, callback arity in `cemit/collection.rs`;
   §360.6 items 1–3.
-- Collection: §348.5 items 2, 3, §349.6 items 1, 2, 5, §350.6 items
+- Collection: §346.5 item 2 (owner decision 2026-11-30: the two
+  meanings of `subscript_rt_ctx_live_bytes` stay), §348.5 items 2, 3, §349.6 items 1, 2, 5, §350.6 items
   2, 4, §351.4 items 1, 3, 5, 6, §352.4 items 2, 3, §353.6 items
   3–5, §356.5 items 8, 9, §358.6 items 1, 2.
 - Modules: §354.4 items 1–4.
@@ -121,7 +119,14 @@ tier alone ranks below groups 2 to 5a.
   items 3, 6, §350.6 item 1, §351.4 item 4, §352.4 items 1, 4, 5, 7,
   §355.5 items 1, 2, §356.5 items 6, 7, §359.6 item 1, §361.5 items
   3–5.
-- Diagnostics: §339.5 item 1.
+- Diagnostics: §339.5 item 1, §157.4 item 1, §167.4 items 1, 3, the
+  S009 async-arrow example, §149.4 item 2, §186.4 items 1, 5, §321.4
+  item 1, §312.4 item 2, `text-module-measure.md` §9.7 item 1,
+  §143.4 item 2, §153.4 item 2, §170.4 items 3, 4, §174.4 item 4,
+  §291.4 item 1, §303.4 items 1, 3, §313.4 item 1, §324.4 item 3,
+  §326.5 item 2. Owner decision 2026-11-30: these rank as MINOR.
+  Two were measured at `07a5a6b1` (§321.4 item 1, §324.4 item 3),
+  and each needs a rare form.
 - Gate and runner: §340.5 items 1–4, §363.5 items 1–3.
 - Front end: §341.5 items 1–5.
 
