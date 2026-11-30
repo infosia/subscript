@@ -28,7 +28,7 @@ The stages of the current form and the sections that hold their rules:
 | ship tier (C emission, the platform C compiler) | §11, §11b, §11c, §66, §86, §89, §210, §214, §254 |
 | reference interpreter | §68.7 |
 | runtime Context, allocation, traps, collection | §18, §19 (history), §21, §22, §80, §84, §223, §224, §342, §344, §345, §346, §347, §348, §351, §352, §353, §355, §356, §357, §358 |
-| interop and bindgen (C headers, boundary structs, handles) | §12, §13, §14, §23, §33, §44, §52, §56–§65, §136, §364, §365 |
+| interop and bindgen (C headers, boundary structs, handles) | §12, §13, §14, §23, §33, §44, §52, §56–§65, §136, §364, §365, §368 |
 | workers | §38–§40, §84, §152, §349, §362 |
 | the gate, the corpus, the inventory | §2, §3, §8.3, §85, §88, §100, §213, §222, §225, §226, §276, §361, §363 |
 
@@ -408,3 +408,4 @@ Every section, with its status:
 | §365 | `bind` emits an integer macro | active | [`s365-bind-emits-an-integer-macro.md`](compiler/s365-bind-emits-an-integer-macro.md) |
 | §366 | `Promise.resolve` | active | [`s366-promise-resolve.md`](compiler/s366-promise-resolve.md) |
 | §367 | A numeric literal const is its literal, and an operation on literals has the type of its place | active | [`s367-a-numeric-literal-const-is-its-literal.md`](compiler/s367-a-numeric-literal-const-is-its-literal.md) |
+| §368 | A mirror constant can be a float | active | [`s368-a-mirror-constant-can-be-a-float.md`](compiler/s368-a-mirror-constant-can-be-a-float.md) |
