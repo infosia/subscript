@@ -66,19 +66,19 @@ typedef struct EngineTransform {
 } EngineTransform;
 
 /* The entity flag typedef is a uint64_t alias; its static members combine
- * with `|`, and the alias width matches the mirror's u64 type for folded
- * ambient integer members, so no implicit narrowing is required. */
+ * with `|`. Each member has the type of the alias in the mirror, so the
+ * result of `|` has the alias type. */
 typedef uint64_t EngineEntityFlags;
 
-/* The empty entity flag member is a folded flag constant; value zero
+/* The empty entity flag member is a flag constant; value zero
  * preserves the absence of all independently combinable bits. */
 static const EngineEntityFlags ENGINE_ENTITY_FLAG_NONE = 0x0;
 
-/* The active entity flag member is a folded flag constant; value one
+/* The active entity flag member is a flag constant; value one
  * occupies an independent bit and can be combined with visible. */
 static const EngineEntityFlags ENGINE_ENTITY_FLAG_ACTIVE = 0x1;
 
-/* The visible entity flag member is a folded flag constant; value two
+/* The visible entity flag member is a flag constant; value two
  * occupies an independent bit and can be combined with active. */
 static const EngineEntityFlags ENGINE_ENTITY_FLAG_VISIBLE = 0x2;
 

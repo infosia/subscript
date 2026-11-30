@@ -161,14 +161,12 @@ pub fn emit_for_header(
     }
     flush(&mut pending_fns, &mut blocks);
 
-    // Flag typedefs (§13.2): a scalar `typedef` alias emitted as a
-    // `type X = <scalar>` plus its `static const` members as `declare const`
-    // globals. The member value is the unsigned value of the alias width, and
-    // a member of a signed or non-integer alias fails (§136.1 rule 1a); tsc
-    // accepts the bare literal on an ambient const without an annotation, and
-    // the language types the member `u64`. Emitted after the declarations; TS
-    // hoists type aliases, so a foreign signature using the alias may
-    // precede it here.
+    // Scalar aliases (§13.2, compiler.md §364 rule 9): a scalar `typedef` is
+    // `type X = <scalar>`, and each constant of the alias type follows it as
+    // `declare const NAME: X & V;`. Emitted after the declarations; TS hoists
+    // type aliases, so a foreign signature that uses the alias can precede
+    // it here.
+    let mut alias_names: HashSet<&str> = HashSet::new();
     for alias in &parsed.aliases {
         if parsed
             .cenums
@@ -180,16 +178,39 @@ pub fn emit_for_header(
         let Some(scalar) = flag_alias_scalar(alias) else {
             continue;
         };
+        alias_names.insert(alias.name.as_str());
         let mut block = format!("type {} = {scalar};", alias.name);
         for c in parsed
             .constants
             .iter()
             .filter(|c| c.type_base == alias.name)
         {
-            let value = c.flag_member_value(&alias.name, scalar)?;
-            block.push_str(&format!("\ndeclare const {} = {value};", c.name));
+            // §364 rule 11: an alias of a type that is not a sized integer
+            // type has no constant in the mirror.
+            if let Some(value) = c.mirror_value(scalar) {
+                block.push_str(&format!(
+                    "\ndeclare const {}: {} & {value};",
+                    c.name, alias.name
+                ));
+            }
         }
         blocks.push(block);
+    }
+    // §364 rules 10 and 11: each file-scope constant of a plain sized
+    // integer type, in source order, as one block after the aliases. `T` is
+    // the type that a function signature gives the C type.
+    let plain: Vec<String> = parsed
+        .constants
+        .iter()
+        .filter(|c| !alias_names.contains(c.type_base.as_str()))
+        .filter_map(|c| {
+            let scalar = lang_scalar(&c.type_base)?;
+            let value = c.mirror_value(scalar)?;
+            Some(format!("declare const {}: {scalar} & {value};", c.name))
+        })
+        .collect();
+    if !plain.is_empty() {
+        blocks.push(plain.join("\n"));
     }
 
     let mut out = header(include_spelling);

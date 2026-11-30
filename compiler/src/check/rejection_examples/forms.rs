@@ -68,7 +68,7 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
         RejectionSite::MirrorStringModuleDeclaration => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
                 ts: "// file: mirror.d.ts\ndeclare module \"x\" { var n: i32; }\n// file: main.ts\nexport function main(): void {}",
-                subscript: "// file: mirror.d.ts\n// @subscript-c-header include=\"host.h\"\ndeclare const n = 1;\n// file: main.ts\nexport function main(): void {}",
+                subscript: "// file: mirror.d.ts\n// @subscript-c-header include=\"host.h\"\ndeclare const n: i32 & 1;\n// file: main.ts\nexport function main(): void {}",
                 why: "A mirror declares C header items at the top level. Remove the ambient module wrapper.",
                 ..Divergence::MirrorModuleDeclarationForm.entry()
             };

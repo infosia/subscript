@@ -43,21 +43,16 @@ No item is open in this group.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
 
-## 4. Diagnostic messages
+## 4. Interop surface
 
-22. `bind` drops a plain integer `static const` and an integer
-    `#define` with no message, and a flag constant has the type `u64`
-    at each use. Measured at `a1677fed`: `static const uint32_t
-    MAX_ITEMS = 64;` and `#define LIMIT 16` are not in the mirror, and
-    `const m: u32 = Flags_A` is S007. Owner decision 2026-11-30: a
-    mirror constant is a literal const, and `bind` emits the two
-    forms. Medium. Measured at `07a5a6b1`: a literal operation in a
-    `u32` place is S007 (`const f: u32 = 1 | 2`, `1 << 3`), so a
-    constant that is only a literal does not give `host_set(A | B)`
-    for a `u32` flag alias. The constant needs the type of its C
-    declaration also, and the mirror form that carries it is not
-    decided. A module `const K = 64` has the type `i32` at each use
-    (`const b: u32 = K` is S007); `tsc` accepts that form.
+22. `bind` does not emit an integer `#define` (`#define LIMIT 16`),
+    a `float` constant, or a `double` constant (§364.4). §364 closed
+    the plain integer constant and the type of a flag constant.
+    Small to medium.
+42. A module `const K = 64` has the type `i32` at each use: `const
+    b: u32 = K` is S007, and `tsc` accepts it. An operation on two
+    literals in a place of a different type is S007 (`const f: u32 =
+    1 | 2`). Measured at `07a5a6b1` (§364.4). Medium.
 
 ## 5. Measured cost
 
@@ -120,6 +115,7 @@ tier alone ranks below groups 2 to 5a.
   3–5, §356.5 items 8, 9, §358.6 items 1, 2.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
+- Mirror constants: §364.6 items 1–9.
 - Tutorial: §323.4 item 4.
 - Tests: §337.5 item 1, §338.5 items 1–5, §348.5 item 5, §349.6
   items 3, 6, §350.6 item 1, §351.4 item 4, §352.4 items 1, 4, 5, 7,

@@ -242,10 +242,10 @@ int32_t subSliceChecksumF16(SubSliceF16 data);
 /* ---- Flag typedef end-to-end ---------------------------------------- *
  *
  * A `uintN` alias plus `static const` members combinable with `|` (Q18).
- * The mirror maps the alias to a `u64` type alias and folds each member's
- * value into a `declare const` (bindgen reads the value from the C
- * `static const`). subAccessMatches reports whether every bit in
- * `required` is set in `mask` — the observable bit test. */
+ * The mirror maps the alias to the sized integer type of its C type (here
+ * `u64`) and declares each member as `declare const NAME: SubAccess & V;` (bindgen reads the value
+ * from the C `static const`, compiler.md §364). subAccessMatches reports
+ * whether every bit in `required` is set in `mask`: the bit test. */
 
 typedef uint64_t SubAccess;
 static const SubAccess SUB_ACCESS_NONE = 0x0;
@@ -493,12 +493,11 @@ int32_t subCommandBufferTotal(SubCommandBuffer buf);
  * A production flag typedef spelled as TWO typedef levels: SubStageFlags is
  * a typedef of SubStageBits, itself a typedef of uint64_t. The mirror
  * follows the chain to the underlying integer (`type SubStageFlags = u64`),
- * emits the `static const` members as folded `declare const`s, and they
- * combine with `|` (Q18) and cross to a foreign bit test exactly as the
- * one-level SubAccess flag (a33) does. Two levels over uint64_t (not
- * uint32_t) so the folded members — typed u64 by the ambient-const rule —
- * match the alias width and the foreign parameter width. subStageMatches
- * reports whether every bit of `required` is set in `mask`. */
+ * emits each `static const` member as `declare const NAME: SubStageFlags
+ * & V;` (compiler.md §364), and the members combine with `|` (Q18) and
+ * cross to a foreign bit test as the one-level SubAccess flag (a33) does.
+ * subStageMatches reports whether every bit of `required` is set in
+ * `mask`. */
 
 typedef uint64_t SubStageBits;
 typedef SubStageBits SubStageFlags;
@@ -1463,5 +1462,20 @@ void sub327Keep(SubDescReadStr *out);
 
 /* compiler.md §328 rule 2: host callback identity includes its userdata. */
 int32_t sub328SameCallbacks(SubCallbackInfo first, SubCallbackInfo second);
+
+/* compiler.md §364: each integer constant has the type of its C
+ * declaration in the mirror (a515). A member of a scalar alias is
+ * `declare const NAME: Alias & V;`, and a constant of a plain sized
+ * integer type is `declare const NAME: T & V;`. No function reads them. */
+typedef uint32_t SubTypedMask;
+static const SubTypedMask SUB_TYPED_MASK_A = 0x1;
+static const SubTypedMask SUB_TYPED_MASK_B = 0x2;
+static const SubTypedMask SUB_TYPED_MASK_C = 0x10;
+typedef int32_t SubTypedLevel;
+static const SubTypedLevel SUB_TYPED_LEVEL_LOW = -3;
+static const uint32_t SUB_TYPED_LIMIT = 5;
+static const int32_t SUB_TYPED_OFFSET = -40;
+static const uint8_t SUB_TYPED_BYTE = 200;
+static const uint64_t SUB_TYPED_ALL = ~(uint64_t)0;
 
 #endif /* SUBSCRIPT_INTEROP_H */

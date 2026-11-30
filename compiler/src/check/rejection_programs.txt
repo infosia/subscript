@@ -2661,7 +2661,7 @@ FILE	E	target/s154/forms/mirror-export-list/main.ts
 export function main(): void {  }
 END FILE
 FILE	A	target/s154/forms/mirror-export-list/mirror.d.ts
-declare const x_exports_73=1; export {x_exports_73};
+declare const x_exports_73: i32 & 1; export {x_exports_73};
 END FILE
 END PROGRAM
 PROGRAM	type-only-export-declaration			0
@@ -10319,6 +10319,15 @@ END PROGRAM
 PROGRAM	s330-case	TS2678		0
 FILE	E	main.ts
 const MODE = 1; export function main(): void { switch (MODE) { case 2: break; } }
+END FILE
+END PROGRAM
+PROGRAM	s364-mirror-constant-equality	TS2367		0
+FILE	E	target/s154/forms/s364-mirror-constant-equality/main.ts
+export function main(): void { A === B; }
+END FILE
+FILE	A	target/s154/forms/s364-mirror-constant-equality/mirror.d.ts
+declare const A: u32 & 1;
+declare const B: u32 & 2;
 END FILE
 END PROGRAM
 PROGRAM	worker-entry-generator			0

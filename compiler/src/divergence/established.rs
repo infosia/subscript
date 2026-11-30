@@ -16,8 +16,8 @@ pub(super) const USINGBINDINGRESOURCETYPE: DivergenceEntry = DivergenceEntry {
             };
 
 pub(super) const MIRROREXPORTLIST: DivergenceEntry = DivergenceEntry {
-                ts: "// file: main.ts\nexport function main(): void {  }\n// file: mirror.d.ts\ndeclare const x_exports_73=1; export {x_exports_73};",
-                subscript: "// file: main.ts\nexport function main(): void {}\n// file: mirror.d.ts\n// @subscript-c-header include=\"probe.h\"\ndeclare const x_exports_73 = 1;",
+                ts: "// file: main.ts\nexport function main(): void {  }\n// file: mirror.d.ts\ndeclare const x_exports_73: i32 & 1; export {x_exports_73};",
+                subscript: "// file: main.ts\nexport function main(): void {}\n// file: mirror.d.ts\n// @subscript-c-header include=\"probe.h\"\ndeclare const x_exports_73: i32 & 1;",
                 why: "A mirror declares the ambient C surface directly and cannot declare an export list.",
                 collision: "compiler.md §128.1",
             };
@@ -416,8 +416,8 @@ pub(super) const WIREENUMMEMBERKEY: DivergenceEntry = DivergenceEntry {
 
 pub(super) const MIRRORVARIABLEFORM: DivergenceEntry = DivergenceEntry {
                 ts: "// file: main.ts\nexport function main(): void {  }\n// file: mirror.d.ts\ndeclare const A_declarations_818:i32;",
-                subscript: "// file: main.ts\nexport function main(): void {}\n// file: mirror.d.ts\n// @subscript-c-header include=\"probe.h\"\ndeclare const A_declarations_818 = 1;",
-                why: "A mirror binds constants with non-negative integer-literal values; it does not bind a host data symbol.",
+                subscript: "// file: main.ts\nexport function main(): void {}\n// file: mirror.d.ts\n// @subscript-c-header include=\"probe.h\"\ndeclare const A_declarations_818: i32 & 1;",
+                why: "A mirror binds an integer constant as `declare const X: T & V;`; it does not bind a host data symbol.",
                 collision: "compiler.md §136.1",
             };
 

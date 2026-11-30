@@ -439,7 +439,7 @@ fn r26_ambient_flag_above_f64_exact_range_reaches_program_exactly() {
     let module = check_program(&[
         SourceFile::ambient(
             "flags.generated.d.ts",
-            "type SubFlags = u64;\ndeclare const SUB_BIG_ONE = 9007199254740993;\n",
+            "type SubFlags = u64;\ndeclare const SUB_BIG_ONE: SubFlags & 9007199254740993;\n",
         ),
         SourceFile::new(
             "program.ts",

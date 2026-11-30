@@ -161,3 +161,94 @@ Problem, measured at `82431c07` with `tsc` 5.9.2 and the options of
 - `subscript run` has no `--mirror` option, so the CLI does not run
   a program with a mirror in the development tier. The test
   harness runs it.
+
+### 364.5 Phase Review
+
+Form.
+
+- `compiler/src/check/mirror_constant.rs` holds the record of a
+  constant (its value and its type), the check of the form, the
+  predicate of rule 4a (`takes_literal_place`), and the check of
+  rule 7.
+- The decision of the type of an integer literal takes its default
+  type as an input (`number_at_place`,
+  `compiler/src/check/expr/literal.rs`): `i32` for a literal, `T`
+  for a constant. The checker has one copy of the literal rules.
+- A reference lowers to an integer literal expression of HIR. No
+  crate after the checker changes.
+- `bind` gives a constant its value in the scalar of its type
+  (`Constant::mirror_value`) and uses the type mapping of a function
+  signature.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| A mirror with `declare const A: u32 & 1;` at the contract pin | S100, the message of the old form |
+| `Flags_A \| Flags_B`, `let acc = Flags_A` with `type Flags = u32` | The type `u32` |
+| `const f: u64 = Flags_A \| Flags_B` | S007, as the literal form |
+| The emitted C of a program with constants | No global; each value is an immediate |
+| `a515` | Equal output in the interpreter, the development tier, and the ship tier; 0.059 s and 0.776 s for the two native tiers in the sweep |
+| The golden of `a515`, by hand from `interop.h` | 3, 19, 17, `true false`, 10, `-3 -40`, 18446744073709551615, `5 5`, `byte=200` |
+| `a33`, `a36` | Goldens equal; comments only changed |
+| `tsc -p tsconfig.json` with the two mirrors and `a515` | Exit 0 |
+| `tsc` on `Flags_A === 2`, `2 !== Flags_A`, `Flags_A == Flags_B` | TS2367 for each |
+| `bind` on `float`, `double`, `bool`, `char*`, `char`, `long` constants | Exit 0; none is in the output |
+| Ship-tier values of the review probes (`as` conversions, the `i64` minimum, the `u64` all-bits value) | Equal to the C values |
+
+The rounds found these errors of the first contract text. The range
+message has the value with its sign (rule 5). Rule 7 named two
+operators and the constant form only; `tsc` gives TS2367 for the
+four operators and for a literal operand.
+
+Phase Review (a subagent with no context): no CRITICAL, 1 MAJOR, 7
+MINOR.
+
+- The MAJOR: a constant in a hint place did not follow its literal
+  (`t ? 1 : FC`, `[x, LIMIT]` with `x: u8`, `pair(x, LIMIT)`). The
+  cause was a class: decisions that read the syntax of a literal.
+  Rule 4a changes the form to one predicate. The fix round listed
+  each such site of the checker and moved four: the hint place, the
+  candidates of a type parameter, the integer identity of a `const`
+  initializer, and the default of a parameter property. Each test
+  row has the literal form as its control.
+- Two MINOR are fixed: `bind` emitted a variable with no `const`
+  qualifier, and three files had a comment with the old form.
+- Five MINOR are in §364.6.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full d9632da3702ef9cf469f4e81b2a86c63055ca0b0 dirty:46 debug 4296/0/10 release 4273/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 364.6 Open
+
+1. *(contrived)* `const x: u32 = -LIMIT;` is accepted and has the
+   wrapped value 4294967291. The literal form `-5` is S008.
+2. *(contrived)* An operation on constants of a narrow type in a
+   place with no type has the width of `T`: `BYTE + BYTE` with
+   `BYTE: u8 & 200` gives 144. The C expression gives 400.
+3. *(contrived)* For two values above 2^53 that `tsc` reads as one
+   `number`, rule 7 rejects a comparison that `tsc` accepts.
+   `switch (FA) { case FB: }` is accepted, and `tsc` gives TS2678.
+4. *(contrived)* `declare const A: 1 & u32;` and `declare const A:
+   number & 1;` give one diagnostic at the type, not at the name.
+5. *(contrived)* `bind` does not compare a constant name with the
+   names of the prelude. `static const int32_t print = 4;` gives a
+   mirror that `tsc` rejects (TS2451) and that `check` accepts.
+6. `enum E { A = LIMIT }` is rejected ("enum members must have
+   integer literal values"). `tsc` accepts it.
+7. `pair(LIMIT, NEG)` for `pair<T>(a: T, b: T)` is S100 with the
+   candidates `u32` and `i32`. `pair(5, -40)` is accepted. Each
+   constant takes its `T` where the place gives no type (rule 4).
+8. *(contrived)* A `readonly` field with a constant initializer does
+   not have the literal type of §316: a store of a different value
+   is accepted (`tsc`: TS2322), and `this.n = LIMIT` for
+   `readonly n = 5` is rejected (`tsc` accepts).
+9. A constant whose type is a scalar alias of an included header is
+   not in the mirror, and `bind` gives no message. The behaviour is
+   older than this section.
+10. The items of §364.4.

@@ -141,7 +141,7 @@ export function main(): void {
 
   // The flag phase. flags=2,3,3 shows two matched entities and the combined
   // bits on both; id 99 matches no entity, so it changes nothing.
-  // Q18: folded u64 flag members combine without an implicit narrowing.
+  // Q18: each flag member has the alias type, so `|` gives that type.
   const combined: EngineEntityFlags =
     ENGINE_ENTITY_FLAG_ACTIVE | ENGINE_ENTITY_FLAG_VISIBLE;
   // Invariant 1: the id array becomes the batch's embedded count/pointer pair

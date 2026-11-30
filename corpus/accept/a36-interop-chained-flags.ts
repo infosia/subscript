@@ -7,9 +7,10 @@
 // §14.1 chained flag alias. The C header spells the flag typedef as two
 // typedef levels: `typedef uint64_t SubStageBits; typedef SubStageBits
 // SubStageFlags;`. bindgen follows the chain to the underlying integer,
-// mapping SubStageFlags to a `u64` alias plus folded `declare const`
-// members whose bits come from the C header — exactly the one-level
-// SubAccess flag of a33, but resolved through two levels. The members
+// mapping SubStageFlags to a `u64` alias plus one `declare const NAME:
+// SubStageFlags & V;` per member, whose value comes from the C header
+// (§364), as the one-level SubAccess flag of a33, but resolved through two
+// levels. The members
 // combine with `|` as true 64-bit (Q18); the combined mask crosses the
 // boundary to subStageMatches, which reports whether every required bit is
 // set. VERTEX | FRAGMENT contains VERTEX (1) but not COMPUTE (4).

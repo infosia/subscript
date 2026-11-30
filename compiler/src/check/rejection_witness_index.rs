@@ -70,6 +70,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::AsyncConditionalParameter => WitnessEntry::Reachable { files: &["s317-AsyncConditionalParameter"], variant: Divergence::DroppedAsyncHandle },
 
         RejectionSite::DisjointLiteralEquality => WitnessEntry::General { files: &["s330-equality"], variant: None, reason: "" },
+        RejectionSite::DisjointMirrorConstantEquality => WitnessEntry::General { files: &["s364-mirror-constant-equality"], variant: None, reason: "" },
         RejectionSite::DisjointLiteralCase => WitnessEntry::General { files: &["s330-case"], variant: None, reason: "" },
         RejectionSite::ReadonlyLiteralStore => WitnessEntry::General { files: &["s316-readonly-store"], variant: None, reason: "" },
         RejectionSite::ParameterCapture => WitnessEntry::General { files: &["s312-ParameterCapture.ts", "c-lookup-context-capture"], variant: Some(Divergence::MutableLocalCapture), reason: "" },

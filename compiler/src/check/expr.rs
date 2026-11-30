@@ -215,7 +215,7 @@ fn is_place_expr(expr: &hir::Expr) -> bool {
 
 /// True for literals that can adopt a contextual type: numeric literals
 /// (C4) and string literals in a Q32 alias context.
-fn literalish(e: &ast::Expression) -> bool {
+pub(super) fn literalish(e: &ast::Expression) -> bool {
     match e {
         ast::Expression::NumericLiteral(_) | ast::Expression::StringLiteral(_) => true,
         ast::Expression::ParenthesizedExpression(p) => literalish(&p.expression),

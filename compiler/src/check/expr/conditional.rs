@@ -11,8 +11,6 @@ use crate::diag::Pos;
 use crate::hir::{self, ExprKind};
 use crate::types::Type;
 
-use super::literalish;
-
 impl<'p> Checker<'p> {
     // C4 and Q32: a literal can adopt a numeric or string-alias context.
     pub(super) fn literal_context(&self, ty: &Type) -> Option<Type> {
@@ -120,7 +118,9 @@ impl<'p> Checker<'p> {
         let initial_notes = fx.ended_shared_narrowing.clone();
 
         // Check the nonliteral arm first so either literal arm can take its context.
-        let reverse = ctx.is_none() && literalish(&c.consequent) && !literalish(&c.alternate);
+        let reverse = ctx.is_none()
+            && self.takes_literal_place(&c.consequent, fx)
+            && !self.takes_literal_place(&c.alternate, fx);
         let (first_ast, second_ast, first_extra, second_extra) = if reverse {
             (&c.alternate, &c.consequent, else_extra, then_extra)
         } else {
@@ -166,7 +166,7 @@ impl<'p> Checker<'p> {
         // so a literal does not take a sized or alias type from its peer.
         let literal_ctx = if void_leaves != Some(super::VoidLeafPlace::Statement)
             && ctx.is_none()
-            && literalish(second_ast)
+            && self.takes_literal_place(second_ast, fx)
         {
             self.literal_context(&first.ty)
         } else {

@@ -198,9 +198,9 @@ fn allocation_metadata_distinguishes_builtin_and_module_error() {
     }
 }
 
-/// compiler.md §136.1 rules 1 and 1a: a mirror constant value lowers and
-/// prints as its `u64` value on every engine, up to the all-bits value
-/// that `bind` emits for `~(uint64_t)0`. The rejected forms are in
+/// compiler.md §364 rules 6 and 10: a `u64` mirror constant lowers and
+/// prints as its value on every engine, up to the all-bits value that
+/// `bind` emits for `~(uint64_t)0`. The rejected forms are in
 /// `compiler/tests/interop_mirror.rs`.
 #[test]
 fn mirror_constant_values_print_as_u64_on_every_engine() {
@@ -208,7 +208,7 @@ fn mirror_constant_values_print_as_u64_on_every_engine() {
     let files = [
         SourceFile::ambient(
             "mirror.d.ts",
-            "declare const K = 11;\ndeclare const F_ALL = 18446744073709551615;\n",
+            "declare const K: u64 & 11;\ndeclare const F_ALL: u64 & 18446744073709551615;\n",
         ),
         SourceFile::entry(
             "main.ts",
@@ -221,4 +221,36 @@ fn mirror_constant_values_print_as_u64_on_every_engine() {
     assert_eq!(run_jit(&files).expect("dev JIT"), expected);
     assert_eq!(run_c_aot(&files).expect("ship C"), expected);
     eprintln!("mirror constants on every engine: {:?}", start.elapsed());
+}
+
+/// compiler.md §364 rules 2, 4, and 6: a typed mirror constant is an
+/// integer constant of its type. The program has no global for it, and
+/// the interpreter and the development tier print the value of each
+/// constant at its type. `subscript run` takes no mirror, so this test
+/// is the development-tier run.
+#[test]
+fn typed_mirror_constants_print_their_values_in_the_interpreter() {
+    let start = std::time::Instant::now();
+    let files = [
+        SourceFile::ambient(
+            "mirror.d.ts",
+            "type Flags = u32;\ndeclare const A: Flags & 1;\ndeclare const B: Flags & 6;\n\
+             declare const MINUS: i32 & -1;\ndeclare const LOW: i64 & -9223372036854775808;\n\
+             declare const ALL: u64 & 18446744073709551615;\n",
+        ),
+        SourceFile::entry(
+            "main.ts",
+            "function show(f: Flags): string { return `${f}`; }\n\
+             export function main(): void { let acc = A; acc |= B; const n: i8 = MINUS; \
+             print(`${A | B} ${show(A | B)} ${acc} ${MINUS} ${n} ${LOW} ${ALL} ${ALL - 1} ${(acc & A) !== 0}`); }",
+        ),
+    ];
+    let hir = check_program(&files).expect("typed mirror constants");
+    assert!(hir.globals.is_empty(), "{:?}", hir.globals);
+    let module = lower_module(&hir).expect("LIR");
+    let expected =
+        b"7 7 7 -1 -1 -9223372036854775808 18446744073709551615 18446744073709551614 true\n";
+    assert_eq!(interpret(&module).expect("interpreter"), expected);
+    assert_eq!(run_jit(&files).expect("dev JIT"), expected);
+    eprintln!("typed mirror constants: {:?}", start.elapsed());
 }

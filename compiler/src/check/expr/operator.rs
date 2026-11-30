@@ -13,9 +13,9 @@ use crate::hir::{self, BinOp, Callee, ExprKind};
 use crate::types::Type;
 
 use super::{
-    assign_binary_op, flatten_optional_chain, is_place_expr, literalish, opt_call_as_call,
-    unparen_expr, write_spelling, BinResult, BinUse, OptionalPlan, OptionalStep, Place,
-    PlaceSource, WriteExpression,
+    assign_binary_op, flatten_optional_chain, is_place_expr, opt_call_as_call, unparen_expr,
+    write_spelling, BinResult, BinUse, OptionalPlan, OptionalStep, Place, PlaceSource,
+    WriteExpression,
 };
 
 impl<'p> Checker<'p> {
@@ -352,13 +352,16 @@ impl<'p> Checker<'p> {
                     self.mark_operand_calls(&b.left);
                     self.mark_operand_calls(&b.right);
                 }
-                let (mut left, mut right) = if literalish(&b.left) && !literalish(&b.right) {
+                // §364 rule 4: a typed mirror constant takes the place of a literal.
+                let (mut left, mut right) = if self.takes_literal_place(&b.left, fx)
+                    && !self.takes_literal_place(&b.right, fx)
+                {
                     let r = self.check_expr(&b.right, outer.as_ref(), fx);
                     let c = self.binary_literal_context(&r.ty, b.operator).or(outer);
                     (self.check_expr(&b.left, c.as_ref(), fx), r)
                 } else {
                     let left = self.check_expr(&b.left, outer.as_ref(), fx);
-                    let c = if literalish(&b.right) {
+                    let c = if self.takes_literal_place(&b.right, fx) {
                         self.binary_literal_context(&left.ty, b.operator).or(outer)
                     } else {
                         outer
@@ -394,6 +397,7 @@ impl<'p> Checker<'p> {
                     }
                 }
                 self.check_literal_equality(b, &left, &right, fx);
+                self.check_mirror_constant_equality(b, fx);
                 let left_literal = self.checked_string_literal_operand(&b.left, &left, fx);
                 let right_literal = self.checked_string_literal_operand(&b.right, &right, fx);
                 self.convert_string_operand(

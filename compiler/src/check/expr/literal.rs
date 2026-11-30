@@ -59,6 +59,20 @@ pub(in crate::check) fn literal_default_type(expr: &ast::Expression) -> Option<T
     }
 }
 
+/// A numeric value that takes its type from its place: a literal, or a
+/// reference to a mirror constant (compiler.md §364 rule 4).
+pub(in crate::check) struct PlacedNumber {
+    /// The spelling that a range diagnostic names.
+    pub spelling: String,
+    /// The `f64` view, which a float place reads.
+    pub value: f64,
+    /// True for a literal spelled with a `.` or a decimal exponent.
+    pub fractional: bool,
+    /// The exact value of a spelling (§56.1): `Some(None)` for a spelling
+    /// outside `i128`, and `None` for a synthesized node with no spelling.
+    pub exact: Option<Option<i128>>,
+}
+
 fn numeric_literal_type(n: &ast::NumericLiteral) -> Type {
     if is_fractional(n) {
         Type::F64
@@ -215,7 +229,36 @@ impl<'p> Checker<'p> {
     ) -> hir::Expr {
         let raw: &str = n.raw.as_ref().map(|a| a.as_ref()).unwrap_or("");
         let fractional = is_fractional(n);
-        let value = if negate { -n.value } else { n.value };
+        let literal = PlacedNumber {
+            spelling: raw.to_string(),
+            value: if negate { -n.value } else { n.value },
+            fractional,
+            exact: n
+                .raw
+                .as_deref()
+                .map(|raw| crate::check::parse_integer_spelling(raw, negate)),
+        };
+        let default = if fractional { Type::F64 } else { Type::I32 };
+        self.number_at_place(literal, default, ctx, pos)
+    }
+
+    /// The type that a place gives a numeric literal (C4, §56.1). `default`
+    /// is the type where the place gives no numeric type: `i32` or `f64`
+    /// for a literal, and the declared type for a mirror constant
+    /// (compiler.md §364 rule 4).
+    pub(in crate::check) fn number_at_place(
+        &mut self,
+        literal: PlacedNumber,
+        default: Type,
+        ctx: Option<&Type>,
+        pos: Pos,
+    ) -> hir::Expr {
+        let PlacedNumber {
+            spelling: raw,
+            value,
+            fractional,
+            exact,
+        } = literal;
         let target = match ctx {
             Some(t)
                 if self.instance_restriction(
@@ -226,13 +269,7 @@ impl<'p> Checker<'p> {
                 Type::GenericNumber
             }
             Some(t) if self.apparent_type(t).is_numeric() => self.apparent_type(t),
-            _ => {
-                if fractional {
-                    Type::F64
-                } else {
-                    Type::I32
-                }
-            }
+            _ => default,
         };
         // §143: a numeric parameter context gives a literal no concrete storage width.
         if matches!(self.apparent_type(&target), Type::GenericNumber) {
@@ -270,12 +307,12 @@ impl<'p> Checker<'p> {
             );
             return self.err_expr(pos);
         }
-        let integer = if let Some(raw) = n.raw.as_deref() {
+        let integer = if let Some(exact) = exact {
             let (lo, hi) = self
                 .apparent_type(&target)
                 .int_bounds()
                 .unwrap_or((i128::from(i64::MIN), i128::from(i64::MAX)));
-            crate::check::parse_integer_spelling(raw, negate)
+            exact
                 .filter(|value| *value >= lo && *value <= hi)
                 .map(|value| value as i64)
         } else {
@@ -626,15 +663,9 @@ impl<'p> Checker<'p> {
                 self.err_expr(pos)
             }
             Some(ScopeItem::Global(g)) => {
-                // A mirror flag member (§13.2) folds to its C value here, so
-                // both tiers emit an immediate rather than reading a global.
-                if let Some((value, ty)) = self.ambient_int_consts.get(&g).cloned() {
-                    return hir::Expr {
-                        pending_work: None,
-                        kind: ExprKind::Int(value),
-                        ty,
-                        pos,
-                    };
+                // A mirror constant folds to its value (§364 rule 6).
+                if let Some(constant) = self.ambient_int_consts.get(&g).cloned() {
+                    return self.mirror_constant_reference(constant, ctx, pos);
                 }
                 let shared = self.global_sigs.get(&g).is_none_or(|sig| sig.mutable);
                 let ty = self.decide_global(&g, pos.clone());

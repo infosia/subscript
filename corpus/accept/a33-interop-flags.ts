@@ -5,8 +5,9 @@
 // questions: Q13, Q18
 // tsc: accepts; js-comparable: no Q13: The host C boundary has no JavaScript shim.
 // A flag typedef `SubAccess` (= u64) with `static const` members, mapped by
-// bindgen to a `u64` alias plus folded `declare const` values whose bits
-// come from the C header (compiler.md §13.2). The members combine with `|`
+// bindgen to a `u64` alias plus one `declare const NAME: SubAccess & V;`
+// per member, whose value comes from the C header (compiler.md §13.2,
+// §364). The members combine with `|`
 // as true 64-bit (Q18); the combined mask crosses the boundary to
 // subAccessMatches, which reports whether every required bit is set.
 // READ | WRITE contains READ (1) but not EXEC (0).

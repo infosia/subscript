@@ -508,13 +508,19 @@ impl<'p> Checker<'p> {
                 self.bind_pattern(&pattern, source, mutable, annotated, fx, out);
                 continue;
             }
-            // Only direct integer literals and their const aliases share a value identity.
+            // Only direct integer literals, mirror constants (§364 rule 4a),
+            // and their const aliases share a value identity.
             let integer_key = if !mutable {
                 match d.init.as_ref() {
-                    Some(ast::Expression::NumericLiteral(_)) => match &init.kind {
-                        hir::ExprKind::Int(value) => Some(format!("int:{value}")),
-                        _ => None,
-                    },
+                    Some(source)
+                        if matches!(source, ast::Expression::NumericLiteral(_))
+                            || self.placed_mirror_constant(source, fx).is_some() =>
+                    {
+                        match &init.kind {
+                            hir::ExprKind::Int(value) => Some(format!("int:{value}")),
+                            _ => None,
+                        }
+                    }
                     Some(ast::Expression::Identifier(ident)) => fx
                         .scopes
                         .iter()

@@ -139,11 +139,11 @@ fn binding_rules_are_reflected_in_the_mirror() {
     assert!(!m.contains("drawsCount"));
     assert!(m.contains("constructor(layer: u32, draws: u32[]);"));
 
-    // Flag typedef: a `u64` alias plus `declare const` members whose C
-    // values are folded into the mirror.
+    // Scalar typedef: a `u64` alias plus one `declare const NAME: Alias & V;`
+    // per member (compiler.md §364 rule 9).
     assert!(m.contains("type SubAccess = u64;"));
-    assert!(m.contains("declare const SUB_ACCESS_READ = 1;"));
-    assert!(m.contains("declare const SUB_ACCESS_EXEC = 4;"));
+    assert!(m.contains("declare const SUB_ACCESS_READ: SubAccess & 1;"));
+    assert!(m.contains("declare const SUB_ACCESS_EXEC: SubAccess & 4;"));
 
     // Untyped bulk-data API (`void*` + byte size) plus its typed facade.
     assert!(m.contains("subBulkConsume(data: object | null, size: u64): i32;"));

@@ -1,0 +1,336 @@
+//! Mirror constants: the form `declare const X: T & V;` (compiler.md
+//! §364).
+
+use super::expr::literal::PlacedNumber;
+use super::initializer::TypeState;
+use super::rejection::RejectionSite;
+use super::{Checker, FnCtx, GlobalSig, ScopeItem};
+use crate::diag::Pos;
+use crate::hir;
+use crate::types::Type;
+use oxc_ast::ast;
+
+/// The value and the type of a mirror constant.
+#[derive(Debug, Clone)]
+pub(crate) struct MirrorConstant {
+    /// The exact value.
+    pub value: i128,
+    /// The declared type, or `None` after a diagnostic at the name.
+    pub ty: Option<Type>,
+}
+
+/// The intersection of a mirror variable declarator in the form
+/// `declare const X: <intersection>;` with no value (§364 rule 1). Pass B
+/// checks the members.
+pub(super) fn typed_mirror_constant<'b, 'a>(
+    v: &'b ast::VariableDeclaration<'a>,
+    d: &'b ast::VariableDeclarator<'a>,
+) -> Option<&'b ast::TSIntersectionType<'a>> {
+    if !matches!(d.id, ast::BindingPattern::BindingIdentifier(_))
+        || !v.declare
+        || v.kind != ast::VariableDeclarationKind::Const
+        || d.init.is_some()
+    {
+        return None;
+    }
+    match &d.type_annotation.as_ref()?.type_annotation {
+        ast::TSType::TSIntersectionType(intersection) => Some(intersection),
+        _ => None,
+    }
+}
+
+/// The exact value of an integer literal type `V`, with a `-` before it
+/// for a negative value (§364 rule 2). The reader is the one reader of an
+/// integer spelling (§72 rule 1), so a fraction or an exponent gives `None`.
+fn integer_literal_type(ty: &ast::TSType) -> Option<i128> {
+    let ast::TSType::TSLiteralType(literal) = ty else {
+        return None;
+    };
+    let (number, negate) = match &literal.literal {
+        ast::TSLiteral::NumericLiteral(number) => (number, false),
+        ast::TSLiteral::UnaryExpression(unary)
+            if unary.operator == ast::UnaryOperator::UnaryNegation =>
+        {
+            let ast::Expression::NumericLiteral(number) = &unary.argument else {
+                return None;
+            };
+            (number, true)
+        }
+        _ => return None,
+    };
+    super::parse_integer_spelling(number.raw.as_deref()?, negate)
+}
+
+impl<'p> Checker<'p> {
+    /// Pass B for `declare const X: T & V;` (§364 rules 1 to 3). A form
+    /// outside the rules is one S100 at the declared name, and the
+    /// constant has no type, so a use reports nothing more.
+    pub(super) fn resolve_typed_mirror_constant(
+        &mut self,
+        file: usize,
+        name: &str,
+        intersection: &ast::TSIntersectionType,
+        pos: Pos,
+    ) {
+        let checked = self.typed_mirror_constant_value(name, intersection, pos);
+        let symbol = self.declaration_symbol(file, name);
+        let ty = checked.as_ref().map_or(Type::Error, |(_, ty)| ty.clone());
+        self.ambient_int_consts.insert(
+            symbol.clone(),
+            MirrorConstant {
+                value: checked.as_ref().map_or(0, |(value, _)| *value),
+                ty: checked.map(|(_, ty)| ty),
+            },
+        );
+        self.global_sigs.insert(
+            symbol,
+            GlobalSig {
+                annotated: true,
+                named_lambda: false,
+                lambda_defaults: None,
+                function_value_required: None,
+                state: TypeState::decided(ty),
+                initializer: None,
+                mutable: false,
+            },
+        );
+    }
+
+    fn typed_mirror_constant_value(
+        &mut self,
+        name: &str,
+        intersection: &ast::TSIntersectionType,
+        pos: Pos,
+    ) -> Option<(i128, Type)> {
+        let [scalar, literal] = intersection.types.as_slice() else {
+            self.reject_mirror_constant(
+                format!(
+                    "mirror constant `{name}` has {} intersection members; the form is \
+                     `declare const X: T & V;`",
+                    intersection.types.len()
+                ),
+                pos,
+            );
+            return None;
+        };
+        let ty = self.resolve_type(scalar);
+        if matches!(self.apparent_type(&ty), Type::Error) {
+            return None;
+        }
+        let Some((lo, hi)) = self.apparent_type(&ty).int_bounds() else {
+            let type_name = self.type_name(&ty);
+            self.reject_mirror_constant(
+                format!(
+                    "mirror constant `{name}` has the type `{type_name}`; the form is \
+                     `declare const X: T & V;` with a sized integer type `T` or an alias of one"
+                ),
+                pos,
+            );
+            return None;
+        };
+        let Some(value) = integer_literal_type(literal) else {
+            self.reject_mirror_constant(
+                format!(
+                    "the value of mirror constant `{name}` is not an integer literal; the form \
+                     is `declare const X: T & V;` with an integer literal `V`"
+                ),
+                pos,
+            );
+            return None;
+        };
+        if value < lo || value > hi {
+            let type_name = self.type_name(&ty);
+            self.reject_mirror_constant(
+                format!(
+                    "mirror constant `{name}` has the value {value}, which is out of range \
+                     for `{type_name}`; the form is `declare const X: T & V;` with a value `V` \
+                     of `T`"
+                ),
+                pos,
+            );
+            return None;
+        }
+        Some((value, ty))
+    }
+
+    fn reject_mirror_constant(&mut self, message: String, pos: Pos) {
+        self.reject_subset(RejectionSite::MirrorVariableForm, message, pos);
+    }
+
+    /// A reference to a mirror constant. A typed constant takes the type
+    /// that the place gives the integer literal of its value, and the type
+    /// `T` where a literal takes `i32` (§364 rules 4 and 5). It is an
+    /// integer constant in HIR, so no tier has a global for it (rule 6).
+    pub(super) fn mirror_constant_reference(
+        &mut self,
+        constant: MirrorConstant,
+        ctx: Option<&Type>,
+        pos: Pos,
+    ) -> hir::Expr {
+        let Some(ty) = constant.ty else {
+            return self.err_expr(pos);
+        };
+        let number = PlacedNumber {
+            spelling: constant.value.to_string(),
+            value: constant.value as f64,
+            fractional: false,
+            exact: Some(Some(constant.value)),
+        };
+        self.number_at_place(number, ty, ctx, pos)
+    }
+
+    /// The typed mirror constant that `expr` reads directly, in
+    /// parentheses or not. A local of the same name hides it.
+    pub(super) fn placed_mirror_constant(
+        &self,
+        expr: &ast::Expression,
+        fx: &FnCtx,
+    ) -> Option<&MirrorConstant> {
+        self.mirror_constant_reference_of(expr, |name| {
+            fx.scopes.iter().any(|scope| scope.owns(name))
+        })
+    }
+
+    /// The typed mirror constant that `expr` reads directly, in
+    /// parentheses or not, where `shadowed` names each local binding.
+    pub(super) fn mirror_constant_reference_of(
+        &self,
+        expr: &ast::Expression,
+        shadowed: impl Fn(&str) -> bool,
+    ) -> Option<&MirrorConstant> {
+        let ast::Expression::Identifier(id) = super::expr::unparen_expr(expr) else {
+            return None;
+        };
+        let name = id.name.as_str();
+        if shadowed(name) {
+            return None;
+        }
+        let Some(ScopeItem::Global(symbol)) = self.type_scope_item(name) else {
+            return None;
+        };
+        self.ambient_int_consts
+            .get(&symbol)
+            .filter(|constant| constant.ty.is_some())
+    }
+
+    /// The type `T` of a mirror constant that a parameter property reads
+    /// as its default (§364 rule 4: the place gives a literal no type). A
+    /// constructor parameter of the same name hides the constant.
+    pub(super) fn default_mirror_constant_type(
+        &self,
+        class: &ast::Class,
+        default: &ast::Expression,
+    ) -> Option<Type> {
+        let parameters = class.body.body.iter().find_map(|member| match member {
+            ast::ClassElement::MethodDefinition(method)
+                if method.kind == ast::MethodDefinitionKind::Constructor =>
+            {
+                Some(&method.value.params)
+            }
+            _ => None,
+        });
+        let shadowed = |name: &str| {
+            parameters.is_some_and(|parameters| {
+                parameters.items.iter().any(|parameter| {
+                    matches!(&parameter.pattern,
+                        ast::BindingPattern::BindingIdentifier(binding) if binding.name == name)
+                })
+            })
+        };
+        self.mirror_constant_reference_of(default, shadowed)?
+            .ty
+            .clone()
+    }
+
+    /// True for an operand that takes its type from its place: a numeric
+    /// literal (C4), a string literal in a Q32 alias place, or a typed
+    /// mirror constant (§364 rule 4).
+    pub(super) fn takes_literal_place(&self, expr: &ast::Expression, fx: &FnCtx) -> bool {
+        super::expr::literalish(expr) || self.placed_mirror_constant(expr, fx).is_some()
+    }
+
+    /// Rejects an equality test of a mirror constant with a different
+    /// constant value (§364 rule 7): `tsc` gives TS2367. One operand is a
+    /// direct reference to a constant. The other operand is a direct
+    /// reference to a constant, or an integer literal.
+    pub(super) fn check_mirror_constant_equality(
+        &mut self,
+        binary: &ast::BinaryExpression,
+        fx: &FnCtx,
+    ) {
+        if !matches!(
+            binary.operator,
+            ast::BinaryOperator::StrictEquality
+                | ast::BinaryOperator::StrictInequality
+                | ast::BinaryOperator::Equality
+                | ast::BinaryOperator::Inequality
+        ) {
+            return;
+        }
+        let left = self.equality_operand(&binary.left, fx);
+        let right = self.equality_operand(&binary.right, fx);
+        let (Some(left), Some(right)) = (left, right) else {
+            return;
+        };
+        if left.value == right.value || (left.name.is_none() && right.name.is_none()) {
+            return;
+        }
+        let message = format!(
+            "comparison of {} and {} with different values {} and {}",
+            left.spelling(),
+            right.spelling(),
+            left.value,
+            right.value
+        );
+        let pos = self.pos(oxc_span::GetSpan::span(binary));
+        self.reject_subset(RejectionSite::DisjointMirrorConstantEquality, message, pos);
+    }
+
+    /// An operand of §364 rule 7: a direct reference to a mirror constant,
+    /// or an integer literal with a `-` before it or not.
+    fn equality_operand(&self, expr: &ast::Expression, fx: &FnCtx) -> Option<EqualityOperand> {
+        if let Some(constant) = self.placed_mirror_constant(expr, fx) {
+            let name = super::expr::unparen_expr(expr)
+                .get_identifier_reference()
+                .map(|id| id.name.to_string());
+            return Some(EqualityOperand {
+                name,
+                value: constant.value,
+            });
+        }
+        let (number, negate) = match super::expr::unparen_expr(expr) {
+            ast::Expression::NumericLiteral(number) => (number, false),
+            ast::Expression::UnaryExpression(unary)
+                if unary.operator == ast::UnaryOperator::UnaryNegation =>
+            {
+                let ast::Expression::NumericLiteral(number) =
+                    super::expr::unparen_expr(&unary.argument)
+                else {
+                    return None;
+                };
+                (number, true)
+            }
+            _ => return None,
+        };
+        let value = super::parse_integer_spelling(number.raw.as_deref()?, negate)?;
+        Some(EqualityOperand { name: None, value })
+    }
+}
+
+/// One operand of an equality test that §364 rule 7 reads.
+struct EqualityOperand {
+    /// The name of a mirror constant, or `None` for an integer literal.
+    name: Option<String>,
+    /// The exact value.
+    value: i128,
+}
+
+impl EqualityOperand {
+    /// The operand as a diagnostic names it.
+    fn spelling(&self) -> String {
+        match &self.name {
+            Some(name) => format!("mirror constant `{name}`"),
+            None => "an integer literal".to_string(),
+        }
+    }
+}

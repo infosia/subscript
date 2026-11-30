@@ -561,11 +561,11 @@ fn constructing_an_opaque_handle_is_rejected() {
 fn flag_set_alias_and_ambient_const_ingest() {
     // The flag-set Q13 rule through an inline mirror: a flag typedef
     // becomes a `u64` alias, and each member is the accepted mirror
-    // constant form (compiler.md §136.1 rule 1), a folded `u64` value
+    // constant form `declare const X: T & V;` (compiler.md §364 rule 1),
     // usable in `u64` bitwise ops.
     let extra = "type SubFlags = u64;\n\
-                 declare const SUB_FLAG_A = 1;\n\
-                 declare const SUB_FLAG_B = 2;\n";
+                 declare const SUB_FLAG_A: SubFlags & 1;\n\
+                 declare const SUB_FLAG_B: SubFlags & 2;\n";
     check_with_two_mirrors(
         extra,
         "export function main(): void {\n  const f: u64 = SUB_FLAG_A | SUB_FLAG_B;\n  print(`${f}`);\n}\n",
@@ -587,13 +587,13 @@ fn foreign_function_used_as_a_value_is_rejected() {
 }
 
 /// The one diagnostic for a mirror variable declaration outside the
-/// accepted form (compiler.md §136.1 rule 2).
+/// accepted form (compiler.md §136.1 rule 2, §364 rule 8).
 fn mirror_variable_diagnostic(name: &str, line: u32, col: u32) -> (RuleCode, String, Pos) {
     (
         RuleCode::S100,
         format!(
             "mirror variable `{name}` is outside the decided surface; the one accepted \
-             form is `declare const X = <integer literal>;`"
+             form is `declare const X: T & V;`"
         ),
         Pos::new("mirror.d.ts", line, col),
     )
@@ -633,6 +633,11 @@ fn every_other_mirror_variable_form_reports_once_at_its_name() {
             "const n: u64 = N | X; print(`${n}`);",
         ),
         ("declare const N;", 15, "print(`${N}`);"),
+        (
+            "declare const N = 1;",
+            15,
+            "print(`${N}`); const m: u64 = N;",
+        ),
         ("declare const N = 1.5;", 15, "print(`${N}`);"),
         ("declare const N = -1;", 15, "print(`${N}`);"),
         (
@@ -641,7 +646,7 @@ fn every_other_mirror_variable_form_reports_once_at_its_name() {
             "print(`${N}`);",
         ),
     ] {
-        let mirror = format!("declare const X = 1;\n{form}\n");
+        let mirror = format!("declare const X: u64 & 1;\n{form}\n");
         let errors = check_program(&[
             SourceFile::ambient("mirror.d.ts", mirror.as_str()),
             SourceFile::entry(
@@ -658,7 +663,10 @@ fn every_other_mirror_variable_form_reports_once_at_its_name() {
     }
     // compiler.md §341 rule 6a: an ambient mutable initializer is a parse error.
     let errors = check_program(&[
-        SourceFile::ambient("mirror.d.ts", "declare const X = 1;\ndeclare let N = 1;\n"),
+        SourceFile::ambient(
+            "mirror.d.ts",
+            "declare const X: u64 & 1;\ndeclare let N = 1;\n",
+        ),
         SourceFile::entry(
             "main.ts",
             "export function main(): void { print(`${X}`); print(`${N}`); N = 3; }",
@@ -675,7 +683,7 @@ fn every_other_mirror_variable_form_reports_once_at_its_name() {
     );
     // Control: the accepted form in the same mirror checks clean and folds.
     let module = check_program(&[
-        SourceFile::ambient("mirror.d.ts", "declare const X = 1;\n"),
+        SourceFile::ambient("mirror.d.ts", "declare const X: u64 & 1;\n"),
         SourceFile::entry("main.ts", "export function main(): void { print(`${X}`); }"),
     ])
     .expect("the accepted mirror constant form");

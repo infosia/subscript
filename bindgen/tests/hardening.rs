@@ -141,50 +141,134 @@ fn over_aligned_record_fails_loud() {
     );
 }
 
-/// compiler.md §136.1 rule 1a: an unsigned alias member prints as the
-/// unsigned value of the alias width.
+/// compiler.md §364 rule 9: a member of an unsigned alias is
+/// `declare const NAME: Alias & V;`, with the unsigned value of the alias
+/// width.
 #[test]
-fn unsigned_flag_members_print_as_unsigned_values_of_their_width() {
+fn unsigned_alias_members_have_the_alias_type_and_the_unsigned_value() {
     let header = "#include <stdint.h>\n\
                   typedef uint64_t F; static const F F_ALL = ~(uint64_t)0;\n\
                   typedef uint32_t H; static const H H_ALL = ~(uint32_t)0;\n\
                   typedef uint16_t S; static const S S_ALL = (S)-1;\n\
                   typedef uint8_t B; static const B B_ALL = 255; static const B B_ONE = 1;\n";
-    let mirror = generate(header).expect("unsigned flag members bind");
+    let mirror = generate(header).expect("unsigned alias members bind");
     for expect in [
-        "declare const F_ALL = 18446744073709551615;",
-        "declare const H_ALL = 4294967295;",
-        "declare const S_ALL = 65535;",
-        "declare const B_ALL = 255;",
-        "declare const B_ONE = 1;",
+        "type F = u64;\ndeclare const F_ALL: F & 18446744073709551615;",
+        "type H = u32;\ndeclare const H_ALL: H & 4294967295;",
+        "type S = u16;\ndeclare const S_ALL: S & 65535;",
+        "type B = u8;\ndeclare const B_ALL: B & 255;\ndeclare const B_ONE: B & 1;",
     ] {
         assert!(mirror.contains(expect), "missing `{expect}` in:\n{mirror}");
     }
 }
 
-/// compiler.md §136.1 rule 1a: a member of a signed alias fails `bind`,
-/// and the message names the constant and its alias.
+/// compiler.md §364 rule 9: a member of a signed alias is
+/// `declare const NAME: Alias & V;`, with the signed value of the alias
+/// width. `bind` does not fail.
 #[test]
-fn a_signed_alias_member_fails_bind_naming_the_constant_and_alias() {
-    for (header, constant, alias) in [
-        (
-            "#include <stdint.h>\ntypedef int32_t G; static const G G_NEG = -1;\n",
-            "G_NEG",
-            "G",
-        ),
-        (
-            "#include <stdint.h>\ntypedef int64_t P; static const P P_ONE = 1;\n",
-            "P_ONE",
-            "P",
-        ),
+fn signed_alias_members_have_the_alias_type_and_the_signed_value() {
+    let header = "#include <stdint.h>\n\
+                  typedef int8_t E; static const E E_MIN = -128;\n\
+                  typedef int16_t W; static const W W_NEG = -300;\n\
+                  typedef int32_t G; static const G G_NEG = -1; static const G G_ONE = 1;\n\
+                  typedef int64_t P; static const P P_MIN = -9223372036854775807LL - 1;\n";
+    let mirror = generate(header).expect("signed alias members bind");
+    for expect in [
+        "type E = i8;\ndeclare const E_MIN: E & -128;",
+        "type W = i16;\ndeclare const W_NEG: W & -300;",
+        "type G = i32;\ndeclare const G_NEG: G & -1;\ndeclare const G_ONE: G & 1;",
+        "type P = i64;\ndeclare const P_MIN: P & -9223372036854775808;",
     ] {
-        let error = generate(header).expect_err("a signed alias member fails bind");
-        assert_eq!(
-            error.to_string(),
-            format!(
-                "bindgen: `static const` member `{constant}` of alias `{alias}` is outside the mirror \
-                 surface: a member needs an unsigned integer alias (u8, u16, u32, u64)"
-            ),
-        );
+        assert!(mirror.contains(expect), "missing `{expect}` in:\n{mirror}");
+    }
+}
+
+/// compiler.md §364 rule 10: each file-scope constant of a plain sized
+/// integer type is `declare const NAME: T & V;`, in source order, as one
+/// block after the aliases. `T` is the type of the C type in a function
+/// signature, so `int` is `i32` and `size_t` is `u64`.
+#[test]
+fn plain_integer_constants_have_their_sized_type_in_source_order() {
+    let header = "#include <stdint.h>\n#include <stddef.h>\n\
+                  typedef uint32_t Flags; static const Flags FLAGS_A = 1;\n\
+                  static const uint8_t K_U8 = 200;\n\
+                  static const int8_t K_I8 = -5;\n\
+                  static const uint16_t K_U16 = 65535;\n\
+                  static const int16_t K_I16 = -300;\n\
+                  static const uint32_t K_U32 = 64;\n\
+                  const int32_t K_I32 = -7;\n\
+                  static const uint64_t K_U64 = ~(uint64_t)0;\n\
+                  static const int64_t K_I64 = -9223372036854775807LL - 1;\n\
+                  static const int K_INT = 8;\n\
+                  static const size_t K_SIZE = 3;\n";
+    let mirror = generate(header).expect("plain constants bind");
+    let expect = "type Flags = u32;\n\
+                  declare const FLAGS_A: Flags & 1;\n\
+                  \n\
+                  declare const K_U8: u8 & 200;\n\
+                  declare const K_I8: i8 & -5;\n\
+                  declare const K_U16: u16 & 65535;\n\
+                  declare const K_I16: i16 & -300;\n\
+                  declare const K_U32: u32 & 64;\n\
+                  declare const K_I32: i32 & -7;\n\
+                  declare const K_U64: u64 & 18446744073709551615;\n\
+                  declare const K_I64: i64 & -9223372036854775808;\n\
+                  declare const K_INT: i32 & 8;\n\
+                  declare const K_SIZE: u64 & 3;\n";
+    assert!(
+        mirror.ends_with(expect),
+        "missing the constant blocks in:\n{mirror}"
+    );
+}
+
+/// compiler.md §364 rule 11: a constant whose C type has no sized integer
+/// type is not in the mirror, and `bind` does not fail. A control constant
+/// of the same header is in the mirror.
+#[test]
+fn a_constant_with_no_sized_integer_type_is_not_in_the_mirror() {
+    let header = "#include <stdint.h>\n#include <stdbool.h>\n\
+                  static const float K_FLOAT = 1.5f;\n\
+                  static const double K_DOUBLE = 2;\n\
+                  static const bool K_BOOL = true;\n\
+                  static const char *K_TEXT = \"x\";\n\
+                  static const char K_CHAR = 'a';\n\
+                  static const long K_LONG = 3;\n\
+                  typedef float Ratio; static const Ratio K_RATIO = 1;\n\
+                  static const uint32_t K_CONTROL = 9;\n";
+    let mirror = generate(header).expect("a constant with no sized integer type binds");
+    assert!(
+        mirror.contains("declare const K_CONTROL: u32 & 9;"),
+        "{mirror}"
+    );
+    for name in [
+        "K_FLOAT", "K_DOUBLE", "K_BOOL", "K_TEXT", "K_CHAR", "K_LONG", "K_RATIO",
+    ] {
+        assert!(!mirror.contains(name), "`{name}` is in:\n{mirror}");
+    }
+}
+
+/// compiler.md §364 rule 10: a variable with no `const` qualifier is not a
+/// constant and is not in the mirror. The `const` variables of the same
+/// header are the control: a flag member, a `const` with no `static`, and
+/// a `const` that a typedef carries.
+#[test]
+fn a_variable_with_no_const_qualifier_is_not_in_the_mirror() {
+    let header = "#include <stdint.h>\n\
+                  typedef uint32_t Flags; static const Flags FLAGS_A = 1;\n\
+                  int mutable_global = 9;\n\
+                  static int static_mutable = 10;\n\
+                  static Flags mutable_flag = 2;\n\
+                  const int32_t K_I32 = -7;\n\
+                  typedef const uint32_t Fixed; static Fixed K_FIXED = 4;\n";
+    let mirror = generate(header).expect("a header with mutable variables binds");
+    for expect in [
+        "declare const FLAGS_A: Flags & 1;",
+        "declare const K_I32: i32 & -7;",
+        "declare const K_FIXED: Fixed & 4;",
+    ] {
+        assert!(mirror.contains(expect), "missing `{expect}` in:\n{mirror}");
+    }
+    for name in ["mutable_global", "static_mutable", "mutable_flag"] {
+        assert!(!mirror.contains(name), "`{name}` is in:\n{mirror}");
     }
 }

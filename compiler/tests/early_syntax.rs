@@ -159,7 +159,7 @@ fn an_unrelated_checker_error_wins_across_files_and_discovery() {
 #[test]
 fn deferred_errors_keep_their_file_base_and_utf16_column() {
     let errors = check_program(&[
-        SourceFile::ambient("mirror.d.ts", "declare const K = 1;"),
+        SourceFile::ambient("mirror.d.ts", "declare const K: i32 & 1;"),
         SourceFile::entry(
             "main.ts",
             "export function main(): void {\n const s = \"👍\"; const x: i32 = 0755;\n}",

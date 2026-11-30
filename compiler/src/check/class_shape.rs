@@ -693,10 +693,15 @@ impl<'p> Checker<'p> {
                     }
                     let pos = self.pos(key.span);
                     // §198.1 rule 6: a literal default gives the field its type.
+                    // A mirror constant gives its type `T` (§364 rules 4 and 4a).
                     let literal_default_type =
                         if parameter_property && prop.type_annotation.is_none() {
                             crate::parse::parameter_property::parameter_default(class, prop)
-                                .and_then(super::expr::literal::literal_default_type)
+                                .and_then(|default| {
+                                    super::expr::literal::literal_default_type(default).or_else(
+                                        || self.default_mirror_constant_type(class, default),
+                                    )
+                                })
                         } else {
                             None
                         };

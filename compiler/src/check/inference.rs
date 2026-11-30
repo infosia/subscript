@@ -5,25 +5,28 @@ use crate::check::expr::unparen_expr;
 use crate::check::instance_chain::ParameterEdge;
 use crate::check::rejection::RejectionSite;
 
-fn deferred_literal(expr: &ast::Expression) -> bool {
+/// Whether a generic call checks `expr` after the arguments that fix its
+/// type parameters: a form that takes a literal place (§364 rule 4a), a
+/// numeric literal with a `+` before it, or an array literal of such forms.
+fn deferred_literal(
+    expr: &ast::Expression,
+    takes_literal_place: &impl Fn(&ast::Expression) -> bool,
+) -> bool {
     match unparen_expr(expr) {
-        ast::Expression::NumericLiteral(_) | ast::Expression::StringLiteral(_) => true,
         ast::Expression::UnaryExpression(unary)
-            if matches!(
-                unary.operator,
-                ast::UnaryOperator::UnaryNegation | ast::UnaryOperator::UnaryPlus
-            ) =>
+            if unary.operator == ast::UnaryOperator::UnaryPlus =>
         {
             matches!(
                 unparen_expr(&unary.argument),
                 ast::Expression::NumericLiteral(_)
             )
         }
-        ast::Expression::ArrayExpression(array) => array
-            .elements
-            .iter()
-            .all(|element| element.as_expression().is_some_and(deferred_literal)),
-        _ => false,
+        ast::Expression::ArrayExpression(array) => array.elements.iter().all(|element| {
+            element
+                .as_expression()
+                .is_some_and(|element| deferred_literal(element, takes_literal_place))
+        }),
+        _ => takes_literal_place(expr),
     }
 }
 
@@ -421,6 +424,11 @@ impl<'p> Checker<'p> {
         }
     }
 
+    /// [`deferred_literal`] with the predicate of §364 rule 4a.
+    fn deferred_literal(&self, expr: &ast::Expression, fx: &FnCtx) -> bool {
+        deferred_literal(expr, &|expr| self.takes_literal_place(expr, fx))
+    }
+
     /// The context of an operand that keeps the context of its expression
     /// (§232 rules 1 and 3). By §232 rule 1, a literal other than `null`, a
     /// template, and an array literal take no context, so each keeps its
@@ -576,7 +584,7 @@ impl<'p> Checker<'p> {
         if name == "Set" {
             if let [argument] = args {
                 if !argument.is_spread() {
-                    let literal = deferred_literal(argument_expression(argument));
+                    let literal = self.deferred_literal(argument_expression(argument), fx);
                     if !literal || contextual.is_none() {
                         let source = self.check_expr(argument_expression(argument), None, fx);
                         let element = match self.apparent_type(&source.ty) {
@@ -736,7 +744,7 @@ impl<'p> Checker<'p> {
         let mut fixed_by_others = false;
         for index in order {
             let argument = &args[index];
-            if argument.is_spread() || deferred_literal(argument_expression(argument)) {
+            if argument.is_spread() || self.deferred_literal(argument_expression(argument), fx) {
                 continue;
             }
             if context_sensitive(argument_expression(argument)) && !fixed_by_others {
@@ -921,7 +929,7 @@ impl<'p> Checker<'p> {
             }
         }
         for (index, argument) in args.iter().enumerate() {
-            if argument.is_spread() || !deferred_literal(argument_expression(argument)) {
+            if argument.is_spread() || !self.deferred_literal(argument_expression(argument), fx) {
                 continue;
             }
             let Some(Some(annotation)) = annotations.get(index) else {
@@ -1381,12 +1389,19 @@ mod ast_migration_tests {
             &allocator,
             "[(value) => value]"
         )));
-        assert!(!deferred_literal(&source_arrow(
-            &allocator,
-            "[1, ...other]"
-        )));
-        assert!(!deferred_literal(&source_arrow(&allocator, "[1,,2]")));
-        assert!(deferred_literal(&source_arrow(&allocator, "[1, 2]")));
+        let literal = &crate::check::expr::literalish;
+        assert!(!deferred_literal(
+            &source_arrow(&allocator, "[1, ...other]"),
+            literal
+        ));
+        assert!(!deferred_literal(
+            &source_arrow(&allocator, "[1,,2]"),
+            literal
+        ));
+        assert!(deferred_literal(
+            &source_arrow(&allocator, "[1, 2]"),
+            literal
+        ));
     }
 
     // Cost (debug): <0.01 s in the isolated AST helper harness.

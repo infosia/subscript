@@ -66,6 +66,7 @@ pub(crate) enum RejectionSite {
     AbstractClassConstructed,
     DisjointLiteralEquality,
     DisjointLiteralCase,
+    DisjointMirrorConstantEquality,
     ReadonlyLiteralStore,
     ReadonlyFieldWriteOutsideConstructor,
     OptionalFunctionTypeParameter,

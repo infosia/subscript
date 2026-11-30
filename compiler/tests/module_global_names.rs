@@ -95,7 +95,7 @@ fn a_module_hides_a_mirror_constant_only_in_its_own_scope() {
     );
     input.insert(
         0,
-        SourceFile::ambient("mirror.d.ts", "declare const K = 11;"),
+        SourceFile::ambient("mirror.d.ts", "declare const K: u64 & 11;"),
     );
     let module = check_program(&input).expect("ambient constant remains visible in second.ts");
     assert_eq!(module.globals[0].name, "K");
@@ -247,7 +247,7 @@ fn each_mirror_scope_kind_yields_to_the_module_scope() {
     // `K`: its code and column in `lib.ts`)
     for (mirror, sibling, code, col) in [
         (
-            "declare const K = 1;",
+            "declare const K: u64 & 1;",
             "function read(): u64 { return K; }",
             RuleCode::S007,
             47,

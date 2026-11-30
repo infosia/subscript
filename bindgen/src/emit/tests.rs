@@ -407,13 +407,13 @@ fn flag_value_above_f64_exact_range_is_emitted_exactly() {
     }];
     let mirror = emit(&p).expect("flag value above 2^53 emits");
     assert!(
-        mirror.contains("declare const SUB_BIG_ONE = 9007199254740993;"),
+        mirror.contains("declare const SUB_BIG_ONE: SubBig & 9007199254740993;"),
         "{mirror}"
     );
 }
 
 #[test]
-fn flag_typedef_emits_alias_and_folded_members() {
+fn flag_typedef_emits_alias_and_typed_members() {
     let mut p = Parsed::default();
     p.aliases = vec![Alias {
         name: "SubAccess".into(),
@@ -429,8 +429,14 @@ fn flag_typedef_emits_alias_and_folded_members() {
     .collect();
     let m = emit(&p).expect("flags emit");
     assert!(m.contains("type SubAccess = u64;"), "{m}");
-    assert!(m.contains("declare const SUB_ACCESS_READ = 1;"), "{m}");
-    assert!(m.contains("declare const SUB_ACCESS_WRITE = 2;"), "{m}");
+    assert!(
+        m.contains("declare const SUB_ACCESS_READ: SubAccess & 1;"),
+        "{m}"
+    );
+    assert!(
+        m.contains("declare const SUB_ACCESS_WRITE: SubAccess & 2;"),
+        "{m}"
+    );
 }
 
 #[test]
@@ -454,7 +460,10 @@ fn two_level_flag_alias_resolves_through_the_chain() {
         .collect();
     let m = emit(&p).expect("two-level alias resolves");
     assert!(m.contains("type SubStageFlags = u32;"), "{m}");
-    assert!(m.contains("declare const SUB_STAGE_VERTEX = 1;"), "{m}");
+    assert!(
+        m.contains("declare const SUB_STAGE_VERTEX: SubStageFlags & 1;"),
+        "{m}"
+    );
 }
 
 #[test]

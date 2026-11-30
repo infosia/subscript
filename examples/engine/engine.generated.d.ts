@@ -117,6 +117,6 @@ declare function engineRequestMarkLiveBytes(engineWorld: EngineWorld): void;
 declare function engineRequestLiveBytesFellBy(engineWorld: EngineWorld, engineAtLeast: u32): i32;
 
 type EngineEntityFlags = u64;
-declare const ENGINE_ENTITY_FLAG_NONE = 0;
-declare const ENGINE_ENTITY_FLAG_ACTIVE = 1;
-declare const ENGINE_ENTITY_FLAG_VISIBLE = 2;
+declare const ENGINE_ENTITY_FLAG_NONE: EngineEntityFlags & 0;
+declare const ENGINE_ENTITY_FLAG_ACTIVE: EngineEntityFlags & 1;
+declare const ENGINE_ENTITY_FLAG_VISIBLE: EngineEntityFlags & 2;

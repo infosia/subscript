@@ -165,31 +165,20 @@ impl<'p> Checker<'p> {
                     for d in &v.declarations {
                         // Pass A reports every other form and binds its
                         // name poisoned (compiler.md §136.1 rule 2).
-                        let (ast::BindingPattern::BindingIdentifier(binding), Some(value)) =
-                            (&d.id, mirror_const_value(v, d))
-                        else {
+                        let ast::BindingPattern::BindingIdentifier(binding) = &d.id else {
                             continue;
                         };
-                        // A mirror flag member (§13.2): tsc accepts a bare
-                        // literal initializer on an ambient const only
-                        // without a type annotation, so the value travels
-                        // here and the `u64` flag type is supplied by rule.
-                        let symbol = self.declaration_symbol(file, &binding.name);
-                        self.ambient_int_consts
-                            .insert(symbol.clone(), (value, Type::U64));
-                        self.global_sigs.insert(
-                            symbol,
-                            GlobalSig {
-                                annotated: false,
-                                named_lambda: false,
-                                lambda_defaults: None,
-                                function_value_required: None,
-                                state: crate::check::initializer::TypeState::decided(Type::U64),
-
-                                initializer: None,
-                                mutable: false,
-                            },
-                        );
+                        if let Some(intersection) =
+                            super::mirror_constant::typed_mirror_constant(v, d)
+                        {
+                            let pos = self.pos(binding.span);
+                            self.resolve_typed_mirror_constant(
+                                file,
+                                &binding.name,
+                                intersection,
+                                pos,
+                            );
+                        }
                     }
                 }
                 _ => {}

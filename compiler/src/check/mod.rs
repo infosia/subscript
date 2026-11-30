@@ -77,6 +77,7 @@ mod local_errors;
 mod lookup;
 mod loop_flow;
 mod loop_narrowing_note;
+mod mirror_constant;
 mod mirror_provenance;
 mod namespace_import;
 mod narrowing;
@@ -330,42 +331,6 @@ fn parse_integer_spelling(raw: &str, negate: bool) -> Option<i128> {
     } else {
         Some(magnitude)
     }
-}
-
-/// The integer value of a non-negative numeric-literal expression (a flag
-/// member initializer, §13.2), or `None` for any other expression. Source
-/// spellings are read exactly; a synthesized node goes through the f64
-/// path.
-fn int_literal_value(e: &ast::Expression) -> Option<i64> {
-    match e {
-        ast::Expression::NumericLiteral(n) => {
-            if let Some(raw) = n.raw.as_ref().map(|raw| raw.as_str()) {
-                let value = parse_integer_spelling(raw, false)?;
-                return u64::try_from(value).ok().map(|value| value as i64);
-            }
-            let v = n.value;
-            if v.is_finite() && v.fract() == 0.0 && v >= 0.0 {
-                Some(v as i64)
-            } else {
-                None
-            }
-        }
-        ast::Expression::ParenthesizedExpression(p) => int_literal_value(&p.expression),
-        _ => None,
-    }
-}
-
-/// The value of a mirror variable declarator in the one accepted form,
-/// `declare const X = <integer literal>;` (compiler.md §136.1 rule 1).
-/// Every other form gives `None`.
-fn mirror_const_value(v: &ast::VariableDeclaration, d: &ast::VariableDeclarator) -> Option<i64> {
-    let ast::BindingPattern::BindingIdentifier(_binding) = &d.id else {
-        return None;
-    };
-    if !v.declare || v.kind != ast::VariableDeclarationKind::Const || d.type_annotation.is_some() {
-        return None;
-    }
-    d.init.as_ref().and_then(int_literal_value)
 }
 
 /// One declared parameter in a signature.
@@ -1584,7 +1549,7 @@ pub(crate) struct Checker<'p> {
     /// fields may hold boundary types (`X | null`, `object | null`,
     /// function pointers) outside the ordinary C2 value-field whitelist.
     pub boundary_classes: HashSet<ClassId>,
-    /// Mirror `type` aliases (function-pointer typedefs, flag-set `u64`
+    /// Mirror `type` aliases (function-pointer typedefs, flag-set integer
     /// aliases), resolved to language types.
     pub type_aliases: HashMap<String, Type>,
     /// Module-level transparent aliases (compiler.md §202), in
@@ -1631,11 +1596,9 @@ pub(crate) struct Checker<'p> {
     /// Aggregate type annotations whose byte size depends on a class
     /// layout and must therefore be checked after signature resolution.
     pub pending_layouts: Vec<(Type, Pos, &'static str)>,
-    /// Mirror flag members: an ambient `declare const X = <int literal>;`
-    /// (§13.2) folds to its C `static const` value at each reference, so
-    /// both tiers emit an immediate rather than reading a runtime global.
-    /// Keyed by name → (value, `u64` flag type).
-    pub ambient_int_consts: HashMap<String, (i64, Type)>,
+    /// Mirror constants (§364), keyed by symbol. Each reference
+    /// folds to the value, so no tier reads a global for it.
+    pub ambient_int_consts: HashMap<String, mirror_constant::MirrorConstant>,
     /// Monotonic id for checker-generated storage that stabilizes a
     /// `for…of` subject across the fused loop.
     pub next_for_of_id: usize,

@@ -121,7 +121,7 @@ export function main(): void {
     `entity=${output[1].engineId},${output[1].engineTransform.engineX},${output[1].engineTransform.engineY},${output[1].engineTransform.engineRotation},${output[1].engineTransform.engineLayer},${output[1].engineFlags}`,
   );
 
-  // Q18: folded u64 flag members combine without an implicit narrowing.
+  // Q18: flag members have the type of their alias, so `|` gives that type.
   const combined: EngineEntityFlags =
     ENGINE_ENTITY_FLAG_ACTIVE | ENGINE_ENTITY_FLAG_VISIBLE;
   const matched: u64 = engineWorldApplyFlags(

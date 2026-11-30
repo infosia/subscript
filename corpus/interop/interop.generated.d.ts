@@ -1237,17 +1237,30 @@ declare function sub328SameCallbacks(first: SubCallbackInfo, second: SubCallback
 type SubFloat16 = f16;
 
 type SubAccess = u64;
-declare const SUB_ACCESS_NONE = 0;
-declare const SUB_ACCESS_READ = 1;
-declare const SUB_ACCESS_WRITE = 2;
-declare const SUB_ACCESS_EXEC = 4;
+declare const SUB_ACCESS_NONE: SubAccess & 0;
+declare const SUB_ACCESS_READ: SubAccess & 1;
+declare const SUB_ACCESS_WRITE: SubAccess & 2;
+declare const SUB_ACCESS_EXEC: SubAccess & 4;
 
 type SubStageBits = u64;
 
 type SubStageFlags = u64;
-declare const SUB_STAGE_NONE = 0;
-declare const SUB_STAGE_VERTEX = 1;
-declare const SUB_STAGE_FRAGMENT = 2;
-declare const SUB_STAGE_COMPUTE = 4;
+declare const SUB_STAGE_NONE: SubStageFlags & 0;
+declare const SUB_STAGE_VERTEX: SubStageFlags & 1;
+declare const SUB_STAGE_FRAGMENT: SubStageFlags & 2;
+declare const SUB_STAGE_COMPUTE: SubStageFlags & 4;
 
 type SGPUProbeUnmarkedColorWriteMask = u64;
+
+type SubTypedMask = u32;
+declare const SUB_TYPED_MASK_A: SubTypedMask & 1;
+declare const SUB_TYPED_MASK_B: SubTypedMask & 2;
+declare const SUB_TYPED_MASK_C: SubTypedMask & 16;
+
+type SubTypedLevel = i32;
+declare const SUB_TYPED_LEVEL_LOW: SubTypedLevel & -3;
+
+declare const SUB_TYPED_LIMIT: u32 & 5;
+declare const SUB_TYPED_OFFSET: i32 & -40;
+declare const SUB_TYPED_BYTE: u8 & 200;
+declare const SUB_TYPED_ALL: u64 & 18446744073709551615;

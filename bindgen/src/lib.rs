@@ -21,10 +21,13 @@
 //! - length-carrying string-view struct (`{ const char*; size_t; }`) →
 //!   `string` at use sites (no named type emitted);
 //! - enum → an ambient `declare enum` carrying its constant values;
-//! - flag-set typedef (`typedef <uintN> X;` + `static const X …`) → a
-//!   `u64` type alias plus `declare const` members whose C values are
-//!   folded into the mirror (bare literal initializers, tsc-clean on an
-//!   ambient const only without a type annotation), §13.2;
+//! - scalar typedef (`typedef <intN> X;` + `static const X …`) → a type
+//!   alias of the sized scalar plus one `declare const NAME: X & V;` per
+//!   member, where `V` is the C value in that scalar (§13.2, §364 rule 9);
+//! - file-scope integer constant of a plain sized integer type →
+//!   `declare const NAME: T & V;` in source order, where `T` is the type
+//!   that a function signature gives the C type (§364 rule 10); a
+//!   constant of any other type is not in the mirror (rule 11);
 //! - descriptor-embedded `(count, pointer)` array pair inside a struct
 //!   (`size_t <n>Count; const T* <n>;`) → the pointer field becomes `T[]`
 //!   with the count elided (§13.2);

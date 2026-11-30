@@ -519,6 +519,7 @@ fn prelude_has_global(prelude: &str, name: &str) -> bool {
                     rest.starts_with('(')
                         || rest.starts_with('<')
                         || rest.starts_with('{')
+                        || rest.starts_with(':')
                         || rest.starts_with(char::is_whitespace)
                 })
             })

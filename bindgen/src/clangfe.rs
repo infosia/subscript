@@ -104,23 +104,26 @@ pub struct Constant {
 }
 
 impl Constant {
-    /// The mirror value of this constant as a `static const` member of
-    /// `alias`, whose language scalar is `scalar` (compiler.md §136.1
-    /// rule 1a): the unsigned value of the alias width. A member of any
-    /// other scalar alias is an error that names the constant and alias.
-    pub(crate) fn flag_member_value(&self, alias: &str, scalar: &str) -> Result<u64, ParseError> {
+    /// The value `V` of this constant in the mirror form `declare const X:
+    /// T & V;` (compiler.md §364 rules 9 and 10), where `scalar` is the
+    /// language scalar of `T`. An unsigned scalar gives the unsigned value
+    /// of its width, and a signed scalar gives the signed value of its
+    /// width. A scalar that is not a sized integer type gives `None`
+    /// (rule 11).
+    pub(crate) fn mirror_value(&self, scalar: &str) -> Option<String> {
         let bits = self.value as u64;
-        match scalar {
-            "u8" => Ok(bits & u64::from(u8::MAX)),
-            "u16" => Ok(bits & u64::from(u16::MAX)),
-            "u32" => Ok(bits & u64::from(u32::MAX)),
-            "u64" => Ok(bits),
-            _ => Err(ParseError(format!(
-                "`static const` member `{}` of alias `{alias}` is outside the mirror surface: \
-                 a member needs an unsigned integer alias (u8, u16, u32, u64)",
-                self.name
-            ))),
-        }
+        let value = match scalar {
+            "u8" => (bits as u8).to_string(),
+            "u16" => (bits as u16).to_string(),
+            "u32" => (bits as u32).to_string(),
+            "u64" => bits.to_string(),
+            "i8" => (bits as u8 as i8).to_string(),
+            "i16" => (bits as u16 as i16).to_string(),
+            "i32" => (bits as u32 as i32).to_string(),
+            "i64" => self.value.to_string(),
+            _ => return None,
+        };
+        Some(value)
     }
 }
 
@@ -1295,9 +1298,17 @@ unsafe fn base_spelling(t: CXType) -> String {
     s
 }
 
-/// Builds a [`Constant`] from a file-scope `VarDecl` whose initializer
-/// evaluates to an integer; returns `None` otherwise.
+/// Builds a [`Constant`] from a file-scope `VarDecl` whose type has the
+/// `const` qualifier and whose initializer evaluates to an integer;
+/// returns `None` otherwise. A variable with no `const` qualifier is not a
+/// constant (compiler.md §364 rule 10).
 unsafe fn constant_from_var(cursor: CXCursor) -> Option<Constant> {
+    let ty = clang_getCursorType(cursor);
+    if clang_isConstQualifiedType(ty) == 0
+        && clang_isConstQualifiedType(clang_getCanonicalType(ty)) == 0
+    {
+        return None;
+    }
     let eval = clang_Cursor_Evaluate(cursor);
     if eval.is_null() {
         return None;
@@ -1312,7 +1323,7 @@ unsafe fn constant_from_var(cursor: CXCursor) -> Option<Constant> {
     let value = value?;
     Some(Constant {
         name: cursor_spelling(cursor),
-        type_base: base_spelling(clang_getCursorType(cursor)),
+        type_base: base_spelling(ty),
         value,
     })
 }

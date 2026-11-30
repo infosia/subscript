@@ -68,6 +68,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::ValueTypeRestrictedConstructor,
     RejectionSite::AbstractClassConstructed,
     RejectionSite::DisjointLiteralEquality,
+    RejectionSite::DisjointMirrorConstantEquality,
     RejectionSite::DisjointLiteralCase,
     RejectionSite::ReadonlyLiteralStore,
     RejectionSite::ReadonlyFieldWriteOutsideConstructor,

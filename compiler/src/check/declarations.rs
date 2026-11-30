@@ -1114,11 +1114,11 @@ impl<'p> Checker<'p> {
         self.register_scope_item(file, &name, ScopeItem::Class(id), pos);
     }
 
-    /// A mirror `declare const X = <integer literal>;` (flag constant,
-    /// Q13): a read-only ambient global whose value pass B folds. Every
+    /// A mirror `declare const X: T & V;` (compiler.md §364 rule 1): a
+    /// read-only ambient constant whose type and value pass B reads. Every
     /// other mirror variable declaration is one S100 at the declared name,
-    /// and the name binds poisoned, so a use reports nothing more
-    /// (compiler.md §136.1 rules 1 and 2).
+    /// and the name binds poisoned, so a use reports nothing more (§136.1
+    /// rule 2, §364 rule 8).
     fn collect_ambient_consts(&mut self, file: usize, v: &ast::VariableDeclaration) {
         for d in &v.declarations {
             let ast::BindingPattern::BindingIdentifier(binding) = &d.id else {
@@ -1127,12 +1127,12 @@ impl<'p> Checker<'p> {
             };
             let name = binding.name.to_string();
             let pos = self.pos(binding.span);
-            if mirror_const_value(v, d).is_none() {
+            if super::mirror_constant::typed_mirror_constant(v, d).is_none() {
                 self.reject_subset(
                     RejectionSite::MirrorVariableForm,
                     format!(
                         "mirror variable `{name}` is outside the decided surface; the one \
-                         accepted form is `declare const X = <integer literal>;`"
+                         accepted form is `declare const X: T & V;`"
                     ),
                     pos.clone(),
                 );
