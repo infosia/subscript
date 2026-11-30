@@ -29,7 +29,7 @@ The stages of the current form and the sections that hold their rules:
 | reference interpreter | §68.7 |
 | runtime Context, allocation, traps, collection | §18, §19 (history), §21, §22, §80, §84, §223, §224, §342, §344, §345, §346, §347, §348, §351, §352, §353, §355, §356, §357, §358 |
 | interop and bindgen (C headers, boundary structs, handles) | §12, §13, §14, §23, §33, §44, §52, §56–§65 |
-| workers | §38–§40, §84, §152, §349 |
+| workers | §38–§40, §84, §152, §349, §362 |
 | the gate, the corpus, the inventory | §2, §3, §8.3, §85, §88, §100, §213, §222, §225, §226, §276, §361 |
 
 Every section, with its status:
@@ -81,7 +81,7 @@ Every section, with its status:
 | §37 | R13 — async instance methods on reference classes | active | [`s037-r13-async-instance-methods-on-reference-classes.md`](compiler/s037-r13-async-instance-methods-on-reference-classes.md) |
 | §38 | Workers round 1 — module state is Context state in both tiers | active | [`s038-workers-round-1-module-state-is-context-state-in-both-tiers.md`](compiler/s038-workers-round-1-module-state-is-context-state-in-both-tiers.md) |
 | §39 | Workers round 2 — runtime threads, channels, worker lifecycle | active | [`s039-workers-round-2-runtime-threads-channels-worker-lifecycle.md`](compiler/s039-workers-round-2-runtime-threads-channels-worker-lifecycle.md) |
-| §40 | Workers round 3 — the language surface (Q35) | active | [`s040-workers-round-3-the-language-surface-q35.md`](compiler/s040-workers-round-3-the-language-surface-q35.md) |
+| §40 | Workers round 3 — the language surface (Q35) | active; §40.1 amended by §339 and §362 | [`s040-workers-round-3-the-language-surface-q35.md`](compiler/s040-workers-round-3-the-language-surface-q35.md) |
 | §41 | R14 — `switch` over Q32 literal-union aliases | active | [`s041-r14-switch-over-q32-literal-union-aliases.md`](compiler/s041-r14-switch-over-q32-literal-union-aliases.md) |
 | §42 | R15 — divergence flow: exhaustive switches and `unreachable()` | active | [`s042-r15-divergence-flow-exhaustive-switches-and-unreachable.md`](compiler/s042-r15-divergence-flow-exhaustive-switches-and-unreachable.md) |
 | §43 | R16 — absence-capable Q32-alias descriptor members | active | [`s043-r16-absence-capable-q32-alias-descriptor-members.md`](compiler/s043-r16-absence-capable-q32-alias-descriptor-members.md) |
@@ -402,3 +402,4 @@ Every section, with its status:
 | §359 | A `filter` of a new array writes into its buffer | active | [`s359-a-filter-of-a-new-array-writes-into-its-buffer.md`](compiler/s359-a-filter-of-a-new-array-writes-into-its-buffer.md) |
 | §360 | A byte conversion accepts a scalar | active | [`s360-a-byte-conversion-accepts-a-scalar.md`](compiler/s360-a-byte-conversion-accepts-a-scalar.md) |
 | §361 | The full gate audits the lockfile | active | [`s361-the-full-gate-audits-the-lockfile.md`](compiler/s361-the-full-gate-audits-the-lockfile.md) |
+| §362 | An arrow with no capture is a worker entry, and a scalar argument of a Promise aggregate has the class of `tsc` | active | [`s362-an-arrow-with-no-capture-is-a-worker-entry.md`](compiler/s362-an-arrow-with-no-capture-is-a-worker-entry.md) |

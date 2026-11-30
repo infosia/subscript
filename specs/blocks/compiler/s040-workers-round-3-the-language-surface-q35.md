@@ -23,6 +23,8 @@ generics. Enforced, each with a corpus pin:
   *(Amended 2026-11-19 by §339 rule 6: the entry type is assignable
   by the callback place rule, so an entry can take fewer parameters
   and have a value result.)*
+  *(Amended 2026-11-30 by §362 rule 1: an arrow with no capture is
+  an entry also. An arrow that captures stays rejected, r106.)*
 - Message classes are transferable per stdlib §16.2; a string
   field rejects (r108, innermost-field diagnostics per the §32
   precedent).
