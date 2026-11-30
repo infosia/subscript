@@ -34,8 +34,6 @@ No item is open in this group.
 16. Not selected yet: an async arrow that captures `let` through cells
     (C24 row 36); `map(async …)`; the `matchAll` fusion (§103.5 item
     2). Large.
-17. Development tier: the first use of a new generic instance refuses
-    the hot-reload swap (§119.4 item 2). Medium.
 18. `Promise.any`, `Promise.allSettled`, `Promise.resolve`, and
     `Promise.reject` stay rejected (§350.6 item 5). Medium.
 
@@ -80,13 +78,8 @@ No item is open in this group.
 
 ## 5a. The collector and the memory surface
 
-34. `ReloadSession` has no function that sets the collection mode or
-    the step budget (§356.5 item 10). A host in a development session
-    cannot select the host-timed level. Small to medium.
 35. `subscript_rt_ctx_live_bytes` is the capacity on the ship tier
     and the payload on the dev tier (§346.5 item 2). Small.
-36. The dev tier and the interpreter have no mark and no sweep in
-    steps (§356.5 item 2, §357.5 item 1). Large.
 37. Pauses with no budget: the large blocks at the end of a sweep
     (§357.5 item 2), the marks of §348 inside the end (§356.5 item
     4), and an operation root of the size of the data (§356.5 item
@@ -100,6 +93,19 @@ No item is open in this group.
     §355.5 item 4, §356.5 item 3 (a minor collection), §348.5 items
     1, 6, §359.4 (an in-place `map`, a receiver from a runtime
     method), §359.6 item 2.
+
+## 5b. Development tier only
+
+The owner decided on 2026-11-30 that a correction of the development
+tier alone ranks below groups 2 to 5a.
+
+17. Development tier: the first use of a new generic instance refuses
+    the hot-reload swap (§119.4 item 2). Medium.
+34. `ReloadSession` has no function that sets the collection mode or
+    the step budget (§356.5 item 10). A host in a development session
+    cannot select the host-timed level. Small to medium.
+36. The dev tier and the interpreter have no mark and no sweep in
+    steps (§356.5 item 2, §357.5 item 1). Large.
 
 ## 6. Contrived or MINOR (about 110)
 
