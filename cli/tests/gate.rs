@@ -26,11 +26,18 @@ impl Stubs {
         std::fs::create_dir(&dir).unwrap();
         // compiler.md section 361 rule 2: each case makes its own database.
         std::fs::create_dir(dir.join("advisory-db")).unwrap();
+        // compiler.md section 363 acceptance 4: no case reads the home
+        // directory of the user.
+        std::fs::create_dir(dir.join("cargo-home")).unwrap();
+        if case == "audit-config" {
+            std::fs::write(dir.join("cargo-home/audit.toml"), "[advisories]\n").unwrap();
+        }
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_secs();
-        let commit_time = now - if case == "audit-stale" { 91 } else { 1 } * 86_400;
+        // compiler.md section 363 rule 3: 90 days passes, 91 days fails.
+        let commit_time = now - if case == "audit-stale" { 91 } else { 90 } * 86_400;
         let stubs = Self {
             dir,
             records_before: gate_records(),
@@ -171,12 +178,17 @@ esac
             .env("CC", self.dir.join("cc"))
             .env("GIT", self.dir.join("git"))
             .env("HYGIENE", self.dir.join("hygiene"))
-            .env("ADVISORY_DB", self.advisory_db());
+            .env("ADVISORY_DB", self.advisory_db())
+            .env("CARGO_HOME", self.cargo_home());
         command
     }
 
     fn advisory_db(&self) -> PathBuf {
         self.dir.join("advisory-db")
+    }
+
+    fn cargo_home(&self) -> PathBuf {
+        self.dir.join("cargo-home")
     }
 
     fn run(&self, shape: &str) -> std::process::Output {
@@ -470,7 +482,9 @@ fn full_stops_at_build_warning_without_unrun_fields() {
 }
 
 /// The plain stub run in `full`. compiler.md section 361.3 item 1 (a):
-/// a recent database passes, and `audit` is the last step block.
+/// a database at the age limit passes (section 363 rule 3), and `audit`
+/// is the last step block. It is the control of section 363
+/// acceptance 2: its `CARGO_HOME` has no `audit.toml`.
 #[test]
 fn full_passes_at_all_clippy_baselines() {
     let _guard = GATE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -490,11 +504,12 @@ fn full_passes_at_all_clippy_baselines() {
     let audit = audit_block(&record);
     assert!(audit.starts_with(&audit_command(&stubs)), "| {audit}");
     assert!(audit.contains(&format!(
-        "\nexit status: 0\nadvisory-db: {} commit {AUDIT_HASH} age-days 1\ntests: ",
+        "\nexit status: 0\nadvisory-db: {} commit {AUDIT_HASH} age-days 90\ntests: ",
         stubs.advisory_db().display()
     )));
     assert!(audit.contains("stdout:\n```text\naudit stub ran\n"));
     assert!(!audit.contains("gate-audit-stale:"));
+    assert!(!audit.contains("gate-audit-config:"));
 }
 
 #[test]
@@ -764,6 +779,30 @@ fn full_audit_fails_on_an_unreadable_database() {
         "\nexit status: 0\nadvisory-db: {} unreadable\ntests: ",
         stubs.advisory_db().display()
     )));
+    assert!(audit.contains("stdout:\n```text\naudit stub ran\n"));
+    assert!(!audit.contains("gate-audit-stale:"));
+}
+
+/// compiler.md section 363 acceptance 2: an `audit.toml` in `CARGO_HOME`
+/// fails the step (rule 1), and the command still runs (rule 2).
+#[test]
+fn full_audit_fails_on_a_configuration_file() {
+    let _guard = GATE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let stubs = Stubs::new("audit-config");
+    let output = stubs.run("full");
+    assert_eq!(output.status.code(), Some(1));
+    let record = assert_record(
+        &output,
+        "full",
+        "gate full 0123456789abcdef0123456789abcdef01234567 clean debug 5/0/3 release 5/0/3 skips 0/0 clippy 7/18/13 goldens-moved 0 exit 1",
+    );
+    let audit = audit_block(&record);
+    assert!(audit.starts_with(&audit_command(&stubs)), "| {audit}");
+    assert!(audit.contains(&format!(
+        "\nexit status: 0\nadvisory-db: {} commit {AUDIT_HASH} age-days 90\ngate-audit-config: {} exists; the gate takes no audit configuration\ntests: ",
+        stubs.advisory_db().display(),
+        stubs.cargo_home().join("audit.toml").display()
+    )), "| {audit}");
     assert!(audit.contains("stdout:\n```text\naudit stub ran\n"));
     assert!(!audit.contains("gate-audit-stale:"));
 }

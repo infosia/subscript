@@ -144,12 +144,12 @@ Recorded in 361.5: findings 5 to 8.
 
 ### 361.5 Open
 
-1. *(realistic)* `cargo audit` reads `$CARGO_HOME/audit.toml` when
+1. Closed by §363 rule 1. *(realistic)* `cargo audit` reads `$CARGO_HOME/audit.toml` when
    the checkout has no `.cargo/audit.toml` (`cargo-audit` 0.23.0,
    `src/commands.rs`, read from the source). An `ignore` list in that
    file changes the result of the step, and the record does not show
    the file. No such file exists on this host.
-2. *(realistic)* The step fails from an age of 91 days. The `rustsec`
+2. Closed by §363 rule 3. *(realistic)* The step fails from an age of 91 days. The `rustsec`
    crate calls a database stale from 90 days. No case holds the
    boundary of rule 5.
 3. *(contrived)* No case gives a readable commit time with an

@@ -44,6 +44,10 @@
 //! ([`CHILD_LIMIT`]), so one slow entry cannot hold the sweep, and a run
 //! that stops the process stops only its child. The dev JIT run with a
 //! collection mode stays in the child's process (`compiler.md` §190.1).
+//! The parent resolves the runtime archive one time, before the first
+//! child, and gives its path to each child in [`RUNTIME_STATICLIB_ENV`]. A
+//! ship-tier child without that variable fails, so no child builds the
+//! runtime (`compiler.md` §363 rules 4 to 6).
 //!
 //! Cost: one child for each run, on the worker pool of the standing sweeps
 //! (`support/pool.rs`). Measured on an arm64 macOS host with 594 entries
@@ -65,7 +69,8 @@ use std::time::{Duration, Instant};
 use subscript_codegen::interpreter::{interpret_configured, InterpretConfig, InterpretError};
 use subscript_codegen::lir::lower_module;
 use subscript_codegen::{
-    run_c_aot_configured, run_c_aot_configured_runs, run_jit_configured, NativeLibrary, RunConfig,
+    run_c_aot_configured, run_c_aot_configured_runs, run_jit_configured, runtime_staticlib_path,
+    NativeLibrary, RunConfig, RUNTIME_STATICLIB_ENV,
 };
 use subscript_codegen::{EntryArg, ReloadSession, RunError, TrapReport};
 use subscript_compiler::{lir, SourceFile};
@@ -848,6 +853,12 @@ fn child_main(spec: &str) {
     let outcome = match Tier::from_name(tier) {
         Tier::Dev => dev_run(&entry, &sources),
         Tier::Ship => {
+            // compiler.md §363 rule 5: only the parent resolves the archive.
+            if std::env::var_os(RUNTIME_STATICLIB_ENV).is_none() {
+                panic!(
+                    "a ship-tier child needs {RUNTIME_STATICLIB_ENV}; the parent of the sweep sets it to the runtime archive"
+                );
+            }
             let (outcome, steps) = ship_run(&entry, &sources, &scratch);
             for (index, step) in steps.iter().enumerate() {
                 std::fs::write(
@@ -877,8 +888,14 @@ fn stop(child: &mut std::process::Child) {
 
 /// The parent side: runs one entry in one tier in a child of this binary
 /// and returns its outcome, the outcome of the mode 3 run of the ship tier,
-/// and the wall time.
-fn run_in_child(entry: &Entry, tier: Tier, slot: usize) -> (Outcome, Vec<Outcome>, Duration) {
+/// and the wall time. `runtime` is the archive that the parent resolved; a
+/// ship-tier child gets it in [`RUNTIME_STATICLIB_ENV`].
+fn run_in_child(
+    entry: &Entry,
+    tier: Tier,
+    slot: usize,
+    runtime: Option<&Path>,
+) -> (Outcome, Vec<Outcome>, Duration) {
     let started = Instant::now();
     let scratch = std::env::temp_dir().join(format!(
         "subscript-collection-stress-{}-{slot}",
@@ -901,6 +918,9 @@ fn run_in_child(entry: &Entry, tier: Tier, slot: usize) -> (Outcome, Vec<Outcome
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(std::fs::File::create(scratch.join("stderr")).expect("create the child stderr"));
+    if let Some(runtime) = runtime {
+        command.env(RUNTIME_STATICLIB_ENV, runtime);
+    }
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
@@ -1072,6 +1092,10 @@ fn collection_stress_sweep() {
         return;
     }
     let started = Instant::now();
+    // compiler.md §363 rules 4 and 6: one resolution, before the first
+    // child. A value that the caller set is the result of this call.
+    let runtime = runtime_staticlib_path()
+        .unwrap_or_else(|error| panic!("cannot resolve the runtime archive: {error}"));
     let accept = corpus::corpus_accept();
     let mut entries: Vec<Entry> = corpus::golden_ids(&accept)
         .iter()
@@ -1105,7 +1129,7 @@ fn collection_stress_sweep() {
     }
     let slots: Vec<(usize, (usize, Tier))> = runs.iter().copied().enumerate().collect();
     let outcomes = pool::map_in_order(&slots, |(slot, (index, tier))| {
-        run_in_child(&entries[*index], *tier, *slot)
+        run_in_child(&entries[*index], *tier, *slot, Some(&runtime))
     });
 
     let mut differences = Vec::new();
@@ -1466,7 +1490,7 @@ fn ship_exit_count_control() -> Option<String> {
 fn the_sweep_comparison_reports_a_changed_golden() {
     let entry = Entry::accept("a01-hello");
     let expected = golden(&entry);
-    let (outcome, _, _) = run_in_child(&entry, Tier::Dev, usize::MAX);
+    let (outcome, _, _) = run_in_child(&entry, Tier::Dev, usize::MAX, None);
     assert_eq!(compare(&entry.id, Tier::Dev, &expected, &outcome), None);
     assert!(
         matches!(outcome, Outcome::Complete { exits: Some(3), .. }),
@@ -1480,7 +1504,7 @@ fn the_sweep_comparison_reports_a_changed_golden() {
 
     let entry = Entry::trap("t08-div-zero-expression");
     let expected = golden(&entry);
-    let (outcome, _, _) = run_in_child(&entry, Tier::Interpreter, usize::MAX - 1);
+    let (outcome, _, _) = run_in_child(&entry, Tier::Interpreter, usize::MAX - 1, None);
     assert_eq!(
         compare(&entry.id, Tier::Interpreter, &expected, &outcome),
         None

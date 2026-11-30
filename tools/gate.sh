@@ -141,6 +141,21 @@ audit_database() {
     return 0
 }
 
+# Writes the gate-audit-config lines of compiler.md section 363 rule 1
+# to the notes file. Returns 1 if a configuration file of cargo audit
+# exists.
+audit_configuration() {
+    config_status=0
+    for config in .cargo/audit.toml "${CARGO_HOME:-$HOME/.cargo}/audit.toml"; do
+        if [ -e "$config" ]; then
+            printf 'gate-audit-config: %s exists; the gate takes no audit configuration\n' \
+                "$config" >>"$scratch/step-notes"
+            config_status=1
+        fi
+    done
+    return "$config_status"
+}
+
 # Runs one step under that bound.
 #
 # The marker records only that the bound elapsed. Whether the signal
@@ -189,10 +204,12 @@ run() {
     start=$(date +%s)
     command_status=0
     : >"$scratch/step-notes"
-    database_failed=0
-    # compiler.md section 361 rule 8: the command runs in each case.
+    audit_failed=0
+    # compiler.md section 361 rule 8 and section 363 rule 2: the command
+    # runs in each case.
     if [ "$step" = audit ]; then
-        audit_database "$start" || database_failed=1
+        audit_database "$start" || audit_failed=1
+        audit_configuration || audit_failed=1
     fi
     if [ "$step" = release ]; then
         release_ran=1
@@ -226,7 +243,7 @@ run() {
     step_failed=0
     if [ "$command_status" -ne 0 ]; then step_failed=1; fi
     if [ "$step_timed_out" -eq 1 ]; then step_failed=1; fi
-    if [ "$database_failed" -eq 1 ]; then step_failed=1; fi
+    if [ "$audit_failed" -eq 1 ]; then step_failed=1; fi
     case "$step" in
         build)
             if grep -Eq '^[[:space:]]*warning(\[|:)' "$scratch/stdout" "$scratch/stderr"; then

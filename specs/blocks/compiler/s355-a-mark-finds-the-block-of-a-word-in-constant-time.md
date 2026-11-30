@@ -181,7 +181,7 @@ gate full baf8ac144b84eceb5ca7d9d5dabe840d8e897eb6 dirty:5 debug 4146/0/10 relea
    rule 1 builds the table state of two chunks in one page directly.
 2. No test reaches the trap of rule 4: it needs 2^32 chunks, or a
    table allocation that fails.
-3. The stress sweep builds the runtime archive in its first entries
+3. Closed by §363 rule 4. The stress sweep builds the runtime archive in its first entries
    if the archive is older than the runtime source. The first ship
    link can then fail with "library not found". The full gate builds
    the archive before the sweep. One run of the sweep alone, after an

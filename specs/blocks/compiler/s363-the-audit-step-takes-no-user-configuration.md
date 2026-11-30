@@ -92,3 +92,51 @@ Problem, at `4bb5cb1f`:
 - §361 rule 7: the block can hold the line of rule 1.
 - §361 rule 11: a configuration file is a failure of the step.
 - §361.5 items 1 and 2 close. §355.5 item 3 closes.
+
+### 363.4 Phase Review
+
+Form.
+
+- `audit_configuration` in `tools/gate.sh` examines the two paths of
+  rule 1 after `audit_database`, so the lines of the block have this
+  order: `advisory-db:`, `gate-audit-stale:`, `gate-audit-config:`.
+- Each case of `cli/tests/gate.rs` sets `CARGO_HOME` to a directory
+  that the case makes.
+- The parent of the sweep calls `runtime_staticlib_path` after the
+  two early returns of the test, so the quick shape has no new cost.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| The configuration case against the script at the pin | The verdict has `exit 0`; the case fails |
+| The configuration case after | 0.96 s; the one new run of the script |
+| `cli/tests/gate.rs` | 20 cases, 26.28 s |
+| The sweep alone, archive time set to 2020-01-01, debug build | Passes in 69.08 s; `cargo` starts one time, from the parent, before the first child |
+| A ship-tier child with the variable removed | Stops with a message that names `SUBSCRIPT_RUNTIME_STATICLIB`; exit 101 |
+| The `audit` block of the full gate on this host | `age-days 2`, no `gate-audit-config:` line, exit 0 |
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR, 3
+MINOR. Each MINOR is in §363.5.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full b52007a15dc643469bdcbd1c26038114c0e6cd86 dirty:3 debug 4279/0/10 release 4256/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 363.5 Open
+
+1. *(realistic)* No case holds the first path of rule 1, the
+   `.cargo/audit.toml` of the checkout. Each case runs the script in
+   the repository, so a case of it writes into the checkout.
+2. *(contrived)* The script reads `$HOME/.cargo` if `CARGO_HOME` is
+   not set. On Windows `cargo audit` finds the home directory of
+   cargo with no read of `HOME` *(docs)*. Under MSYS the two paths
+   can differ, and a configuration file then does not fail the step.
+   The Windows run of §361.3 item 5 examines this path also.
+3. *(contrived)* The plain case expects `age-days 90` exactly. If
+   the clock of the host goes back 1 s or more between the read of
+   the test and the read of the script, the case fails.

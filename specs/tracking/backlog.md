@@ -40,11 +40,6 @@ No item is open in this group.
     (Windows), §226.4 items 1–3 (x86-64), §225.4 item 1, C4029 (§183),
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §352.4 item 6.
-21. The audit step: `$CARGO_HOME/audit.toml` changes the result with
-    no record, and no case holds the limit of 90 days (§361.5 items
-    1, 2). Small.
-31. The stress sweep alone, after an edit of the runtime, can fail its
-    first ship link with "library not found" (§355.5 item 3). Small.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
 
@@ -127,7 +122,7 @@ tier alone ranks below groups 2 to 5a.
   §355.5 items 1, 2, §356.5 items 6, 7, §359.6 item 1, §361.5 items
   3–5.
 - Diagnostics: §339.5 item 1.
-- Gate and runner: §340.5 items 1–4.
+- Gate and runner: §340.5 items 1–4, §363.5 items 1–3.
 - Front end: §341.5 items 1–5.
 
 ## 7. Process and tooling

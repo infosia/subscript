@@ -201,3 +201,24 @@ advisories loaded.
 The Linux host and the Windows host have no record of this step.
 Each one needs `cargo-audit` and a fetched database before its next
 full gate.
+
+## §363 — the audit configuration and the archive of the stress sweep
+
+Measured at `b52007a1` with the changes of §363, `aarch64-apple-darwin`.
+
+- The configuration case, alone: 0.96 s. `cli/tests/gate.rs`: 20
+  cases, 26.28 s.
+- The stress sweep alone with a stale archive. Method: `touch -t
+  202001010000` on the runtime archive of the debug build directory,
+  then one run of `collection_stress_sweep` with
+  `SUBSCRIPT_FULL_INTERPRETER_SWEEP=1` and with `CARGO` set to a
+  wrapper that records each call and the process that made it.
+  Result: the test passes in 69.08 s. The record has one call, from
+  the parent, at the start of the run.
+- A ship-tier child with `SUBSCRIPT_RUNTIME_STATICLIB` removed stops
+  with a message that names the variable.
+
+`tools/gate.sh full`:
+`gate full b52007a15dc643469bdcbd1c26038114c0e6cd86 dirty:3 debug 4279/0/10 release 4256/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0`.
+The `audit` step: 1 wall second, exit 0, `age-days 2`, no
+`gate-audit-config:` line.
