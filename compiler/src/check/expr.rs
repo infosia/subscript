@@ -822,6 +822,7 @@ mod tests {
 
 mod promise_all;
 mod promise_reaction;
+mod promise_resolve;
 
 mod task_group;
 mod type_arguments;

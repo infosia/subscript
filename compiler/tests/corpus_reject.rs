@@ -132,6 +132,7 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ("r561-promise-race-handle-result.ts", RuleCode::S013, 17),
     ("r562-promise-race-spread-argument.ts", RuleCode::S013, 11),
     ("r568-promise-race-scalar.ts", RuleCode::S013, 10),
+    ("r569-promise-resolve-handle.ts", RuleCode::S013, 12),
     ("r534-conditional-handle-binding.ts", RuleCode::S013, 8),
     ("r507-c-callback-through-method.ts", RuleCode::S100, 8),
     ("r508-nested-lambda-calls-outer-name.ts", RuleCode::S100, 8),

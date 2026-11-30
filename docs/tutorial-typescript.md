@@ -875,8 +875,8 @@ These forms are awaitable: `Context.suspend()`, a direct call of an
 `async` function or `async` instance method, and a handle that an
 earlier call produced. A call through a function value that returns a handle is also awaitable (§167).
 `Promise.all` and `Promise.race` over an array of handles,
-`TaskGroup.join()`, and a call of a host completion function are
-awaitable too (§166, §350, §170, §178).
+`Promise.resolve(value)`, `TaskGroup.join()`, and a call of a host
+completion function are awaitable too (§166, §350, §366, §170, §178).
 A named async function is a value. An async arrow can capture a `const`
 local of an enclosing function; the arrow can then be stored, returned,
 and called later (§181). A captured `let`, `var`, parameter, or `this`
@@ -914,7 +914,37 @@ A local, an array, a field, or a global can hold
 a handle (§70.3 rule 2a). A handle can pass to another function.
 Every handle a program creates must have
 one awaited completion. `new Promise` and the statics other than
-`Promise.all` and `Promise.race` do not exist.
+`Promise.all`, `Promise.race`, and `Promise.resolve` do not exist.
+
+`Promise.resolve(v)` gives a handle with the value `v` (§366). It has
+the meaning of a call of `async function r(v: T): Promise<T> { return
+v; }`, so its handle must reach an `await` or a holder. The place
+`Promise<U>` gives `T`: in `ready` below, the value is a `u8`. A
+function with no `async` can return a ready value on one path and an
+async call on the other path. An async handle is not an argument of
+`Promise.resolve`; use the handle itself.
+
+```ts
+async function later(n: u8): Promise<u8> {
+  await Context.suspend();
+  return n;
+}
+
+function ready(cached: boolean): Promise<u8> {
+  if (cached) {
+    return Promise.resolve(7);
+  }
+  return later(9);
+}
+
+export async function main(): Promise<void> {
+  print(`cached=${await ready(true)} later=${await ready(false)}`);
+}
+```
+
+```text
+cached=7 later=9
+```
 
 `Promise.race` completes with the first completion that it reads: a
 value, or an exception that the `await` raises (§350). If some inputs

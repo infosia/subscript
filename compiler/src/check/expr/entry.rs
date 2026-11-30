@@ -1069,11 +1069,25 @@ impl<'p> Checker<'p> {
             let group_join = group_receiver
                 && matches!(&member.prop,
                 super::MemberKey::Ident(prop) if prop.name.as_ref() == "join");
-            if group_join
-                || (self.ambient_namespace(member.object, fx) == Some("Promise")
-                    && matches!(&member.prop, super::MemberKey::Ident(prop) if matches!(prop.name.as_ref(), "all" | "race")))
-            {
-                let handle = self.check_expr_with_result_dependency(operand, fx);
+            // compiler.md §366 rule 8: each `Promise.<member>(…)` operand is
+            // the call that the ordinary path checks, so one path decides it
+            // in each position. The operand keeps the context `Promise<C>`
+            // (rule 3).
+            let promise = self.ambient_namespace(member.object, fx) == Some("Promise");
+            if group_join || promise {
+                let context = if promise {
+                    self.active_call_context.clone()
+                } else {
+                    None
+                };
+                let handle = self.check_expr_with_policy(
+                    operand,
+                    (context.as_ref(), ContextKind::Contextual),
+                    fx,
+                    false,
+                    false,
+                    true,
+                );
                 let Type::AsyncHandle(value) = self.apparent_type(&handle.ty) else {
                     return self.err_expr(pos);
                 };

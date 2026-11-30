@@ -92327,6 +92327,485 @@ fn f6 "main" kind=Free exported=true generator=false async=true -> Void entry=b0
     AsyncHandleArrayRelease(%94) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a509-worker-receive-promise-race-index.ts", line: 66, col: 30 } }, Trap { kind: Call, pos: Pos { file: "a509-worker-receive-promise-race-index.ts", line: 66, col: 30 } }] @ a509-worker-receive-promise-race-index.ts:66:30
     ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a509-worker-receive-promise-race-index.ts", line: 66, col: 30 } }] @ a509-worker-receive-promise-race-index.ts:66:30
     -> Unreachable { pos: Pos { file: "a509-worker-receive-promise-race-index.ts", line: 66, col: 30 } }
+===== a517-promise-resolve =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "Box" value=false descriptor=false boundary=false align=None @ a517-promise-resolve.ts:15:7
+  field d3 "value": I32 defaulted=false absence=false foreign=None @ a517-promise-resolve.ts:16:3
+  method m1 "constructor" -> f1
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "constructor" kind=Constructor { class: ClassId(1), method: MethodId(1) } exported=false generator=false async=false -> Void entry=b0 @ a517-promise-resolve.ts:17:3
+  param %0 "this": Data(Class(ClassId(1))) kind=Receiver storage=None @ a517-promise-resolve.ts:17:3
+  param %1 "value": Data(I32) kind=Explicit storage=None @ a517-promise-resolve.ts:17:15
+  value %0: Data(Class(ClassId(1))) name=Some("this")
+  value %1: Data(I32) name=Some("value")
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 17, col: 29 } }] @ a517-promise-resolve.ts:17:34
+    StoreAddress(%2, %1) @ a517-promise-resolve.ts:17:34
+    -> Return { value: None, pos: Pos { file: "a517-promise-resolve.ts", line: 17, col: 3 } }
+fn f2 "tick" kind=Free exported=false generator=false async=true -> Void entry=b0 @ a517-promise-resolve.ts:20:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 20, col: 16 } }]
+  b0 Some("entry"):
+    -> Return { value: None, pos: Pos { file: "a517-promise-resolve.ts", line: 20, col: 16 } }
+fn f3 "slow" kind=Free exported=false generator=false async=true -> I32 entry=b0 @ a517-promise-resolve.ts:22:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 22, col: 16 } }]
+  param %0 "v": Data(I32) kind=Explicit storage=None @ a517-promise-resolve.ts:22:21
+  value %0: Data(I32) name=Some("v")
+  value %1: Data(I32) name=Some("v")
+  value %2: Data(I32) name=Some("v")
+  b0 Some("entry"):
+    CollectionPoll() @ a517-promise-resolve.ts:22:16
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(2)), parameter_types: [], return_type: None }, operands: [] }, pos: Pos { file: "a517-promise-resolve.ts", line: 23, col: 3 }, successor: BlockId(1), resume_value: None, arguments: [Value(ValueId(0))], ownership: [false], invalidates: [], traps: [Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 23, col: 3 } }] }
+  b1(%1: Data(I32)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a517-promise-resolve.ts:23:3
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(2)), parameter_types: [], return_type: None }, operands: [] }, pos: Pos { file: "a517-promise-resolve.ts", line: 24, col: 3 }, successor: BlockId(2), resume_value: None, arguments: [Value(ValueId(1))], ownership: [false], invalidates: [], traps: [Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 24, col: 3 } }] }
+  b2(%2: Data(I32)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a517-promise-resolve.ts:24:3
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a517-promise-resolve.ts", line: 25, col: 3 } }
+fn f4 "[[Promise.resolve]]<i32>" kind=Free exported=false generator=false async=true -> I32 entry=b0 @ a517-promise-resolve.ts:30:12
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 30, col: 12 } }]
+  param %0 "v": Data(I32) kind=Explicit storage=None @ a517-promise-resolve.ts:30:12
+  value %0: Data(I32) name=Some("v")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a517-promise-resolve.ts", line: 30, col: 12 } }
+fn f5 "pick" kind=Free exported=false generator=false async=false -> AsyncHandle(I32) entry=b0 @ a517-promise-resolve.ts:28:10
+  param %0 "ready": Data(Bool) kind=Explicit storage=None @ a517-promise-resolve.ts:28:15
+  param %1 "v": Data(I32) kind=Explicit storage=None @ a517-promise-resolve.ts:28:31
+  value %0: Data(Bool) name=Some("ready")
+  value %1: Data(I32) name=Some("v")
+  value %2: Data(AsyncHandle(I32)) name=None
+  value %3: Data(Bool) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(AsyncHandle(I32)) name=None
+  b0 Some("entry"):
+    -> ConditionalBranch { condition: Value(ValueId(0)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %2: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(%1) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 30, col: 12 } }] @ a517-promise-resolve.ts:30:12
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a517-promise-resolve.ts", line: 30, col: 5 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b3(%3: Data(Bool), %4: Data(I32)) Some("if.join"):
+    %5: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(3)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(%4) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 32, col: 10 } }] @ a517-promise-resolve.ts:32:10
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a517-promise-resolve.ts", line: 32, col: 3 } }
+fn f6 "[[Promise.resolve]]<u8>" kind=Free exported=false generator=false async=true -> U8 entry=b0 @ a517-promise-resolve.ts:36:10
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 36, col: 10 } }]
+  param %0 "v": Data(U8) kind=Explicit storage=None @ a517-promise-resolve.ts:36:10
+  value %0: Data(U8) name=Some("v")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a517-promise-resolve.ts", line: 36, col: 10 } }
+fn f7 "small" kind=Free exported=false generator=false async=false -> AsyncHandle(U8) entry=b0 @ a517-promise-resolve.ts:35:10
+  value %0: Data(AsyncHandle(U8)) name=None
+  b0 Some("entry"):
+    %0: Data(AsyncHandle(U8)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(U8)], return_type: Some(Data(U8)) })(Integer(200):U8) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 36, col: 10 } }] @ a517-promise-resolve.ts:36:10
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a517-promise-resolve.ts", line: 36, col: 3 } }
+fn f8 "[[Promise.resolve]]<string>" kind=Free exported=false generator=false async=true -> Str entry=b0 @ a517-promise-resolve.ts:45:22
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 45, col: 22 } }]
+  param %0 "v": Data(Str) kind=Explicit storage=None @ a517-promise-resolve.ts:45:22
+  value %0: Data(Str) name=Some("v")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a517-promise-resolve.ts", line: 45, col: 22 } }
+fn f9 "[[Promise.resolve]]<Box>" kind=Free exported=false generator=false async=true -> Class(ClassId(1)) entry=b0 @ a517-promise-resolve.ts:47:21
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 47, col: 21 } }]
+  param %0 "v": Data(Class(ClassId(1))) kind=Explicit storage=None @ a517-promise-resolve.ts:47:21
+  value %0: Data(Class(ClassId(1))) name=Some("v")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a517-promise-resolve.ts", line: 47, col: 21 } }
+fn f10 "[[Promise.resolve]]<Box | null>" kind=Free exported=false generator=false async=true -> Nullable(Class(ClassId(1))) entry=b0 @ a517-promise-resolve.ts:49:22
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 49, col: 22 } }]
+  param %0 "v": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a517-promise-resolve.ts:49:22
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("v")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a517-promise-resolve.ts", line: 49, col: 22 } }
+fn f11 "[[Promise.turn]]" kind=Free exported=false generator=false async=true -> Void entry=b0 @ a517-promise-resolve.ts:53:9
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 53, col: 9 } }]
+  b0 Some("entry"):
+    -> Return { value: None, pos: Pos { file: "a517-promise-resolve.ts", line: 53, col: 9 } }
+fn f12 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a517-promise-resolve.ts:39:23
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 39, col: 23 } }]
+  can-raise
+  value %0: Data(AsyncHandle(I32)) name=None
+  value %1: Data(I32) name=None
+  value %2: Data(AsyncHandle(I32)) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(Str) name=None
+  value %5: Data(AsyncHandle(I32)) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(Str) name=None
+  value %8: Data(Str) name=None
+  value %9: Data(AsyncHandle(Str)) name=None
+  value %10: Data(Str) name=None
+  value %11: Data(Str) name=None
+  value %12: Data(Class(ClassId(1))) name=None
+  value %13: Data(AsyncHandle(Class(ClassId(1)))) name=None
+  value %14: Data(Class(ClassId(1))) name=None
+  value %15: Data(I32) name=None
+  value %16: Data(Str) name=None
+  value %17: Data(Nullable(Class(ClassId(1)))) name=None
+  value %18: Data(AsyncHandle(Nullable(Class(ClassId(1))))) name=None
+  value %19: Data(Nullable(Class(ClassId(1)))) name=None
+  value %20: Data(Bool) name=None
+  value %21: Data(Str) name=None
+  value %22: Data(AsyncHandle(U8)) name=None
+  value %23: Data(U8) name=None
+  value %24: Data(Str) name=None
+  value %25: Data(AsyncHandle(Void)) name=None
+  value %26: Data(Str) name=None
+  value %27: Data(AsyncHandle(I32)) name=None
+  value %28: Data(AsyncHandle(I32)) name=None
+  value %29: Data(Array(AsyncHandle(I32))) name=None
+  value %30: Data(AsyncHandle(Array(I32))) name=None
+  value %31: Data(Array(I32)) name=None
+  value %32: Address(AddressType { pointee: I32, array_base: Some(ValueId(31)) }) name=None
+  value %33: Data(I32) name=None
+  value %34: Address(AddressType { pointee: I32, array_base: Some(ValueId(31)) }) name=None
+  value %35: Data(I32) name=None
+  value %36: Data(Str) name=None
+  value %37: Data(AsyncHandle(I32)) name=None
+  value %38: Data(AsyncHandle(I32)) name=None
+  value %39: Data(Array(AsyncHandle(I32))) name=None
+  value %40: Data(AsyncHandle(I32)) name=None
+  value %41: Data(I32) name=None
+  value %42: Data(Str) name=None
+  value %43: Data(AsyncHandle(I32)) name=None
+  value %44: Data(Str) name=None
+  value %45: Data(I32) name=None
+  value %46: Data(Str) name=None
+  value %47: Data(I32) name=None
+  value %48: Data(AsyncHandle(I32)) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a517-promise-resolve.ts:39:23
+    %0: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [Data(Bool), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(Boolean(true):Bool, Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 40, col: 23 } }] @ a517-promise-resolve.ts:40:23
+    -> Suspend { kind: AsyncHandle { handle: ValueId(0), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 40, col: 17 }, successor: BlockId(1), resume_value: Some(ValueId(1)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 40, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 40, col: 17 } }] }
+  b1(%1: Data(I32)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 40, col: 17 } }] @ a517-promise-resolve.ts:40:17
+    %2: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [Data(Bool), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(Boolean(false):Bool, Integer(2):I32) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 41, col: 23 } }] @ a517-promise-resolve.ts:41:23
+    -> Suspend { kind: AsyncHandle { handle: ValueId(2), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 41, col: 17 }, successor: BlockId(2), resume_value: Some(ValueId(3)), arguments: [Value(ValueId(1))], ownership: [false], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 41, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 41, col: 17 } }] }
+  b2(%3: Data(I32), %47: Data(I32)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 41, col: 17 } }] @ a517-promise-resolve.ts:41:17
+    %4: Data(Str) = Template([Text("pick "), Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%47, %3) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 42, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 42, col: 17 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 42, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 42, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 42, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 42, col: 26 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 42, col: 9 } }] @ a517-promise-resolve.ts:42:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%4) @ a517-promise-resolve.ts:42:3
+    %5: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 43, col: 21 } }] @ a517-promise-resolve.ts:43:21
+    -> Suspend { kind: AsyncHandle { handle: ValueId(5), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 43, col: 15 }, successor: BlockId(3), resume_value: Some(ValueId(6)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 43, col: 15 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 43, col: 15 } }] }
+  b3(%6: Data(I32)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 43, col: 15 } }] @ a517-promise-resolve.ts:43:15
+    %7: Data(Str) = Template([Text("await "), Operand { index: 0, format: I32 }])(%6) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 44, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 44, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 44, col: 9 } }] @ a517-promise-resolve.ts:44:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%7) @ a517-promise-resolve.ts:44:3
+    %8: Data(Str) = StringLiteral("text")() traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 45, col: 38 } }] @ a517-promise-resolve.ts:45:38
+    %9: Data(AsyncHandle(Str)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Str)], return_type: Some(Data(Str)) })(%8) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 45, col: 22 } }] @ a517-promise-resolve.ts:45:22
+    -> Suspend { kind: AsyncHandle { handle: ValueId(9), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 45, col: 16 }, successor: BlockId(4), resume_value: Some(ValueId(10)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 45, col: 16 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 45, col: 16 } }] }
+  b4(%10: Data(Str)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 45, col: 16 } }] @ a517-promise-resolve.ts:45:16
+    %11: Data(Str) = Template([Text("string "), Operand { index: 0, format: Str }])(%10) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 46, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 46, col: 9 } }] @ a517-promise-resolve.ts:46:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%11) @ a517-promise-resolve.ts:46:3
+    %12: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 47, col: 37 } }] @ a517-promise-resolve.ts:47:37
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Data(Class(ClassId(1))), Data(I32)], return_type: None })(%12, Integer(3):I32) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 47, col: 37 } }] @ a517-promise-resolve.ts:47:37
+    %13: Data(AsyncHandle(Class(ClassId(1)))) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(9)), parameter_types: [Data(Class(ClassId(1)))], return_type: Some(Data(Class(ClassId(1)))) })(%12) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 47, col: 21 } }] @ a517-promise-resolve.ts:47:21
+    -> Suspend { kind: AsyncHandle { handle: ValueId(13), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 47, col: 15 }, successor: BlockId(5), resume_value: Some(ValueId(14)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 47, col: 15 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 47, col: 15 } }] }
+  b5(%14: Data(Class(ClassId(1)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 47, col: 15 } }] @ a517-promise-resolve.ts:47:15
+    %15: Data(I32) = LoadField(Class(FieldId(3)))(%14) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 48, col: 18 } }] @ a517-promise-resolve.ts:48:22
+    %16: Data(Str) = Template([Text("class "), Operand { index: 0, format: I32 }])(%15) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 48, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 48, col: 22 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 48, col: 9 } }] @ a517-promise-resolve.ts:48:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%16) @ a517-promise-resolve.ts:48:3
+    %17: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a517-promise-resolve.ts:49:22
+    %18: Data(AsyncHandle(Nullable(Class(ClassId(1))))) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(10)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%17) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 49, col: 22 } }] @ a517-promise-resolve.ts:49:22
+    -> Suspend { kind: AsyncHandle { handle: ValueId(18), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 49, col: 16 }, successor: BlockId(6), resume_value: Some(ValueId(19)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 49, col: 16 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 49, col: 16 } }] }
+  b6(%19: Data(Nullable(Class(ClassId(1))))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 49, col: 16 } }] @ a517-promise-resolve.ts:49:16
+    %20: Data(Bool) = Binary(Eq)(%19, Null:Null) @ a517-promise-resolve.ts:50:21
+    %21: Data(Str) = Template([Text("nullable "), Operand { index: 0, format: Bool }])(%20) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 50, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 50, col: 21 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 50, col: 9 } }] @ a517-promise-resolve.ts:50:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%21) @ a517-promise-resolve.ts:50:3
+    %22: Data(AsyncHandle(U8)) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: Some(Data(AsyncHandle(U8))) })() traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 51, col: 22 } }] @ a517-promise-resolve.ts:51:22
+    -> Suspend { kind: AsyncHandle { handle: ValueId(22), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 51, col: 16 }, successor: BlockId(7), resume_value: Some(ValueId(23)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 51, col: 16 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 51, col: 16 } }] }
+  b7(%23: Data(U8)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 51, col: 16 } }] @ a517-promise-resolve.ts:51:16
+    %24: Data(Str) = Template([Text("u8 "), Operand { index: 0, format: U32 }])(%23) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 52, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 52, col: 15 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 52, col: 9 } }] @ a517-promise-resolve.ts:52:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%24) @ a517-promise-resolve.ts:52:3
+    %25: Data(AsyncHandle(Void)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(11)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 53, col: 9 } }] @ a517-promise-resolve.ts:53:9
+    -> Suspend { kind: AsyncHandle { handle: ValueId(25), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 53, col: 3 }, successor: BlockId(8), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 53, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 53, col: 3 } }] }
+  b8 Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 53, col: 3 } }] @ a517-promise-resolve.ts:53:3
+    %26: Data(Str) = StringLiteral("void")() traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 54, col: 9 } }] @ a517-promise-resolve.ts:54:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%26) @ a517-promise-resolve.ts:54:3
+    %27: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(4):I32) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 35 } }] @ a517-promise-resolve.ts:55:35
+    %28: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(3)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(5):I32) traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 55 } }] @ a517-promise-resolve.ts:55:55
+    AsyncHandleRetain(%27) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 35 } }] @ a517-promise-resolve.ts:55:35
+    %29: Data(Array(AsyncHandle(I32))) = ArrayLiteral(%27, %28) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 34 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 35 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 55 } }] @ a517-promise-resolve.ts:55:34
+    AsyncHandleRelease(%27) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 34 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 34 } }] @ a517-promise-resolve.ts:55:34
+    %30: Data(AsyncHandle(Array(I32))) = AsyncAll(%29) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 22 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 22 } }] @ a517-promise-resolve.ts:55:22
+    AsyncHandleArrayRelease(%29) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 34 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 34 } }] @ a517-promise-resolve.ts:55:34
+    -> Suspend { kind: AsyncHandle { handle: ValueId(30), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 16 }, successor: BlockId(9), resume_value: Some(ValueId(31)), arguments: [], ownership: [], invalidates: [ValueId(29), ValueId(31)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 16 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 16 } }] }
+  b9(%31: Data(Array(I32))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 55, col: 16 } }] @ a517-promise-resolve.ts:55:16
+    %32: Address(AddressType { pointee: I32, array_base: Some(ValueId(31)) }) = AddressOfIndex { checked: true }(%31, Integer(0):I32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 16 } }, Trap { kind: IndexRead, pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 16 } }] @ a517-promise-resolve.ts:56:16
+    %33: Data(I32) = LoadAddress(%32) @ a517-promise-resolve.ts:56:16
+    %34: Address(AddressType { pointee: I32, array_base: Some(ValueId(31)) }) = AddressOfIndex { checked: true }(%31, Integer(1):I32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 27 } }, Trap { kind: IndexRead, pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 27 } }] @ a517-promise-resolve.ts:56:27
+    %35: Data(I32) = LoadAddress(%34) @ a517-promise-resolve.ts:56:27
+    %36: Data(Str) = Template([Text("all "), Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%33, %35) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 16 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 27 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 56, col: 9 } }] @ a517-promise-resolve.ts:56:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%36) invalidates=[ValueId(29), ValueId(31)] @ a517-promise-resolve.ts:56:3
+    %37: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(3)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(6):I32) invalidates=[ValueId(29), ValueId(31)] traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 37 } }] @ a517-promise-resolve.ts:57:37
+    %38: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(7):I32) invalidates=[ValueId(29), ValueId(31)] traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 46 } }] @ a517-promise-resolve.ts:57:46
+    AsyncHandleRetain(%37) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 37 } }] @ a517-promise-resolve.ts:57:37
+    %39: Data(Array(AsyncHandle(I32))) = ArrayLiteral(%37, %38) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 36 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 37 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 46 } }] @ a517-promise-resolve.ts:57:36
+    AsyncHandleRelease(%37) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 36 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 36 } }] @ a517-promise-resolve.ts:57:36
+    %40: Data(AsyncHandle(I32)) = AsyncRace(%39) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 23 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 23 } }] @ a517-promise-resolve.ts:57:23
+    AsyncHandleArrayRelease(%39) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 36 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 36 } }] @ a517-promise-resolve.ts:57:36
+    -> Suspend { kind: AsyncHandle { handle: ValueId(40), owned: true }, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 17 }, successor: BlockId(10), resume_value: Some(ValueId(41)), arguments: [], ownership: [], invalidates: [ValueId(29), ValueId(31), ValueId(39)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 17 } }] }
+  b10(%41: Data(I32)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 57, col: 17 } }] @ a517-promise-resolve.ts:57:17
+    %42: Data(Str) = Template([Text("race "), Operand { index: 0, format: I32 }])(%41) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 58, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 58, col: 17 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 58, col: 9 } }] @ a517-promise-resolve.ts:58:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%42) invalidates=[ValueId(29), ValueId(31), ValueId(39)] @ a517-promise-resolve.ts:58:3
+    %43: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(8):I32) invalidates=[ValueId(29), ValueId(31), ValueId(39)] traps=[Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 59, col: 16 } }] @ a517-promise-resolve.ts:59:16
+    %44: Data(Str) = StringLiteral("held")() traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 60, col: 9 } }] @ a517-promise-resolve.ts:60:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%44) invalidates=[ValueId(29), ValueId(31), ValueId(39)] @ a517-promise-resolve.ts:60:3
+    -> Suspend { kind: AsyncHandle { handle: ValueId(43), owned: false }, pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 }, successor: BlockId(11), resume_value: Some(ValueId(45)), arguments: [Value(ValueId(43))], ownership: [false], invalidates: [ValueId(29), ValueId(31), ValueId(39)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }] }
+  b11(%45: Data(I32), %48: Data(AsyncHandle(I32))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(12))), pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }] @ a517-promise-resolve.ts:61:17
+    %46: Data(Str) = Template([Text("held "), Operand { index: 0, format: I32 }])(%45) traps=[Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 62, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 62, col: 17 } }, Trap { kind: Allocation, pos: Pos { file: "a517-promise-resolve.ts", line: 62, col: 9 } }] @ a517-promise-resolve.ts:62:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%46) invalidates=[ValueId(29), ValueId(31), ValueId(39)] @ a517-promise-resolve.ts:62:3
+    AsyncHandleRelease(%48) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 39, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 39, col: 23 } }] @ a517-promise-resolve.ts:39:23
+    -> Return { value: None, pos: Pos { file: "a517-promise-resolve.ts", line: 39, col: 23 } }
+  b12 Some("release.landing"):
+    ExceptionPark() @ a517-promise-resolve.ts:61:17
+    AsyncHandleRelease(%48) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }] @ a517-promise-resolve.ts:61:17
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }] @ a517-promise-resolve.ts:61:17
+    -> Unreachable { pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

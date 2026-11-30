@@ -188,7 +188,7 @@ fn mixed_literal_and_other_statics_keep_their_rejections() {
     assert!(reject("await Promise.race([f(), text()]);")
         .iter()
         .any(|error| error.code == RuleCode::S100));
-    for name in ["resolve", "any", "allSettled"] {
+    for name in ["reject", "any", "allSettled"] {
         let body = format!("const p = Promise.{name}(1);");
         assert!(
             reject(&body).iter().any(|error| error.message

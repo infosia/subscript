@@ -31,8 +31,10 @@ No item is open in this group.
 16. Not selected yet: an async arrow that captures `let` through cells
     (C24 row 36); `map(async …)`; the `matchAll` fusion (§103.5 item
     2). Large.
-18. `Promise.any`, `Promise.allSettled`, `Promise.resolve`, and
-    `Promise.reject` stay rejected (§350.6 item 5). Medium.
+18. `Promise.reject`, `Promise.any`, and `Promise.allSettled` stay
+    rejected (§366.4). Each needs a form that the language does not
+    have: a value that a handle throws, an aggregate error, a record
+    with a status. Design.
 
 ## 3. Gate and test infrastructure
 
@@ -91,6 +93,8 @@ tier alone ranks below groups 2 to 5a.
 34. `ReloadSession` has no function that sets the collection mode or
     the step budget (§356.5 item 10). A host in a development session
     cannot select the host-timed level. Small to medium.
+43. An edit that adds the first `Promise.resolve` of a value type
+    refuses the hot-reload swap (§366.6 item 1). Small to medium.
 36. The dev tier and the interpreter have no mark and no sweep in
     steps (§356.5 item 2, §357.5 item 1). Large.
 
@@ -115,6 +119,7 @@ tier alone ranks below groups 2 to 5a.
   3–5, §356.5 items 8, 9, §358.6 items 1, 2.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
+- Promise statics: §366.6 items 2–4.
 - Mirror constants: §364.6 items 1–9, §365.5 items 1–9.
 - Tutorial: §323.4 item 4.
 - Tests: §337.5 item 1, §338.5 items 1–5, §348.5 item 5, §349.6

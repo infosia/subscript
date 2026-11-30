@@ -1402,6 +1402,10 @@ rejection_classes! {
     Self::PromiseRaceArguments => (RuleCode::S013, TscRejects),
     Self::PromiseRaceSpread => (RuleCode::S013, Diverges(Divergence::ForOfSpreadCall)),
     Self::PromiseStaticCall => (RuleCode::S013, Diverges(Divergence::PromiseObject)),
+    Self::PromiseResolveTypeArguments => (RuleCode::S013, TscRejects),
+    Self::PromiseResolveArguments => (RuleCode::S013, TscRejects),
+    Self::PromiseResolveSpread => (RuleCode::S013, TscRejects),
+    Self::PromiseResolveHandle => (RuleCode::S013, Diverges(Divergence::PromiseObject)),
     Self::WorkerStaticObjectMethod => (
         RuleCode::S018,
         Diverges(Divergence::WorkerStaticObjectMethod),

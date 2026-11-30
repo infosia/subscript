@@ -298,7 +298,7 @@ continuation queue schedules async resumes. There is no autonomous event
 loop or user-constructible `Promise` object; the lib `Promise<T>` is only the
 `tsc` view of an async function's value, exactly as `IteratorResult` is
 for coroutines. The model, lifetimes, and the retired entry
-`retired:r14-async` are Q34's; `Promise` construction and combinators stay rejected, except `Promise.all` and `Promise.race` over `Promise<T>[]` (`compiler.md` §166, §350) and `then`, `catch`, and `finally` on a handle (§186). A race over an empty array traps; node does not settle it (§350 rule 7). Host
+`retired:r14-async` are Q34's; `Promise` construction and combinators stay rejected, except `Promise.all` and `Promise.race` over `Promise<T>[]` (`compiler.md` §166, §350), `Promise.resolve` (§366), and `then`, `catch`, and `finally` on a handle (§186). A race over an empty array traps; node does not settle it (§350 rule 7). Host
 async C APIs still surface as C-style callbacks plus poll functions
 (plan §4 pattern 4); `await` consumes them through script-level polling.
 Accept: `a20`, `a93`–`a95`, `a312`, `a313` (a finished generator's zero, §145), `a335` (`Promise.all`, §166), `a507`, `a508` (`Promise.race`, §350). Reject: `r377`, `r378` (`Promise.all` boundaries, §166; trap `t83`), `r561`, `r562` (`Promise.race` boundaries, §350; trap `t120`), `r96`–`r100` (Q34 boundaries;
@@ -1860,7 +1860,8 @@ Accept: `a369`, `a370`. Reject: `r421`.
     and awaited later; a handle dropped without an await is
     rejected — stock `tsc` allows the floating promise, so that
     reject entry is a strictly-narrower pin.)* `new Promise` and
-    `Promise.resolve/reject` are rejected. `Promise.all` and
+    `Promise.reject` are rejected. `Promise.resolve` is admitted
+    (`compiler.md` §366). `Promise.all` and
     `Promise.race` over `Promise<T>[]` are admitted (`compiler.md`
     §166, §350). `.then`,
     `.catch`, and `.finally` on a handle are admitted (§186). The lib
@@ -1898,7 +1899,7 @@ Accept: `a369`, `a370`. Reject: `r421`.
   Contract: `compiler.md` §26. Accept: `a93` (nested chain), `a94`
   (two interleaved roots), `a95` (foreign-poll await — absorbs the
   earlier Q1 corpus request). Reject: `r96` (`new Promise`), `r97`
-  (`then(null, r)`, a form that stays rejected; §186), `r98` (`Promise.resolve`), `r99` (`await` outside
+  (`then(null, r)`, a form that stays rejected; §186), `r98` (`Promise.reject`), `r99` (`await` outside
   `async`), `r100` (a handle dropped without an await; `tsc`-clean;
   rewritten by §70 from the floating-call form). §70 adds accept
   `a154`–`a155` (a held handle, a handle array) and reject `r157`.

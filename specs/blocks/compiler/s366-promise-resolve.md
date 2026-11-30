@@ -125,3 +125,72 @@ Problem, measured at `44c47199` with `tsc` 5.9.2 and the options of
   with a status).
 - `Promise.withResolvers` and `new Promise` (§166).
 - The flattening of a handle argument (rule 5).
+
+### 366.5 Phase Review
+
+Form.
+
+- `check_promise_resolve`
+  (`compiler/src/check/expr/promise_resolve.rs`) makes one async
+  function for each value type, `[[Promise.resolve]]<T>(v: T): T`,
+  and the call is an ordinary async call of HIR. HIR, LIR, and the
+  three tiers do not change. `Promise.resolve()` calls the async
+  function with an empty body that the checker has for a turn.
+- `T` comes from the type argument, then from a place `Promise<U>`,
+  then from the type of the argument.
+- An `await` operand of the form `Promise.<member>(…)` goes to the
+  path of each other call. One path decides each Promise static in
+  each position.
+- The return path of an async function reads `Promise.resolve` as a
+  call that gives a handle (`compiler/src/check/async_return.rs`),
+  as it reads a generic async call.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a517` at the contract pin | 5 diagnostics S013 and 5 diagnostics S016 |
+| The cause of the S016 | The `await` path sent only `all` and `race` to the call path; each other member was a method call on a value `Promise` |
+| `a517` | Equal output in the interpreter, the development tier, the ship tier, and `node` v24.22.1 |
+| A golden line of `a517` changed by hand | The `node` comparison fails |
+| `tsc` on `Promise.resolve(1, 2)`, a spread, two type arguments, `Promise.resolve<i32>()` | TS2554, TS2556, TS2558, TS2554 |
+| `r569` and `r98` under `tsc` | Accepted |
+| The LIR text snapshot | 479 lines more, the block of `a517`; 0 lines less |
+| The review probes of values, of a collection between the call and the `await`, and of the order of interleaved tasks | Equal in the two native tiers and `node` |
+| `async function af(): Promise<u8> { return Promise.resolve(7); }`, and the arrow form | Accepted after the fix round; the development tier prints the values |
+| An async `return` of `Promise.all` and of `Promise.race` | Accepted; correct output |
+
+The rounds found these errors of the first contract text. The tests
+of rule 8 name the four statics that stay rejected. A type argument
+with no argument is rejected (rule 6). The `return` of an async
+function is a place of rule 3.
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR, 6
+MINOR. Four are fixed: the `return` of an async function, two
+diagnostics for `Promise.resolve<void>()`, the tests of rule 8 that
+did not count the diagnostics, and the tutorial list. Two are in
+§366.6.
+
+`tools/gate.sh full` on the tree before this record. The golden that
+moved is the LIR text snapshot (acceptance 7):
+
+```text
+gate full 56d7ba3f7986bf7f45b67a31f91e6bbeffecb56b dirty:27 debug 4320/0/10 release 4297/0/10 skips 2/0 clippy 4/10/13 goldens-moved 1 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 366.6 Open
+
+1. *(realistic)* In the development tier, an edit that adds the
+   first `Promise.resolve` of a value type refuses the hot-reload
+   swap: the function of that type is in the declaration hash, as
+   the helper of `then` is (§186 rule 8). Read from the code, not
+   measured.
+2. *(contrived)* `await Promise.resolve;` with no call gives S016
+   "unknown name `Promise`".
+3. `Promise.resolve(null)` with no place is S100 (no candidate for
+   `T`). `tsc` accepts it.
+4. `Promise.resolve(f())` for `f(): void` is the S100 of a `void`
+   expression. `tsc` accepts it.
+5. The items of §366.4.

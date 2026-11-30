@@ -149,7 +149,12 @@ impl<'p> Checker<'p> {
     /// handle without a context, the operand takes `Promise<T>`. Otherwise
     /// it takes `T`. A return whose leaves mix splits before this context
     /// (`split_mixed_return`).
-    pub(super) fn return_context(&self, operand: &ast::Expression, ret: &Type, fx: &FnCtx) -> Type {
+    pub(super) fn return_context(
+        &self,
+        operand: &ast::Expression,
+        ret: &Type,
+        fx: &FnCtx<'p>,
+    ) -> Type {
         let in_async = fx.frames.last().is_some_and(|frame| frame.is_async);
         if !in_async {
             return ret.clone();
@@ -165,7 +170,7 @@ impl<'p> Checker<'p> {
     /// Whether `leaf`, read without a context, has the type `Promise<…>`:
     /// the declared result of its callee, or the declared type of a local,
     /// a parameter, or a field.
-    fn leaf_gives_handle(&self, leaf: &ast::Expression, fx: &FnCtx) -> bool {
+    fn leaf_gives_handle(&self, leaf: &ast::Expression, fx: &FnCtx<'p>) -> bool {
         self.leaf_handle(leaf, fx).is_some()
     }
 
@@ -173,7 +178,7 @@ impl<'p> Checker<'p> {
     /// A leaf whose declaration has a type parameter, or a reaction, gives
     /// `Type::Error`: it gives a handle, but its value type depends on the
     /// call.
-    fn leaf_handle(&self, leaf: &ast::Expression, fx: &FnCtx) -> Option<Type> {
+    fn leaf_handle(&self, leaf: &ast::Expression, fx: &FnCtx<'p>) -> Option<Type> {
         let handle =
             |ty: Type| matches!(self.apparent_type(&ty), Type::AsyncHandle(_)).then_some(ty);
         match leaf {
@@ -197,7 +202,7 @@ impl<'p> Checker<'p> {
         }
     }
 
-    fn callee_handle(&self, callee: &ast::Expression, fx: &FnCtx) -> Option<Type> {
+    fn callee_handle(&self, callee: &ast::Expression, fx: &FnCtx<'p>) -> Option<Type> {
         let template = |function: &ast::Function| declares_handle(function).then_some(Type::Error);
         match callee {
             ast::Expression::Identifier(name) if !fx.owns_local_name(name.name.as_ref()) => {
@@ -223,6 +228,13 @@ impl<'p> Checker<'p> {
             ast::Expression::StaticMemberExpression(member) => {
                 let name = &member.property;
                 if matches!(name.name.as_ref(), "then" | "catch" | "finally") {
+                    return Some(Type::Error);
+                }
+                // compiler.md §366 rule 3: `Promise.resolve(…)` gives a
+                // handle whose value type comes from the call and its place.
+                if name.name.as_ref() == "resolve"
+                    && self.ambient_namespace(&member.object, fx) == Some("Promise")
+                {
                     return Some(Type::Error);
                 }
                 let class = self.receiver_class(&member.object, fx)?;

@@ -929,6 +929,7 @@ impl<'p> Checker<'p> {
             match name.as_str() {
                 "all" => return self.check_promise_all(c, hir::AsyncAggregate::All, fx, pos),
                 "race" => return self.check_promise_all(c, hir::AsyncAggregate::Race, fx, pos),
+                "resolve" => return self.check_promise_resolve(c, fx, pos),
                 _ => {}
             }
             self.reject_subset(

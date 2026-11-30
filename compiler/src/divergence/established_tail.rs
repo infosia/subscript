@@ -480,10 +480,10 @@ pub(super) const BOUNDARYONLYOBJECT: DivergenceEntry = DivergenceEntry {
 };
 
 pub(super) const PROMISEOBJECT: DivergenceEntry = DivergenceEntry {
-    ts: "const pending = Promise.resolve(1);",
+    ts: "const pending = Promise.reject(new Error(\"no\"));",
     subscript: "async function leaf(): Promise<i32> { return 1; }
 async function probe(): Promise<void> { const value: i32 = await leaf(); }",
-    why: "Only async handles, and Promise.all and Promise.race over handle arrays, exist. Other Promise object operations have no runtime representation.",
+    why: "Only async handles, Promise.all and Promise.race over handle arrays, and Promise.resolve exist. Other Promise object operations have no runtime representation.",
     collision: "C8",
 };
 

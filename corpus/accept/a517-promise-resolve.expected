@@ -1,0 +1,11 @@
+pick 1 2
+await 1
+string text
+class 3
+nullable true
+u8 200
+void
+all 4 5
+race 7
+held
+held 8

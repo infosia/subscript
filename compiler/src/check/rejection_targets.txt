@@ -463,7 +463,7 @@ ContextByteTargetLayout	a-s044	S100	`Context.bytesOf<T>` cannot use `FixedArray<
 ByteArgumentIdentity	a-s045	S100	type mismatch: `Context.bytesOf` expects exactly `FixedArray<i64, 1>`, got `FixedArray<i32, 1>`
 NonGenericStaticMethodTypeArguments	a-s046	S100	static method `C.f` is not generic
 AsyncHandleUnawaited	a-s047	S013	an async handle is dropped without any await of its completion
-PromiseStaticCall	a-s048	S013	Promise static `Promise.resolve(...)` is not in the language
+PromiseStaticCall	a-s048	S013	Promise static `Promise.reject(...)` is not in the language
 WorkerStaticObjectMethod	a-s049	S018	`Worker` has no static method `valueOf`
 ValueClassMethodMissing	a-probe-unconstrained-object	S018	`T` has no method `toString`
 ValueClassMethodMissing	a-s051	S018	`T` has no method `foo`
@@ -1414,6 +1414,10 @@ PromiseRaceInput	s350-PromiseRaceInput	S013	Promise.race requires Promise<T>[]
 PromiseRaceNotIterable	s362-PromiseRaceNotIterable	S013	Promise.race requires Promise<T>[]; `i32` is not an array
 PromiseRaceCountedResult	s350-PromiseRaceCountedResult	S013	Promise.race cannot store a counted result
 PromiseRaceSpread	s350-PromiseRaceSpread	S013	Promise.race takes one Promise<T>[] argument, not a spread argument
+PromiseResolveTypeArguments	s366-PromiseResolveTypeArguments	S013	Promise.resolve takes at most one type argument
+PromiseResolveArguments	s366-PromiseResolveArguments	S013	Promise.resolve takes one argument, or no argument and no type argument for `Promise<void>`
+PromiseResolveSpread	s366-PromiseResolveSpread	S013	Promise.resolve takes one argument, not a spread argument
+PromiseResolveHandle	s366-PromiseResolveHandle	S013	Promise.resolve takes a value, not an async handle; use the handle itself
 TaskGroupPosition	s170-position	S009	TaskGroup requires one const local or a synchronous borrowed parameter
 TaskGroupUnjoined	s170-unjoined	S013	a task group requires a join in its declaring scope
 TaskGroupUnsupported	s170-unsupported	S009	TaskGroup has no method `missing`

@@ -382,7 +382,7 @@ END PROGRAM
 PROGRAM	a-s048			0
 FILE	E	target/s154/forms/a-s048/main.ts
 
-export function main(): void { Promise.resolve(1); }
+export function main(): void { Promise.reject(new Error("no")); }
 END FILE
 END PROGRAM
 PROGRAM	a-s049			0
@@ -8984,6 +8984,27 @@ END PROGRAM
 PROGRAM	s362-PromiseRaceNotIterable	TS2769		0
 FILE	E	target/s154/forms/s362-PromiseRaceNotIterable/main.ts
 export async function main(): Promise<void> { const x: i32 = 1; await Promise.race(x); }
+END FILE
+END PROGRAM
+PROGRAM	s366-PromiseResolveTypeArguments	TS2558		0
+FILE	E	target/s154/forms/s366-PromiseResolveTypeArguments/main.ts
+export async function main(): Promise<void> { await Promise.resolve<i32, i32>(1); }
+END FILE
+END PROGRAM
+PROGRAM	s366-PromiseResolveArguments	TS2554		0
+FILE	E	target/s154/forms/s366-PromiseResolveArguments/main.ts
+export async function main(): Promise<void> { await Promise.resolve(1, 2); }
+END FILE
+END PROGRAM
+PROGRAM	s366-PromiseResolveSpread	TS2556		0
+FILE	E	target/s154/forms/s366-PromiseResolveSpread/main.ts
+export async function main(): Promise<void> { const xs: i32[] = [1]; await Promise.resolve(...xs); }
+END FILE
+END PROGRAM
+PROGRAM	s366-PromiseResolveHandle			0
+FILE	E	target/s154/forms/s366-PromiseResolveHandle/main.ts
+async function one(): Promise<i32> { return 1; }
+export async function main(): Promise<void> { const x: i32 = await Promise.resolve(one()); }
 END FILE
 END PROGRAM
 PROGRAM	s350-PromiseRaceSpread			0

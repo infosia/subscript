@@ -141,8 +141,8 @@ The Phase Review found these. None is CRITICAL or MAJOR.
 1. A `Promise` static in an `await` operand (`await Promise.race(ps)`)
    gives S016 "unknown name `Promise`" and a follow-on S013 for the
    dropped handle, not the S013 of rule 12. Present before §166.
-   *(Closed 2026-11-22 for `Promise.race` by §350. The other statics
-   keep this result.)*
+   *(Closed 2026-11-22 for `Promise.race` by §350, and 2026-11-30
+   for each other static by §366 rule 8.)*
 2. A container of the `void[]` value is accepted:
    `await Promise.all(vs)` with `vs: Promise<void[]>[]` gives a
    `void[][]` whose length a program reads. Each element read is

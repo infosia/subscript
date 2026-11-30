@@ -793,6 +793,15 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
             };
             Some(&ENTRY)
         }
+        RejectionSite::PromiseResolveHandle => {
+            const ENTRY: DivergenceEntry = DivergenceEntry {
+                ts: "async function one(): Promise<i32> { return 1; }\nasync function f(): Promise<void> { const x: i32 = await Promise.resolve(one()); }",
+                subscript: "async function one(): Promise<i32> { return 1; }\nasync function f(): Promise<void> { const x: i32 = await one(); }",
+                why: "Promise.resolve does not flatten an async handle. The handle is the value that the call gives in TypeScript, so use the handle itself.",
+                ..Divergence::PromiseObject.entry()
+            };
+            Some(&ENTRY)
+        }
         _ => None,
     }
 }

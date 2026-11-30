@@ -228,7 +228,8 @@ gate full 80b3f15f9940ea0c093131e496113b7daa953c1e dirty:69 debug 4044/0/5 relea
 4. A `Worker.receive` that lost a race takes the next message of its
    Worker (rule 8). A program that drops that handle does not read
    that message.
-5. `Promise.any`, `Promise.allSettled`, `Promise.resolve`, and
+5. *(§366 admits `Promise.resolve`, and gives each other static
+   the S013 in an `await` operand.)* `Promise.any`, `Promise.allSettled`, `Promise.resolve`, and
    `Promise.reject` stay rejected; `await Promise.resolve(1)` gives
    S016 "unknown name `Promise`" (§166.3 item 1).
 

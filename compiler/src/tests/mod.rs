@@ -17,6 +17,7 @@ mod nullable_string;
 mod poisoned_containers;
 mod private_names;
 mod promise_input;
+mod promise_resolve;
 mod removal;
 mod type_alias;
 mod worker_arrow;
