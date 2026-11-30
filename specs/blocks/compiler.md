@@ -410,3 +410,4 @@ Every section, with its status:
 | §367 | A numeric literal const is its literal, and an operation on literals has the type of its place | active | [`s367-a-numeric-literal-const-is-its-literal.md`](compiler/s367-a-numeric-literal-const-is-its-literal.md) |
 | §368 | A mirror constant can be a float | active | [`s368-a-mirror-constant-can-be-a-float.md`](compiler/s368-a-mirror-constant-can-be-a-float.md) |
 | §369 | A `bind` constant has the scalar of its canonical C type | active | [`s369-a-bind-constant-has-the-scalar-of-its-canonical-c-type.md`](compiler/s369-a-bind-constant-has-the-scalar-of-its-canonical-c-type.md) |
+| §370 | A `const` of an operation on literals is the literal of its value | active | [`s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md`](compiler/s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md) |
