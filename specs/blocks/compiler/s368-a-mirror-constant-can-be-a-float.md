@@ -164,6 +164,7 @@ gate full 20f4fafc174f57f70a24d6ad6c1594fe499a2e04 dirty:20 debug 4347/0/10 rele
    `static const GLfloat K = 0.5f;` and a `GLuint` constant, with the
    typedef in another header. The type of a constant comes from the
    text of its type, not from its canonical type (§364.6 item 9).
+   *(Closed 2026-12-01 by §369.)*
 2. *(contrived)* A `V` of a float constant that is a hex integer
    above the range of `i128` gives S100 "is not a numeric literal".
 3. *(contrived)* The two assertions that a module has no global for

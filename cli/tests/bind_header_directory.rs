@@ -1,5 +1,8 @@
 //! compiler.md §265 rules 1–4: source paths preserve quoted includes and mirror bytes.
-//! Cost: four CLI processes and four libclang parses; no C compiler or tsc.
+//! compiler.md §369 acceptance item 6: the mirror of a header that includes
+//! another header passes `check`.
+//! Cost: four CLI processes and six libclang parses; one in-process
+//! `check_program` run; no C compiler or tsc.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -64,4 +67,53 @@ fn header_directory_preserves_includes_and_mirror_bytes() {
         "{error}"
     );
     assert!(missing.stdout.is_empty());
+}
+
+/// compiler.md §369 acceptance item 6: each constant of a typedef of an
+/// included header has the scalar of its canonical C type, and a program
+/// that reads each constant in a place of its type passes `check`. The
+/// bind and the check run in this process.
+#[test]
+fn constants_of_included_typedefs_pass_check() {
+    let directory =
+        TestDir(std::env::temp_dir().join(format!("subscript-s369-check-{}", std::process::id())));
+    std::fs::create_dir_all(&directory.0).unwrap();
+    std::fs::write(
+        directory.0.join("types.h"),
+        "typedef float GLfloat;\ntypedef unsigned int GLuint;\ntypedef GLuint GLbitfield;\n\
+         typedef double Real;\ntypedef int GLint;\ntypedef unsigned short GLushort;\n\
+         typedef signed char GLbyte;\ntypedef unsigned long GLsizeiptr;\n",
+    )
+    .unwrap();
+    let header = format!(
+        "#include \"{}\"\n#include <stdint.h>\n\
+         static const GLfloat K = 0.5f;\nstatic const GLuint MASK = 0xFFFFFFFFu;\n\
+         static const GLbitfield BIT = 0x4000;\nstatic const Real R = 0.25;\n\
+         static const GLint NEG = -7;\n#define MK ((GLuint)3)\n#define MF ((GLfloat)2.5f)\n\
+         static const GLushort US = 9;\nstatic const GLbyte SB = -3;\n\
+         static const GLsizeiptr SZ = 16;\ntypedef uint32_t LocalFlags;\n\
+         static const LocalFlags LF = 2;\ntypedef GLuint MyFlags;\nstatic const MyFlags MYF = 1;\n\
+         static const uint8_t SMALL = 5;\n",
+        directory.0.join("types.h").display()
+    );
+    let mirror = subscript_bindgen::generate_for_header(&header, "lib.h")
+        .unwrap_or_else(|error| panic!("{}", error.0));
+    for name in ["K", "MASK", "BIT", "R", "MK", "MF"] {
+        assert!(
+            mirror.contains(&format!("declare const {name}: ")),
+            "`{name}` is not in:\n{mirror}"
+        );
+    }
+    let program = "export function main(): void {\n\
+                   const k: f32 = K; const mask: u32 = MASK; const bit: u32 = BIT;\n\
+                   const r: f64 = R; const neg: i32 = NEG; const mk: u32 = MK; const mf: f32 = MF;\n\
+                   const us: u16 = US; const sb: i8 = SB; const sz: u64 = SZ;\n\
+                   const lf: LocalFlags = LF; const myf: MyFlags = MYF; const small: u8 = SMALL;\n\
+                   print(`${k} ${mask} ${bit} ${r} ${neg} ${mk} ${mf} ${us} ${sb} ${sz}`);\n\
+                   print(`${lf} ${myf} ${small}`);\n}\n";
+    subscript_compiler::check_program(&[
+        subscript_compiler::SourceFile::ambient("lib.generated.d.ts", &mirror),
+        subscript_compiler::SourceFile::entry("main.ts", program),
+    ])
+    .unwrap_or_else(|errors| panic!("{errors:?}\n{mirror}"));
 }

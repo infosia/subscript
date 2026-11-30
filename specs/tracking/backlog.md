@@ -48,11 +48,6 @@ No item is open in this group.
 
 ## 4. Interop surface
 
-22. `bind` does not emit a constant whose type is a typedef of an
-    included header (`static const GLfloat K = 0.5f;`, a `GLuint`
-    constant), and gives no message (§368.6 item 1, §364.6 item 9).
-    A library that keeps its types in a common header has this
-    form. Small to medium.
 42. A `const` whose initializer is an operation (`const M = K *
     2`) has its type in each place: `const b: u32 = M` is S007, and
     `tsc` accepts it (§367.4). The checker evaluates no constant

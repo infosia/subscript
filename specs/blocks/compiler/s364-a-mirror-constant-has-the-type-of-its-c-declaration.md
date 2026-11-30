@@ -254,5 +254,5 @@ gate full d9632da3702ef9cf469f4e81b2a86c63055ca0b0 dirty:46 debug 4296/0/10 rele
    `readonly n = 5` is rejected (`tsc` accepts).
 9. A constant whose type is a scalar alias of an included header is
    not in the mirror, and `bind` gives no message. The behaviour is
-   older than this section.
+   older than this section. *(Closed 2026-12-01 by §369.)*
 10. The items of §364.4. §365 closed the integer `#define`.

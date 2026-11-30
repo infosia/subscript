@@ -110,7 +110,10 @@ typedef double Real;
 7. The byte-identical regeneration tests pass with no change of a
    committed mirror, and each accept entry keeps its golden.
 8. The tests of §364, §365, and §368 pass with no change of an
-   expectation.
+   expectation. The test of the record that rule 3 replaces moves
+   to the new record: an `int` constant has `i32` there, where the
+   old record had no value. *(Corrected 2026-12-01 after the Phase
+   Review.)*
 9. Cost: the new tests parse headers in memory with one small file
    on disk. No test starts a child process, except the `check` of
    item 6 if it needs one. The report states the wall time of
@@ -132,3 +135,52 @@ typedef double Real;
   directive is the form for it.
 - A constant of plain `char`, `_Bool`, or an enum type.
 - A corpus entry. The mirror form and the language do not change.
+
+### 369.5 Phase Review
+
+Form.
+
+- A constant holds the language scalar of its canonical C type
+  (`Constant::canonical_scalar`, `bindgen/src/clangfe.rs`). The C
+  front end writes it from the kind and the size that clang gives.
+  The record of the width of a `long` type is deleted.
+- The emitter reads the name first and the record second
+  (`constant_scalar`, `bindgen/src/emit/constant.rs`). The alias
+  source is first in the two callers.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| The six names of problems 1 and 2, before | None is in the mirror |
+| The same, after | `K: f32 & 0.5`, `MASK: u32 & 4294967295`, `BIT: u32 & 16384`, `R: f64 & 0.25`, `MK: u32 & 3`, `MF: f32 & 2.5` |
+| `T` and `V` against a C compiler (size, sign, value) for the review probes: GL types through two levels of include, `typedef const float`, `uint_least32_t`, `int_fast16_t`, `ssize_t`, `ptrdiff_t`, `intptr_t`, `uintptr_t`, `wchar_t`, `(size_t)-1`, and macros with a cast to each | Equal for each line |
+| An array, a pointer, a value that is not finite, a 128-bit integer, `_Float16`, `long double`, a typedef of plain `char` | Not in the mirror; `bind` gives no error |
+| The mirror of the review probe under `check`, each constant in a place of its type | No error |
+| `bind` of `corpus/interop/interop.h` against the committed mirror | Byte-identical; 0.02 s |
+| The new tests | 4 `bindgen` tests in 0.03 s; the `cli` test file in 0.73 s, with `check` in the process |
+
+The wall time of `bind` at the pin is the 0.029 s of §368.5.
+
+Phase Review (a subagent with no context, with a C compiler for the
+types and the values): no CRITICAL, no MAJOR, 4 MINOR. Three are
+fixed: the text of acceptance item 8, one comment of the emitter,
+and the cost lines of two test files. The fourth is §369.6 item 1.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 5ea3478a892ae45eccd91b5e67ccef99f976e5d3 dirty:8 debug 4352/0/10 release 4329/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 369.6 Open
+
+1. *(contrived)* A constant of an included `typedef int bool;` is
+   not in the mirror. The name gives `boolean` by rule 1, and that
+   type has no value form. In C the constant is an `int`.
+2. The name comes before the canonical type (rule 1), so a `size_t`
+   constant is `u64` on a target where `size_t` has 32 bits. The
+   order is the order of §364 rule 10.
+3. The items of §369.4.

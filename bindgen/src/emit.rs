@@ -209,11 +209,10 @@ pub fn emit_for_header(
         }
         blocks.push(block);
     }
-    // §364 rules 10 and 11, §368 rule 7: each file-scope constant of a
-    // plain sized integer type, of `float`, or of `double`, in source order,
-    // as one block after the aliases. `T` is the type of §364 rule 10 and
-    // §365 rule 3a. §365 rule 5a: a reserved name is not a constant of the
-    // mirror.
+    // §364 rules 10 and 11, §368 rule 7, §369 rules 1 and 2: each
+    // file-scope constant whose C type has a scalar, in source order, as one
+    // block after the aliases. `T` is the type of §369 rule 1.
+    // §365 rule 5a: a reserved name is not a constant of the mirror.
     let plain: Vec<String> = parsed
         .constants
         .iter()

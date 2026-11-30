@@ -1,6 +1,6 @@
 //! The type and the name of a constant of the mirror
-//! (`specs/blocks/compiler.md` §364 rules 9–11, §365 rules 3, 3a, 5, 5a,
-//! and 6, §368 rules 7–10).
+//! (`specs/blocks/compiler.md` §364 rules 9–11, §365 rules 3, 5, 5a, and
+//! 6, §368 rules 7–10, §369 rules 1–6).
 
 use std::collections::HashSet;
 
@@ -8,27 +8,14 @@ use super::{flag_alias_scalar, lang_scalar};
 use crate::clangfe::{Constant, Parsed};
 
 /// The language scalar of a constant that is not of a scalar alias of the
-/// mirror. The type that a function signature gives the C type comes
-/// first (§364 rule 10). A constant of `long`, `unsigned long`,
-/// `long long`, or `unsigned long long` then has the sized type of its
-/// width and its sign on the target (§365 rule 3a). A function signature
-/// does not read this function.
+/// mirror (§369 rule 1). The type that a function signature gives the name
+/// of the C type comes first (§364 rule 10). The scalar of the canonical C
+/// type then follows (§369 rule 2), so a constant of a typedef of an
+/// included header, or of a `@subscript-external` name, has the scalar of
+/// its canonical type (§369 rule 6). A function signature does not read
+/// this function (§369 rule 7).
 pub(super) fn constant_scalar(c: &Constant) -> Option<&'static str> {
-    if let Some(scalar) = lang_scalar(&c.type_base) {
-        return Some(scalar);
-    }
-    let width = c.long_width?;
-    match (width.bits, width.signed) {
-        (8, true) => Some("i8"),
-        (16, true) => Some("i16"),
-        (32, true) => Some("i32"),
-        (64, true) => Some("i64"),
-        (8, false) => Some("u8"),
-        (16, false) => Some("u16"),
-        (32, false) => Some("u32"),
-        (64, false) => Some("u64"),
-        _ => None,
-    }
+    lang_scalar(&c.type_base).or(c.canonical_scalar)
 }
 
 /// True when `name` is a valid name of a constant of the mirror: it is not

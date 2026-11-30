@@ -111,10 +111,12 @@ pub struct Constant {
     pub type_base: String,
     /// The evaluated value.
     pub value: ConstantValue,
-    /// The width and the sign on the target when the canonical C type is
-    /// `long`, `unsigned long`, `long long`, or `unsigned long long`
-    /// (compiler.md §365 rule 3a). `None` for each other C type.
-    pub long_width: Option<LongWidth>,
+    /// The language scalar of the canonical C type, by its kind, its width,
+    /// and its sign on the target (compiler.md §369 rule 2): `i8`–`i64`,
+    /// `u8`–`u64`, `f32`, or `f64`. `None` for each canonical type that
+    /// gives no scalar: plain `char`, `_Bool`, an enum type, a pointer,
+    /// `long double`, and a 128-bit integer.
+    pub canonical_scalar: Option<&'static str>,
 }
 
 /// The value of a [`Constant`], as clang evaluates it.
@@ -127,18 +129,6 @@ pub enum ConstantValue {
     /// A `float` constant has a value of `float`, which a `double` holds
     /// exactly.
     Float(f64),
-}
-
-/// The width and the sign of a `long`, `unsigned long`, `long long`, or
-/// `unsigned long long` on the target, as clang gives them
-/// (compiler.md §365 rule 3a).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct LongWidth {
-    /// The width in bits (`clang_Type_getSizeOf` of the canonical type).
-    pub bits: u32,
-    /// True for `long` and `long long`.
-    pub signed: bool,
 }
 
 impl Constant {
@@ -1407,23 +1397,35 @@ unsafe fn constant_from_var(cursor: CXCursor) -> Option<Constant> {
         name: cursor_spelling(cursor),
         type_base: base_spelling(ty),
         value,
-        long_width: long_width(ty),
+        canonical_scalar: canonical_scalar(ty),
     })
 }
 
-/// The width and the sign of `ty` when its canonical type is `long`,
-/// `unsigned long`, `long long`, or `unsigned long long`
-/// (compiler.md §365 rule 3a). clang gives the width on the target.
-unsafe fn long_width(ty: CXType) -> Option<LongWidth> {
+/// The language scalar of the canonical type of `ty` (compiler.md §369
+/// rule 2). A signed or an unsigned integer type other than plain `char`
+/// gives the sized type of its width and its sign on the target, as clang
+/// gives them. `float` gives `f32`, and `double` gives `f64`. Each other
+/// canonical type gives `None`.
+unsafe fn canonical_scalar(ty: CXType) -> Option<&'static str> {
     let canonical = clang_getCanonicalType(ty);
     let signed = match canonical.kind {
-        CXType_Long | CXType_LongLong => true,
-        CXType_ULong | CXType_ULongLong => false,
+        CXType_SChar | CXType_Short | CXType_Int | CXType_Long | CXType_LongLong => true,
+        CXType_UChar | CXType_UShort | CXType_UInt | CXType_ULong | CXType_ULongLong => false,
+        CXType_Float => return Some("f32"),
+        CXType_Double => return Some("f64"),
         _ => return None,
     };
-    let bytes = clang_Type_getSizeOf(canonical);
-    let bits = u32::try_from(bytes).ok()?.checked_mul(8)?;
-    Some(LongWidth { bits, signed })
+    match (clang_Type_getSizeOf(canonical), signed) {
+        (1, true) => Some("i8"),
+        (2, true) => Some("i16"),
+        (4, true) => Some("i32"),
+        (8, true) => Some("i64"),
+        (1, false) => Some("u8"),
+        (2, false) => Some("u16"),
+        (4, false) => Some("u32"),
+        (8, false) => Some("u64"),
+        _ => None,
+    }
 }
 
 /// Records a declaration's raw doc comment, if any, keyed by `name`.

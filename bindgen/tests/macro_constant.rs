@@ -127,26 +127,32 @@ fn a_long_parameter_still_has_no_sized_type() {
     assert!(err.to_string().contains("long"), "{err}");
 }
 
-/// compiler.md §365 rule 3a: [`subscript_bindgen::Constant::long_width`]
-/// carries the width and the sign that clang gives on the host, and is
-/// `None` for each other C type.
+/// compiler.md §369 rules 2 and 3: [`subscript_bindgen::Constant::canonical_scalar`]
+/// carries the scalar of the width and the sign that clang gives on the
+/// host. Plain `char` gives `None`.
 #[test]
-fn a_constant_records_the_width_of_a_long_type() {
+fn a_constant_records_the_scalar_of_its_canonical_type() {
     let parsed = subscript_bindgen::parse(
-        "static const long A = 1;\nstatic const unsigned long long B = 2;\nstatic const int C = 3;\n",
+        "static const long A = 1;\nstatic const unsigned long long B = 2;\nstatic const int C = 3;\n\
+         static const char D = 'd';\n",
     )
     .expect("the header parses");
-    let width = |name: &str| {
+    let scalar = |name: &str| {
         parsed
             .constants
             .iter()
             .find(|c| c.name == name)
-            .map(|c| c.long_width.map(|w| (w.bits, w.signed)))
+            .map(|c| c.canonical_scalar)
     };
-    let long_bits = 8 * std::mem::size_of::<std::ffi::c_long>() as u32;
-    assert_eq!(width("A"), Some(Some((long_bits, true))));
-    assert_eq!(width("B"), Some(Some((64, false))));
-    assert_eq!(width("C"), Some(None));
+    let long_scalar = if std::mem::size_of::<std::ffi::c_long>() == 8 {
+        "i64"
+    } else {
+        "i32"
+    };
+    assert_eq!(scalar("A"), Some(Some(long_scalar)));
+    assert_eq!(scalar("B"), Some(Some("u64")));
+    assert_eq!(scalar("C"), Some(Some("i32")));
+    assert_eq!(scalar("D"), Some(None));
 }
 
 /// compiler.md §365 rule 5a: a macro whose name is a reserved word of

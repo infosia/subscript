@@ -25,16 +25,16 @@
 //!   const X …`) → a type alias of the sized scalar plus one `declare
 //!   const NAME: X & V;` per member, where `V` is the C value in that
 //!   scalar (§13.2, §364 rule 9, §368 rule 7);
-//! - file-scope constant of a plain sized integer type, of `float`, or of
-//!   `double` → `declare const NAME: T & V;` in source order, where `T` is
-//!   the type that a function signature gives the C type (§364 rule 10,
-//!   §368 rule 7); a constant of `long`, `unsigned long`, `long long`, or
-//!   `unsigned long long` has the sized type of its width and its sign on
-//!   the target (§365 rule 3a); the `V` of a float value is the shortest
-//!   decimal text that reads back to the same value of `T`, with no
-//!   exponent (§368 rule 9); a value that is not finite, a `long double`,
-//!   and a constant of any other type are not in the mirror (§364 rule 11,
-//!   §368 rule 10);
+//! - file-scope constant whose canonical C type is a sized integer type,
+//!   `float`, or `double` → `declare const NAME: T & V;` in source order,
+//!   where `T` is the type that a function signature gives the C type
+//!   (§364 rule 10, §368 rule 7), else the scalar of the canonical C type
+//!   by its kind, its width, and its sign on the target (§369 rules 1 and
+//!   2); the `V` of a float value is the shortest decimal text that reads
+//!   back to the same value of `T`, with no exponent (§368 rule 9); a value
+//!   that is not finite, and a constant of plain `char`, `_Bool`, an enum
+//!   type, a pointer, `long double`, or a 128-bit integer are not in the
+//!   mirror (§364 rule 11, §368 rule 10, §369 rule 2);
 //! - object-like `#define` of the main file whose expression `(NAME)` at
 //!   the end of the header is an integer or a floating constant →
 //!   `declare const NAME: T & V;`, one block in source order after the
@@ -128,7 +128,7 @@ mod cparse;
 mod emit;
 mod read_lowering;
 
-pub use clangfe::{parse, Alias, CEnumMapping, Constant, ConstantValue, LongWidth, Macro, Parsed};
+pub use clangfe::{parse, Alias, CEnumMapping, Constant, ConstantValue, Macro, Parsed};
 pub use cparse::{CField, Decl, ParseError};
 pub use read_lowering::StructPasses;
 

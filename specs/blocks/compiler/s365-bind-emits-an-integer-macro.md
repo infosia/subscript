@@ -47,6 +47,8 @@ Problem, measured at `6618c9ba`:
    With this rule each has the type `u64` or `i64` on the three
    targets. The rule applies to a macro and to a plain constant of
    §364 rule 10. A function signature does not change.
+   *(Amended 2026-12-01: §369 rule 2 gives each integer and float
+   type its scalar by the canonical type, and holds this rule.)*
 4. **Each other macro is not in the mirror, and `bind` gives no
    message for it**: a function-like macro, a macro with an empty
    replacement (an include guard), a macro that `#undef` removes
