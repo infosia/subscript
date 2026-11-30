@@ -1,6 +1,7 @@
 # Backlog: open items in priority order
 
-Status: triage at `2551f81a` (2026-11-17), updated by §324–§341. It
+Status: triage at `2551f81a` (2026-11-17), updated by §324–§341. The
+Open lists of §342–§361 came in at `a1677fed` (2026-11-30). It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -24,7 +25,8 @@ No item is open in this group.
     (§335.5 items 1, 2). A class instance type would need the type
     arguments of each use site. Medium to large.
 14. A non-capturing lambda as a `Worker.spawn` entry stays rejected
-    (§339.5 item 2). `tsc` accepts it. Small.
+    (§339.5 item 2). `tsc` accepts it. Small. Measured at `a1677fed`:
+    S100.
 15. C24 rows with no decided lowering (§154.4 items 4–13): `x!`,
     `**`, labels, string `<`/`>`, `yield*`, type-parameter defaults,
     local class or enum, generic aliases, `typeof`, and others. Each
@@ -34,17 +36,31 @@ No item is open in this group.
     2). Large.
 17. Development tier: the first use of a new generic instance refuses
     the hot-reload swap (§119.4 item 2). Medium.
+18. `Promise.any`, `Promise.allSettled`, `Promise.resolve`, and
+    `Promise.reject` stay rejected (§350.6 item 5). Medium.
 
 ## 3. Gate and test infrastructure
 
 20. Platform runs not recorded: §298.4 item 1 (`cl`), §280.4 item 3
-    (Windows), §226.4 items 1–3 (x86-64), §225.4 item 1, C4029 (§183).
+    (Windows), §226.4 items 1–3 (x86-64), §225.4 item 1, C4029 (§183),
+    §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
+    §352.4 item 6.
+21. The audit step: `$CARGO_HOME/audit.toml` changes the result with
+    no record, and no case holds the limit of 90 days (§361.5 items
+    1, 2). Small.
+31. The stress sweep alone, after an edit of the runtime, can fail its
+    first ship link with "library not found" (§355.5 item 3). Small.
+32. The stress sweep failed one time with no record (§346.5 item 1).
+    If it fails again, keep the log first.
 
 ## 4. Diagnostic messages
 
 22. `bind` drops a `static const` whose type is not a flag alias. A use
     gives S016.
-23. §157.4 item 1, §166.4 item 1 (`Promise.race`), §167.4 items 1, 3,
+33. A scalar argument of `Promise.race` or `Promise.all` shows a
+    "TypeScript accepts" block, and `tsc` rejects the form with TS2769
+    (§350.6 item 3). Small. Measured at `a1677fed`.
+23. §157.4 item 1, §167.4 items 1, 3,
     the S009 async-arrow example, §149.4 item 2, §186.4 items 1, 5,
     §321.4 item 1, §312.4 item 2, `text-module-measure.md` §9.7 item 1.
 24. §143.4 item 2, §153.4 item 2, §170.4 items 3, 4, §174.4 item 4,
@@ -62,7 +78,30 @@ No item is open in this group.
     §169.4 item 9; §325.5 items 2, 4; §326.5 item 1 (code size grows
     with the length of a fixed array of rebuilt structs); §327.5 item 1.
 
-## 6. Contrived or MINOR (about 70)
+## 5a. The collector and the memory surface
+
+34. `ReloadSession` has no function that sets the collection mode or
+    the step budget (§356.5 item 10). A host in a development session
+    cannot select the host-timed level. Small to medium.
+35. `subscript_rt_ctx_live_bytes` is the capacity on the ship tier
+    and the payload on the dev tier (§346.5 item 2). Small.
+36. The dev tier and the interpreter have no mark and no sweep in
+    steps (§356.5 item 2, §357.5 item 1). Large.
+37. Pauses with no budget: the large blocks at the end of a sweep
+    (§357.5 item 2), the marks of §348 inside the end (§356.5 item
+    4), and an operation root of the size of the data (§356.5 item
+    5). Medium each.
+38. The conservative scan keeps an object alive if an integer equals
+    its address (§342.5 item 1). Exact reference layouts are large.
+39. A cycle of unfinished tasks is not reclaimed (§348.5 item 4).
+40. A program cannot release a string, a closure environment, or a
+    regex value before a collection (§358.6 item 3). Medium.
+41. Not measured or not selected: §353.6 item 2, §357.5 items 3, 4,
+    §355.5 item 4, §356.5 item 3 (a minor collection), §348.5 items
+    1, 6, §359.4 (an in-place `map`, a receiver from a runtime
+    method), §359.6 item 2.
+
+## 6. Contrived or MINOR (about 110)
 
 - Narrowing and flow: §155, §158, §163, §164, §315–§318, §330.5
   items 1–3, §331.5 item 1, §332.5
@@ -76,9 +115,16 @@ No item is open in this group.
   §328.5 items 1–4.
 - Code hygiene: §174.4 items 1, 6, §166.4 item 3, §220.4 item 3,
   §321.4 item 2, callback arity in `cemit/collection.rs`;
-  `runtime/src/arrops.rs` is past 2,000 lines.
+  §360.6 items 1–3.
+- Collection: §348.5 items 2, 3, §349.6 items 1, 2, 5, §350.6 items
+  2, 4, §351.4 items 1, 3, 5, 6, §352.4 items 2, 3, §353.6 items
+  3–5, §356.5 items 8, 9, §358.6 items 1, 2.
+- Modules: §354.4 items 1–4.
 - Tutorial: §323.4 item 4.
-- Tests: §337.5 item 1, §338.5 items 1–5.
+- Tests: §337.5 item 1, §338.5 items 1–5, §348.5 item 5, §349.6
+  items 3, 6, §350.6 item 1, §351.4 item 4, §352.4 items 1, 4, 5, 7,
+  §355.5 items 1, 2, §356.5 items 6, 7, §359.6 item 1, §361.5 items
+  3–5.
 - Diagnostics: §339.5 item 1.
 - Gate and runner: §340.5 items 1–4.
 - Front end: §341.5 items 1–5.
@@ -103,6 +149,8 @@ No item is open in this group.
 - The memory safety study (stopped).
 - Legacy string method renames.
 - A `Context.free` at a wrong point (Q6, by design).
+- The collection record has no size field (§353.6 item 1): the
+  project keeps no compatibility with a former header.
 - Decided or withdrawn: §252.4 item 1, §301, §289.4 items 1, 2,
   §236.4 item 2, §238.4 item 3, §154.4 item 1, §232.4 item 1, §212.4
   item 7, §215.4 item 4, §221.4 item 5, §103.5 item 1, collisions.md
