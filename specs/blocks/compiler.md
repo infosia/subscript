@@ -28,7 +28,7 @@ The stages of the current form and the sections that hold their rules:
 | ship tier (C emission, the platform C compiler) | §11, §11b, §11c, §66, §86, §89, §210, §214, §254 |
 | reference interpreter | §68.7 |
 | runtime Context, allocation, traps, collection | §18, §19 (history), §21, §22, §80, §84, §223, §224, §342, §344, §345, §346, §347, §348, §351, §352, §353, §355, §356, §357, §358 |
-| interop and bindgen (C headers, boundary structs, handles) | §12, §13, §14, §23, §33, §44, §52, §56–§65 |
+| interop and bindgen (C headers, boundary structs, handles) | §12, §13, §14, §23, §33, §44, §52, §56–§65, §136, §364 |
 | workers | §38–§40, §84, §152, §349, §362 |
 | the gate, the corpus, the inventory | §2, §3, §8.3, §85, §88, §100, §213, §222, §225, §226, §276, §361, §363 |
 
@@ -177,7 +177,7 @@ Every section, with its status:
 | §133 | A logical operand sees the narrowing of the operand before it | active | [`s133-a-logical-operand-sees-the-narrowing-of-the-operand-before-it.md`](compiler/s133-a-logical-operand-sees-the-narrowing-of-the-operand-before-it.md) |
 | §134 | A type-only import binds a type only | active | [`s134-a-type-only-import-binds-a-type-only.md`](compiler/s134-a-type-only-import-binds-a-type-only.md) |
 | §135 | A generic body is checked for every type argument | active; rule 2 replaced and 135.3 retired by §143 | [`s135-a-generic-body-is-checked-for-every-type-argument.md`](compiler/s135-a-generic-body-is-checked-for-every-type-argument.md) |
-| §136 | A mirror constant carries its value | active | [`s136-a-mirror-constant-carries-its-value.md`](compiler/s136-a-mirror-constant-carries-its-value.md) |
+| §136 | A mirror constant carries its value | active; rules 1 and 1a amended by §364 | [`s136-a-mirror-constant-carries-its-value.md`](compiler/s136-a-mirror-constant-carries-its-value.md) |
 | §137 | Modules initialize in dependency post-order | active | [`s137-modules-initialize-in-dependency-post-order.md`](compiler/s137-modules-initialize-in-dependency-post-order.md) |
 | §138 | A generic instance body sees every module global | active | [`s138-a-generic-instance-body-sees-every-module-global.md`](compiler/s138-a-generic-instance-body-sees-every-module-global.md) |
 | §139 | A `using` in a top-level block disposes at the block exit | active | [`s139-a-using-in-a-top-level-block-disposes.md`](compiler/s139-a-using-in-a-top-level-block-disposes.md) |
@@ -404,3 +404,4 @@ Every section, with its status:
 | §361 | The full gate audits the lockfile | active; rules 7 and 11 amended by §363 | [`s361-the-full-gate-audits-the-lockfile.md`](compiler/s361-the-full-gate-audits-the-lockfile.md) |
 | §362 | An arrow with no capture is a worker entry, and a scalar argument of a Promise aggregate has the class of `tsc` | active | [`s362-an-arrow-with-no-capture-is-a-worker-entry.md`](compiler/s362-an-arrow-with-no-capture-is-a-worker-entry.md) |
 | §363 | The audit step takes no user configuration, and the stress sweep resolves the runtime archive one time | active | [`s363-the-audit-step-takes-no-user-configuration.md`](compiler/s363-the-audit-step-takes-no-user-configuration.md) |
+| §364 | A mirror constant has the type of its C declaration | active | [`s364-a-mirror-constant-has-the-type-of-its-c-declaration.md`](compiler/s364-a-mirror-constant-has-the-type-of-its-c-declaration.md) |

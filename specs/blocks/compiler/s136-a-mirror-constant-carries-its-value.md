@@ -61,6 +61,12 @@ a signed value has no correct reading.
 4. Program source does not change (`declare const` there stays the
    existing S100).
 
+*(Amended 2026-11-30 by §364.)* The accepted form of rule 1 is
+`declare const X: T & V;` (§364 rule 1), and the form with an
+initializer is the S100 of rule 2. §364 rules 9 and 10 replace rule
+1a: `bind` emits a member of a signed alias and a plain integer
+constant.
+
 ### 136.2 Acceptance
 
 1. Red first: a unit test (the mirror reject form of
