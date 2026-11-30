@@ -2,15 +2,16 @@
 //! a float `T` (compiler.md §364, §368), and the names that stand for a numeric literal: a mirror
 //! constant and a numeric literal `const` (§364 rule 4a, §367 rule 1).
 
+use super::constant_value::{constant_operation_value, ConstantOperation, ConstantValue};
 use super::expr::literal::PlacedNumber;
 use super::initializer::TypeState;
 use super::rejection::RejectionSite;
 use super::{Checker, FnCtx, GlobalSig, ScopeItem};
 use crate::diag::Pos;
-use crate::hir;
+use crate::hir::{self, BinOp, UnOp};
 use crate::types::Type;
 use oxc_ast::ast;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// A name that stands for a numeric literal (compiler.md §364 rule 4a,
 /// §367 rule 1). A reference takes the type that its place gives the
@@ -19,8 +20,18 @@ use std::collections::HashSet;
 pub(super) enum LiteralName<'c> {
     /// A typed mirror constant.
     Mirror(&'c MirrorConstant),
-    /// A numeric literal `const`: the literal of its initializer.
-    Const(PlacedNumber),
+    /// A numeric literal `const`: the literal of its value.
+    Const(LiteralConst),
+}
+
+/// A numeric literal `const` (compiler.md §367 rule 1, §370 rule 1): the
+/// literal of its value and the type of the declaration.
+#[derive(Debug, Clone)]
+pub(super) struct LiteralConst {
+    /// The literal of the value.
+    pub number: PlacedNumber,
+    /// The type of the declaration (§370 rule 2).
+    pub ty: Type,
 }
 
 impl LiteralName<'_> {
@@ -30,7 +41,7 @@ impl LiteralName<'_> {
     pub(super) fn declared_type(&self) -> Option<Type> {
         match self {
             LiteralName::Mirror(constant) => constant.ty.clone(),
-            LiteralName::Const(number) => Some(number.default_type()),
+            LiteralName::Const(constant) => Some(constant.ty.clone()),
         }
     }
 
@@ -38,7 +49,7 @@ impl LiteralName<'_> {
     pub(super) fn number(&self) -> PlacedNumber {
         match self {
             LiteralName::Mirror(constant) => constant.number(),
-            LiteralName::Const(number) => number.clone(),
+            LiteralName::Const(constant) => constant.number.clone(),
         }
     }
 }
@@ -71,14 +82,74 @@ impl PlaceStrength {
     }
 }
 
-/// The literal of the initializer of a numeric literal `const` (§367
-/// rule 1): a numeric literal, a `-` before a numeric literal, or a name
-/// that `name` gives the literal of.
-pub(super) fn numeric_literal_initializer(
+/// The numeric literal `const` of the initializer `init` of a `const` with
+/// no type annotation (§367 rule 1, §370 rule 1): a numeric literal, a `-`
+/// before a numeric literal, the name of a numeric literal `const`, or an
+/// operation of §367 rule 6 on such operands and on mirror constants.
+/// `name` gives the name that stands for a literal, and `apparent` gives
+/// the apparent type of a declared type.
+pub(super) fn numeric_literal_initializer<'c>(
     init: &ast::Expression,
-    name: impl FnOnce(&str) -> Option<PlacedNumber>,
-) -> Option<PlacedNumber> {
-    match super::expr::unparen_expr(init) {
+    apparent: impl Fn(&Type) -> Type,
+    mut name: impl FnMut(&str) -> Option<LiteralName<'c>>,
+) -> Option<LiteralConst> {
+    let expr = super::expr::unparen_expr(init);
+    if let Some(number) = literal_leaf(expr) {
+        let ty = number.default_type();
+        return Some(LiteralConst { number, ty });
+    }
+    if let ast::Expression::Identifier(id) = expr {
+        return match name(id.name.as_str())? {
+            LiteralName::Const(constant) => Some(constant),
+            LiteralName::Mirror(_) => None,
+        };
+    }
+    let tree = OperandTree::of(expr, &mut name)?;
+    let ty = tree.declaration_type()?;
+    let value = tree.value(&apparent(&ty))?;
+    let number = match value {
+        ConstantValue::Integer(value) => PlacedNumber {
+            spelling: value.to_string(),
+            value: value as f64,
+            fractional: false,
+            exact: Some(Some(value)),
+        },
+        // §370 rule 6: a float value that is not finite is no value.
+        ConstantValue::Float(value) if value.is_finite() => PlacedNumber {
+            spelling: value.to_string(),
+            value,
+            fractional: true,
+            exact: Some(None),
+        },
+        _ => return None,
+    };
+    Some(LiteralConst { number, ty })
+}
+
+/// The names that `expr` reads in the places of an operand of §370 rule 1.
+fn operand_names<'e>(expr: &'e ast::Expression, names: &mut Vec<&'e str>) {
+    match super::expr::unparen_expr(expr) {
+        ast::Expression::Identifier(id) => names.push(id.name.as_str()),
+        ast::Expression::UnaryExpression(unary) => operand_names(&unary.argument, names),
+        ast::Expression::BinaryExpression(binary) => {
+            operand_names(&binary.left, names);
+            operand_names(&binary.right, names);
+        }
+        _ => {}
+    }
+}
+
+/// True if the initializer `init` is an operation of §370 rule 1, not a
+/// form of §367 rule 1.
+pub(super) fn is_operation_initializer(init: &ast::Expression) -> bool {
+    let expr = super::expr::unparen_expr(init);
+    literal_leaf(expr).is_none() && !matches!(expr, ast::Expression::Identifier(_))
+}
+
+/// A numeric literal, or a `-` before a numeric literal: the literal that
+/// the checker folds (C4).
+fn literal_leaf(expr: &ast::Expression) -> Option<PlacedNumber> {
+    match expr {
         ast::Expression::NumericLiteral(number) => Some(PlacedNumber::of_literal(number, false)),
         ast::Expression::UnaryExpression(unary)
             if unary.operator == ast::UnaryOperator::UnaryNegation =>
@@ -92,8 +163,140 @@ pub(super) fn numeric_literal_initializer(
             literal.spelling = format!("-{}", literal.spelling);
             Some(literal)
         }
-        ast::Expression::Identifier(id) => name(id.name.as_str()),
         _ => None,
+    }
+}
+
+/// The operands and the operations of an initializer of §370 rule 1.
+enum OperandTree {
+    /// A literal, or a name that stands for a literal with its declared
+    /// type.
+    Leaf(PlacedNumber, Option<Type>),
+    /// A unary operation.
+    Unary(UnOp, Box<OperandTree>),
+    /// A binary operation.
+    Binary(BinOp, Box<OperandTree>, Box<OperandTree>),
+}
+
+impl OperandTree {
+    /// The tree of `expr`, or `None` if a part of it is not an operand of
+    /// §370 rule 1 (rule 7).
+    fn of<'c>(
+        expr: &ast::Expression,
+        name: &mut impl FnMut(&str) -> Option<LiteralName<'c>>,
+    ) -> Option<Self> {
+        use ast::BinaryOperator as B;
+        let expr = super::expr::unparen_expr(expr);
+        if let Some(number) = literal_leaf(expr) {
+            return Some(OperandTree::Leaf(number, None));
+        }
+        match expr {
+            ast::Expression::Identifier(id) => {
+                let literal = name(id.name.as_str())?;
+                let ty = literal.declared_type()?;
+                Some(OperandTree::Leaf(literal.number(), Some(ty)))
+            }
+            ast::Expression::UnaryExpression(unary) => {
+                let op = match unary.operator {
+                    ast::UnaryOperator::UnaryNegation => UnOp::Neg,
+                    ast::UnaryOperator::BitwiseNot => UnOp::BitNot,
+                    _ => return None,
+                };
+                let operand = OperandTree::of(&unary.argument, name)?;
+                Some(OperandTree::Unary(op, Box::new(operand)))
+            }
+            ast::Expression::BinaryExpression(binary) => {
+                let op = match binary.operator {
+                    B::Addition => BinOp::Add,
+                    B::Subtraction => BinOp::Sub,
+                    B::Multiplication => BinOp::Mul,
+                    B::Division => BinOp::Div,
+                    B::Remainder => BinOp::Rem,
+                    B::BitwiseOR => BinOp::BitOr,
+                    B::BitwiseAnd => BinOp::BitAnd,
+                    B::BitwiseXOR => BinOp::BitXor,
+                    B::ShiftLeft => BinOp::Shl,
+                    B::ShiftRight => BinOp::Shr,
+                    B::ShiftRightZeroFill => BinOp::UShr,
+                    _ => return None,
+                };
+                let left = OperandTree::of(&binary.left, name)?;
+                let right = OperandTree::of(&binary.right, name)?;
+                Some(OperandTree::Binary(op, Box::new(left), Box::new(right)))
+            }
+            _ => None,
+        }
+    }
+
+    /// The type of the declaration (§367 rule 2a). A name has the type of
+    /// its declaration, and each literal takes its place from it. Two
+    /// names with different declared types give each other no place, so
+    /// the operation has a diagnostic. With no name, the operand that the
+    /// checker checks first decides: the leftmost literal.
+    fn declaration_type(&self) -> Option<Type> {
+        let mut named: Option<Type> = None;
+        let mut leftmost: Option<Type> = None;
+        let mut agree = true;
+        self.visit_leaves(&mut |number, declared| {
+            if leftmost.is_none() {
+                leftmost = Some(number.default_type());
+            }
+            if let Some(declared) = declared {
+                match &named {
+                    Some(ty) if ty != declared => agree = false,
+                    Some(_) => {}
+                    None => named = Some(declared.clone()),
+                }
+            }
+        });
+        if !agree {
+            return None;
+        }
+        named.or(leftmost)
+    }
+
+    fn visit_leaves(&self, visit: &mut impl FnMut(&PlacedNumber, Option<&Type>)) {
+        match self {
+            OperandTree::Leaf(number, declared) => visit(number, declared.as_ref()),
+            OperandTree::Unary(_, operand) => operand.visit_leaves(visit),
+            OperandTree::Binary(_, left, right) => {
+                left.visit_leaves(visit);
+                right.visit_leaves(visit);
+            }
+        }
+    }
+
+    /// The value in the apparent type `ty` (§370 rule 3). Each operand has
+    /// the type `ty`. A literal that is not a value of `ty` has the
+    /// diagnostic of its place, so it gives no value (rule 6).
+    fn value(&self, ty: &Type) -> Option<ConstantValue> {
+        match self {
+            OperandTree::Leaf(number, _) => leaf_value(number, ty),
+            OperandTree::Unary(op, operand) => {
+                constant_operation_value(ty, ConstantOperation::Unary(*op, operand.value(ty)?))
+            }
+            OperandTree::Binary(op, left, right) => constant_operation_value(
+                ty,
+                ConstantOperation::Binary(*op, left.value(ty)?, right.value(ty)?),
+            ),
+        }
+    }
+}
+
+/// The value of the literal `number` in the place of the apparent type
+/// `ty`, as the checker reads it there (C4, §56.1).
+fn leaf_value(number: &PlacedNumber, ty: &Type) -> Option<ConstantValue> {
+    match ty {
+        Type::F32 => Some(ConstantValue::Float(f64::from(number.value as f32))),
+        Type::F64 => Some(ConstantValue::Float(number.value)),
+        _ => {
+            let (lo, hi) = ty.int_bounds()?;
+            if number.fractional {
+                return None;
+            }
+            let value = number.exact.flatten()?;
+            (value >= lo && value <= hi).then_some(ConstantValue::Integer(value))
+        }
     }
 }
 
@@ -431,20 +634,111 @@ impl<'p> Checker<'p> {
                 .is_some()
                 .then_some(LiteralName::Mirror(constant));
         }
-        self.global_numeric_literal(&symbol, &mut HashSet::new())
-            .map(LiteralName::Const)
+        self.global_numeric_literal(&symbol).map(LiteralName::Const)
     }
 
-    /// The literal of the module numeric literal `const` `symbol` (§367
-    /// rule 1). An import and a re-export bind the symbol of the
-    /// declaration, so each reaches the literal. A mirror constant is not
-    /// a numeric literal `const`.
-    pub(super) fn global_numeric_literal(
+    /// The module numeric literal `const` `symbol` (§367 rule 1, §370 rule
+    /// 1). An import and a re-export bind the symbol of the declaration, so
+    /// each reaches the literal. A mirror constant is not a numeric literal
+    /// `const`.
+    ///
+    /// The evaluation visits the declarations in an explicit order, with
+    /// each operand before the `const` that names it, so the depth of a
+    /// chain uses no stack. Each `const` is evaluated one time: after
+    /// signature resolution the value, also "no value", goes into
+    /// [`Checker::literal_const_memo`], so the cost of a reference does not
+    /// depend on the count of paths to an operand. A `const` in a cycle has
+    /// no value.
+    pub(super) fn global_numeric_literal(&self, symbol: &str) -> Option<LiteralConst> {
+        if let Some(value) = self.literal_const_memo.borrow().get(symbol) {
+            return value.clone();
+        }
+        let mut values: HashMap<String, Option<LiteralConst>> = HashMap::new();
+        let mut active: HashSet<String> = HashSet::new();
+        let mut stack = vec![(symbol.to_string(), false)];
+        while let Some((current, expanded)) = stack.pop() {
+            if values.contains_key(&current)
+                || self.literal_const_memo.borrow().contains_key(&current)
+            {
+                continue;
+            }
+            if expanded {
+                let value = self.global_numeric_literal_initializer(&current, &values);
+                active.remove(&current);
+                values.insert(current, value);
+                continue;
+            }
+            // An active `const` is on the path to `current`: a cycle.
+            if !active.insert(current.clone()) {
+                continue;
+            }
+            let operands = self.global_literal_operands(&current);
+            stack.push((current, true));
+            for operand in operands {
+                if !active.contains(&operand) && !values.contains_key(&operand) {
+                    stack.push((operand, false));
+                }
+            }
+        }
+        let value = values.get(symbol).cloned().flatten();
+        // Before signature resolution a declaration can still be absent,
+        // so no value is kept.
+        if self.signatures_resolved {
+            self.literal_const_memo.borrow_mut().extend(values);
+        }
+        value
+    }
+
+    /// The global symbol that the name `name` binds in the file `file`, and
+    /// true if it is a mirror constant.
+    fn global_operand_symbol(&self, file: usize, name: &str) -> Option<(&str, bool)> {
+        let binding = self
+            .file_scopes
+            .get(file)
+            .and_then(|scope| scope.get(name))
+            .or_else(|| self.ambient_scope.get(name))?;
+        if binding.type_only {
+            return None;
+        }
+        let ScopeItem::Global(symbol) = &binding.item else {
+            return None;
+        };
+        Some((symbol, self.ambient_int_consts.contains_key(symbol)))
+    }
+
+    /// The module `const` declarations that the initializer of `symbol`
+    /// names as operands of §370 rule 1.
+    fn global_literal_operands(&self, symbol: &str) -> Vec<String> {
+        let Some(sig) = self.global_sigs.get(symbol) else {
+            return Vec::new();
+        };
+        let Some(init) = sig
+            .initializer
+            .as_ref()
+            .filter(|_| !sig.mutable && !sig.annotated)
+        else {
+            return Vec::new();
+        };
+        let mut names = Vec::new();
+        operand_names(&init.expression, &mut names);
+        names
+            .into_iter()
+            .filter_map(|name| {
+                let (next, mirror) = self.global_operand_symbol(init.file, name)?;
+                (!mirror).then(|| next.to_string())
+            })
+            .collect()
+    }
+
+    /// The value of the initializer of the module `const` `symbol`. Each
+    /// module `const` that it names has its value in `values` or in the
+    /// memo. A `const` with neither is on a cycle, so it has no value.
+    fn global_numeric_literal_initializer(
         &self,
         symbol: &str,
-        seen: &mut HashSet<String>,
-    ) -> Option<PlacedNumber> {
-        if self.ambient_int_consts.contains_key(symbol) || !seen.insert(symbol.to_string()) {
+        values: &HashMap<String, Option<LiteralConst>>,
+    ) -> Option<LiteralConst> {
+        if self.ambient_int_consts.contains_key(symbol) {
             return None;
         }
         let sig = self.global_sigs.get(symbol)?;
@@ -452,16 +746,30 @@ impl<'p> Checker<'p> {
             return None;
         }
         let init = sig.initializer.as_ref()?;
-        numeric_literal_initializer(&init.expression, |name| {
-            let binding = self.file_scopes.get(init.file)?.get(name)?;
-            let ScopeItem::Global(next) = &binding.item else {
-                return None;
-            };
-            if binding.type_only {
-                return None;
-            }
-            self.global_numeric_literal(next, seen)
-        })
+        numeric_literal_initializer(
+            &init.expression,
+            |ty| self.apparent_type(ty),
+            |name| {
+                let (next, mirror) = self.global_operand_symbol(init.file, name)?;
+                if mirror {
+                    let constant = self.ambient_int_consts.get(next)?;
+                    return constant
+                        .ty
+                        .is_some()
+                        .then_some(LiteralName::Mirror(constant));
+                }
+                let value = match values.get(next) {
+                    Some(value) => value.clone(),
+                    None => self
+                        .literal_const_memo
+                        .borrow()
+                        .get(next)
+                        .cloned()
+                        .flatten(),
+                };
+                value.map(LiteralName::Const)
+            },
+        )
     }
 
     /// The type of a module name that stands for a numeric literal and
@@ -499,20 +807,19 @@ impl<'p> Checker<'p> {
     /// A reference to a numeric literal `const` in the place `ctx`. If the
     /// place has a numeric type other than the type of the declaration,
     /// the reference is the literal of its value at that type (§367 rules
-    /// 2 and 3). Otherwise it is `None`, and the reference is a read of
+    /// 2 and 3, §370 rule 4). Otherwise it is `None`, and the reference is a read of
     /// the binding.
     pub(super) fn numeric_literal_reference(
         &mut self,
-        number: PlacedNumber,
+        constant: LiteralConst,
         ctx: Option<&Type>,
         pos: Pos,
     ) -> Option<hir::Expr> {
-        let declared = number.default_type();
         let place = self.numeric_place(ctx)?;
-        if place == declared {
+        if place == self.apparent_type(&constant.ty) {
             return None;
         }
-        Some(self.number_at_place(number, declared, ctx, pos))
+        Some(self.number_at_place(constant.number, constant.ty, ctx, pos))
     }
 
     /// The numeric type `T` of a place (§367 rules 2 and 6). A place with

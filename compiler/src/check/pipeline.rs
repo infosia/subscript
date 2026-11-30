@@ -334,6 +334,7 @@ fn run_with_effects(
         aggregate_type_site: None,
         pending_layouts: Vec::new(),
         ambient_int_consts: HashMap::new(),
+        literal_const_memo: Default::default(),
         next_for_of_id: 0,
         earlier_member_reads: Default::default(),
         next_lambda_id: 0,

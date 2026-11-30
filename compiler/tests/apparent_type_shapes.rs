@@ -604,6 +604,12 @@ const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup { name: "numeric-literal-range", reason: "The numeric literal caller supplies a concrete apparent numeric target (§143 rule 1a).", sites: &[
         ("expr.rs", "synthesized_int_range", 0x862a788d604204fc),
     ] },
+    AllowGroup { name: "constant-operation-value", reason: "The caller supplies the apparent type of the declaration to the value function of an operation (compiler.md §370 rule 3).", sites: &[
+        ("constant_value.rs", "constant_operation_value", 0x4e158138c2d6dff6),
+        ("constant_value.rs", "integer_bits", 0x862a788d604204fc),
+        ("constant_value.rs", "integer_shape", 0xa9ee36bc9c1ed10f),
+        ("mirror_constant.rs", "leaf_value", 0xe77037a070662f7f),
+    ] },
     AllowGroup { name: "diagnostic-type-name", reason: "Diagnostic names preserve the declared parameter identity (§143 rule 1b).", sites: &[
         ("type_rules.rs", "type_name", 0x8245fa141bdc8bec),
     ] },

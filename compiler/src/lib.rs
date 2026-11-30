@@ -37,6 +37,7 @@ mod regex;
 mod trap_sites;
 mod warn;
 
+pub use check::constant_value::{constant_operation_value, ConstantOperation, ConstantValue};
 pub use check::fallthrough::sequence_can_fall_through;
 pub use diag::{Diagnostic, Pos, RuleCode};
 pub use diag_render::{render_diagnostics, render_warnings, MAX_ITEMS};

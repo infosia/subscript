@@ -141,3 +141,84 @@ Problem, measured at `41b86418` with `tsc` 5.9.2 and the options of
   literal.
 - A diagnostic at compile time for a division by zero.
 - A change of the lowering of the declaration.
+
+### 370.5 Phase Review
+
+Form.
+
+- One function gives the value of an operation of a numeric type
+  (`constant_operation_value`,
+  `compiler/src/check/constant_value.rs`). It has the steps of the
+  interpreter: an operation on the bits, then the mask and the sign
+  of the type. An `f32` operation runs in `f32`.
+- The decision of §367 rule 1 has one function
+  (`numeric_literal_initializer`,
+  `compiler/src/check/mirror_constant.rs`). An initializer that is
+  an operation becomes a tree of its operands. The type of the tree
+  follows §367 rule 2a: the common declared type of its names, or
+  the type of its first literal if it has no name.
+- A literal `const` holds its value and the type of its
+  declaration (`LiteralConst`).
+- A module `const` has its value one time in a check
+  (`literal_const_memo` of the checker). The walk over the operand
+  declarations has a stack of its own and no recursion.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a521` at the contract pin | 36 diagnostics, each S007 |
+| `a522` at the pin | 8 diagnostics, each S007 |
+| `r571` at the pin | S007; after, S008 "integer literal 400 out of range for `u8`" |
+| `a521` after | Equal output in the three tiers and in `node`; the golden is correct by hand |
+| `a522` after | Equal output in the development tier and the ship tier; the golden is correct by hand; 0.63 s for the two tiers, 1 C build |
+| The value function against the interpreter (acceptance item 5) | 8,188 cases in 10 programs, 0 mismatches; 144 cases with a zero divisor give no value; 1.05 s |
+| 24 integer initializers of the review: the value in an `i64` place, the binding, and the operation on typed `let` variables | Equal in the development tier and the ship tier |
+| 36 mirror constant cases of the review, with `u8`, `i8`, `u16`, `u64`, `i64`, `f32`, and an alias | Equal; `SCALE * 3` for `f32 & 0.1` is 0.30000001192092896 in an `f64` place |
+| The type of the tree against the type of the declaration, each review probe | Equal |
+| A forward reference and a cycle | S100, as at the pin |
+| A parameter, a `let`, a loop variable, and a local of the same name | Not a literal |
+| The forms of rule 8 at the pin and after | Equal output. `Math.max(M, 3)` and `Math.abs(-M)` are accepted now, as for the §367 form; `tsc` accepts them |
+| `tsc` 5.9.2 on `a521`, `a522`, `r571`, and each form of the section | Accepted |
+| A table of 16 offsets, each from the `const` before it at two places, under `check`: the pin, the first tree, the final tree | 0.02 s, 18.95 s, 0.03 s |
+| The test files | `const_of_literal_operation`: 9 tests, 0.08 s; `constant_operation_value`: 1.05 s |
+
+Phase Review (a subagent with no context, with a build of the pin
+for the comparisons): no CRITICAL, 1 MAJOR, 4 MINOR.
+
+- MAJOR, fixed. The first tree evaluated a module `const` again at
+  each reference and for each name of an initializer. The time of a
+  check doubled for each level of a chain that names a `const` two
+  times. The memo closes the class: the cost of a reference does not
+  depend on the count of paths. A test holds a chain of 40 levels.
+- MINOR, fixed: a chain of 800 module constants stopped the first
+  tree with a stack overflow; the header of `a522` had no cost line;
+  one test had no control.
+- MINOR, open: §370.6 items 1 and 2.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 922c0c1d88d984ac60120d4889d60b447ff62617 dirty:20 debug 4365/0/10 release 4342/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 370.6 Open
+
+1. *(contrived)* A module `const` whose initializer has a
+   diagnostic can have a value (rule 6): `const M = K * 2; const K
+   = 4;` gives S100 for the order, and `const a: u8 = M` adds no
+   diagnostic. The program is rejected. A local `const` has the
+   check of rule 6.
+2. *(contrived)* No check compares the type of the tree of a module
+   `const` with the type of its declaration. The review found no
+   program where they differ.
+3. The check of a chain of module constants is quadratic in its
+   length: 1,000 constants take 4.7 s to 11.7 s, at the pin and
+   after, also with a type annotation on each. The section does not
+   change it.
+4. The `u64` place and the `SubAccess` argument of `a522` read the
+   binding, because `SubAccess` is `u64`. The `u32`, `u8`, `f64`,
+   `u16`, `i64`, and array places hold the rule.
+5. The items of §370.4.

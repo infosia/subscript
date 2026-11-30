@@ -84,7 +84,9 @@ error: 1 error(s)
 
 A literal takes the type of its context, and it must fit that type. A
 `const` with no annotation and a literal value is that literal in each
-place: `const LIMIT = 64; const n: u8 = LIMIT;` gives a `u8`. An
+place: `const LIMIT = 64; const n: u8 = LIMIT;` gives a `u8`. This is
+also true for a `const` of an operation on such values: with `const
+HALF = LIMIT / 2;`, `const h: u8 = HALF;` gives a `u8`. An
 operation on literals gives each operand the type of its place, so
 `const mask: u32 = 1 << 3` is a `u32` shift. A conversion is explicit,
 with `as`, and an integer conversion truncates like a C cast. Integer

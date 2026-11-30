@@ -652,7 +652,8 @@ impl<'p> Checker<'p> {
             if self.reject_caught_read(&name, &local, &pos, fx, false) {
                 return self.err_expr(pos);
             }
-            // §367 rule 2: a numeric literal `const` is its literal.
+            // §367 rule 2, §370 rule 4: a numeric literal `const` is the
+            // literal of its value.
             if let Some(crate::check::mirror_constant::LiteralName::Const(number)) =
                 self.literal_name_of(&name, fx)
             {
@@ -708,9 +709,9 @@ impl<'p> Checker<'p> {
                 if let Some(constant) = self.ambient_int_consts.get(&g).cloned() {
                     return self.mirror_constant_reference(constant, ctx, pos);
                 }
-                // §367 rule 2: a numeric literal `const` is its literal, also
-                // through an import.
-                if let Some(number) = self.global_numeric_literal(&g, &mut Default::default()) {
+                // §367 rule 2, §370 rule 4: a numeric literal `const` is the
+                // literal of its value, also through an import.
+                if let Some(number) = self.global_numeric_literal(&g) {
                     if let Some(literal) = self.numeric_literal_reference(number, ctx, pos.clone())
                     {
                         return literal;

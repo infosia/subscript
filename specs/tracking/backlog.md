@@ -48,10 +48,7 @@ No item is open in this group.
 
 ## 4. Interop surface
 
-42. A `const` whose initializer is an operation (`const M = K *
-    2`) has its type in each place: `const b: u32 = M` is S007, and
-    `tsc` accepts it (§367.4). The checker evaluates no constant
-    expression. Medium.
+No open item.
 
 ## 5. Measured cost
 
@@ -60,6 +57,8 @@ No item is open in this group.
 26. Extra retain and release pairs, 19–21 ns per call (§255.4 items
     1–3, §256.4 item 1, §314.4 item 1).
 27. Checker cost 1.04–1.06 of the pin (§160.4 items 1, 2).
+44. The check of a chain of module constants is quadratic in its
+    length: 1,000 constants take 4.7 s to 11.7 s (§370.6 item 3).
 28. The a22 x86-64 ship ratio at 2.18; §323.4 item 1; §269.4 item 1;
     §169.4 item 9; §325.5 items 2, 4; §326.5 item 1 (code size grows
     with the length of a fixed array of rebuilt structs); §327.5 item 1.

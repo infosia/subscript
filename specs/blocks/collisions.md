@@ -110,8 +110,13 @@ and a reference to a mirror constant, adopt the type of the context
 as the literal does. An operation whose operands are all such forms
 adopts the context for each operand. With no context the reference
 has its declared type.
-Accept: `a03`, `a518`, `a519`. Reject: `r09-int-literal-overflow`
-(`const x: i32 = 3000000000`; `tsc`-clean), `r570`.
+*(Added 2026-12-01, `compiler.md` §370.)* A `const` with no
+annotation whose initializer is such an operation is the literal of
+its value. The value is the value of the operation in the declared
+type of the `const`.
+Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
+`r09-int-literal-overflow` (`const x: i32 = 3000000000`;
+`tsc`-clean), `r570`, `r571`.
 
 ### C5. Closures (Q10) — const capture; no capture into C
 

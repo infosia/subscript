@@ -446,6 +446,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ("r08-bare-number.ts", RuleCode::S007, 7),
     ("r09-int-literal-overflow.ts", RuleCode::S008, 7),
     ("r570-numeric-literal-const-range.ts", RuleCode::S008, 10),
+    (
+        "r571-const-of-a-literal-operation-range.ts",
+        RuleCode::S008,
+        11,
+    ),
     ("r11-throw.ts", RuleCode::S010, 8),
     ("r12-general-union.ts", RuleCode::S011, 8),
     ("r13-undefined.ts", RuleCode::S012, 7),

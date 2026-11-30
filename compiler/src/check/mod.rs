@@ -46,6 +46,7 @@ mod bodies;
 mod body_check_cost;
 mod capture;
 mod class_shape;
+pub(crate) mod constant_value;
 mod constraint_call;
 mod container_argument;
 mod declarations;
@@ -634,8 +635,8 @@ pub(crate) struct Scope<'p> {
     pub const_keys: Shared<HashMap<String, String>>,
     /// Literal initializers of local const bindings (§299 rule 2a).
     literal_operands: Shared<HashMap<String, literal_operand::LiteralOperand>>,
-    /// The literal of each local numeric literal `const` (compiler.md §367 rule 1).
-    numeric_literals: Shared<HashMap<String, expr::literal::PlacedNumber>>,
+    /// Each local numeric literal `const` (compiler.md §367 rule 1, §370 rule 1).
+    numeric_literals: Shared<HashMap<String, mirror_constant::LiteralConst>>,
     /// Prior own-value comparisons in this body (compiler.md §330 rule 3a).
     pub literal_tests: Shared<HashMap<String, u32>>,
     /// Prior case labels exempt equality only (compiler.md §330 rule 3a).
@@ -1601,6 +1602,10 @@ pub(crate) struct Checker<'p> {
     /// Mirror constants (§364), keyed by symbol. Each reference
     /// folds to the value, so no tier reads a global for it.
     pub ambient_int_consts: HashMap<String, mirror_constant::MirrorConstant>,
+    /// The value of each module `const` that the checker evaluated after
+    /// signature resolution, keyed by symbol; `None` is "no value"
+    /// (compiler.md §370 rules 1 and 6).
+    literal_const_memo: RefCell<HashMap<String, Option<mirror_constant::LiteralConst>>>,
     /// Monotonic id for checker-generated storage that stabilizes a
     /// `for…of` subject across the fused loop.
     pub next_for_of_id: usize,

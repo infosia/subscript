@@ -158,6 +158,7 @@ at module level and `const L = 7;` in the function:
 - A `const` whose initializer is an operation (`const M = K * 2`).
   It has its type in each place: the checker evaluates no constant
   expression. `tsc` accepts `const b: u32 = M`.
+  *(Closed 2026-12-01 by §370.)*
 - A range diagnostic for an operation on literals that wraps
   (`const x: u8 = 200 + 100`).
 - A logical operation and `**`. A comparison is not an operation

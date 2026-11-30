@@ -421,6 +421,7 @@ impl<'p> Checker<'p> {
             }
             let saved_lambda_initializer = fx.lambda_initializer.take();
             self.prepare_named_lambda(d, mutable, &name, ann.as_ref(), fx);
+            let init_diagnostics = self.diags.len();
             let mut init = if let Some(init_ast) = &d.init {
                 if declarations.len() > 1 {
                     let (init, prefix) = fx.with_synthetic_owner(
@@ -541,15 +542,21 @@ impl<'p> Checker<'p> {
                         .and_then(|source| self.checked_literal_operand(source, &init, fx))
                 })
                 .flatten();
-            // §367 rule 1: a numeric literal `const` carries its literal.
+            // §367 rule 1, §370 rule 1: a numeric literal `const` carries the
+            // literal of its value. An operation with a diagnostic has no
+            // value (§370 rule 6), and the declaration keeps its type (rule 2).
+            let checked_operation = self.diags.len() == init_diagnostics;
             let numeric_literal = (!mutable && !dispose && pattern_type_ann(d).is_none())
                 .then(|| {
                     let source = d.init.as_ref()?;
-                    super::mirror_constant::numeric_literal_initializer(source, |name| {
-                        match self.literal_name_of(name, fx)? {
-                            super::mirror_constant::LiteralName::Const(number) => Some(number),
-                            super::mirror_constant::LiteralName::Mirror(_) => None,
-                        }
+                    super::mirror_constant::numeric_literal_initializer(
+                        source,
+                        |ty| self.apparent_type(ty),
+                        |name| self.literal_name_of(name, fx),
+                    )
+                    .filter(|constant| {
+                        !super::mirror_constant::is_operation_initializer(source)
+                            || (checked_operation && constant.ty == ty)
                     })
                 })
                 .flatten();
