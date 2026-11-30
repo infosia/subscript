@@ -404,5 +404,5 @@ Every section, with its status:
 | §361 | The full gate audits the lockfile | active; rules 7 and 11 amended by §363 | [`s361-the-full-gate-audits-the-lockfile.md`](compiler/s361-the-full-gate-audits-the-lockfile.md) |
 | §362 | An arrow with no capture is a worker entry, and a scalar argument of a Promise aggregate has the class of `tsc` | active | [`s362-an-arrow-with-no-capture-is-a-worker-entry.md`](compiler/s362-an-arrow-with-no-capture-is-a-worker-entry.md) |
 | §363 | The audit step takes no user configuration, and the stress sweep resolves the runtime archive one time | active | [`s363-the-audit-step-takes-no-user-configuration.md`](compiler/s363-the-audit-step-takes-no-user-configuration.md) |
-| §364 | A mirror constant has the type of its C declaration | active | [`s364-a-mirror-constant-has-the-type-of-its-c-declaration.md`](compiler/s364-a-mirror-constant-has-the-type-of-its-c-declaration.md) |
+| §364 | A mirror constant has the type of its C declaration | active; rules 10 and 11 amended by §365 | [`s364-a-mirror-constant-has-the-type-of-its-c-declaration.md`](compiler/s364-a-mirror-constant-has-the-type-of-its-c-declaration.md) |
 | §365 | `bind` emits an integer macro | active | [`s365-bind-emits-an-integer-macro.md`](compiler/s365-bind-emits-an-integer-macro.md) |

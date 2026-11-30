@@ -1264,3 +1264,7 @@ declare const SUB_TYPED_LIMIT: u32 & 5;
 declare const SUB_TYPED_OFFSET: i32 & -40;
 declare const SUB_TYPED_BYTE: u8 & 200;
 declare const SUB_TYPED_ALL: u64 & 18446744073709551615;
+
+declare const SUB_MACRO_COUNT: i32 & 6;
+declare const SUB_MACRO_BIT: u32 & 16;
+declare const SUB_MACRO_NEG: i32 & -12;

@@ -96,6 +96,10 @@ Problem, measured at `82431c07` with `tsc` 5.9.2 and the options of
     `corpus/interop/interop.generated.d.ts` and
     `examples/engine/engine.generated.d.ts` have the form of rule 1.
 
+*(Amended 2026-11-30 by §365 rule 3a.)* A plain constant of a
+`long` type has the sized type of its width and its sign on the
+target. Rule 11 does not name `long` any more.
+
 ### 364.2 Acceptance
 
 1. **Red first.** At the contract pin, a mirror with `declare const
@@ -251,4 +255,4 @@ gate full d9632da3702ef9cf469f4e81b2a86c63055ca0b0 dirty:46 debug 4296/0/10 rele
 9. A constant whose type is a scalar alias of an included header is
    not in the mirror, and `bind` gives no message. The behaviour is
    older than this section.
-10. The items of §364.4.
+10. The items of §364.4. §365 closed the integer `#define`.

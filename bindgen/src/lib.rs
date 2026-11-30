@@ -27,7 +27,21 @@
 //! - file-scope integer constant of a plain sized integer type →
 //!   `declare const NAME: T & V;` in source order, where `T` is the type
 //!   that a function signature gives the C type (§364 rule 10); a
-//!   constant of any other type is not in the mirror (rule 11);
+//!   constant of `long`, `unsigned long`, `long long`, or `unsigned long
+//!   long` has the sized type of its width and its sign on the target
+//!   (§365 rule 3a); a constant of any other type is not in the mirror
+//!   (§364 rule 11);
+//! - object-like `#define` of the main file whose expression `(NAME)` at
+//!   the end of the header is an integer constant → `declare const NAME:
+//!   T & V;`, one block in source order after the plain constants (§365).
+//!   clang gives the C type and the value, and `T` is the type of a plain
+//!   constant of that C type, or the scalar alias of the mirror. A
+//!   function-like macro, an empty macro (an include guard), a macro that
+//!   `#undef` removes, a macro of another expression or of a C type with
+//!   no sized integer type, and a macro with the name of another mirror
+//!   declaration are not in the mirror;
+//! - a constant or a macro whose name is a reserved word of TypeScript
+//!   (`true`, `false`, `let`, …) is not in the mirror (§365 rule 5a);
 //! - descriptor-embedded `(count, pointer)` array pair inside a struct
 //!   (`size_t <n>Count; const T* <n>;`) → the pointer field becomes `T[]`
 //!   with the count elided (§13.2);
@@ -110,7 +124,7 @@ mod cparse;
 mod emit;
 mod read_lowering;
 
-pub use clangfe::{parse, Alias, CEnumMapping, Constant, Macro, Parsed};
+pub use clangfe::{parse, Alias, CEnumMapping, Constant, LongWidth, Macro, Parsed};
 pub use cparse::{CField, Decl, ParseError};
 pub use read_lowering::StructPasses;
 

@@ -404,6 +404,7 @@ fn flag_value_above_f64_exact_range_is_emitted_exactly() {
         name: "SUB_BIG_ONE".into(),
         type_base: "SubBig".into(),
         value: (1i64 << 53) + 1,
+        long_width: None,
     }];
     let mirror = emit(&p).expect("flag value above 2^53 emits");
     assert!(
@@ -493,6 +494,7 @@ impl From<Constant> for crate::clangfe::Constant {
             name: c.0.into(),
             type_base: c.1.into(),
             value: c.2,
+            long_width: None,
         }
     }
 }

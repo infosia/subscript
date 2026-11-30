@@ -39,16 +39,16 @@ No item is open in this group.
 20. Platform runs not recorded: §298.4 item 1 (`cl`), §280.4 item 3
     (Windows), §226.4 items 1–3 (x86-64), §225.4 item 1, C4029 (§183),
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
+    §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
 
 ## 4. Interop surface
 
-22. `bind` does not emit an integer `#define` (`#define LIMIT 16`),
-    a `float` constant, or a `double` constant (§364.4). §364 closed
-    the plain integer constant and the type of a flag constant.
-    Small to medium.
+22. `bind` does not emit a `float` or a `double` constant, as a
+    `static const` or as a macro (§365.3). The form of §364 rule 1
+    has an integer value only. Medium.
 42. A module `const K = 64` has the type `i32` at each use: `const
     b: u32 = K` is S007, and `tsc` accepts it. An operation on two
     literals in a place of a different type is S007 (`const f: u32 =
@@ -115,7 +115,7 @@ tier alone ranks below groups 2 to 5a.
   3–5, §356.5 items 8, 9, §358.6 items 1, 2.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
-- Mirror constants: §364.6 items 1–9.
+- Mirror constants: §364.6 items 1–9, §365.5 items 1–9.
 - Tutorial: §323.4 item 4.
 - Tests: §337.5 item 1, §338.5 items 1–5, §348.5 item 5, §349.6
   items 3, 6, §350.6 item 1, §351.4 item 4, §352.4 items 1, 4, 5, 7,

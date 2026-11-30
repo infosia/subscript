@@ -35,6 +35,7 @@ use clang_sys::*;
 
 use crate::cparse::{CField, Decl, ParseError};
 
+mod macro_value;
 #[cfg(test)]
 mod tests;
 
@@ -64,6 +65,11 @@ pub struct Parsed {
     /// File-scope constants (`static const …`, `const …`) with an integer
     /// value, in source order.
     pub constants: Vec<Constant>,
+    /// Object-like macros of the main file whose expression `(NAME)` at
+    /// the end of the header is an integer constant, with the C type and
+    /// the value that clang gives that expression, in source order
+    /// (compiler.md §365 rules 1 and 2).
+    pub macro_constants: Vec<Constant>,
     /// Scalar `typedef`s that are not structs/enums/handles/function
     /// pointers — e.g. a flag typedef `typedef uint64_t XFlags;`.
     pub aliases: Vec<Alias>,
@@ -88,6 +94,9 @@ pub struct Macro {
     pub name: String,
     /// True for a function-like macro (`#define F(x) …`).
     pub function_like: bool,
+    /// True for a macro with an empty replacement, such as an include
+    /// guard (compiler.md §365 rule 4).
+    pub empty: bool,
 }
 
 /// A file-scope integer constant.
@@ -101,6 +110,22 @@ pub struct Constant {
     pub type_base: String,
     /// Evaluated integer value, as the two's-complement bits of the C value.
     pub value: i64,
+    /// The width and the sign on the target when the canonical C type is
+    /// `long`, `unsigned long`, `long long`, or `unsigned long long`
+    /// (compiler.md §365 rule 3a). `None` for each other C type.
+    pub long_width: Option<LongWidth>,
+}
+
+/// The width and the sign of a `long`, `unsigned long`, `long long`, or
+/// `unsigned long long` on the target, as clang gives them
+/// (compiler.md §365 rule 3a).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct LongWidth {
+    /// The width in bits (`clang_Type_getSizeOf` of the canonical type).
+    pub bits: u32,
+    /// True for `long` and `long long`.
+    pub signed: bool,
 }
 
 impl Constant {
@@ -828,34 +853,8 @@ unsafe fn parse_inner(source: &str, path: Option<&Path>) -> Result<Parsed, Parse
             .as_encoded_bytes(),
     )
     .map_err(|_| ParseError("header path contains a NUL byte".into()))?;
-    let contents =
-        CString::new(source).map_err(|_| ParseError("header source contains a NUL byte".into()))?;
-    let mut unsaved = CXUnsavedFile {
-        Filename: filename.as_ptr(),
-        Contents: contents.as_ptr(),
-        Length: source.len() as std::os::raw::c_ulong,
-    };
-    // Parse as C11; request a detailed preprocessing record so `#define`
-    // macros are represented as cursors.
-    let args: [CString; 3] = [
-        CString::new("-x").expect("no NUL in literal"),
-        CString::new("c").expect("no NUL in literal"),
-        CString::new("-std=c11").expect("no NUL in literal"),
-    ];
-    let arg_ptrs: Vec<*const c_char> = args.iter().map(|a| a.as_ptr()).collect();
-    let tu = clang_parseTranslationUnit(
-        index,
-        filename.as_ptr(),
-        arg_ptrs.as_ptr(),
-        arg_ptrs.len() as std::os::raw::c_int,
-        &mut unsaved,
-        1,
-        CXTranslationUnit_DetailedPreprocessingRecord,
-    );
-    if tu.is_null() {
-        return Err(ParseError("libclang: failed to parse the header".into()));
-    }
-    let _tu = TuGuard(tu);
+    let unit = translation_unit(index, &filename, source)?;
+    let tu = unit.0;
 
     // Fail loud on a fatal parse error (e.g. a missing include); warnings
     // are tolerated.
@@ -880,7 +879,47 @@ unsafe fn parse_inner(source: &str, path: Option<&Path>) -> Result<Parsed, Parse
     }
     parsed.included_decls = included.decls;
     parsed.included_aliases = included.aliases;
+    parsed.macro_constants =
+        macro_value::macro_constants(index, &filename, source, &parsed.macros)?;
     Ok(parsed)
+}
+
+/// Parses `contents` as the main file `filename` with the options of each
+/// parse of this frontend. The caller keeps `index` alive while the
+/// returned unit lives.
+unsafe fn translation_unit(
+    index: CXIndex,
+    filename: &CString,
+    contents: &str,
+) -> Result<TuGuard, ParseError> {
+    let text = CString::new(contents)
+        .map_err(|_| ParseError("header source contains a NUL byte".into()))?;
+    let mut unsaved = CXUnsavedFile {
+        Filename: filename.as_ptr(),
+        Contents: text.as_ptr(),
+        Length: contents.len() as std::os::raw::c_ulong,
+    };
+    // Parse as C11; request a detailed preprocessing record so `#define`
+    // macros are represented as cursors.
+    let args: [CString; 3] = [
+        CString::new("-x").expect("no NUL in literal"),
+        CString::new("c").expect("no NUL in literal"),
+        CString::new("-std=c11").expect("no NUL in literal"),
+    ];
+    let arg_ptrs: Vec<*const c_char> = args.iter().map(|a| a.as_ptr()).collect();
+    let tu = clang_parseTranslationUnit(
+        index,
+        filename.as_ptr(),
+        arg_ptrs.as_ptr(),
+        arg_ptrs.len() as std::os::raw::c_int,
+        &mut unsaved,
+        1,
+        CXTranslationUnit_DetailedPreprocessingRecord,
+    );
+    if tu.is_null() {
+        return Err(ParseError("libclang: failed to parse the header".into()));
+    }
+    Ok(TuGuard(tu))
 }
 
 /// Handles one top-level cursor, appending to `parsed`.
@@ -905,12 +944,13 @@ unsafe fn visit_top_level(cursor: CXCursor, parsed: &mut Parsed) -> Result<(), P
         }
         CXCursor_MacroDefinition => {
             let name = cursor_spelling(cursor);
-            // An include-guard's own symbol cannot be told apart from a
-            // real object-like macro reliably, so all main-file macros are
-            // kept; downstream decides which matter.
+            // Each main-file macro is kept. The macro pass reads only the
+            // object-like macros with a replacement (compiler.md §365).
+            let empty = macro_value::replacement_is_empty(cursor, &name);
             parsed.macros.push(Macro {
                 name,
                 function_like: clang_Cursor_isMacroFunctionLike(cursor) != 0,
+                empty,
             });
         }
         CXCursor_StructDecl | CXCursor_UnionDecl | CXCursor_EnumDecl
@@ -1325,7 +1365,23 @@ unsafe fn constant_from_var(cursor: CXCursor) -> Option<Constant> {
         name: cursor_spelling(cursor),
         type_base: base_spelling(ty),
         value,
+        long_width: long_width(ty),
     })
+}
+
+/// The width and the sign of `ty` when its canonical type is `long`,
+/// `unsigned long`, `long long`, or `unsigned long long`
+/// (compiler.md §365 rule 3a). clang gives the width on the target.
+unsafe fn long_width(ty: CXType) -> Option<LongWidth> {
+    let canonical = clang_getCanonicalType(ty);
+    let signed = match canonical.kind {
+        CXType_Long | CXType_LongLong => true,
+        CXType_ULong | CXType_ULongLong => false,
+        _ => return None,
+    };
+    let bytes = clang_Type_getSizeOf(canonical);
+    let bits = u32::try_from(bytes).ok()?.checked_mul(8)?;
+    Some(LongWidth { bits, signed })
 }
 
 /// Records a declaration's raw doc comment, if any, keyed by `name`.

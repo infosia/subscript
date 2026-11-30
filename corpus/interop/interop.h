@@ -1478,4 +1478,14 @@ static const int32_t SUB_TYPED_OFFSET = -40;
 static const uint8_t SUB_TYPED_BYTE = 200;
 static const uint64_t SUB_TYPED_ALL = ~(uint64_t)0;
 
+/* compiler.md §365: `bind` emits each object-like macro whose expression
+ * `(NAME)` is an integer constant as `declare const NAME: T & V;` (a516).
+ * clang gives the C type and the value, and `T` is the type of that C type
+ * in a function signature: `int` is `i32`, and `unsigned int` is `u32`.
+ * The include guard of this header has no replacement and is not in the
+ * mirror. No function reads them. */
+#define SUB_MACRO_COUNT 6
+#define SUB_MACRO_BIT (1u << 4)
+#define SUB_MACRO_NEG -12
+
 #endif /* SUBSCRIPT_INTEROP_H */

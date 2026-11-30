@@ -232,7 +232,6 @@ fn a_constant_with_no_sized_integer_type_is_not_in_the_mirror() {
                   static const bool K_BOOL = true;\n\
                   static const char *K_TEXT = \"x\";\n\
                   static const char K_CHAR = 'a';\n\
-                  static const long K_LONG = 3;\n\
                   typedef float Ratio; static const Ratio K_RATIO = 1;\n\
                   static const uint32_t K_CONTROL = 9;\n";
     let mirror = generate(header).expect("a constant with no sized integer type binds");
@@ -241,9 +240,65 @@ fn a_constant_with_no_sized_integer_type_is_not_in_the_mirror() {
         "{mirror}"
     );
     for name in [
-        "K_FLOAT", "K_DOUBLE", "K_BOOL", "K_TEXT", "K_CHAR", "K_LONG", "K_RATIO",
+        "K_FLOAT", "K_DOUBLE", "K_BOOL", "K_TEXT", "K_CHAR", "K_RATIO",
     ] {
         assert!(!mirror.contains(name), "`{name}` is in:\n{mirror}");
+    }
+}
+
+/// compiler.md §365 rule 3a (amends §364 rules 10 and 11): a plain
+/// constant of `long` or `unsigned long` has the sized type of the width
+/// of `long` on the host of the test. `long long` has 64 bits on each
+/// target. A `long` is 64 bits on `arm64-apple-macos`, `x86_64-linux-gnu`,
+/// and `aarch64-linux-gnu`, and 32 bits on `x86_64-windows-msvc`.
+#[test]
+fn a_plain_long_constant_has_the_type_of_its_width() {
+    let header = "#include <stdint.h>\n\
+                  static const long K_LONG = -3;\n\
+                  static const unsigned long K_ULONG = 4;\n\
+                  static const long long K_LLONG = -5;\n\
+                  static const unsigned long long K_ULLONG = 6;\n\
+                  static const uint32_t K_CONTROL = 9;\n";
+    let mirror = generate(header).expect("long constants bind");
+    let (long, ulong) = match std::mem::size_of::<std::ffi::c_long>() {
+        8 => ("i64", "u64"),
+        4 => ("i32", "u32"),
+        size => panic!("a C long of {size} bytes"),
+    };
+    for expect in [
+        format!("declare const K_LONG: {long} & -3;"),
+        format!("declare const K_ULONG: {ulong} & 4;"),
+        "declare const K_LLONG: i64 & -5;".to_string(),
+        "declare const K_ULLONG: u64 & 6;".to_string(),
+        "declare const K_CONTROL: u32 & 9;".to_string(),
+    ] {
+        assert!(mirror.contains(&expect), "missing `{expect}` in:\n{mirror}");
+    }
+}
+
+/// compiler.md §365 rule 5a: a plain constant and a constant of an alias
+/// type whose name is a reserved word of TypeScript are not in the mirror.
+/// A control constant of each block is in the mirror.
+#[test]
+fn a_constant_with_a_reserved_name_is_not_in_the_mirror() {
+    let header = "#include <stdint.h>\n\
+                  typedef uint32_t Flags;\n\
+                  static const Flags FLAGS_A = 1;\n\
+                  static const Flags yield = 2;\n\
+                  static const int32_t let = 3;\n\
+                  static const int32_t K_CONTROL = 4;\n";
+    let mirror = generate(header).expect("reserved constant names bind");
+    for expect in [
+        "declare const FLAGS_A: Flags & 1;",
+        "declare const K_CONTROL: i32 & 4;",
+    ] {
+        assert!(mirror.contains(expect), "missing `{expect}` in:\n{mirror}");
+    }
+    for name in ["yield", "let"] {
+        assert!(
+            !mirror.contains(&format!("declare const {name}:")),
+            "`{name}` is in:\n{mirror}"
+        );
     }
 }
 

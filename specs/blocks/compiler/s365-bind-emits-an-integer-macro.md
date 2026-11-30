@@ -123,3 +123,95 @@ Problem, measured at `6618c9ba`:
 - A function, a struct, or a type whose name is a reserved word of
   TypeScript. `bind` emits it, and the mirror is not valid. The
   behaviour is older than this section.
+
+### 365.4 Phase Review
+
+Form.
+
+- After the first parse, `bind` parses the header one more time
+  with one declaration for each candidate macro, `static const
+  __auto_type <name> = (NAME);`, and reads each one with the
+  evaluation of a plain constant
+  (`bindgen/src/clangfe/macro_value.rs`). `__auto_type` keeps a
+  typedef of the expression.
+- A candidate is an object-like macro with a replacement, at its
+  last definition. A header with no candidate has no second parse.
+- A pass takes each declaration that is valid and has no error on
+  its line. A declaration that clang does not mark invalid, after a
+  failure, goes to the next pass. Each pass rejects one macro or
+  more, so the passes end.
+- A constant record has the width and the sign of a `long` type
+  (`Constant::long_width`). `bindgen/src/emit/constant.rs` holds the
+  type of a constant, the name check of rule 5a, and the macro
+  block.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `#define LIMIT 16` at the contract pin | Not in the mirror |
+| `bind` on `corpus/interop/interop.h`, debug binary, median of 5 | 26.0 ms at the pin, 29.9 ms after |
+| A header with 30 integer macros, an attribute macro, a string, and a float | 1 pass |
+| 40 attribute macros and 2 macros that expand to an open brace, with 21 integer macros | 3 passes; each integer macro is in the mirror |
+| 200 integer macros in a header of 3,000 structs | The time of the same header with no macro |
+| `UINT64_MAX`, `UINT64_C(5)`, `INT64_MIN` under clang for `arm64-apple-macos`, `x86_64-linux-gnu`, `x86_64-windows-msvc` | `unsigned long long` or `unsigned long`, by target (rule 3a) |
+| The same macros on this host after rule 3a | `u64`, `u64`, `i64` |
+| `4294967296`, `sizeof(int)`, `1L`, a `static const long` on this host | `i64`, `u64`, `i64`, `i64` |
+| A header with `#define true 1` and `#define false 0` | Neither is in the mirror; `check` and `tsc` accept the mirror |
+| `a516` | Equal output in the interpreter, the development tier, and the ship tier; 9 ms and 793 ms for the two native tiers |
+| The golden of `a516`, by hand | `6 16 -12`, 15, 19, -15 |
+| The two committed mirrors after the fix round | `interop.generated.d.ts` gains three lines; `engine.generated.d.ts` is equal |
+
+The rounds found these errors of the first contract text.
+`sizeof(int)` has the C type `unsigned long`. A macro of an alias
+type has the alias as `T`. A macro that the header defines again is
+in the block one time.
+
+Phase Review (a subagent with no context): no CRITICAL, 2 MAJOR, 5
+MINOR. No emitted value was wrong.
+
+- MAJOR: the mirror of one header differed by host, because a
+  `long` type has no sized type in a signature and the 64-bit limit
+  macros have a `long` type on Linux. Rule 3a gives a constant the
+  type of its width.
+- MAJOR: `#define true 1` gave a mirror that no checker accepts.
+  Rule 5a puts one name check before the three constant blocks.
+- One MINOR is fixed (a test with no rejected macro after its
+  control). Four are in §365.5.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 8283f8e9cea45c2a92e44b174f719c9ef6740f51 dirty:14 debug 4310/0/10 release 4287/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 365.5 Open
+
+1. `1L` and a `static const long` have the type `i64` on an LP64
+   target and `i32` on Win64: the C type differs. The mirror of such
+   a header differs by target.
+2. No gate host other than `aarch64-apple-darwin` has a run of the
+   rule 3a tests. The tests select their expectation by the width
+   of `long` on the host.
+3. *(contrived)* A macro with the name of a global of the prelude
+   or of the ES library (`NaN`, `Infinity`, `Math`) is in the
+   mirror. `check` accepts it, and `tsc` gives TS2451 (§364.6 item
+   5).
+4. *(contrived)* A macro of `__LINE__` or `__COUNTER__` has the
+   value at the line that `bind` adds.
+5. *(contrived)* Each macro that expands to an open brace adds one
+   parse: 200 of them take 0.54 s for a header that takes 0.03 s.
+6. *(contrived)* A macro whose C type is an enum type
+   (`#define P ((Color)GREEN)`) is not in the mirror, and `bind`
+   gives no message.
+7. *(contrived)* A header that defines `static`, `const`, or
+   `__auto_type` as a macro has no macro in its mirror.
+8. `#define F (1 << 31)` is `i32 & -2147483648`, the value that
+   clang gives. `#define ENABLED true` with `<stdbool.h>` and a
+   character literal are `i32`.
+9. A typedef of `long` that is not an alias of the mirror gives a
+   constant the type of its width (rule 3a reads the canonical
+   type).
+10. The items of §365.3.

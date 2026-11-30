@@ -127,6 +127,33 @@ fn object_like_and_function_like_macros_extracted() {
     assert!(p.macros.iter().any(|m| m.name == "SUB_NULLABLE"));
 }
 
+/// compiler.md §365 rules 2 and 4: `Macro::empty` marks a macro with no
+/// replacement, and `Parsed::macro_constants` holds each integer macro
+/// with the C type and the value of `(NAME)`. The include guard, the
+/// function-like macro, the attribute macro, and the empty attribute macro
+/// are not integer macros.
+#[test]
+fn integer_macros_have_their_type_and_value() {
+    let p = prodfix();
+    let empty = |name: &str| {
+        p.macros
+            .iter()
+            .find(|m| m.name == name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .empty
+    };
+    assert!(empty("SUBSCRIPT_PRODFIX_H"));
+    assert!(empty("SUB_NULLABLE"));
+    assert!(!empty("SUB_VERSION"));
+    assert!(!empty("SUB_EXPORT"));
+    let found: Vec<(&str, &str, i64)> = p
+        .macro_constants
+        .iter()
+        .map(|c| (c.name.as_str(), c.type_base.as_str(), c.value))
+        .collect();
+    assert_eq!(found, [("SUB_VERSION", "int", 5)]);
+}
+
 #[test]
 fn doc_commented_attribute_tagged_function_captured_with_macros_stripped() {
     let p = prodfix();

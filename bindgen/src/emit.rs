@@ -103,6 +103,8 @@ pub fn emit_for_header(
     )?;
     let mut blocks: Vec<String> = Vec::new();
     let mut pending_fns: Vec<String> = Vec::new();
+    // compiler.md §365 rule 5: each name that the mirror declares.
+    let mut declared: HashSet<&str> = HashSet::new();
 
     let flush = |pending: &mut Vec<String>, blocks: &mut Vec<String>| {
         if !pending.is_empty() {
@@ -122,6 +124,7 @@ pub fn emit_for_header(
                     continue;
                 }
                 flush(&mut pending_fns, &mut blocks);
+                declared.insert(name);
                 blocks.push(emit_enum(name, members));
             }
             Decl::FnPtr { name, ret, params } => {
@@ -129,10 +132,12 @@ pub fn emit_for_header(
                     continue;
                 }
                 flush(&mut pending_fns, &mut blocks);
+                declared.insert(name);
                 blocks.push(emit_fn_ptr(name, ret, params, &registry)?);
             }
             Decl::Handle { name } => {
                 flush(&mut pending_fns, &mut blocks);
+                declared.insert(name);
                 blocks.push(emit_handle(name));
             }
             Decl::Struct { name, .. } if name == crate::completion::ENDPOINT => {}
@@ -142,10 +147,12 @@ pub fn emit_for_header(
                 Some(Kind::ArrayPair(_)) | Some(Kind::StringView) => {}
                 _ => {
                     flush(&mut pending_fns, &mut blocks);
+                    declared.insert(name);
                     blocks.push(emit_struct(name, fields, &registry)?);
                 }
             },
             Decl::Func { name, ret, params } => {
+                declared.insert(name);
                 if let Some(result) = completions.get(name) {
                     let visible = &params[..params.len() - 1];
                     pending_fns.push(format!(
@@ -186,8 +193,13 @@ pub fn emit_for_header(
             .filter(|c| c.type_base == alias.name)
         {
             // §364 rule 11: an alias of a type that is not a sized integer
-            // type has no constant in the mirror.
+            // type has no constant in the mirror. §365 rule 5a: a reserved
+            // name is not a constant of the mirror.
+            if !constant::is_declaration_name(&c.name) {
+                continue;
+            }
             if let Some(value) = c.mirror_value(scalar) {
+                declared.insert(&c.name);
                 block.push_str(&format!(
                     "\ndeclare const {}: {} & {value};",
                     c.name, alias.name
@@ -198,19 +210,28 @@ pub fn emit_for_header(
     }
     // §364 rules 10 and 11: each file-scope constant of a plain sized
     // integer type, in source order, as one block after the aliases. `T` is
-    // the type that a function signature gives the C type.
+    // the type of §364 rule 10 and §365 rule 3a. §365 rule 5a: a reserved
+    // name is not a constant of the mirror.
     let plain: Vec<String> = parsed
         .constants
         .iter()
         .filter(|c| !alias_names.contains(c.type_base.as_str()))
+        .filter(|c| constant::is_declaration_name(&c.name))
         .filter_map(|c| {
-            let scalar = lang_scalar(&c.type_base)?;
+            let scalar = constant::constant_scalar(c)?;
             let value = c.mirror_value(scalar)?;
+            declared.insert(&c.name);
             Some(format!("declare const {}: {scalar} & {value};", c.name))
         })
         .collect();
     if !plain.is_empty() {
         blocks.push(plain.join("\n"));
+    }
+    // compiler.md §365 rules 3, 5, 5a, and 6: the integer macros, as one
+    // block after the plain constants.
+    declared.extend(alias_names.iter().copied());
+    if let Some(block) = constant::macro_block(parsed, &alias_names, &declared) {
+        blocks.push(block);
     }
 
     let mut out = header(include_spelling);
@@ -1818,6 +1839,7 @@ pub(super) fn lang_scalar(base: &str) -> Option<&'static str> {
     subscript_boundary::c_kind(base).map(|kind| kind.language)
 }
 
+mod constant;
 #[cfg(test)]
 mod tests;
 
