@@ -411,6 +411,7 @@ Every section, with its status:
 | §368 | A mirror constant can be a float | active | [`s368-a-mirror-constant-can-be-a-float.md`](compiler/s368-a-mirror-constant-can-be-a-float.md) |
 | §369 | A `bind` constant has the scalar of its canonical C type | active | [`s369-a-bind-constant-has-the-scalar-of-its-canonical-c-type.md`](compiler/s369-a-bind-constant-has-the-scalar-of-its-canonical-c-type.md) |
 | §370 | A `const` of an operation on literals is the literal of its value | active | [`s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md`](compiler/s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md) |
-| §371 | A lambda captures a binding that has no assignment | active | [`s371-a-lambda-captures-a-binding-that-has-no-assignment.md`](compiler/s371-a-lambda-captures-a-binding-that-has-no-assignment.md) |
-| §372 | A captured binding keeps its narrowing in the lambda | active | [`s372-a-captured-binding-keeps-its-narrowing-in-the-lambda.md`](compiler/s372-a-captured-binding-keeps-its-narrowing-in-the-lambda.md) |
+| §371 | A lambda captures a binding that has no assignment | active; rule 7 amended by §374 | [`s371-a-lambda-captures-a-binding-that-has-no-assignment.md`](compiler/s371-a-lambda-captures-a-binding-that-has-no-assignment.md) |
+| §372 | A captured binding keeps its narrowing in the lambda | active; rule 1 amended by §374 | [`s372-a-captured-binding-keeps-its-narrowing-in-the-lambda.md`](compiler/s372-a-captured-binding-keeps-its-narrowing-in-the-lambda.md) |
 | §373 | `map` carries a handle result | active | [`s373-map-carries-a-handle-result.md`](compiler/s373-map-carries-a-handle-result.md) |
+| §374 | A lambda that stays in its function assigns its bindings | active | [`s374-a-lambda-that-stays-in-its-function-assigns-its-bindings.md`](compiler/s374-a-lambda-that-stays-in-its-function-assigns-its-bindings.md) |
