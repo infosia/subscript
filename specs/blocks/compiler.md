@@ -203,7 +203,7 @@ Every section, with its status:
 | §159 | An assignment narrows a nullable location | active | [`s159-an-assignment-narrows-a-nullable-location.md`](compiler/s159-an-assignment-narrows-a-nullable-location.md) |
 | §160 | Checker cost does not grow with inference | active | [`s160-checker-cost-does-not-grow-with-inference.md`](compiler/s160-checker-cost-does-not-grow-with-inference.md) |
 | §161 | Narrowing cost follows the live facts | active | [`s161-narrowing-cost-follows-the-live-facts.md`](compiler/s161-narrowing-cost-follows-the-live-facts.md) |
-| §162 | The narrowing flow follows negation, loops, and lambdas | active | [`s162-the-narrowing-flow-follows-negation-loops-and-lambdas.md`](compiler/s162-the-narrowing-flow-follows-negation-loops-and-lambdas.md) |
+| §162 | The narrowing flow follows negation, loops, and lambdas | active; rule 4 amended by §372 | [`s162-the-narrowing-flow-follows-negation-loops-and-lambdas.md`](compiler/s162-the-narrowing-flow-follows-negation-loops-and-lambdas.md) |
 | §163 | An indexed read is not narrowed | active | [`s163-an-indexed-read-is-not-narrowed.md`](compiler/s163-an-indexed-read-is-not-narrowed.md) |
 | §164 | One exit predicate, and the required arguments | active | [`s164-one-exit-predicate-and-the-required-arguments.md`](compiler/s164-one-exit-predicate-and-the-required-arguments.md) |
 | §165 | The async documentation states the contract | active | [`s165-the-async-documentation-states-the-contract.md`](compiler/s165-the-async-documentation-states-the-contract.md) |
@@ -412,3 +412,4 @@ Every section, with its status:
 | §369 | A `bind` constant has the scalar of its canonical C type | active | [`s369-a-bind-constant-has-the-scalar-of-its-canonical-c-type.md`](compiler/s369-a-bind-constant-has-the-scalar-of-its-canonical-c-type.md) |
 | §370 | A `const` of an operation on literals is the literal of its value | active | [`s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md`](compiler/s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md) |
 | §371 | A lambda captures a binding that has no assignment | active | [`s371-a-lambda-captures-a-binding-that-has-no-assignment.md`](compiler/s371-a-lambda-captures-a-binding-that-has-no-assignment.md) |
+| §372 | A captured binding keeps its narrowing in the lambda | active | [`s372-a-captured-binding-keeps-its-narrowing-in-the-lambda.md`](compiler/s372-a-captured-binding-keeps-its-narrowing-in-the-lambda.md) |
