@@ -75,7 +75,13 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             let fixed_receiver = args
                 .first()
                 .is_some_and(|receiver| is_fixed_array_callback(callee, receiver));
-            if fixed_receiver || (static_operation && dynamic_receiver && known_callback) {
+            // compiler.md §373 rule 7: a `map` with a counted result has one
+            // lowering, the inline loop, for each callback form.
+            let counted_map = *operation == hir::ArrFn::Map
+                && is_async_owner_type(&l::ValueType::Data(expr.ty.clone()));
+            if fixed_receiver
+                || (static_operation && dynamic_receiver && (known_callback || counted_map))
+            {
                 return self.lower_static_array_callback(*operation, args, expr);
             }
         }
@@ -304,7 +310,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 }
             }
         }
-        let temporaries = operands
+        let mut temporaries = operands
             .iter()
             .enumerate()
             .filter_map(|(index, operand)| {
@@ -324,6 +330,18 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 is_async_owner_type(&ty).then(|| (operand.clone(), ty))
             })
             .collect::<Vec<_>>();
+        // compiler.md §116 rule 4b and §121 rule 5: a fresh counted operand
+        // that the call borrows has a holder on the raise edge of the call.
+        // The hold binding takes its count, and the exit of the call scope
+        // releases it on each path.
+        if call_traps
+            .iter()
+            .any(|trap| matches!(trap.kind, l::TrapKind::Raise(_)))
+        {
+            for (value, _) in std::mem::take(&mut temporaries) {
+                self.hold_input(&value, &expr.pos)?;
+            }
+        }
         let instruction_kind = if let l::CallTargetKind::Foreign(id) = target.kind {
             if completion {
                 self.host_completion_kind(l::HostCompletionTarget::Foreign(id), expr)?

@@ -94444,6 +94444,1325 @@ fn f16 "<lambda a524-narrowing-of-a-captured-binding.ts:66:15>" kind=Lambda expo
     %2: Data(I32) = LoadField(Class(FieldId(3)))(%1) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 66, col: 26 } }] @ a524-narrowing-of-a-captured-binding.ts:66:28
     %3: Data(I32) = Binary(Add)(%2, Integer(20):I32) @ a524-narrowing-of-a-captured-binding.ts:66:26
     -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 66, col: 26 } }
+===== a525-map-with-a-handle-result =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "Box" value=false descriptor=false boundary=false align=None @ a525-map-with-a-handle-result.ts:10:7
+  field d3 "n": I32 defaulted=false absence=false foreign=None @ a525-map-with-a-handle-result.ts:11:3
+  method m1 "constructor" -> f1
+class c2 "<async environment 9>" value=false descriptor=false boundary=false align=None @ a525-map-with-a-handle-result.ts:41:39
+  field d4 "factor": I32 defaulted=false absence=false foreign=None @ a525-map-with-a-handle-result.ts:41:39
+class c3 "<async environment 10>" value=false descriptor=false boundary=false align=None @ a525-map-with-a-handle-result.ts:49:36
+  field d5 "k": I32 defaulted=false absence=false foreign=None @ a525-map-with-a-handle-result.ts:49:36
+class c4 "<async environment 12>" value=false descriptor=false boundary=false align=None @ a525-map-with-a-handle-result.ts:57:35
+  field d6 "k": I32 defaulted=false absence=false foreign=None @ a525-map-with-a-handle-result.ts:57:35
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "constructor" kind=Constructor { class: ClassId(1), method: MethodId(1) } exported=false generator=false async=false -> Void entry=b0 @ a525-map-with-a-handle-result.ts:12:3
+  param %0 "this": Data(Class(ClassId(1))) kind=Receiver storage=None @ a525-map-with-a-handle-result.ts:12:3
+  param %1 "n": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:12:15
+  value %0: Data(Class(ClassId(1))) name=Some("this")
+  value %1: Data(I32) name=Some("n")
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 13, col: 5 } }] @ a525-map-with-a-handle-result.ts:13:10
+    StoreAddress(%2, %1) @ a525-map-with-a-handle-result.ts:13:10
+    -> Return { value: None, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 12, col: 3 } }
+fn f2 "dbl" kind=Free exported=false generator=false async=true -> I32 entry=b0 @ a525-map-with-a-handle-result.ts:17:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 17, col: 16 } }]
+  param %0 "x": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:17:20
+  value %0: Data(I32) name=Some("x")
+  value %1: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(I32) = Binary(Mul)(%0, Integer(2):I32) @ a525-map-with-a-handle-result.ts:18:10
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 18, col: 3 } }
+fn f3 "note" kind=Free exported=false generator=false async=true -> Void entry=b0 @ a525-map-with-a-handle-result.ts:21:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 21, col: 16 } }]
+  param %0 "x": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:21:21
+  value %0: Data(I32) name=Some("x")
+  value %1: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:21:16
+    %1: Data(Str) = Template([Text("note "), Operand { index: 0, format: I32 }])(%0) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 22, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 22, col: 17 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 22, col: 9 } }] @ a525-map-with-a-handle-result.ts:22:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%1) @ a525-map-with-a-handle-result.ts:22:3
+    -> Return { value: None, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 21, col: 16 } }
+fn f4 "label" kind=Free exported=false generator=false async=true -> Str entry=b0 @ a525-map-with-a-handle-result.ts:25:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 25, col: 16 } }]
+  param %0 "x": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:25:22
+  value %0: Data(I32) name=Some("x")
+  value %1: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:25:16
+    %1: Data(Str) = Template([Text("<"), Operand { index: 0, format: I32 }, Text(">")])(%0) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 26, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 26, col: 14 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 26, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 26, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 26, col: 10 } }] @ a525-map-with-a-handle-result.ts:26:10
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 26, col: 3 } }
+fn f5 "boxed" kind=Free exported=false generator=false async=true -> Class(ClassId(1)) entry=b0 @ a525-map-with-a-handle-result.ts:29:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 29, col: 16 } }]
+  param %0 "x": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:29:22
+  value %0: Data(I32) name=Some("x")
+  value %1: Data(Class(ClassId(1))) name=None
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:29:16
+    %1: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 30, col: 10 } }] @ a525-map-with-a-handle-result.ts:30:10
+    %2: Data(I32) = Binary(Add)(%0, Integer(100):I32) @ a525-map-with-a-handle-result.ts:30:18
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Data(Class(ClassId(1))), Data(I32)], return_type: None })(%1, %2) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 30, col: 10 } }] @ a525-map-with-a-handle-result.ts:30:10
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 30, col: 3 } }
+fn f6 "checked" kind=Free exported=false generator=false async=true -> I32 entry=b0 @ a525-map-with-a-handle-result.ts:33:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 33, col: 16 } }]
+  can-raise
+  param %0 "x": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:33:24
+  value %0: Data(I32) name=Some("x")
+  value %1: Data(Bool) name=None
+  value %2: Data(Class(ClassId(0))) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Str) name=None
+  value %5: Data(Str) name=None
+  value %6: Data(Str) name=None
+  value %7: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:33:16
+    %1: Data(Bool) = Binary(Eq)(%0, Integer(2):I32) @ a525-map-with-a-handle-result.ts:34:7
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %2: Data(Class(ClassId(0))) = AllocateClass(ClassId(0))() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 11 } }] @ a525-map-with-a-handle-result.ts:35:11
+    %3: Data(Str) = StringLiteral("Error")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 11 } }] @ a525-map-with-a-handle-result.ts:35:11
+    %4: Data(Str) = Template([Text("bad "), Operand { index: 0, format: I32 }])(%0) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 21 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 28 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 21 } }] @ a525-map-with-a-handle-result.ts:35:21
+    Call(CallTarget { kind: Method(MethodId(0)), parameter_types: [Data(Class(ClassId(0))), Data(U32), Data(Str), Data(Str)], return_type: None })(%2, Integer(0):U32, %3, %4) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 11 } }] @ a525-map-with-a-handle-result.ts:35:11
+    %5: Data(Str) = LoadField(Class(FieldId(1)))(%2) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 11 } }] @ a525-map-with-a-handle-result.ts:35:5
+    %6: Data(Str) = LoadField(Class(FieldId(2)))(%2) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 11 } }] @ a525-map-with-a-handle-result.ts:35:5
+    Throw(%2, %5, %6) traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 5 } }] @ a525-map-with-a-handle-result.ts:35:5
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 35, col: 5 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0))], ownership: [false] })
+  b3(%7: Data(I32)) Some("if.join"):
+    -> Return { value: Some(Value(ValueId(7))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 37, col: 3 } }
+fn f7 "scaled" kind=Free exported=false generator=false async=true -> Array(I32) entry=b0 @ a525-map-with-a-handle-result.ts:40:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 40, col: 16 } }]
+  can-raise
+  param %0 "xs": Data(Array(I32)) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:40:23
+  param %1 "factor": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:40:34
+  value %0: Data(Array(I32)) name=Some("xs")
+  value %1: Data(I32) name=Some("factor")
+  value %2: Data(Class(ClassId(2))) name=None
+  value %3: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %4: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %5: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(Array(AsyncHandle(I32))) name=None
+  value %8: Data(Array(I32)) name=None
+  value %9: Data(I32) name=None
+  value %10: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %11: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %12: Data(I32) name=None
+  value %13: Data(I32) name=None
+  value %14: Data(Array(AsyncHandle(I32))) name=None
+  value %15: Data(Array(I32)) name=None
+  value %16: Data(I32) name=None
+  value %17: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %18: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %19: Data(I32) name=None
+  value %20: Data(I32) name=None
+  value %21: Data(Array(AsyncHandle(I32))) name=None
+  value %22: Data(Array(I32)) name=None
+  value %23: Data(I32) name=None
+  value %24: Data(Array(AsyncHandle(I32))) name=None
+  value %25: Data(Bool) name=None
+  value %26: Data(I32) name=None
+  value %27: Data(AsyncHandle(I32)) name=None
+  value %28: Data(I32) name=None
+  value %29: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %30: Data(I32) name=None
+  value %31: Data(AsyncHandle(Array(I32))) name=None
+  value %32: Data(Array(I32)) name=None
+  value %33: Data(Array(AsyncHandle(I32))) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:40:16
+    %2: Data(Class(ClassId(2))) = AllocateClass(ClassId(2))() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 39 } }] @ a525-map-with-a-handle-result.ts:41:39
+    %3: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(4)))(%2) @ a525-map-with-a-handle-result.ts:41:39
+    StoreAddress(%3, %1) @ a525-map-with-a-handle-result.ts:41:39
+    %4: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = MakeClosure(FunctionId(9))(%2) @ a525-map-with-a-handle-result.ts:41:39
+    %5: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 32 } }] @ a525-map-with-a-handle-result.ts:41:32
+    %6: Data(I32) = IteratorBound(%5) @ a525-map-with-a-handle-result.ts:41:32
+    %7: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(%6) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 32 } }] @ a525-map-with-a-handle-result.ts:41:32
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(0)), Value(ValueId(1)), Value(ValueId(5)), Value(ValueId(4)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(6)), Value(ValueId(7))], ownership: [false, false, false, false, false, false, true] })
+  b1(%8: Data(Array(I32)), %9: Data(I32), %10: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %11: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %12: Data(I32), %13: Data(I32), %14: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %25: Data(Bool) = IteratorHasNext(%10, %12, %13) @ a525-map-with-a-handle-result.ts:41:32
+    -> ConditionalBranch { condition: Value(ValueId(25)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(8)), Value(ValueId(9)), Value(ValueId(14))], ownership: [false, false, true] } }
+  b2 Some("array-callback.body"):
+    %26: Data(I32) = IteratorValue(%10, %12, %13) @ a525-map-with-a-handle-result.ts:41:32
+    %27: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%11, %26) invalidates=[ValueId(0), ValueId(7), ValueId(8), ValueId(14)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 32 } }, Trap { kind: Raise(Handler(BlockId(5))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 32 } }] @ a525-map-with-a-handle-result.ts:41:32
+    %28: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%14, %27) invalidates=[ValueId(0), ValueId(7), ValueId(8), ValueId(14)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 32 } }] @ a525-map-with-a-handle-result.ts:41:32
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(8)), Value(ValueId(9)), Value(ValueId(10)), Value(ValueId(11)), Value(ValueId(12)), Value(ValueId(13)), Value(ValueId(14))], ownership: [false, false, false, false, false, false, true] })
+  b3(%15: Data(Array(I32)), %16: Data(I32), %17: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %18: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %19: Data(I32), %20: Data(I32), %21: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %29: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%17, %19, %20) @ a525-map-with-a-handle-result.ts:41:32
+    %30: Data(I32) = Binary(Add)(%19, Integer(1):I32) @ a525-map-with-a-handle-result.ts:41:32
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:41:32
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(15)), Value(ValueId(16)), Value(ValueId(17)), Value(ValueId(18)), Value(ValueId(30)), Value(ValueId(20)), Value(ValueId(21))], ownership: [false, false, false, false, false, false, true] })
+  b4(%22: Data(Array(I32)), %23: Data(I32), %24: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %31: Data(AsyncHandle(Array(I32))) = AsyncAll(%24) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 16 } }] @ a525-map-with-a-handle-result.ts:42:16
+    -> Suspend { kind: AsyncHandle { handle: ValueId(31), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 10 }, successor: BlockId(6), resume_value: Some(ValueId(32)), arguments: [Value(ValueId(24))], ownership: [false], invalidates: [ValueId(0), ValueId(7), ValueId(8), ValueId(14), ValueId(15), ValueId(21), ValueId(22), ValueId(24), ValueId(32)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 10 } }] }
+  b5 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:41:32
+    AsyncHandleArrayRelease(%14) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 32 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 32 } }] @ a525-map-with-a-handle-result.ts:41:32
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 32 } }] @ a525-map-with-a-handle-result.ts:41:32
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 32 } }
+  b6(%32: Data(Array(I32)), %33: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(7))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 10 } }] @ a525-map-with-a-handle-result.ts:42:10
+    AsyncHandleArrayRelease(%33) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 3 } }] @ a525-map-with-a-handle-result.ts:42:3
+    -> Return { value: Some(Value(ValueId(32))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 3 } }
+  b7 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:42:10
+    AsyncHandleArrayRelease(%33) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 10 } }] @ a525-map-with-a-handle-result.ts:42:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 10 } }] @ a525-map-with-a-handle-result.ts:42:10
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 42, col: 10 } }
+fn f8 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a525-map-with-a-handle-result.ts:45:23
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }]
+  can-raise
+  local l0 "fixed": Data(FixedArray(I32, 2)) mutable=false @ a525-map-with-a-handle-result.ts:68:9
+  value %0: Data(Array(I32)) name=None
+  value %1: Data(Class(ClassId(3))) name=None
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %3: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %4: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(Array(AsyncHandle(I32))) name=None
+  value %7: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %8: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(I32) name=None
+  value %11: Data(Array(AsyncHandle(I32))) name=None
+  value %12: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %13: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %14: Data(I32) name=None
+  value %15: Data(I32) name=None
+  value %16: Data(Array(AsyncHandle(I32))) name=None
+  value %17: Data(Array(AsyncHandle(I32))) name=None
+  value %18: Data(Bool) name=None
+  value %19: Data(I32) name=None
+  value %20: Data(AsyncHandle(I32)) name=None
+  value %21: Data(I32) name=None
+  value %22: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %23: Data(I32) name=None
+  value %24: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %25: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %26: Data(I32) name=None
+  value %27: Data(Array(AsyncHandle(I32))) name=None
+  value %28: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %29: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %30: Data(I32) name=None
+  value %31: Data(I32) name=None
+  value %32: Data(Array(AsyncHandle(I32))) name=None
+  value %33: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %34: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %35: Data(I32) name=None
+  value %36: Data(I32) name=None
+  value %37: Data(Array(AsyncHandle(I32))) name=None
+  value %38: Data(Array(AsyncHandle(I32))) name=None
+  value %39: Data(Bool) name=None
+  value %40: Data(I32) name=None
+  value %41: Data(AsyncHandle(I32)) name=None
+  value %42: Data(I32) name=None
+  value %43: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %44: Data(I32) name=None
+  value %45: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %46: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %47: Data(I32) name=None
+  value %48: Data(Array(AsyncHandle(I32))) name=None
+  value %49: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %50: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %51: Data(I32) name=None
+  value %52: Data(I32) name=None
+  value %53: Data(Array(AsyncHandle(I32))) name=None
+  value %54: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %55: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %56: Data(I32) name=None
+  value %57: Data(I32) name=None
+  value %58: Data(Array(AsyncHandle(I32))) name=None
+  value %59: Data(Array(AsyncHandle(I32))) name=None
+  value %60: Data(Bool) name=None
+  value %61: Data(I32) name=None
+  value %62: Data(AsyncHandle(I32)) name=None
+  value %63: Data(I32) name=None
+  value %64: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %65: Data(I32) name=None
+  value %66: Data(AsyncHandle(Array(I32))) name=None
+  value %67: Data(Array(I32)) name=None
+  value %68: Data(Str) name=None
+  value %69: Data(Str) name=None
+  value %70: Data(AsyncHandle(Array(I32))) name=None
+  value %71: Data(Array(I32)) name=None
+  value %72: Data(Str) name=None
+  value %73: Data(Str) name=None
+  value %74: Data(AsyncHandle(Array(I32))) name=None
+  value %75: Data(Array(I32)) name=None
+  value %76: Data(Str) name=None
+  value %77: Data(Str) name=None
+  value %78: Data(I32) name=None
+  value %79: Data(Array(I32)) name=None
+  value %80: Data(Str) name=None
+  value %81: Data(Str) name=None
+  value %82: Data(Class(ClassId(4))) name=None
+  value %83: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %84: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %85: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %86: Data(I32) name=None
+  value %87: Data(Array(AsyncHandle(I32))) name=None
+  value %88: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %89: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %90: Data(I32) name=None
+  value %91: Data(I32) name=None
+  value %92: Data(Array(AsyncHandle(I32))) name=None
+  value %93: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %94: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %95: Data(I32) name=None
+  value %96: Data(I32) name=None
+  value %97: Data(Array(AsyncHandle(I32))) name=None
+  value %98: Data(Array(AsyncHandle(I32))) name=None
+  value %99: Data(Bool) name=None
+  value %100: Data(I32) name=None
+  value %101: Data(AsyncHandle(I32)) name=None
+  value %102: Data(I32) name=None
+  value %103: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %104: Data(I32) name=None
+  value %105: Data(AsyncHandle(Array(I32))) name=None
+  value %106: Data(Array(I32)) name=None
+  value %107: Data(Str) name=None
+  value %108: Data(Str) name=None
+  value %109: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Void) })) name=None
+  value %110: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %111: Data(I32) name=None
+  value %112: Data(Array(AsyncHandle(Void))) name=None
+  value %113: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %114: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Void) })) name=None
+  value %115: Data(I32) name=None
+  value %116: Data(I32) name=None
+  value %117: Data(Array(AsyncHandle(Void))) name=None
+  value %118: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %119: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Void) })) name=None
+  value %120: Data(I32) name=None
+  value %121: Data(I32) name=None
+  value %122: Data(Array(AsyncHandle(Void))) name=None
+  value %123: Data(Array(AsyncHandle(Void))) name=None
+  value %124: Data(Bool) name=None
+  value %125: Data(I32) name=None
+  value %126: Data(AsyncHandle(Void)) name=None
+  value %127: Data(I32) name=None
+  value %128: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %129: Data(I32) name=None
+  value %130: Data(AsyncHandle(Array(Void))) name=None
+  value %131: Data(Array(Void)) name=None
+  value %132: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Str) })) name=None
+  value %133: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %134: Data(I32) name=None
+  value %135: Data(Array(AsyncHandle(Str))) name=None
+  value %136: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %137: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Str) })) name=None
+  value %138: Data(I32) name=None
+  value %139: Data(I32) name=None
+  value %140: Data(Array(AsyncHandle(Str))) name=None
+  value %141: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %142: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Str) })) name=None
+  value %143: Data(I32) name=None
+  value %144: Data(I32) name=None
+  value %145: Data(Array(AsyncHandle(Str))) name=None
+  value %146: Data(Array(AsyncHandle(Str))) name=None
+  value %147: Data(Bool) name=None
+  value %148: Data(I32) name=None
+  value %149: Data(AsyncHandle(Str)) name=None
+  value %150: Data(I32) name=None
+  value %151: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %152: Data(I32) name=None
+  value %153: Data(AsyncHandle(Array(Str))) name=None
+  value %154: Data(Array(Str)) name=None
+  value %155: Data(Str) name=None
+  value %156: Data(Str) name=None
+  value %157: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Class(ClassId(1))) })) name=None
+  value %158: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %159: Data(I32) name=None
+  value %160: Data(Array(AsyncHandle(Class(ClassId(1))))) name=None
+  value %161: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %162: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Class(ClassId(1))) })) name=None
+  value %163: Data(I32) name=None
+  value %164: Data(I32) name=None
+  value %165: Data(Array(AsyncHandle(Class(ClassId(1))))) name=None
+  value %166: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %167: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Class(ClassId(1))) })) name=None
+  value %168: Data(I32) name=None
+  value %169: Data(I32) name=None
+  value %170: Data(Array(AsyncHandle(Class(ClassId(1))))) name=None
+  value %171: Data(Array(AsyncHandle(Class(ClassId(1))))) name=None
+  value %172: Data(Bool) name=None
+  value %173: Data(I32) name=None
+  value %174: Data(AsyncHandle(Class(ClassId(1)))) name=None
+  value %175: Data(I32) name=None
+  value %176: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %177: Data(I32) name=None
+  value %178: Data(AsyncHandle(Array(Class(ClassId(1))))) name=None
+  value %179: Data(Array(Class(ClassId(1)))) name=None
+  value %180: Address(AddressType { pointee: Class(ClassId(1)), array_base: Some(ValueId(179)) }) name=None
+  value %181: Data(Class(ClassId(1))) name=None
+  value %182: Data(I32) name=None
+  value %183: Address(AddressType { pointee: Class(ClassId(1)), array_base: Some(ValueId(179)) }) name=None
+  value %184: Data(Class(ClassId(1))) name=None
+  value %185: Data(I32) name=None
+  value %186: Data(Str) name=None
+  value %187: Data(Array(I32)) name=None
+  value %188: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %189: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %190: Data(I32) name=None
+  value %191: Data(Array(AsyncHandle(I32))) name=None
+  value %192: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %193: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %194: Data(I32) name=None
+  value %195: Data(I32) name=None
+  value %196: Data(Array(AsyncHandle(I32))) name=None
+  value %197: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %198: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %199: Data(I32) name=None
+  value %200: Data(I32) name=None
+  value %201: Data(Array(AsyncHandle(I32))) name=None
+  value %202: Data(Array(AsyncHandle(I32))) name=None
+  value %203: Data(Bool) name=None
+  value %204: Data(I32) name=None
+  value %205: Data(AsyncHandle(I32)) name=None
+  value %206: Data(I32) name=None
+  value %207: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %208: Data(I32) name=None
+  value %209: Data(I32) name=None
+  value %210: Data(AsyncHandle(Array(I32))) name=None
+  value %211: Data(Array(I32)) name=None
+  value %212: Data(I32) name=None
+  value %213: Data(Str) name=None
+  value %214: Data(FixedArray(I32, 2)) name=None
+  value %215: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %216: Data(Array(AsyncHandle(I32))) name=None
+  value %217: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %218: Data(I32) name=None
+  value %219: Data(I32) name=None
+  value %220: Data(Array(AsyncHandle(I32))) name=None
+  value %221: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %222: Data(I32) name=None
+  value %223: Data(I32) name=None
+  value %224: Data(Array(AsyncHandle(I32))) name=None
+  value %225: Data(Array(AsyncHandle(I32))) name=None
+  value %226: Data(Bool) name=None
+  value %227: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) name=None
+  value %228: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %229: Data(I32) name=None
+  value %230: Data(AsyncHandle(I32)) name=None
+  value %231: Data(I32) name=None
+  value %232: Data(I32) name=None
+  value %233: Data(AsyncHandle(Array(I32))) name=None
+  value %234: Data(Array(I32)) name=None
+  value %235: Data(Str) name=None
+  value %236: Data(Str) name=None
+  value %237: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %238: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %239: Data(I32) name=None
+  value %240: Data(Array(AsyncHandle(I32))) name=None
+  value %241: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %242: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %243: Data(I32) name=None
+  value %244: Data(I32) name=None
+  value %245: Data(Array(AsyncHandle(I32))) name=None
+  value %246: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %247: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %248: Data(I32) name=None
+  value %249: Data(I32) name=None
+  value %250: Data(Array(AsyncHandle(I32))) name=None
+  value %251: Data(Array(AsyncHandle(I32))) name=None
+  value %252: Data(Bool) name=None
+  value %253: Data(I32) name=None
+  value %254: Data(AsyncHandle(I32)) name=None
+  value %255: Data(I32) name=None
+  value %256: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %257: Data(I32) name=None
+  value %258: Data(AsyncHandle(Array(I32))) name=None
+  value %259: Data(Array(I32)) name=None
+  value %260: Data(Str) name=None
+  value %261: Data(Str) name=None
+  value %262: Data(Class(ClassId(0))) name=None
+  value %263: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %264: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %265: Data(I32) name=None
+  value %266: Data(Array(AsyncHandle(I32))) name=None
+  value %267: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %268: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %269: Data(I32) name=None
+  value %270: Data(I32) name=None
+  value %271: Data(Array(AsyncHandle(I32))) name=None
+  value %272: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %273: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %274: Data(I32) name=None
+  value %275: Data(I32) name=None
+  value %276: Data(Array(AsyncHandle(I32))) name=None
+  value %277: Data(Array(AsyncHandle(I32))) name=None
+  value %278: Data(Bool) name=None
+  value %279: Data(I32) name=None
+  value %280: Data(AsyncHandle(I32)) name=None
+  value %281: Data(I32) name=None
+  value %282: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %283: Data(I32) name=None
+  value %284: Data(AsyncHandle(Array(I32))) name=None
+  value %285: Data(Array(I32)) name=None
+  value %286: Data(Str) name=None
+  value %287: Data(Class(ClassId(0))) name=None
+  value %288: Data(Class(ClassId(0))) name=None
+  value %289: Data(U32) name=None
+  value %290: Data(Bool) name=None
+  value %291: Data(Str) name=None
+  value %292: Data(Str) name=None
+  value %293: Data(Array(I32)) name=None
+  value %294: Data(Array(AsyncHandle(I32))) name=None
+  value %295: Data(Array(AsyncHandle(I32))) name=None
+  value %296: Data(Array(AsyncHandle(I32))) name=None
+  value %297: Data(Array(I32)) name=None
+  value %298: Data(Array(AsyncHandle(I32))) name=None
+  value %299: Data(Array(AsyncHandle(I32))) name=None
+  value %300: Data(Array(AsyncHandle(I32))) name=None
+  value %301: Data(Array(I32)) name=None
+  value %302: Data(Array(AsyncHandle(I32))) name=None
+  value %303: Data(Array(AsyncHandle(I32))) name=None
+  value %304: Data(Array(AsyncHandle(I32))) name=None
+  value %305: Data(Array(I32)) name=None
+  value %306: Data(Array(AsyncHandle(I32))) name=None
+  value %307: Data(Array(AsyncHandle(I32))) name=None
+  value %308: Data(Array(AsyncHandle(I32))) name=None
+  value %309: Data(Array(I32)) name=None
+  value %310: Data(Array(AsyncHandle(I32))) name=None
+  value %311: Data(Array(AsyncHandle(I32))) name=None
+  value %312: Data(Array(AsyncHandle(I32))) name=None
+  value %313: Data(Array(I32)) name=None
+  value %314: Data(Array(AsyncHandle(I32))) name=None
+  value %315: Data(Array(AsyncHandle(I32))) name=None
+  value %316: Data(Array(AsyncHandle(I32))) name=None
+  value %317: Data(Array(I32)) name=None
+  value %318: Data(Array(AsyncHandle(I32))) name=None
+  value %319: Data(Array(AsyncHandle(I32))) name=None
+  value %320: Data(Array(AsyncHandle(I32))) name=None
+  value %321: Data(Array(I32)) name=None
+  value %322: Data(Array(AsyncHandle(I32))) name=None
+  value %323: Data(Array(AsyncHandle(I32))) name=None
+  value %324: Data(Array(AsyncHandle(I32))) name=None
+  value %325: Data(Array(I32)) name=None
+  value %326: Data(Array(AsyncHandle(I32))) name=None
+  value %327: Data(Array(AsyncHandle(I32))) name=None
+  value %328: Data(Array(AsyncHandle(I32))) name=None
+  value %329: Data(Array(AsyncHandle(I32))) name=None
+  value %330: Data(I32) name=None
+  value %331: Data(Array(I32)) name=None
+  value %332: Data(Array(AsyncHandle(I32))) name=None
+  value %333: Data(Array(AsyncHandle(I32))) name=None
+  value %334: Data(Array(AsyncHandle(I32))) name=None
+  value %335: Data(Array(AsyncHandle(I32))) name=None
+  value %336: Data(Array(I32)) name=None
+  value %337: Data(Array(AsyncHandle(I32))) name=None
+  value %338: Data(Array(AsyncHandle(I32))) name=None
+  value %339: Data(Array(AsyncHandle(I32))) name=None
+  value %340: Data(Array(AsyncHandle(I32))) name=None
+  value %341: Data(Array(AsyncHandle(I32))) name=None
+  value %342: Data(Array(AsyncHandle(I32))) name=None
+  value %343: Data(Array(AsyncHandle(I32))) name=None
+  value %344: Data(Array(AsyncHandle(I32))) name=None
+  value %345: Data(Array(AsyncHandle(I32))) name=None
+  value %346: Data(Array(AsyncHandle(I32))) name=None
+  value %347: Data(Array(AsyncHandle(I32))) name=None
+  value %348: Data(Array(AsyncHandle(I32))) name=None
+  value %349: Data(Array(AsyncHandle(I32))) name=None
+  value %350: Data(Array(AsyncHandle(I32))) name=None
+  value %351: Data(Array(AsyncHandle(I32))) name=None
+  value %352: Data(Array(AsyncHandle(I32))) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:45:23
+    %0: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32, Integer(3):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 46, col: 21 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 46, col: 22 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 46, col: 25 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 46, col: 28 } }] @ a525-map-with-a-handle-result.ts:46:21
+    %1: Data(Class(ClassId(3))) = AllocateClass(ClassId(3))() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 36 } }] @ a525-map-with-a-handle-result.ts:49:36
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(5)))(%1) @ a525-map-with-a-handle-result.ts:49:36
+    StoreAddress(%2, Integer(10):I32) @ a525-map-with-a-handle-result.ts:49:36
+    %3: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = MakeClosure(FunctionId(10))(%1) @ a525-map-with-a-handle-result.ts:49:36
+    %4: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 29 } }] @ a525-map-with-a-handle-result.ts:49:29
+    %5: Data(I32) = IteratorBound(%4) @ a525-map-with-a-handle-result.ts:49:29
+    %6: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(%5) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 29 } }] @ a525-map-with-a-handle-result.ts:49:29
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(4)), Value(ValueId(3)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(5)), Value(ValueId(6))], ownership: [false, false, false, false, true] })
+  b1(%7: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %8: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %9: Data(I32), %10: Data(I32), %11: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %18: Data(Bool) = IteratorHasNext(%7, %9, %10) @ a525-map-with-a-handle-result.ts:49:29
+    -> ConditionalBranch { condition: Value(ValueId(18)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(11))], ownership: [true] } }
+  b2 Some("array-callback.body"):
+    %19: Data(I32) = IteratorValue(%7, %9, %10) @ a525-map-with-a-handle-result.ts:49:29
+    %20: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%8, %19) invalidates=[ValueId(0), ValueId(6), ValueId(11)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 29 } }, Trap { kind: Raise(Handler(BlockId(5))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 29 } }] @ a525-map-with-a-handle-result.ts:49:29
+    %21: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%11, %20) invalidates=[ValueId(0), ValueId(6), ValueId(11)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 29 } }] @ a525-map-with-a-handle-result.ts:49:29
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(7)), Value(ValueId(8)), Value(ValueId(9)), Value(ValueId(10)), Value(ValueId(11))], ownership: [false, false, false, false, true] })
+  b3(%12: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %13: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %14: Data(I32), %15: Data(I32), %16: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %22: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%12, %14, %15) @ a525-map-with-a-handle-result.ts:49:29
+    %23: Data(I32) = Binary(Add)(%14, Integer(1):I32) @ a525-map-with-a-handle-result.ts:49:29
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:49:29
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(12)), Value(ValueId(13)), Value(ValueId(23)), Value(ValueId(15)), Value(ValueId(16))], ownership: [false, false, false, false, true] })
+  b4(%17: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %24: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = MakeClosure(FunctionId(11))() @ a525-map-with-a-handle-result.ts:50:36
+    %25: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }] @ a525-map-with-a-handle-result.ts:50:29
+    %26: Data(I32) = IteratorBound(%25) @ a525-map-with-a-handle-result.ts:50:29
+    %27: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(%26) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }] @ a525-map-with-a-handle-result.ts:50:29
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(25)), Value(ValueId(24)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(26)), Value(ValueId(27))], ownership: [false, false, false, false, true] })
+  b5 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:49:29
+    AsyncHandleArrayRelease(%11) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 29 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 29 } }] @ a525-map-with-a-handle-result.ts:49:29
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 29 } }] @ a525-map-with-a-handle-result.ts:49:29
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 29 } }
+  b6(%28: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %29: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %30: Data(I32), %31: Data(I32), %32: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %39: Data(Bool) = IteratorHasNext(%28, %30, %31) @ a525-map-with-a-handle-result.ts:50:29
+    -> ConditionalBranch { condition: Value(ValueId(39)), then_target: BlockTarget { block: BlockId(7), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(9), arguments: [Value(ValueId(32))], ownership: [true] } }
+  b7 Some("array-callback.body"):
+    %40: Data(I32) = IteratorValue(%28, %30, %31) @ a525-map-with-a-handle-result.ts:50:29
+    %41: Data(AsyncHandle(I32)) = Call(CallTarget { kind: StaticClosure(FunctionId(11)), parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%29, %40) invalidates=[ValueId(0), ValueId(6), ValueId(11), ValueId(17), ValueId(27), ValueId(32)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }, Trap { kind: Raise(Handler(BlockId(10))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }] @ a525-map-with-a-handle-result.ts:50:29
+    %42: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%32, %41) invalidates=[ValueId(0), ValueId(6), ValueId(11), ValueId(17), ValueId(27), ValueId(32)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }] @ a525-map-with-a-handle-result.ts:50:29
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(28)), Value(ValueId(29)), Value(ValueId(30)), Value(ValueId(31)), Value(ValueId(32))], ownership: [false, false, false, false, true] })
+  b8(%33: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %34: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %35: Data(I32), %36: Data(I32), %37: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %43: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%33, %35, %36) @ a525-map-with-a-handle-result.ts:50:29
+    %44: Data(I32) = Binary(Add)(%35, Integer(1):I32) @ a525-map-with-a-handle-result.ts:50:29
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:50:29
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(33)), Value(ValueId(34)), Value(ValueId(44)), Value(ValueId(36)), Value(ValueId(37))], ownership: [false, false, false, false, true] })
+  b9(%38: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %45: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = FunctionRef(FunctionId(2))() @ a525-map-with-a-handle-result.ts:51:36
+    %46: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }] @ a525-map-with-a-handle-result.ts:51:29
+    %47: Data(I32) = IteratorBound(%46) @ a525-map-with-a-handle-result.ts:51:29
+    %48: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(%47) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }] @ a525-map-with-a-handle-result.ts:51:29
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [Value(ValueId(46)), Value(ValueId(45)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(47)), Value(ValueId(48))], ownership: [false, false, false, false, true] })
+  b10 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:50:29
+    AsyncHandleArrayRelease(%32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }] @ a525-map-with-a-handle-result.ts:50:29
+    AsyncHandleArrayRelease(%17) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }] @ a525-map-with-a-handle-result.ts:50:29
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }] @ a525-map-with-a-handle-result.ts:50:29
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 29 } }
+  b11(%49: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %50: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %51: Data(I32), %52: Data(I32), %53: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %60: Data(Bool) = IteratorHasNext(%49, %51, %52) @ a525-map-with-a-handle-result.ts:51:29
+    -> ConditionalBranch { condition: Value(ValueId(60)), then_target: BlockTarget { block: BlockId(12), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(14), arguments: [Value(ValueId(53))], ownership: [true] } }
+  b12 Some("array-callback.body"):
+    %61: Data(I32) = IteratorValue(%49, %51, %52) @ a525-map-with-a-handle-result.ts:51:29
+    %62: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%50, %61) invalidates=[ValueId(0), ValueId(6), ValueId(11), ValueId(17), ValueId(27), ValueId(32), ValueId(38), ValueId(48), ValueId(53)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }, Trap { kind: Raise(Handler(BlockId(15))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }] @ a525-map-with-a-handle-result.ts:51:29
+    %63: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%53, %62) invalidates=[ValueId(0), ValueId(6), ValueId(11), ValueId(17), ValueId(27), ValueId(32), ValueId(38), ValueId(48), ValueId(53)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }] @ a525-map-with-a-handle-result.ts:51:29
+    -> Branch(BlockTarget { block: BlockId(13), arguments: [Value(ValueId(49)), Value(ValueId(50)), Value(ValueId(51)), Value(ValueId(52)), Value(ValueId(53))], ownership: [false, false, false, false, true] })
+  b13(%54: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %55: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %56: Data(I32), %57: Data(I32), %58: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %64: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%54, %56, %57) @ a525-map-with-a-handle-result.ts:51:29
+    %65: Data(I32) = Binary(Add)(%56, Integer(1):I32) @ a525-map-with-a-handle-result.ts:51:29
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:51:29
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [Value(ValueId(54)), Value(ValueId(55)), Value(ValueId(65)), Value(ValueId(57)), Value(ValueId(58))], ownership: [false, false, false, false, true] })
+  b14(%59: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %66: Data(AsyncHandle(Array(I32))) = AsyncAll(%17) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 16 } }] @ a525-map-with-a-handle-result.ts:52:16
+    -> Suspend { kind: AsyncHandle { handle: ValueId(66), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 }, successor: BlockId(16), resume_value: Some(ValueId(67)), arguments: [Value(ValueId(0)), Value(ValueId(17)), Value(ValueId(38)), Value(ValueId(59))], ownership: [false, false, false, false], invalidates: [ValueId(0), ValueId(6), ValueId(11), ValueId(16), ValueId(17), ValueId(27), ValueId(32), ValueId(37), ValueId(38), ValueId(48), ValueId(53), ValueId(58), ValueId(59), ValueId(67)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }] }
+  b15 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:51:29
+    AsyncHandleArrayRelease(%53) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }] @ a525-map-with-a-handle-result.ts:51:29
+    AsyncHandleArrayRelease(%38) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }] @ a525-map-with-a-handle-result.ts:51:29
+    AsyncHandleArrayRelease(%17) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }] @ a525-map-with-a-handle-result.ts:51:29
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }] @ a525-map-with-a-handle-result.ts:51:29
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 51, col: 29 } }
+  b16(%67: Data(Array(I32)), %293: Data(Array(I32)), %294: Data(Array(AsyncHandle(I32))), %295: Data(Array(AsyncHandle(I32))), %296: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(17))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }] @ a525-map-with-a-handle-result.ts:52:10
+    %68: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 37 } }] @ a525-map-with-a-handle-result.ts:52:37
+    %69: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%67, %68) invalidates=[ValueId(293), ValueId(6), ValueId(11), ValueId(294), ValueId(27), ValueId(32), ValueId(295), ValueId(48), ValueId(53), ValueId(296), ValueId(67)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 9 } }] @ a525-map-with-a-handle-result.ts:52:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%69) invalidates=[ValueId(293), ValueId(6), ValueId(11), ValueId(294), ValueId(27), ValueId(32), ValueId(295), ValueId(48), ValueId(53), ValueId(296), ValueId(67)] @ a525-map-with-a-handle-result.ts:52:3
+    %70: Data(AsyncHandle(Array(I32))) = AsyncAll(%295) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 16 } }] @ a525-map-with-a-handle-result.ts:53:16
+    -> Suspend { kind: AsyncHandle { handle: ValueId(70), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 }, successor: BlockId(18), resume_value: Some(ValueId(71)), arguments: [Value(ValueId(293)), Value(ValueId(294)), Value(ValueId(295)), Value(ValueId(296))], ownership: [false, false, false, false], invalidates: [ValueId(293), ValueId(6), ValueId(11), ValueId(16), ValueId(294), ValueId(27), ValueId(32), ValueId(37), ValueId(295), ValueId(48), ValueId(53), ValueId(58), ValueId(296), ValueId(67), ValueId(71)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }] }
+  b17 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:52:10
+    AsyncHandleArrayRelease(%296) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }] @ a525-map-with-a-handle-result.ts:52:10
+    AsyncHandleArrayRelease(%295) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }] @ a525-map-with-a-handle-result.ts:52:10
+    AsyncHandleArrayRelease(%294) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }] @ a525-map-with-a-handle-result.ts:52:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }] @ a525-map-with-a-handle-result.ts:52:10
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 52, col: 10 } }
+  b18(%71: Data(Array(I32)), %297: Data(Array(I32)), %298: Data(Array(AsyncHandle(I32))), %299: Data(Array(AsyncHandle(I32))), %300: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(19))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }] @ a525-map-with-a-handle-result.ts:53:10
+    %72: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 37 } }] @ a525-map-with-a-handle-result.ts:53:37
+    %73: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%71, %72) invalidates=[ValueId(297), ValueId(6), ValueId(11), ValueId(298), ValueId(27), ValueId(32), ValueId(299), ValueId(48), ValueId(53), ValueId(300), ValueId(67), ValueId(71)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 9 } }] @ a525-map-with-a-handle-result.ts:53:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%73) invalidates=[ValueId(297), ValueId(6), ValueId(11), ValueId(298), ValueId(27), ValueId(32), ValueId(299), ValueId(48), ValueId(53), ValueId(300), ValueId(67), ValueId(71)] @ a525-map-with-a-handle-result.ts:53:3
+    %74: Data(AsyncHandle(Array(I32))) = AsyncAll(%300) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 16 } }] @ a525-map-with-a-handle-result.ts:54:16
+    -> Suspend { kind: AsyncHandle { handle: ValueId(74), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 }, successor: BlockId(20), resume_value: Some(ValueId(75)), arguments: [Value(ValueId(297)), Value(ValueId(298)), Value(ValueId(299)), Value(ValueId(300))], ownership: [false, false, false, false], invalidates: [ValueId(297), ValueId(6), ValueId(11), ValueId(16), ValueId(298), ValueId(27), ValueId(32), ValueId(37), ValueId(299), ValueId(48), ValueId(53), ValueId(58), ValueId(300), ValueId(67), ValueId(71), ValueId(75)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }] }
+  b19 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:53:10
+    AsyncHandleArrayRelease(%300) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }] @ a525-map-with-a-handle-result.ts:53:10
+    AsyncHandleArrayRelease(%299) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }] @ a525-map-with-a-handle-result.ts:53:10
+    AsyncHandleArrayRelease(%298) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }] @ a525-map-with-a-handle-result.ts:53:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }] @ a525-map-with-a-handle-result.ts:53:10
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 53, col: 10 } }
+  b20(%75: Data(Array(I32)), %301: Data(Array(I32)), %302: Data(Array(AsyncHandle(I32))), %303: Data(Array(AsyncHandle(I32))), %304: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(21))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }] @ a525-map-with-a-handle-result.ts:54:10
+    %76: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 37 } }] @ a525-map-with-a-handle-result.ts:54:37
+    %77: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%75, %76) invalidates=[ValueId(301), ValueId(6), ValueId(11), ValueId(302), ValueId(27), ValueId(32), ValueId(303), ValueId(48), ValueId(53), ValueId(304), ValueId(67), ValueId(71), ValueId(75)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 9 } }] @ a525-map-with-a-handle-result.ts:54:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%77) invalidates=[ValueId(301), ValueId(6), ValueId(11), ValueId(302), ValueId(27), ValueId(32), ValueId(303), ValueId(48), ValueId(53), ValueId(304), ValueId(67), ValueId(71), ValueId(75)] @ a525-map-with-a-handle-result.ts:54:3
+    %78: Data(I32) = Copy(Integer(7):I32) @ a525-map-with-a-handle-result.ts:56:10
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(7)), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(Array(I32))) }, operands: [ValueId(301), ValueId(78)] }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 }, successor: BlockId(22), resume_value: Some(ValueId(79)), arguments: [Value(ValueId(301)), Value(ValueId(302)), Value(ValueId(303)), Value(ValueId(304))], ownership: [false, false, false, false], invalidates: [ValueId(301), ValueId(6), ValueId(11), ValueId(16), ValueId(302), ValueId(27), ValueId(32), ValueId(37), ValueId(303), ValueId(48), ValueId(53), ValueId(58), ValueId(304), ValueId(67), ValueId(71), ValueId(75), ValueId(79)], traps: [Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }] }
+  b21 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:54:10
+    AsyncHandleArrayRelease(%304) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }] @ a525-map-with-a-handle-result.ts:54:10
+    AsyncHandleArrayRelease(%303) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }] @ a525-map-with-a-handle-result.ts:54:10
+    AsyncHandleArrayRelease(%302) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }] @ a525-map-with-a-handle-result.ts:54:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }] @ a525-map-with-a-handle-result.ts:54:10
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 54, col: 10 } }
+  b22(%79: Data(Array(I32)), %305: Data(Array(I32)), %306: Data(Array(AsyncHandle(I32))), %307: Data(Array(AsyncHandle(I32))), %308: Data(Array(AsyncHandle(I32)))) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(23))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }] @ a525-map-with-a-handle-result.ts:56:10
+    %80: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 36 } }] @ a525-map-with-a-handle-result.ts:56:36
+    %81: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%79, %80) invalidates=[ValueId(305), ValueId(6), ValueId(11), ValueId(306), ValueId(27), ValueId(32), ValueId(307), ValueId(48), ValueId(53), ValueId(308), ValueId(67), ValueId(71), ValueId(75), ValueId(79)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 9 } }] @ a525-map-with-a-handle-result.ts:56:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%81) invalidates=[ValueId(305), ValueId(6), ValueId(11), ValueId(306), ValueId(27), ValueId(32), ValueId(307), ValueId(48), ValueId(53), ValueId(308), ValueId(67), ValueId(71), ValueId(75), ValueId(79)] @ a525-map-with-a-handle-result.ts:56:3
+    %82: Data(Class(ClassId(4))) = AllocateClass(ClassId(4))() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 35 } }] @ a525-map-with-a-handle-result.ts:57:35
+    %83: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(6)))(%82) @ a525-map-with-a-handle-result.ts:57:35
+    StoreAddress(%83, Integer(10):I32) @ a525-map-with-a-handle-result.ts:57:35
+    %84: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = MakeClosure(FunctionId(12))(%82) @ a525-map-with-a-handle-result.ts:57:35
+    %85: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%305) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    %86: Data(I32) = IteratorBound(%85) @ a525-map-with-a-handle-result.ts:57:28
+    %87: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(%86) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    -> Branch(BlockTarget { block: BlockId(24), arguments: [Value(ValueId(85)), Value(ValueId(84)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(86)), Value(ValueId(87))], ownership: [false, false, false, false, true] })
+  b23 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:56:10
+    AsyncHandleArrayRelease(%308) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }] @ a525-map-with-a-handle-result.ts:56:10
+    AsyncHandleArrayRelease(%307) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }] @ a525-map-with-a-handle-result.ts:56:10
+    AsyncHandleArrayRelease(%306) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }] @ a525-map-with-a-handle-result.ts:56:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }] @ a525-map-with-a-handle-result.ts:56:10
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 56, col: 10 } }
+  b24(%88: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %89: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %90: Data(I32), %91: Data(I32), %92: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %99: Data(Bool) = IteratorHasNext(%88, %90, %91) @ a525-map-with-a-handle-result.ts:57:28
+    -> ConditionalBranch { condition: Value(ValueId(99)), then_target: BlockTarget { block: BlockId(25), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(27), arguments: [Value(ValueId(92))], ownership: [true] } }
+  b25 Some("array-callback.body"):
+    %100: Data(I32) = IteratorValue(%88, %90, %91) @ a525-map-with-a-handle-result.ts:57:28
+    %101: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%89, %100) invalidates=[ValueId(305), ValueId(6), ValueId(11), ValueId(306), ValueId(27), ValueId(32), ValueId(307), ValueId(48), ValueId(53), ValueId(308), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }, Trap { kind: Raise(Handler(BlockId(28))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    %102: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%92, %101) invalidates=[ValueId(305), ValueId(6), ValueId(11), ValueId(306), ValueId(27), ValueId(32), ValueId(307), ValueId(48), ValueId(53), ValueId(308), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    -> Branch(BlockTarget { block: BlockId(26), arguments: [Value(ValueId(88)), Value(ValueId(89)), Value(ValueId(90)), Value(ValueId(91)), Value(ValueId(92))], ownership: [false, false, false, false, true] })
+  b26(%93: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %94: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %95: Data(I32), %96: Data(I32), %97: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %103: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%93, %95, %96) @ a525-map-with-a-handle-result.ts:57:28
+    %104: Data(I32) = Binary(Add)(%95, Integer(1):I32) @ a525-map-with-a-handle-result.ts:57:28
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:57:28
+    -> Branch(BlockTarget { block: BlockId(24), arguments: [Value(ValueId(93)), Value(ValueId(94)), Value(ValueId(104)), Value(ValueId(96)), Value(ValueId(97))], ownership: [false, false, false, false, true] })
+  b27(%98: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %105: Data(AsyncHandle(Array(I32))) = AsyncAll(%98) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 16 } }] @ a525-map-with-a-handle-result.ts:57:16
+    AsyncHandleArrayRelease(%98) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    -> Suspend { kind: AsyncHandle { handle: ValueId(105), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 }, successor: BlockId(29), resume_value: Some(ValueId(106)), arguments: [Value(ValueId(305)), Value(ValueId(306)), Value(ValueId(307)), Value(ValueId(308))], ownership: [false, false, false, false], invalidates: [ValueId(305), ValueId(6), ValueId(11), ValueId(16), ValueId(306), ValueId(27), ValueId(32), ValueId(37), ValueId(307), ValueId(48), ValueId(53), ValueId(58), ValueId(308), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(97), ValueId(98), ValueId(106)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }] }
+  b28 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:57:28
+    AsyncHandleArrayRelease(%92) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    AsyncHandleArrayRelease(%308) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    AsyncHandleArrayRelease(%307) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    AsyncHandleArrayRelease(%306) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }] @ a525-map-with-a-handle-result.ts:57:28
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 28 } }
+  b29(%106: Data(Array(I32)), %309: Data(Array(I32)), %310: Data(Array(AsyncHandle(I32))), %311: Data(Array(AsyncHandle(I32))), %312: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(30))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }] @ a525-map-with-a-handle-result.ts:57:10
+    %107: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 81 } }] @ a525-map-with-a-handle-result.ts:57:81
+    %108: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%106, %107) invalidates=[ValueId(309), ValueId(6), ValueId(11), ValueId(310), ValueId(27), ValueId(32), ValueId(311), ValueId(48), ValueId(53), ValueId(312), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 9 } }] @ a525-map-with-a-handle-result.ts:57:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%108) invalidates=[ValueId(309), ValueId(6), ValueId(11), ValueId(310), ValueId(27), ValueId(32), ValueId(311), ValueId(48), ValueId(53), ValueId(312), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106)] @ a525-map-with-a-handle-result.ts:57:3
+    %109: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Void) })) = FunctionRef(FunctionId(3))() @ a525-map-with-a-handle-result.ts:59:28
+    %110: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%309) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    %111: Data(I32) = IteratorBound(%110) @ a525-map-with-a-handle-result.ts:59:21
+    %112: Data(Array(AsyncHandle(Void))) = ArrayWithCapacity(%111) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    -> Branch(BlockTarget { block: BlockId(31), arguments: [Value(ValueId(110)), Value(ValueId(109)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(111)), Value(ValueId(112))], ownership: [false, false, false, false, true] })
+  b30 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:57:10
+    AsyncHandleArrayRelease(%312) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }] @ a525-map-with-a-handle-result.ts:57:10
+    AsyncHandleArrayRelease(%311) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }] @ a525-map-with-a-handle-result.ts:57:10
+    AsyncHandleArrayRelease(%310) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }] @ a525-map-with-a-handle-result.ts:57:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }] @ a525-map-with-a-handle-result.ts:57:10
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 10 } }
+  b31(%113: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %114: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Void) })), %115: Data(I32), %116: Data(I32), %117: Data(Array(AsyncHandle(Void)))) Some("array-callback.cond"):
+    %124: Data(Bool) = IteratorHasNext(%113, %115, %116) @ a525-map-with-a-handle-result.ts:59:21
+    -> ConditionalBranch { condition: Value(ValueId(124)), then_target: BlockTarget { block: BlockId(32), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(34), arguments: [Value(ValueId(117))], ownership: [true] } }
+  b32 Some("array-callback.body"):
+    %125: Data(I32) = IteratorValue(%113, %115, %116) @ a525-map-with-a-handle-result.ts:59:21
+    %126: Data(AsyncHandle(Void)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(Void) })), Data(I32)], return_type: Some(Data(AsyncHandle(Void))) })(%114, %125) invalidates=[ValueId(309), ValueId(6), ValueId(11), ValueId(310), ValueId(27), ValueId(32), ValueId(311), ValueId(48), ValueId(53), ValueId(312), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }, Trap { kind: Raise(Handler(BlockId(35))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    %127: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(Void))), Data(AsyncHandle(Void))], return_type: Some(Data(I32)) })(%117, %126) invalidates=[ValueId(309), ValueId(6), ValueId(11), ValueId(310), ValueId(27), ValueId(32), ValueId(311), ValueId(48), ValueId(53), ValueId(312), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    -> Branch(BlockTarget { block: BlockId(33), arguments: [Value(ValueId(113)), Value(ValueId(114)), Value(ValueId(115)), Value(ValueId(116)), Value(ValueId(117))], ownership: [false, false, false, false, true] })
+  b33(%118: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %119: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Void) })), %120: Data(I32), %121: Data(I32), %122: Data(Array(AsyncHandle(Void)))) Some("array-callback.step"):
+    %128: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%118, %120, %121) @ a525-map-with-a-handle-result.ts:59:21
+    %129: Data(I32) = Binary(Add)(%120, Integer(1):I32) @ a525-map-with-a-handle-result.ts:59:21
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:59:21
+    -> Branch(BlockTarget { block: BlockId(31), arguments: [Value(ValueId(118)), Value(ValueId(119)), Value(ValueId(129)), Value(ValueId(121)), Value(ValueId(122))], ownership: [false, false, false, false, true] })
+  b34(%123: Data(Array(AsyncHandle(Void)))) Some("array-callback.exit"):
+    %130: Data(AsyncHandle(Array(Void))) = AsyncAll(%123) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 9 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 9 } }] @ a525-map-with-a-handle-result.ts:59:9
+    AsyncHandleArrayRelease(%123) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    -> Suspend { kind: AsyncHandle { handle: ValueId(130), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 }, successor: BlockId(36), resume_value: Some(ValueId(131)), arguments: [Value(ValueId(309)), Value(ValueId(310)), Value(ValueId(311)), Value(ValueId(312))], ownership: [false, false, false, false], invalidates: [ValueId(309), ValueId(6), ValueId(11), ValueId(16), ValueId(310), ValueId(27), ValueId(32), ValueId(37), ValueId(311), ValueId(48), ValueId(53), ValueId(58), ValueId(312), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(97), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(122), ValueId(123), ValueId(131)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }] }
+  b35 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:59:21
+    AsyncHandleArrayRelease(%117) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    AsyncHandleArrayRelease(%312) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    AsyncHandleArrayRelease(%311) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    AsyncHandleArrayRelease(%310) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }] @ a525-map-with-a-handle-result.ts:59:21
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 21 } }
+  b36(%131: Data(Array(Void)), %313: Data(Array(I32)), %314: Data(Array(AsyncHandle(I32))), %315: Data(Array(AsyncHandle(I32))), %316: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(37))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }] @ a525-map-with-a-handle-result.ts:59:3
+    %132: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Str) })) = FunctionRef(FunctionId(4))() @ a525-map-with-a-handle-result.ts:60:35
+    %133: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%313) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    %134: Data(I32) = IteratorBound(%133) @ a525-map-with-a-handle-result.ts:60:28
+    %135: Data(Array(AsyncHandle(Str))) = ArrayWithCapacity(%134) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    -> Branch(BlockTarget { block: BlockId(38), arguments: [Value(ValueId(133)), Value(ValueId(132)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(134)), Value(ValueId(135))], ownership: [false, false, false, false, true] })
+  b37 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:59:3
+    AsyncHandleArrayRelease(%316) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }] @ a525-map-with-a-handle-result.ts:59:3
+    AsyncHandleArrayRelease(%315) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }] @ a525-map-with-a-handle-result.ts:59:3
+    AsyncHandleArrayRelease(%314) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }] @ a525-map-with-a-handle-result.ts:59:3
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }] @ a525-map-with-a-handle-result.ts:59:3
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 59, col: 3 } }
+  b38(%136: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %137: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Str) })), %138: Data(I32), %139: Data(I32), %140: Data(Array(AsyncHandle(Str)))) Some("array-callback.cond"):
+    %147: Data(Bool) = IteratorHasNext(%136, %138, %139) @ a525-map-with-a-handle-result.ts:60:28
+    -> ConditionalBranch { condition: Value(ValueId(147)), then_target: BlockTarget { block: BlockId(39), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(41), arguments: [Value(ValueId(140))], ownership: [true] } }
+  b39 Some("array-callback.body"):
+    %148: Data(I32) = IteratorValue(%136, %138, %139) @ a525-map-with-a-handle-result.ts:60:28
+    %149: Data(AsyncHandle(Str)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(Str) })), Data(I32)], return_type: Some(Data(AsyncHandle(Str))) })(%137, %148) invalidates=[ValueId(313), ValueId(6), ValueId(11), ValueId(314), ValueId(27), ValueId(32), ValueId(315), ValueId(48), ValueId(53), ValueId(316), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }, Trap { kind: Raise(Handler(BlockId(42))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    %150: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(Str))), Data(AsyncHandle(Str))], return_type: Some(Data(I32)) })(%140, %149) invalidates=[ValueId(313), ValueId(6), ValueId(11), ValueId(314), ValueId(27), ValueId(32), ValueId(315), ValueId(48), ValueId(53), ValueId(316), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    -> Branch(BlockTarget { block: BlockId(40), arguments: [Value(ValueId(136)), Value(ValueId(137)), Value(ValueId(138)), Value(ValueId(139)), Value(ValueId(140))], ownership: [false, false, false, false, true] })
+  b40(%141: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %142: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Str) })), %143: Data(I32), %144: Data(I32), %145: Data(Array(AsyncHandle(Str)))) Some("array-callback.step"):
+    %151: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%141, %143, %144) @ a525-map-with-a-handle-result.ts:60:28
+    %152: Data(I32) = Binary(Add)(%143, Integer(1):I32) @ a525-map-with-a-handle-result.ts:60:28
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:60:28
+    -> Branch(BlockTarget { block: BlockId(38), arguments: [Value(ValueId(141)), Value(ValueId(142)), Value(ValueId(152)), Value(ValueId(144)), Value(ValueId(145))], ownership: [false, false, false, false, true] })
+  b41(%146: Data(Array(AsyncHandle(Str)))) Some("array-callback.exit"):
+    %153: Data(AsyncHandle(Array(Str))) = AsyncAll(%146) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 16 } }] @ a525-map-with-a-handle-result.ts:60:16
+    AsyncHandleArrayRelease(%146) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    -> Suspend { kind: AsyncHandle { handle: ValueId(153), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 }, successor: BlockId(43), resume_value: Some(ValueId(154)), arguments: [Value(ValueId(313)), Value(ValueId(314)), Value(ValueId(315)), Value(ValueId(316))], ownership: [false, false, false, false], invalidates: [ValueId(313), ValueId(6), ValueId(11), ValueId(16), ValueId(314), ValueId(27), ValueId(32), ValueId(37), ValueId(315), ValueId(48), ValueId(53), ValueId(58), ValueId(316), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(97), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(122), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(145), ValueId(146), ValueId(154)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }] }
+  b42 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:60:28
+    AsyncHandleArrayRelease(%140) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    AsyncHandleArrayRelease(%316) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    AsyncHandleArrayRelease(%315) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    AsyncHandleArrayRelease(%314) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }] @ a525-map-with-a-handle-result.ts:60:28
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 28 } }
+  b43(%154: Data(Array(Str)), %317: Data(Array(I32)), %318: Data(Array(AsyncHandle(I32))), %319: Data(Array(AsyncHandle(I32))), %320: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(44))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }] @ a525-map-with-a-handle-result.ts:60:10
+    %155: Data(Str) = StringLiteral("")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 49 } }] @ a525-map-with-a-handle-result.ts:60:49
+    %156: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Str)), Data(Str)], return_type: Some(Data(Str)) })(%154, %155) invalidates=[ValueId(317), ValueId(6), ValueId(11), ValueId(318), ValueId(27), ValueId(32), ValueId(319), ValueId(48), ValueId(53), ValueId(320), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 9 } }] @ a525-map-with-a-handle-result.ts:60:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%156) invalidates=[ValueId(317), ValueId(6), ValueId(11), ValueId(318), ValueId(27), ValueId(32), ValueId(319), ValueId(48), ValueId(53), ValueId(320), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154)] @ a525-map-with-a-handle-result.ts:60:3
+    %157: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Class(ClassId(1))) })) = FunctionRef(FunctionId(5))() @ a525-map-with-a-handle-result.ts:61:49
+    %158: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%317) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    %159: Data(I32) = IteratorBound(%158) @ a525-map-with-a-handle-result.ts:61:42
+    %160: Data(Array(AsyncHandle(Class(ClassId(1))))) = ArrayWithCapacity(%159) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    -> Branch(BlockTarget { block: BlockId(45), arguments: [Value(ValueId(158)), Value(ValueId(157)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(159)), Value(ValueId(160))], ownership: [false, false, false, false, true] })
+  b44 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:60:10
+    AsyncHandleArrayRelease(%320) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }] @ a525-map-with-a-handle-result.ts:60:10
+    AsyncHandleArrayRelease(%319) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }] @ a525-map-with-a-handle-result.ts:60:10
+    AsyncHandleArrayRelease(%318) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }] @ a525-map-with-a-handle-result.ts:60:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }] @ a525-map-with-a-handle-result.ts:60:10
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 60, col: 10 } }
+  b45(%161: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %162: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Class(ClassId(1))) })), %163: Data(I32), %164: Data(I32), %165: Data(Array(AsyncHandle(Class(ClassId(1)))))) Some("array-callback.cond"):
+    %172: Data(Bool) = IteratorHasNext(%161, %163, %164) @ a525-map-with-a-handle-result.ts:61:42
+    -> ConditionalBranch { condition: Value(ValueId(172)), then_target: BlockTarget { block: BlockId(46), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(48), arguments: [Value(ValueId(165))], ownership: [true] } }
+  b46 Some("array-callback.body"):
+    %173: Data(I32) = IteratorValue(%161, %163, %164) @ a525-map-with-a-handle-result.ts:61:42
+    %174: Data(AsyncHandle(Class(ClassId(1)))) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(Class(ClassId(1))) })), Data(I32)], return_type: Some(Data(AsyncHandle(Class(ClassId(1))))) })(%162, %173) invalidates=[ValueId(317), ValueId(6), ValueId(11), ValueId(318), ValueId(27), ValueId(32), ValueId(319), ValueId(48), ValueId(53), ValueId(320), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }, Trap { kind: Raise(Handler(BlockId(49))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    %175: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(Class(ClassId(1))))), Data(AsyncHandle(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%165, %174) invalidates=[ValueId(317), ValueId(6), ValueId(11), ValueId(318), ValueId(27), ValueId(32), ValueId(319), ValueId(48), ValueId(53), ValueId(320), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    -> Branch(BlockTarget { block: BlockId(47), arguments: [Value(ValueId(161)), Value(ValueId(162)), Value(ValueId(163)), Value(ValueId(164)), Value(ValueId(165))], ownership: [false, false, false, false, true] })
+  b47(%166: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %167: Data(Func(FuncType { params: [I32], ret: AsyncHandle(Class(ClassId(1))) })), %168: Data(I32), %169: Data(I32), %170: Data(Array(AsyncHandle(Class(ClassId(1)))))) Some("array-callback.step"):
+    %176: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%166, %168, %169) @ a525-map-with-a-handle-result.ts:61:42
+    %177: Data(I32) = Binary(Add)(%168, Integer(1):I32) @ a525-map-with-a-handle-result.ts:61:42
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:61:42
+    -> Branch(BlockTarget { block: BlockId(45), arguments: [Value(ValueId(166)), Value(ValueId(167)), Value(ValueId(177)), Value(ValueId(169)), Value(ValueId(170))], ownership: [false, false, false, false, true] })
+  b48(%171: Data(Array(AsyncHandle(Class(ClassId(1)))))) Some("array-callback.exit"):
+    %178: Data(AsyncHandle(Array(Class(ClassId(1))))) = AsyncAll(%171) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 30 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 30 } }] @ a525-map-with-a-handle-result.ts:61:30
+    AsyncHandleArrayRelease(%171) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    -> Suspend { kind: AsyncHandle { handle: ValueId(178), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 }, successor: BlockId(50), resume_value: Some(ValueId(179)), arguments: [Value(ValueId(317)), Value(ValueId(318)), Value(ValueId(319)), Value(ValueId(320))], ownership: [false, false, false, false], invalidates: [ValueId(317), ValueId(6), ValueId(11), ValueId(16), ValueId(318), ValueId(27), ValueId(32), ValueId(37), ValueId(319), ValueId(48), ValueId(53), ValueId(58), ValueId(320), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(97), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(122), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(145), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(170), ValueId(171), ValueId(179)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }] }
+  b49 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:61:42
+    AsyncHandleArrayRelease(%165) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    AsyncHandleArrayRelease(%320) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    AsyncHandleArrayRelease(%319) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    AsyncHandleArrayRelease(%318) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }] @ a525-map-with-a-handle-result.ts:61:42
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 42 } }
+  b50(%179: Data(Array(Class(ClassId(1)))), %321: Data(Array(I32)), %322: Data(Array(AsyncHandle(I32))), %323: Data(Array(AsyncHandle(I32))), %324: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(51))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }] @ a525-map-with-a-handle-result.ts:61:24
+    %180: Address(AddressType { pointee: Class(ClassId(1)), array_base: Some(ValueId(179)) }) = AddressOfIndex { checked: true }(%179, Integer(0):I32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 12 } }, Trap { kind: IndexRead, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 12 } }] @ a525-map-with-a-handle-result.ts:62:12
+    %181: Data(Class(ClassId(1))) = LoadAddress(%180) @ a525-map-with-a-handle-result.ts:62:12
+    %182: Data(I32) = LoadField(Class(FieldId(3)))(%181) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 12 } }] @ a525-map-with-a-handle-result.ts:62:21
+    %183: Address(AddressType { pointee: Class(ClassId(1)), array_base: Some(ValueId(179)) }) = AddressOfIndex { checked: true }(%179, Integer(2):I32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 26 } }, Trap { kind: IndexRead, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 26 } }] @ a525-map-with-a-handle-result.ts:62:26
+    %184: Data(Class(ClassId(1))) = LoadAddress(%183) @ a525-map-with-a-handle-result.ts:62:26
+    %185: Data(I32) = LoadField(Class(FieldId(3)))(%184) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 26 } }] @ a525-map-with-a-handle-result.ts:62:35
+    %186: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%182, %185) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 21 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 35 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 62, col: 9 } }] @ a525-map-with-a-handle-result.ts:62:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%186) invalidates=[ValueId(321), ValueId(6), ValueId(11), ValueId(322), ValueId(27), ValueId(32), ValueId(323), ValueId(48), ValueId(53), ValueId(324), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179)] @ a525-map-with-a-handle-result.ts:62:3
+    %187: Data(Array(I32)) = ArrayLiteral() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 64, col: 23 } }] @ a525-map-with-a-handle-result.ts:64:23
+    %188: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = FunctionRef(FunctionId(2))() @ a525-map-with-a-handle-result.ts:65:42
+    %189: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%187) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }] @ a525-map-with-a-handle-result.ts:65:33
+    %190: Data(I32) = IteratorBound(%189) @ a525-map-with-a-handle-result.ts:65:33
+    %191: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(%190) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }] @ a525-map-with-a-handle-result.ts:65:33
+    -> Branch(BlockTarget { block: BlockId(52), arguments: [Value(ValueId(189)), Value(ValueId(188)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(190)), Value(ValueId(191))], ownership: [false, false, false, false, true] })
+  b51 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:61:24
+    AsyncHandleArrayRelease(%324) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }] @ a525-map-with-a-handle-result.ts:61:24
+    AsyncHandleArrayRelease(%323) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }] @ a525-map-with-a-handle-result.ts:61:24
+    AsyncHandleArrayRelease(%322) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }] @ a525-map-with-a-handle-result.ts:61:24
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }] @ a525-map-with-a-handle-result.ts:61:24
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 61, col: 24 } }
+  b52(%192: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %193: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %194: Data(I32), %195: Data(I32), %196: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %203: Data(Bool) = IteratorHasNext(%192, %194, %195) @ a525-map-with-a-handle-result.ts:65:33
+    -> ConditionalBranch { condition: Value(ValueId(203)), then_target: BlockTarget { block: BlockId(53), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(55), arguments: [Value(ValueId(196))], ownership: [true] } }
+  b53 Some("array-callback.body"):
+    %204: Data(I32) = IteratorValue(%192, %194, %195) @ a525-map-with-a-handle-result.ts:65:33
+    %205: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%193, %204) invalidates=[ValueId(321), ValueId(6), ValueId(11), ValueId(322), ValueId(27), ValueId(32), ValueId(323), ValueId(48), ValueId(53), ValueId(324), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }, Trap { kind: Raise(Handler(BlockId(56))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }] @ a525-map-with-a-handle-result.ts:65:33
+    %206: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%196, %205) invalidates=[ValueId(321), ValueId(6), ValueId(11), ValueId(322), ValueId(27), ValueId(32), ValueId(323), ValueId(48), ValueId(53), ValueId(324), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }] @ a525-map-with-a-handle-result.ts:65:33
+    -> Branch(BlockTarget { block: BlockId(54), arguments: [Value(ValueId(192)), Value(ValueId(193)), Value(ValueId(194)), Value(ValueId(195)), Value(ValueId(196))], ownership: [false, false, false, false, true] })
+  b54(%197: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %198: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %199: Data(I32), %200: Data(I32), %201: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %207: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%197, %199, %200) @ a525-map-with-a-handle-result.ts:65:33
+    %208: Data(I32) = Binary(Add)(%199, Integer(1):I32) @ a525-map-with-a-handle-result.ts:65:33
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:65:33
+    -> Branch(BlockTarget { block: BlockId(52), arguments: [Value(ValueId(197)), Value(ValueId(198)), Value(ValueId(208)), Value(ValueId(200)), Value(ValueId(201))], ownership: [false, false, false, false, true] })
+  b55(%202: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %209: Data(I32) = Length(%202) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 18 } }] @ a525-map-with-a-handle-result.ts:66:24
+    %210: Data(AsyncHandle(Array(I32))) = AsyncAll(%202) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 41 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 41 } }] @ a525-map-with-a-handle-result.ts:66:41
+    -> Suspend { kind: AsyncHandle { handle: ValueId(210), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 }, successor: BlockId(57), resume_value: Some(ValueId(211)), arguments: [Value(ValueId(321)), Value(ValueId(322)), Value(ValueId(323)), Value(ValueId(324)), Value(ValueId(202)), Value(ValueId(209))], ownership: [false, false, false, false, false, false], invalidates: [ValueId(321), ValueId(6), ValueId(11), ValueId(16), ValueId(322), ValueId(27), ValueId(32), ValueId(37), ValueId(323), ValueId(48), ValueId(53), ValueId(58), ValueId(324), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(97), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(122), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(145), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(170), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(201), ValueId(202), ValueId(211)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }] }
+  b56 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:65:33
+    AsyncHandleArrayRelease(%196) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }] @ a525-map-with-a-handle-result.ts:65:33
+    AsyncHandleArrayRelease(%324) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }] @ a525-map-with-a-handle-result.ts:65:33
+    AsyncHandleArrayRelease(%323) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }] @ a525-map-with-a-handle-result.ts:65:33
+    AsyncHandleArrayRelease(%322) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }] @ a525-map-with-a-handle-result.ts:65:33
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }] @ a525-map-with-a-handle-result.ts:65:33
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 65, col: 33 } }
+  b57(%211: Data(Array(I32)), %325: Data(Array(I32)), %326: Data(Array(AsyncHandle(I32))), %327: Data(Array(AsyncHandle(I32))), %328: Data(Array(AsyncHandle(I32))), %329: Data(Array(AsyncHandle(I32))), %330: Data(I32)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(58))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }] @ a525-map-with-a-handle-result.ts:66:35
+    %212: Data(I32) = Length(%211) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }] @ a525-map-with-a-handle-result.ts:66:61
+    %213: Data(Str) = Template([Text("empty "), Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%330, %212) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 24 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 61 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 9 } }] @ a525-map-with-a-handle-result.ts:66:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%213) invalidates=[ValueId(325), ValueId(6), ValueId(11), ValueId(326), ValueId(27), ValueId(32), ValueId(327), ValueId(48), ValueId(53), ValueId(328), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(329), ValueId(211)] @ a525-map-with-a-handle-result.ts:66:3
+    %214: Data(FixedArray(I32, 2)) = ArrayLiteral(Integer(4):I32, Integer(5):I32) @ a525-map-with-a-handle-result.ts:68:37
+    StoreLocal(LocalId(0))(%214) @ a525-map-with-a-handle-result.ts:68:9
+    %215: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = FunctionRef(FunctionId(2))() @ a525-map-with-a-handle-result.ts:69:38
+    %216: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(Integer(2):I32) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    -> Branch(BlockTarget { block: BlockId(59), arguments: [Value(ValueId(215)), Constant(Constant { ty: I32, kind: Integer(0) }), Constant(Constant { ty: I32, kind: Integer(2) }), Value(ValueId(216))], ownership: [false, false, false, true] })
+  b58 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:66:35
+    AsyncHandleArrayRelease(%329) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }] @ a525-map-with-a-handle-result.ts:66:35
+    AsyncHandleArrayRelease(%328) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }] @ a525-map-with-a-handle-result.ts:66:35
+    AsyncHandleArrayRelease(%327) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }] @ a525-map-with-a-handle-result.ts:66:35
+    AsyncHandleArrayRelease(%326) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }] @ a525-map-with-a-handle-result.ts:66:35
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }] @ a525-map-with-a-handle-result.ts:66:35
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 66, col: 35 } }
+  b59(%217: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %218: Data(I32), %219: Data(I32), %220: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %226: Data(Bool) = Binary(Lt)(%218, %219) @ a525-map-with-a-handle-result.ts:69:28
+    -> ConditionalBranch { condition: Value(ValueId(226)), then_target: BlockTarget { block: BlockId(60), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(62), arguments: [Value(ValueId(220))], ownership: [true] } }
+  b60 Some("array-callback.body"):
+    %227: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a525-map-with-a-handle-result.ts:69:28
+    %228: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%227, %218) @ a525-map-with-a-handle-result.ts:69:28
+    %229: Data(I32) = LoadAddress(%228) @ a525-map-with-a-handle-result.ts:69:28
+    %230: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%217, %229) invalidates=[ValueId(325), ValueId(6), ValueId(11), ValueId(326), ValueId(27), ValueId(32), ValueId(327), ValueId(48), ValueId(53), ValueId(328), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(329), ValueId(211), ValueId(216), ValueId(220)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }, Trap { kind: Raise(Handler(BlockId(63))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    %231: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%220, %230) invalidates=[ValueId(325), ValueId(6), ValueId(11), ValueId(326), ValueId(27), ValueId(32), ValueId(327), ValueId(48), ValueId(53), ValueId(328), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(329), ValueId(211), ValueId(216), ValueId(220)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    -> Branch(BlockTarget { block: BlockId(61), arguments: [Value(ValueId(217)), Value(ValueId(218)), Value(ValueId(219)), Value(ValueId(220))], ownership: [false, false, false, true] })
+  b61(%221: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %222: Data(I32), %223: Data(I32), %224: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %232: Data(I32) = Binary(Add)(%222, Integer(1):I32) @ a525-map-with-a-handle-result.ts:69:28
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:69:28
+    -> Branch(BlockTarget { block: BlockId(59), arguments: [Value(ValueId(221)), Value(ValueId(232)), Value(ValueId(223)), Value(ValueId(224))], ownership: [false, false, false, true] })
+  b62(%225: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %233: Data(AsyncHandle(Array(I32))) = AsyncAll(%225) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 16 } }] @ a525-map-with-a-handle-result.ts:69:16
+    AsyncHandleArrayRelease(%225) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    -> Suspend { kind: AsyncHandle { handle: ValueId(233), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 }, successor: BlockId(64), resume_value: Some(ValueId(234)), arguments: [Value(ValueId(325)), Value(ValueId(326)), Value(ValueId(327)), Value(ValueId(328)), Value(ValueId(329))], ownership: [false, false, false, false, false], invalidates: [ValueId(325), ValueId(6), ValueId(11), ValueId(16), ValueId(326), ValueId(27), ValueId(32), ValueId(37), ValueId(327), ValueId(48), ValueId(53), ValueId(58), ValueId(328), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(97), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(122), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(145), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(170), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(201), ValueId(329), ValueId(211), ValueId(216), ValueId(220), ValueId(224), ValueId(225), ValueId(234)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }] }
+  b63 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:69:28
+    AsyncHandleArrayRelease(%220) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    AsyncHandleArrayRelease(%329) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    AsyncHandleArrayRelease(%328) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    AsyncHandleArrayRelease(%327) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    AsyncHandleArrayRelease(%326) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }] @ a525-map-with-a-handle-result.ts:69:28
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 28 } }
+  b64(%234: Data(Array(I32)), %331: Data(Array(I32)), %332: Data(Array(AsyncHandle(I32))), %333: Data(Array(AsyncHandle(I32))), %334: Data(Array(AsyncHandle(I32))), %335: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(65))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }] @ a525-map-with-a-handle-result.ts:69:10
+    %235: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 50 } }] @ a525-map-with-a-handle-result.ts:69:50
+    %236: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%234, %235) invalidates=[ValueId(331), ValueId(6), ValueId(11), ValueId(332), ValueId(27), ValueId(32), ValueId(333), ValueId(48), ValueId(53), ValueId(334), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(335), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 9 } }] @ a525-map-with-a-handle-result.ts:69:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%236) invalidates=[ValueId(331), ValueId(6), ValueId(11), ValueId(332), ValueId(27), ValueId(32), ValueId(333), ValueId(48), ValueId(53), ValueId(334), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(335), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234)] @ a525-map-with-a-handle-result.ts:69:3
+    %237: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = FunctionRef(FunctionId(2))() @ a525-map-with-a-handle-result.ts:71:39
+    %238: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%331) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    %239: Data(I32) = IteratorBound(%238) @ a525-map-with-a-handle-result.ts:72:28
+    %240: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(%239) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    -> Branch(BlockTarget { block: BlockId(66), arguments: [Value(ValueId(238)), Value(ValueId(237)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(239)), Value(ValueId(240))], ownership: [false, false, false, false, true] })
+  b65 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:69:10
+    AsyncHandleArrayRelease(%335) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }] @ a525-map-with-a-handle-result.ts:69:10
+    AsyncHandleArrayRelease(%334) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }] @ a525-map-with-a-handle-result.ts:69:10
+    AsyncHandleArrayRelease(%333) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }] @ a525-map-with-a-handle-result.ts:69:10
+    AsyncHandleArrayRelease(%332) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }] @ a525-map-with-a-handle-result.ts:69:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }] @ a525-map-with-a-handle-result.ts:69:10
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 69, col: 10 } }
+  b66(%241: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %242: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %243: Data(I32), %244: Data(I32), %245: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %252: Data(Bool) = IteratorHasNext(%241, %243, %244) @ a525-map-with-a-handle-result.ts:72:28
+    -> ConditionalBranch { condition: Value(ValueId(252)), then_target: BlockTarget { block: BlockId(67), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(69), arguments: [Value(ValueId(245))], ownership: [true] } }
+  b67 Some("array-callback.body"):
+    %253: Data(I32) = IteratorValue(%241, %243, %244) @ a525-map-with-a-handle-result.ts:72:28
+    %254: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%242, %253) invalidates=[ValueId(331), ValueId(6), ValueId(11), ValueId(332), ValueId(27), ValueId(32), ValueId(333), ValueId(48), ValueId(53), ValueId(334), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(335), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234), ValueId(240), ValueId(245)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }, Trap { kind: Raise(Handler(BlockId(70))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    %255: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%245, %254) invalidates=[ValueId(331), ValueId(6), ValueId(11), ValueId(332), ValueId(27), ValueId(32), ValueId(333), ValueId(48), ValueId(53), ValueId(334), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(335), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234), ValueId(240), ValueId(245)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    -> Branch(BlockTarget { block: BlockId(68), arguments: [Value(ValueId(241)), Value(ValueId(242)), Value(ValueId(243)), Value(ValueId(244)), Value(ValueId(245))], ownership: [false, false, false, false, true] })
+  b68(%246: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %247: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %248: Data(I32), %249: Data(I32), %250: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %256: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%246, %248, %249) @ a525-map-with-a-handle-result.ts:72:28
+    %257: Data(I32) = Binary(Add)(%248, Integer(1):I32) @ a525-map-with-a-handle-result.ts:72:28
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:72:28
+    -> Branch(BlockTarget { block: BlockId(66), arguments: [Value(ValueId(246)), Value(ValueId(247)), Value(ValueId(257)), Value(ValueId(249)), Value(ValueId(250))], ownership: [false, false, false, false, true] })
+  b69(%251: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %258: Data(AsyncHandle(Array(I32))) = AsyncAll(%251) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 16 } }] @ a525-map-with-a-handle-result.ts:72:16
+    AsyncHandleArrayRelease(%251) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    -> Suspend { kind: AsyncHandle { handle: ValueId(258), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 }, successor: BlockId(71), resume_value: Some(ValueId(259)), arguments: [Value(ValueId(331)), Value(ValueId(332)), Value(ValueId(333)), Value(ValueId(334)), Value(ValueId(335))], ownership: [false, false, false, false, false], invalidates: [ValueId(331), ValueId(6), ValueId(11), ValueId(16), ValueId(332), ValueId(27), ValueId(32), ValueId(37), ValueId(333), ValueId(48), ValueId(53), ValueId(58), ValueId(334), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(97), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(122), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(145), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(170), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(201), ValueId(335), ValueId(211), ValueId(216), ValueId(220), ValueId(224), ValueId(225), ValueId(234), ValueId(240), ValueId(245), ValueId(250), ValueId(251), ValueId(259)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }] }
+  b70 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:72:28
+    AsyncHandleArrayRelease(%245) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    AsyncHandleArrayRelease(%335) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    AsyncHandleArrayRelease(%334) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    AsyncHandleArrayRelease(%333) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    AsyncHandleArrayRelease(%332) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }] @ a525-map-with-a-handle-result.ts:72:28
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 28 } }
+  b71(%259: Data(Array(I32)), %336: Data(Array(I32)), %337: Data(Array(AsyncHandle(I32))), %338: Data(Array(AsyncHandle(I32))), %339: Data(Array(AsyncHandle(I32))), %340: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(72))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }] @ a525-map-with-a-handle-result.ts:72:10
+    %260: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 45 } }] @ a525-map-with-a-handle-result.ts:72:45
+    %261: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%259, %260) invalidates=[ValueId(336), ValueId(6), ValueId(11), ValueId(337), ValueId(27), ValueId(32), ValueId(338), ValueId(48), ValueId(53), ValueId(339), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(340), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234), ValueId(240), ValueId(245), ValueId(251), ValueId(259)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 9 } }] @ a525-map-with-a-handle-result.ts:72:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%261) invalidates=[ValueId(336), ValueId(6), ValueId(11), ValueId(337), ValueId(27), ValueId(32), ValueId(338), ValueId(48), ValueId(53), ValueId(339), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(340), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234), ValueId(240), ValueId(245), ValueId(251), ValueId(259)] @ a525-map-with-a-handle-result.ts:72:3
+    %263: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = FunctionRef(FunctionId(6))() @ a525-map-with-a-handle-result.ts:75:30
+    %264: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%336) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }] @ a525-map-with-a-handle-result.ts:75:23
+    %265: Data(I32) = IteratorBound(%264) @ a525-map-with-a-handle-result.ts:75:23
+    %266: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(%265) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }] @ a525-map-with-a-handle-result.ts:75:23
+    -> Branch(BlockTarget { block: BlockId(74), arguments: [Value(ValueId(264)), Value(ValueId(263)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(265)), Value(ValueId(266))], ownership: [false, false, false, false, true] })
+  b72 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:72:10
+    AsyncHandleArrayRelease(%340) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }] @ a525-map-with-a-handle-result.ts:72:10
+    AsyncHandleArrayRelease(%339) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }] @ a525-map-with-a-handle-result.ts:72:10
+    AsyncHandleArrayRelease(%338) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }] @ a525-map-with-a-handle-result.ts:72:10
+    AsyncHandleArrayRelease(%337) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }] @ a525-map-with-a-handle-result.ts:72:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }] @ a525-map-with-a-handle-result.ts:72:10
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 72, col: 10 } }
+  b73(%262: Data(Class(ClassId(0))), %345: Data(Array(AsyncHandle(I32))), %347: Data(Array(AsyncHandle(I32))), %349: Data(Array(AsyncHandle(I32))), %351: Data(Array(AsyncHandle(I32)))) Some("catch"):
+    %289: Data(U32) = LoadField(Class(FieldId(0)))(%262) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 78, col: 9 } }] @ a525-map-with-a-handle-result.ts:78:9
+    %290: Data(Bool) = Binary(Lt)(%289, Integer(7):U32) @ a525-map-with-a-handle-result.ts:78:9
+    -> ConditionalBranch { condition: Value(ValueId(290)), then_target: BlockTarget { block: BlockId(82), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(83), arguments: [], ownership: [] } }
+  b74(%267: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %268: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %269: Data(I32), %270: Data(I32), %271: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %278: Data(Bool) = IteratorHasNext(%267, %269, %270) @ a525-map-with-a-handle-result.ts:75:23
+    -> ConditionalBranch { condition: Value(ValueId(278)), then_target: BlockTarget { block: BlockId(75), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(77), arguments: [Value(ValueId(271))], ownership: [true] } }
+  b75 Some("array-callback.body"):
+    %279: Data(I32) = IteratorValue(%267, %269, %270) @ a525-map-with-a-handle-result.ts:75:23
+    %280: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%268, %279) invalidates=[ValueId(336), ValueId(6), ValueId(11), ValueId(337), ValueId(27), ValueId(32), ValueId(338), ValueId(48), ValueId(53), ValueId(339), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(340), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234), ValueId(240), ValueId(245), ValueId(251), ValueId(259), ValueId(266), ValueId(271)] traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }, Trap { kind: Raise(Handler(BlockId(79))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }] @ a525-map-with-a-handle-result.ts:75:23
+    %281: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%271, %280) invalidates=[ValueId(336), ValueId(6), ValueId(11), ValueId(337), ValueId(27), ValueId(32), ValueId(338), ValueId(48), ValueId(53), ValueId(339), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(340), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234), ValueId(240), ValueId(245), ValueId(251), ValueId(259), ValueId(266), ValueId(271)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }] @ a525-map-with-a-handle-result.ts:75:23
+    -> Branch(BlockTarget { block: BlockId(76), arguments: [Value(ValueId(267)), Value(ValueId(268)), Value(ValueId(269)), Value(ValueId(270)), Value(ValueId(271))], ownership: [false, false, false, false, true] })
+  b76(%272: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %273: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %274: Data(I32), %275: Data(I32), %276: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %282: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%272, %274, %275) @ a525-map-with-a-handle-result.ts:75:23
+    %283: Data(I32) = Binary(Add)(%274, Integer(1):I32) @ a525-map-with-a-handle-result.ts:75:23
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:75:23
+    -> Branch(BlockTarget { block: BlockId(74), arguments: [Value(ValueId(272)), Value(ValueId(273)), Value(ValueId(283)), Value(ValueId(275)), Value(ValueId(276))], ownership: [false, false, false, false, true] })
+  b77(%277: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %284: Data(AsyncHandle(Array(I32))) = AsyncAll(%277) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 11 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 11 } }] @ a525-map-with-a-handle-result.ts:75:11
+    AsyncHandleArrayRelease(%277) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }] @ a525-map-with-a-handle-result.ts:75:23
+    -> Suspend { kind: AsyncHandle { handle: ValueId(284), owned: true }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 5 }, successor: BlockId(80), resume_value: Some(ValueId(285)), arguments: [Value(ValueId(337)), Value(ValueId(338)), Value(ValueId(339)), Value(ValueId(340))], ownership: [false, false, false, false], invalidates: [ValueId(336), ValueId(6), ValueId(11), ValueId(16), ValueId(337), ValueId(27), ValueId(32), ValueId(37), ValueId(338), ValueId(48), ValueId(53), ValueId(58), ValueId(339), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(97), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(122), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(145), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(170), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(201), ValueId(340), ValueId(211), ValueId(216), ValueId(220), ValueId(224), ValueId(225), ValueId(234), ValueId(240), ValueId(245), ValueId(250), ValueId(251), ValueId(259), ValueId(266), ValueId(271), ValueId(276), ValueId(277), ValueId(285)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 5 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 5 } }] }
+  b78 Some("catch.landing"):
+    %287: Data(Class(ClassId(0))) = CatchEntry() @ a525-map-with-a-handle-result.ts:74:3
+    -> Branch(BlockTarget { block: BlockId(73), arguments: [Value(ValueId(287)), Value(ValueId(337)), Value(ValueId(338)), Value(ValueId(339)), Value(ValueId(340))], ownership: [false, false, false, false, false] })
+  b79 Some("release.landing"):
+    ExceptionPark() @ a525-map-with-a-handle-result.ts:75:23
+    AsyncHandleArrayRelease(%271) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }] @ a525-map-with-a-handle-result.ts:75:23
+    ExceptionResume() traps=[Trap { kind: Raise(Handler(BlockId(78))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }] @ a525-map-with-a-handle-result.ts:75:23
+    -> Unreachable { pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 23 } }
+  b80(%285: Data(Array(I32)), %341: Data(Array(AsyncHandle(I32))), %342: Data(Array(AsyncHandle(I32))), %343: Data(Array(AsyncHandle(I32))), %344: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(81))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 75, col: 5 } }] @ a525-map-with-a-handle-result.ts:75:5
+    %286: Data(Str) = StringLiteral("no error")() traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 76, col: 11 } }] @ a525-map-with-a-handle-result.ts:76:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%286) invalidates=[ValueId(336), ValueId(6), ValueId(11), ValueId(341), ValueId(27), ValueId(32), ValueId(342), ValueId(48), ValueId(53), ValueId(343), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(344), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234), ValueId(240), ValueId(245), ValueId(251), ValueId(259), ValueId(266), ValueId(271), ValueId(277), ValueId(285)] @ a525-map-with-a-handle-result.ts:76:5
+    -> Branch(BlockTarget { block: BlockId(85), arguments: [Value(ValueId(341)), Value(ValueId(342)), Value(ValueId(343)), Value(ValueId(344))], ownership: [false, false, false, false] })
+  b81 Some("catch.landing"):
+    %288: Data(Class(ClassId(0))) = CatchEntry() @ a525-map-with-a-handle-result.ts:74:3
+    -> Branch(BlockTarget { block: BlockId(73), arguments: [Value(ValueId(288)), Value(ValueId(341)), Value(ValueId(342)), Value(ValueId(343)), Value(ValueId(344))], ownership: [false, false, false, false, false] })
+  b82 Some("if.then"):
+    %291: Data(Str) = LoadField(Class(FieldId(2)))(%262) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 79, col: 23 } }] @ a525-map-with-a-handle-result.ts:79:25
+    %292: Data(Str) = Template([Text("caught "), Operand { index: 0, format: Str }])(%291) traps=[Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 79, col: 13 } }, Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 79, col: 13 } }] @ a525-map-with-a-handle-result.ts:79:13
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%292) invalidates=[ValueId(336), ValueId(6), ValueId(11), ValueId(345), ValueId(27), ValueId(32), ValueId(347), ValueId(48), ValueId(53), ValueId(349), ValueId(67), ValueId(71), ValueId(75), ValueId(79), ValueId(87), ValueId(92), ValueId(98), ValueId(106), ValueId(112), ValueId(117), ValueId(123), ValueId(131), ValueId(135), ValueId(140), ValueId(146), ValueId(154), ValueId(160), ValueId(165), ValueId(171), ValueId(179), ValueId(187), ValueId(191), ValueId(196), ValueId(351), ValueId(211), ValueId(216), ValueId(220), ValueId(225), ValueId(234), ValueId(240), ValueId(245), ValueId(251), ValueId(259), ValueId(266), ValueId(271)] @ a525-map-with-a-handle-result.ts:79:7
+    -> Branch(BlockTarget { block: BlockId(84), arguments: [], ownership: [] })
+  b83 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(84), arguments: [], ownership: [] })
+  b84 Some("if.join"):
+    -> Branch(BlockTarget { block: BlockId(85), arguments: [Value(ValueId(345)), Value(ValueId(347)), Value(ValueId(349)), Value(ValueId(351))], ownership: [false, false, false, false] })
+  b85(%346: Data(Array(AsyncHandle(I32))), %348: Data(Array(AsyncHandle(I32))), %350: Data(Array(AsyncHandle(I32))), %352: Data(Array(AsyncHandle(I32)))) Some("try.join"):
+    AsyncHandleArrayRelease(%352) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }] @ a525-map-with-a-handle-result.ts:45:23
+    AsyncHandleArrayRelease(%350) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }] @ a525-map-with-a-handle-result.ts:45:23
+    AsyncHandleArrayRelease(%348) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }] @ a525-map-with-a-handle-result.ts:45:23
+    AsyncHandleArrayRelease(%346) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }] @ a525-map-with-a-handle-result.ts:45:23
+    -> Return { value: None, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 45, col: 23 } }
+fn f9 "<lambda a525-map-with-a-handle-result.ts:41:39>" kind=Lambda exported=false generator=false async=true -> I32 entry=b0 @ a525-map-with-a-handle-result.ts:41:39
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 39 } }]
+  param %0 "<owned environment>": Data(Class(ClassId(2))) kind=OwnedEnvironment storage=None @ a525-map-with-a-handle-result.ts:41:39
+  param %3 "x": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:41:39
+  value %0: Data(Class(ClassId(2))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=Some("x")
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(4)))(%0) @ a525-map-with-a-handle-result.ts:41:39
+    %2: Data(I32) = LoadAddress(%1) @ a525-map-with-a-handle-result.ts:41:39
+    %4: Data(I32) = Binary(Mul)(%3, %2) @ a525-map-with-a-handle-result.ts:41:71
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 41, col: 71 } }
+fn f10 "<lambda a525-map-with-a-handle-result.ts:49:36>" kind=Lambda exported=false generator=false async=true -> I32 entry=b0 @ a525-map-with-a-handle-result.ts:49:36
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 36 } }]
+  param %0 "<owned environment>": Data(Class(ClassId(3))) kind=OwnedEnvironment storage=None @ a525-map-with-a-handle-result.ts:49:36
+  param %3 "x": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:49:36
+  value %0: Data(Class(ClassId(3))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=Some("x")
+  value %4: Data(I32) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:49:36
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(5)))(%0) @ a525-map-with-a-handle-result.ts:49:36
+    %2: Data(I32) = LoadAddress(%1) @ a525-map-with-a-handle-result.ts:49:36
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(2)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) }, operands: [ValueId(3)] }, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 69 }, successor: BlockId(1), resume_value: Some(ValueId(4)), arguments: [Value(ValueId(2))], ownership: [false], invalidates: [], traps: [Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 69 } }] }
+  b1(%4: Data(I32), %6: Data(I32)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a525-map-with-a-handle-result.ts:49:69
+    %5: Data(I32) = Binary(Add)(%4, %6) @ a525-map-with-a-handle-result.ts:49:68
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 49, col: 68 } }
+fn f11 "<lambda a525-map-with-a-handle-result.ts:50:36>" kind=Lambda exported=false generator=false async=false -> AsyncHandle(I32) entry=b0 @ a525-map-with-a-handle-result.ts:50:36
+  param %0 "x": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:50:36
+  value %0: Data(I32) name=Some("x")
+  value %1: Data(AsyncHandle(I32)) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a525-map-with-a-handle-result.ts:50:36
+    %1: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(2)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 62 } }] @ a525-map-with-a-handle-result.ts:50:62
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 50, col: 62 } }
+fn f12 "<lambda a525-map-with-a-handle-result.ts:57:35>" kind=Lambda exported=false generator=false async=true -> I32 entry=b0 @ a525-map-with-a-handle-result.ts:57:35
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 35 } }]
+  param %0 "<owned environment>": Data(Class(ClassId(4))) kind=OwnedEnvironment storage=None @ a525-map-with-a-handle-result.ts:57:35
+  param %3 "x": Data(I32) kind=Explicit storage=None @ a525-map-with-a-handle-result.ts:57:35
+  value %0: Data(Class(ClassId(4))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=Some("x")
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(6)))(%0) @ a525-map-with-a-handle-result.ts:57:35
+    %2: Data(I32) = LoadAddress(%1) @ a525-map-with-a-handle-result.ts:57:35
+    %4: Data(I32) = Binary(Add)(%3, %2) @ a525-map-with-a-handle-result.ts:57:67
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 67 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

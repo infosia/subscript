@@ -29,13 +29,18 @@ No item is open in this group.
     local class or enum, generic aliases, `typeof`, and others. Each
     needs a design decision.
 16. The capture forms that §371 does not have, in the order of the
-    owner review of 2026-12-01: a handle result of `map`
-    (`Promise.all(xs.map(async …))`, §171 rule 5a; the `for…of` and
-    `push` form runs today), medium; an assignment to a `let` from a
+    owner review of 2026-12-01 (§373 has the handle result of
+    `map`): an assignment to a `let` from a
     lambda that stays in its function (`forEach` with `acc += x`),
     medium; a shared cell for an async arrow, a lambda that leaves,
     and the counter of a `for` (C24 row 36), large; the `matchAll`
     fusion, which waits for the result type of §103.5 item 1.
+47. No check reports a fresh call result with no holder at a
+    raise edge (§373.6 item 1). The walk needs two more facts.
+    Medium.
+48. A handle array that a function returns, and an array literal
+    of handles, are S013 where the program does not await them; a
+    local array is accepted (§373.6 item 2). `tsc` accepts each.
 46. A default lambda that captures `this` (§371.6 item 3), and a
     call of a getter that returns a function value (§371.6 item
     4). `tsc` accepts each.

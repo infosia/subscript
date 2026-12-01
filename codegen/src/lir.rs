@@ -49,6 +49,7 @@ mod verify_dominance;
 mod verify_generator_counts;
 mod verify_instruction;
 mod verify_lifetime;
+mod verify_map_counts;
 mod verify_narrowing;
 mod verify_raise;
 mod verify_returned_closure;

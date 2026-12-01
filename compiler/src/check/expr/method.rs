@@ -1031,6 +1031,9 @@ impl<'p> Checker<'p> {
                             crate::check::opaque::InstanceRestriction::ArrayElementKind,
                             &u,
                         ) && self.apparent_type(&(u)) != Type::Error
+                            // compiler.md §373 rule 1: the result of a
+                            // callback that returns a handle is a handle array.
+                            && !matches!(self.apparent_type(&u), Type::AsyncHandle(_))
                             && self.arr_elem_kind(&u).is_none()
                         {
                             let u_n = self.type_name(&u);

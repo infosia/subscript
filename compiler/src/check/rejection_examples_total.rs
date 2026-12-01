@@ -66,7 +66,6 @@ fn fixed_record(site: RejectionSite) -> Option<&'static str> {
         RejectionSite::TaskGroupGeneratorBody => Some("collisions.md C24"),
         RejectionSite::DateMethodValue => Some("stdlib.md §3; collisions.md C24 row 12"),
         RejectionSite::ArrayMapFunctionResult => Some("stdlib.md §9"),
-        RejectionSite::ArrayMapAsyncResult => Some("compiler.md §171"),
         RejectionSite::PromiseCombinatorCall => Some("collisions.md C8; compiler.md §186"),
         RejectionSite::PromiseCatchCall => Some("collisions.md C8; compiler.md §186"),
         RejectionSite::PromiseFinallyCall => Some("collisions.md C8; compiler.md §180, §186"),

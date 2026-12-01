@@ -5,17 +5,17 @@ use super::*;
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-enum Key {
+pub(super) enum Key {
     Value(l::ValueId),
     Local(l::LocalId),
 }
 
-type Balance = BTreeMap<Key, i64>;
+pub(super) type Balance = BTreeMap<Key, i64>;
 
-struct Origins(BTreeMap<l::ValueId, Key>);
+pub(super) struct Origins(BTreeMap<l::ValueId, Key>);
 
 impl Origins {
-    fn new(function: &l::Function) -> Self {
+    pub(super) fn new(function: &l::Function) -> Self {
         let locals = function
             .blocks
             .iter()
@@ -77,7 +77,7 @@ impl Origins {
         origins
     }
 
-    fn key(&self, value: l::ValueId) -> Key {
+    pub(super) fn key(&self, value: l::ValueId) -> Key {
         self.0.get(&value).copied().unwrap_or(Key::Value(value))
     }
 }
@@ -195,6 +195,63 @@ pub(super) fn verify(module: &l::Module, function: &l::Function, errors: &mut Ve
             }
         }
     }
+    let visited = walk(
+        module,
+        function,
+        &origins,
+        start,
+        |_| true,
+        &mut |point, balance, errors| {
+            if let Point::Suspend(id) = point {
+                compare(function, &origins, Some(id), balance, errors);
+            }
+        },
+        errors,
+    );
+    for block in &function.blocks {
+        if matches!(block.terminator, l::Terminator::Suspend { .. }) && !visited.contains(&block.id)
+        {
+            errors.push(finding(
+                function,
+                format!(
+                    "suspension block {} is unreachable by the count walk",
+                    block.id.0
+                ),
+            ));
+        }
+    }
+}
+
+/// A point of the count walk where a caller compares the balance.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Point {
+    /// The balance before the suspension of the block.
+    Suspend(l::BlockId),
+    /// The balance after the return of the block moves its counted value.
+    Return(l::BlockId),
+    /// The balance at an instruction whose raise leaves the function.
+    Propagate(l::BlockId, usize),
+}
+
+fn change_kept(keep: &impl Fn(Key) -> bool, balance: &mut Balance, key: Key, amount: i64) {
+    if keep(key) {
+        change(balance, key, amount);
+    }
+}
+
+/// Walks each path of the function and moves the count of each kept key
+/// by the count operations of the instructions and the owned edges. It
+/// reports a balance below zero and a join with different balances, and
+/// gives each `Point` to `observe`. It returns the visited blocks.
+pub(super) fn walk(
+    module: &l::Module,
+    function: &l::Function,
+    origins: &Origins,
+    start: Balance,
+    keep: impl Fn(Key) -> bool,
+    observe: &mut dyn FnMut(Point, &Balance, &mut Vec<VerifyError>),
+    errors: &mut Vec<VerifyError>,
+) -> HashSet<l::BlockId> {
     let mut incoming = vec![None; function.blocks.len()];
     incoming[function.entry.0 as usize] = Some(start);
     let mut queue = VecDeque::from([function.entry]);
@@ -214,7 +271,7 @@ pub(super) fn verify(module: &l::Module, function: &l::Function, errors: &mut Ve
                 if function.values[value.0 as usize].fresh_owner
                     && is_async_owner_type(&function.values[value.0 as usize].ty)
                 {
-                    change(&mut balance, origins.key(value), 1);
+                    change_kept(&keep, &mut balance, origins.key(value), 1);
                 }
             }
             match instruction.kind {
@@ -225,9 +282,9 @@ pub(super) fn verify(module: &l::Module, function: &l::Function, errors: &mut Ve
                     if let Some(value) = instruction
                         .operands
                         .first()
-                        .and_then(|v| operand_key(&origins, v))
+                        .and_then(|v| operand_key(origins, v))
                     {
-                        change(&mut balance, value, 1);
+                        change_kept(&keep, &mut balance, value, 1);
                     }
                 }
                 l::InstructionKind::AsyncHandleRelease
@@ -235,26 +292,29 @@ pub(super) fn verify(module: &l::Module, function: &l::Function, errors: &mut Ve
                     if let Some(value) = instruction
                         .operands
                         .first()
-                        .and_then(|v| operand_key(&origins, v))
+                        .and_then(|v| operand_key(origins, v))
                     {
                         if balance.contains_key(&value)
                             || !displaced(block, index, &instruction.operands[0])
                         {
-                            change(&mut balance, value, -1);
+                            change_kept(&keep, &mut balance, value, -1);
                         }
                     }
                 }
                 _ => {}
             }
             for (_, operand) in counted_instruction_stores(module, function, instruction) {
-                if let Some(value) = operand_key(&origins, operand) {
-                    change(&mut balance, value, -1);
+                if let Some(value) = operand_key(origins, operand) {
+                    change_kept(&keep, &mut balance, value, -1);
                 }
                 if let l::InstructionKind::StoreLocal(local) = instruction.kind {
-                    change(&mut balance, Key::Local(local), 1);
+                    change_kept(&keep, &mut balance, Key::Local(local), 1);
                 }
             }
             negative(function, block.id, &balance, errors);
+            if matches!(instruction.raise_edge(), Some(l::RaiseEdge::Propagate)) {
+                observe(Point::Propagate(id, index), &balance, errors);
+            }
             if let Some(handler) = instruction.handler() {
                 propagate(
                     function,
@@ -267,12 +327,14 @@ pub(super) fn verify(module: &l::Module, function: &l::Function, errors: &mut Ve
             }
         }
         for (_, operand) in counted_terminator_stores(function, &block.terminator) {
-            if let Some(value) = operand_key(&origins, &operand) {
-                change(&mut balance, value, -1);
+            if let Some(value) = operand_key(origins, &operand) {
+                change_kept(&keep, &mut balance, value, -1);
             }
         }
-        if matches!(block.terminator, l::Terminator::Suspend { .. }) {
-            compare(function, &origins, Some(id), &balance, errors);
+        match block.terminator {
+            l::Terminator::Suspend { .. } => observe(Point::Suspend(id), &balance, errors),
+            l::Terminator::Return { .. } => observe(Point::Return(id), &balance, errors),
+            _ => {}
         }
         for target in block.terminator.targets() {
             let Some(destination) = function.blocks.get(target.block.0 as usize) else {
@@ -288,8 +350,8 @@ pub(super) fn verify(module: &l::Module, function: &l::Function, errors: &mut Ve
             ));
             for (argument, owned) in target.arguments.iter().zip(&target.ownership) {
                 if *owned {
-                    if let Some(value) = operand_key(&origins, argument) {
-                        change(&mut routed, value, -1);
+                    if let Some(value) = operand_key(origins, argument) {
+                        change_kept(&keep, &mut routed, value, -1);
                     }
                 }
             }
@@ -301,7 +363,7 @@ pub(super) fn verify(module: &l::Module, function: &l::Function, errors: &mut Ve
                 .zip(&target.ownership)
             {
                 if *owned {
-                    change(&mut routed, origins.key(*parameter), 1);
+                    change_kept(&keep, &mut routed, origins.key(*parameter), 1);
                 }
             }
             propagate(
@@ -314,18 +376,7 @@ pub(super) fn verify(module: &l::Module, function: &l::Function, errors: &mut Ve
             );
         }
     }
-    for block in &function.blocks {
-        if matches!(block.terminator, l::Terminator::Suspend { .. }) && !visited.contains(&block.id)
-        {
-            errors.push(finding(
-                function,
-                format!(
-                    "suspension block {} is unreachable by the count walk",
-                    block.id.0
-                ),
-            ));
-        }
-    }
+    visited
 }
 
 fn negative(

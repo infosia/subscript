@@ -69,8 +69,9 @@ hand-written class.
 7. **Hot reload** follows §167 rule 10: an arrow value keeps the body
    and the environment layout of the module that created it; a frame
    that its call suspends follows the stale-frame rule.
-8. `Array.prototype.map` with a counted callback result stays
-   rejected (§171 rule 5a, S014).
+8. *(Deleted by §373, 2026-12-01.)* `map` with a handle result is
+   accepted. Each other counted callback result stays rejected
+   (§171 rule 5a, S014).
 9. The three tiers give the same output and the same collection
    results.
 

@@ -642,15 +642,6 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
             };
             Some(&ENTRY)
         }
-        RejectionSite::ArrayMapAsyncResult => {
-            const ENTRY: DivergenceEntry = DivergenceEntry {
-                ts: "async function f(): Promise<void> { const jobs = [1].map(async (x: i32): Promise<i32> => x); await Promise.all(jobs); }",
-                subscript: "async function work(x: i32): Promise<i32> { return x; } async function f(): Promise<void> { const jobs: Promise<i32>[] = []; for (const x of [1]) { jobs.push(work(x)); } await Promise.all(jobs); }",
-                why: "map cannot transfer a counted callback result. Use a for-of loop, push each handle, and await the handle array.",
-                collision: "compiler.md §171",
-            };
-            Some(&ENTRY)
-        }
         RejectionSite::PromiseCombinatorCall => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
                 ts: "async function leaf(): Promise<i32> { return 1; }\nexport async function main(): Promise<void> { const v: i32 = await leaf().then(null, (e: Error): i32 => 0); }",

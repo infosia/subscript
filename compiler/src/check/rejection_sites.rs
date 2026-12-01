@@ -27,7 +27,6 @@ pub(crate) enum RejectionSite {
     TextModuleReexport,
 
     ArrayMapFunctionResult,
-    ArrayMapAsyncResult,
     PromiseCatchCall,
     PromiseFinallyCall,
     AsyncArrowReceiverCapture,

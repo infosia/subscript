@@ -241,19 +241,20 @@ impl<'p> Checker<'p> {
             });
         if counted_callback {
             if let Type::Func(function) = self.apparent_type(&checked.ty) {
-                if !self.instance_restriction(
-                    crate::check::opaque::InstanceRestriction::ArrayElementKind,
-                    &function.ret,
-                ) && self.apparent_type(&function.ret).counted_type().is_some()
+                // compiler.md §373 rule 1: `map` takes a callback result
+                // that is a handle. Each other counted result stays
+                // rejected (rule 10).
+                let map_handle = method == "map"
+                    && matches!(self.apparent_type(&function.ret), Type::AsyncHandle(_));
+                if !map_handle
+                    && !self.instance_restriction(
+                        crate::check::opaque::InstanceRestriction::ArrayElementKind,
+                        &function.ret,
+                    )
+                    && self.apparent_type(&function.ret).counted_type().is_some()
                 {
                     let diagnostic = crate::check::rejection::diagnostic(
-                        if method == "map"
-                            && matches!(self.apparent_type(&function.ret), Type::AsyncHandle(_))
-                        {
-                            RejectionSite::ArrayMapAsyncResult
-                        } else {
-                            RejectionSite::ArrayMapResult
-                        },
+                        RejectionSite::ArrayMapResult,
                         counted_method_message(
                             &self.apparent_type(&function.ret),
                             format!("`{method}` cannot carry a counted callback result (§171)"),

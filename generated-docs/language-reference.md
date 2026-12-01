@@ -430,22 +430,6 @@ function id(x: i32): i32 { return x; } export function main(): void { const fs: 
 
 map does not support a function result. Use a typed array and push each function in a for-of loop. (stdlib.md §9)
 
-### Async array map result
-
-TypeScript:
-
-```typescript
-async function f(): Promise<void> { const jobs = [1].map(async (x: i32): Promise<i32> => x); await Promise.all(jobs); }
-```
-
-subscript:
-
-```typescript
-async function work(x: i32): Promise<i32> { return x; } async function f(): Promise<void> { const jobs: Promise<i32>[] = []; for (const x of [1]) { jobs.push(work(x)); } await Promise.all(jobs); }
-```
-
-map cannot transfer a counted callback result. Use a for-of loop, push each handle, and await the handle array. (compiler.md §171)
-
 ### Promise.then
 
 TypeScript:

@@ -53,7 +53,6 @@ rejection_classes! {
     Self::ObjectReflectionValue => (RuleCode::S016, Diverges(Divergence::LibGlobalValue)),
     Self::KeyofAnnotation => (RuleCode::S100, Diverges(Divergence::OperatorAnnotation)),
     Self::ArrayMapFunctionResult => (RuleCode::S014, Diverges(Divergence::MethodTypeDomain)),
-    Self::ArrayMapAsyncResult => (RuleCode::S014, Diverges(Divergence::MethodTypeDomain)),
     Self::PromiseCatchCall => (RuleCode::S013, Diverges(Divergence::PromiseObject)),
     Self::PromiseFinallyCall => (RuleCode::S013, Diverges(Divergence::PromiseObject)),
     Self::AsyncArrowReceiverCapture => (RuleCode::S009, Diverges(Divergence::AsyncArrowCapture)),

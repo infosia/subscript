@@ -165,7 +165,7 @@ fn the_controls_keep_their_diagnostic() {
             "`map` cannot carry a counted callback result (§171); a generator is a counted type (§176). Use `for (const value of values) { ... }`.",
         ),
         (
-            "function f(): void { const a = [1].map(work); }",
+            "function f(): void { const a = [1].map(jobs); }",
             RuleCode::S014,
             "`map` cannot carry a counted callback result (§171)",
         ),
@@ -175,4 +175,6 @@ fn the_controls_keep_their_diagnostic() {
         assert_eq!(errors[0].code, code, "{body}: {errors:?}");
         assert_eq!(errors[0].message, message, "{body}");
     }
+    // compiler.md §373 rule 1: a `map` place keeps the handle result.
+    check("function f(): void { const a = [1].map(work); }").expect("map keeps the handle");
 }

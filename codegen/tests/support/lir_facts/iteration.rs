@@ -225,7 +225,8 @@ fn has_fixed_receiver(args: &[hir::Expr]) -> bool {
 
 /// The callback of a call that lowers to a loop. A `FixedArray` receiver takes
 /// a loop with each callback (compiler.md §220.1 rule 10), and a dynamic array
-/// takes one with a known function.
+/// takes one with a known function. A `map` whose callback returns a counted
+/// value takes the loop with each callback (compiler.md §373 rule 7).
 pub(super) fn static_array_callback(
     operation: hir::ArrFn,
     args: &[hir::Expr],
@@ -259,12 +260,28 @@ pub(super) fn static_array_callback(
         }
         _ => args.get(1)?,
     };
+    let counted_map = operation == hir::ArrFn::Map
+        && matches!(&callback.ty, Type::Func(function) if function.ret.counted_type().is_some());
     (has_fixed_receiver(args)
+        || counted_map
         || matches!(
             callback.kind,
             hir::ExprKind::FuncRef(_) | hir::ExprKind::Lambda { .. }
         ))
     .then_some(callback)
+}
+
+/// Whether a static callback is an async lambda or an async function. The
+/// loop calls it through its function value (compiler.md §373 rule 3).
+pub(super) fn async_callback(hir: &hir::Module, callback: &hir::Expr) -> bool {
+    match &callback.kind {
+        hir::ExprKind::Lambda { is_async, .. } => *is_async,
+        hir::ExprKind::FuncRef(name) => hir
+            .functions
+            .iter()
+            .any(|function| function.symbol == *name && function.is_async),
+        _ => false,
+    }
 }
 
 type PositionKey = (String, u32, u32);
@@ -418,6 +435,9 @@ pub(super) fn compare_static_array_callbacks(
                 let l::InstructionKind::Call(target) = &instruction.kind else {
                     return false;
                 };
+                if async_callback(hir, static_callback) {
+                    return target.kind == l::CallTargetKind::Indirect;
+                }
                 match (&static_callback.kind, &target.kind) {
                     (hir::ExprKind::FuncRef(name), l::CallTargetKind::Function(id)) => {
                         lir.functions.get(id.0 as usize).is_some_and(|function| {

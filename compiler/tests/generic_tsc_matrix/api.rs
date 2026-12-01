@@ -480,10 +480,11 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
         fs::write(path, omissions.join("\n")).unwrap();
     }
     // compiler.md §360 admits the scalar instance of each byte-conversion
-    // type parameter: 13 scalar kinds by 3 members.
+    // type parameter: 13 scalar kinds by 3 members. compiler.md §373 rule 1
+    // admits the `map` callback that returns a handle.
     assert_eq!(
         omissions.len(),
-        9666,
+        9665,
         "ambient instance admission changed; inspect SUBSCRIPT_API_OMISSIONS"
     );
     eprintln!(

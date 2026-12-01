@@ -883,6 +883,9 @@ earlier call produced. A call through a function value that returns a handle is 
 `Promise.all` and `Promise.race` over an array of handles,
 `Promise.resolve(value)`, `TaskGroup.join()`, and a call of a host
 completion function are awaitable too (§166, §350, §366, §170, §178).
+A `map` callback can return a handle. The result is an array of
+handles, so `await Promise.all(xs.map(work))` awaits one call of `work`
+for each element (§373).
 A named async function is a value. An async arrow can capture a `const`
 local of an enclosing function, and a parameter or a `let` that the
 function never assigns. The arrow can then be stored, returned, and

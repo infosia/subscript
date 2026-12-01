@@ -1584,11 +1584,6 @@ s311-ArrayMapFunctionResult.ts	ArrayMapFunctionResult		S014		§311
 `map` produces a `((i32) => i32)[]`; `(i32) => i32` is outside the supported element kinds (Q22)
 function id(x: i32): i32 { return x; } export function main(): void { [1].map((x: i32): ((x: i32) => i32) => id); }
 ===
-s311-ArrayMapAsyncResult.ts	ArrayMapAsyncResult		S014		§311
-`map` cannot carry a counted callback result (§171)
-async function probe(): Promise<void> { const hs = [1].map(async (v: i32): Promise<i32> => v); await Promise.all(hs); }
-export function main(): void {}
-===
 s311-PromiseFinallyCall.ts	PromiseFinallyCall		S013		§311
 `.finally(...)` requires a callback
 async function leaf(): Promise<i32> { return 1; }

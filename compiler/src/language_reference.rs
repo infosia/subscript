@@ -577,7 +577,6 @@ pub fn render_language_reference(repository_root: &Path) -> io::Result<String> {
             "Function array map result",
             RejectionSite::ArrayMapFunctionResult,
         ),
-        ("Async array map result", RejectionSite::ArrayMapAsyncResult),
         ("Promise.then", RejectionSite::PromiseCombinatorCall),
         ("Promise.catch", RejectionSite::PromiseCatchCall),
         ("Promise.finally", RejectionSite::PromiseFinallyCall),

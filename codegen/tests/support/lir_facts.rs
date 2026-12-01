@@ -22,7 +22,9 @@ mod traps;
 use boundary::{
     compare_boundary_boxes, compare_foreign_array_snapshots, compare_terminator_positions,
 };
-use iteration::{compare_iterator_bounds, compare_static_array_callbacks, static_array_callback};
+use iteration::{
+    async_callback, compare_iterator_bounds, compare_static_array_callbacks, static_array_callback,
+};
 use traps::{collect_trap_expression, compare_traps};
 
 #[path = "lir_facts_lifetime.rs"]
@@ -968,9 +970,14 @@ fn expected_call_operands(hir: &hir::Module, expr: &hir::Expr) -> Result<Option<
             hir::Callee::Foreign(name) => Some(declared_foreign(hir, name, pos)?.params.len()),
             hir::Callee::Arr(operation) if static_array_callback(*operation, args).is_some() => {
                 static_array_callback(*operation, args).and_then(|callback| match &callback.ty {
+                    // compiler.md §373 rule 3: an async callback is called
+                    // through its function value, so the call has the value.
                     Type::Func(function) => Some(
                         function.params.len()
-                            + usize::from(!matches!(callback.kind, hir::ExprKind::FuncRef(_))),
+                            + usize::from(
+                                !matches!(callback.kind, hir::ExprKind::FuncRef(_))
+                                    || async_callback(hir, callback),
+                            ),
                     ),
                     _ => None,
                 })

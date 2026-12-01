@@ -159,7 +159,7 @@ fn nested_receiver_capture_rejects_with_synchronous_controls() {
 
 // Cost: four checker calls; no native build.
 #[test]
-fn owned_async_captures_accept_transitive_environments_and_keep_map_restrictions() {
+fn owned_async_captures_accept_transitive_environments_and_map_handle_results() {
     let accepted = "async function value(): Promise<i32> { return 7; }
         function make(): () => Promise<i32> { const h = value(); return async (): Promise<i32> => { return await h; }; }";
     check_program(&[SourceFile::new("owned.ts", accepted)]).expect("owned counted capture escapes");
@@ -169,14 +169,19 @@ fn owned_async_captures_accept_transitive_environments_and_keep_map_restrictions
     let started = "function start(): Promise<i32> { const n: i32 = 7; const g = (): i32 => n; const f = async (): Promise<i32> => { await Context.suspend(); return g(); }; return f(); }";
     check_program(&[SourceFile::new("started.ts", started)])
         .expect("compiler.md §274 owns a capture in a returned frame");
+    // compiler.md §373 rule 1: `map` takes an async arrow that owns its
+    // captures, and the result is a handle array.
     let map = "export function main(): void { const base: i32 = 7; const ids: i32[] = [1, 2]; const jobs = ids.map(async (id: i32): Promise<i32> => id + base); }";
-    let errors =
-        check_program(&[SourceFile::new("map.ts", map)]).expect_err("counted callback rejects");
+    check_program(&[SourceFile::new("map.ts", map)]).expect("map carries a handle result");
+    // compiler.md §373 rule 10: a counted array result stays rejected.
+    let nested = "export function main(): void { const base: i32 = 7; const ids: i32[] = [1, 2]; const jobs = ids.map((id: i32): Promise<i32>[] => []); }";
+    let errors = check_program(&[SourceFile::new("nested.ts", nested)])
+        .expect_err("counted array result rejects");
     assert!(errors.iter().any(|error| error.code == RuleCode::S014));
     assert!(!errors.iter().any(|error| error.code == RuleCode::S009));
 }
 
-// Cost: thirteen checker calls and renders; no subprocess or native build.
+// Cost: eleven checker calls and renders; no subprocess or native build.
 #[test]
 fn listed_diagnostics_render_the_contract_text() {
     let started = std::time::Instant::now();
@@ -191,7 +196,6 @@ fn listed_diagnostics_render_the_contract_text() {
         ("async function leaf(): Promise<i32> { return 1; }\nexport async function main(): Promise<void> { const v: i32 = await leaf().catch<i32>((e: Error): i32 => 0); }", "`.catch(...)` takes no type arguments; the callback result gives the value type", "Promise constructors and unsupported combinators are not in the language; every async handle must have an awaited completion.", "async function leaf(): Promise<i32> { return 1; }\nexport async function main(): Promise<void> { const v: i32 = await leaf().catch<i32>((e: Error): i32 => 0); }", "async function leaf(): Promise<i32> { return 1; }\nexport async function main(): Promise<void> { const v: i32 = await leaf().catch((e: Error): i32 => 0); }", "catch takes one callback with an optional Error parameter, and no type arguments. (collisions.md C8; compiler.md §186)"),
         ("async function leaf(): Promise<i32> { return 1; }\nclass C { n: i32 = 5; async run(): Promise<i32> { return await leaf().then((v: i32): i32 => v + this.n); } }\nexport async function main(): Promise<void> { print(`${await new C().run()}`); }", "a `.then(...)` callback cannot capture `this`; copy the needed field into a `const` first", "A reaction callback owns const captures. Copy the needed field into a const.", "async function leaf(): Promise<i32> { return 1; }\nclass C { n: i32 = 5; async run(): Promise<i32> { return await leaf().then((v: i32): i32 => v + this.n); } }\nexport async function main(): Promise<void> { print(`${await new C().run()}`); }", "async function leaf(): Promise<i32> { return 1; }\nclass C { n: i32 = 5; async run(): Promise<i32> { const n = this.n; return await leaf().then((v: i32): i32 => v + n); } }\nexport async function main(): Promise<void> { print(`${await new C().run()}`); }", "A reaction callback owns const captures. A direct this capture remains outside the accepted surface. (collisions.md C24; compiler.md §186)"),
         ("class C { n: i32 = 1; f(): void { const job = async (): Promise<i32> => this.n; } }\nexport function main(): void {}", "an async arrow cannot capture `this` directly; copy the receiver into a const or use a class field with an async method", "An async arrow owns const captures. A direct this capture remains outside the accepted surface.", "class C { n: i32 = 1; f(): void { const job = async (): Promise<i32> => this.n; } }", "class C { n: i32 = 1; f(): void { const self = this; const job = async (): Promise<i32> => self.n; } }", "The receiver must appear as an explicit const capture or a class field. (collisions.md C24)"),
-        ("async function probe(): Promise<void> { const hs = [1].map(async (v: i32): Promise<i32> => v); await Promise.all(hs); }\nexport function main(): void {}", "`map` cannot carry a counted callback result (§171)", "Out-of-subset standard-library use and arithmetic on storage-only `f16` are rejected.", "async function f(): Promise<void> { const jobs = [1].map(async (x: i32): Promise<i32> => x); await Promise.all(jobs); }", "async function work(x: i32): Promise<i32> { return x; } async function f(): Promise<void> { const jobs: Promise<i32>[] = []; for (const x of [1]) { jobs.push(work(x)); } await Promise.all(jobs); }", "map cannot transfer a counted callback result. Use a for-of loop, push each handle, and await the handle array. (compiler.md §171)"),
         ("async function leaf(): Promise<i32> { return 1; }\nexport async function main(): Promise<void> { const v: i32 = await leaf().finally(); }", "`.finally(...)` requires a callback", "Promise constructors and unsupported combinators are not in the language; every async handle must have an awaited completion.", "async function leaf(): Promise<i32> { return 1; }\nexport async function main(): Promise<void> { const v: i32 = await leaf().finally(); }", "async function leaf(): Promise<i32> { return 1; }\nexport async function main(): Promise<void> { const v: i32 = await leaf().finally((): void => {}); }", "finally takes one callback with no parameter, and no type arguments. (collisions.md C8; compiler.md §180, §186)"),
     ] {
         let files = [SourceFile::entry("main.ts", source)];

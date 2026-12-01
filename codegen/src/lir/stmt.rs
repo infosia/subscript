@@ -747,6 +747,26 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let Type::Func(_) = &callback.ty else {
             return Err(self.error(&callback.pos, "static callback is not function-typed"));
         };
+        // compiler.md §373 rule 3: an async callback is called through its
+        // function value, which creates the handle of each call.
+        let async_callback = match &callback.kind {
+            hir::ExprKind::Lambda { is_async, .. } => *is_async,
+            hir::ExprKind::FuncRef(name) => self
+                .lowering
+                .hir
+                .functions
+                .iter()
+                .any(|function| function.symbol == *name && function.is_async),
+            _ => false,
+        };
+        if async_callback {
+            return Ok(StaticCallback {
+                target: l::CallTargetKind::Indirect,
+                callable: Some(self.require_expr(callback)?),
+                ty: callback.ty.clone(),
+                place: callback.ty.clone(),
+            });
+        }
         match &callback.kind {
             hir::ExprKind::FuncRef(name) => {
                 let function = self
@@ -1161,6 +1181,16 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 value,
             )
         });
+        // compiler.md §373 rule 6: the result array of a counted `map` is
+        // in scope until the normal exit, so an exit by an exception
+        // releases it and each handle in it.
+        let counted_output = operation == hir::ArrFn::Map
+            && is_async_owner_type(&l::ValueType::Data(expr.ty.clone()));
+        if let (true, Some(binding), Some(scope)) =
+            (counted_output, result_binding, self.scopes.last_mut())
+        {
+            scope.insert("<array callback result>".to_string(), binding);
+        }
         // compiler.md §359 rule 7: the count of the kept elements.
         let kept_binding = in_place.then(|| {
             self.declare_hidden_binding(
@@ -1407,6 +1437,16 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let result = result_binding
             .map(|binding| self.read_binding(binding, &expr.pos))
             .transpose()?;
+        // compiler.md §373 rule 5: at the normal exit the result array
+        // leaves its hidden holder, and its count moves to the consumer.
+        if counted_output {
+            if let Some(scope) = self.scopes.last_mut() {
+                scope.remove("<array callback result>");
+            }
+            if let Some(l::Operand::Value(id)) = &result {
+                self.values[id.0 as usize].fresh_owner = true;
+            }
+        }
         self.exit_actions(self.scopes.len() - 1, self.usings.len(), &expr.pos)?;
         self.scopes.pop();
         Ok(result)

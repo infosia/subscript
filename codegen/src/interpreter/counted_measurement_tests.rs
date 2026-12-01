@@ -869,3 +869,85 @@ fn argument_owner_count(interpreter: &mut Interpreter<'_>, ty: &Type, value: &Va
         _ => panic!("unexpected argument shape: {ty:?} {value:?}"),
     }
 }
+
+// compiler.md §373.2 item 3: each row of a counted `map` result and its
+// `push` control leaves no task in each tier. One program holds every
+// row, so the test costs one interpreter run, one JIT session, and one C
+// build: about 1 s of wall time on arm64, most of it the C build. The JIT
+// session is a reload build, so each call has a raise edge (§121).
+#[test]
+fn map_handle_result_rows_and_push_controls_release_every_task() {
+    let started = std::time::Instant::now();
+    let source = r#"
+async function dbl(x: i32): Promise<i32> { return x * 2; }
+function check(x: i32): i32 { if (x === 2) { throw new Error("two"); } return x; }
+async function fails(x: i32): Promise<i32> { if (x === 2) { throw new Error("async two"); } return x; }
+function pushed(xs: i32[], f: (x: i32) => Promise<i32>): Promise<i32>[] {
+  const jobs: Promise<i32>[] = [];
+  for (const x of xs) { jobs.push(f(x)); }
+  return jobs;
+}
+function mapped(xs: i32[]): Promise<i32>[] { return xs.map(dbl); }
+function pushedReturn(xs: i32[]): Promise<i32>[] { return pushed(xs, dbl); }
+export async function main(): Promise<void> {
+  const xs: i32[] = [1, 2, 3];
+  const k: i32 = 10;
+  // The three calls of problem 1, and their control.
+  print((await Promise.all(xs.map(async (x: i32): Promise<i32> => (await dbl(x)) + k))).join(","));
+  print((await Promise.all(xs.map((x: i32): Promise<i32> => dbl(x)))).join(","));
+  print((await Promise.all(xs.map(dbl))).join(","));
+  print((await Promise.all(pushed(xs, dbl))).join(","));
+  // A sync callback that throws at the second element, in a `try`.
+  try { await Promise.all(xs.map((x: i32): Promise<i32> => dbl(check(x)))); } catch (e) { print("caught map"); }
+  try { await Promise.all(pushed(xs, (x: i32): Promise<i32> => dbl(check(x)))); } catch (e) { print("caught push"); }
+  // A handle that rejects at the second element.
+  try { await Promise.all(xs.map(fails)); } catch (e) { print("caught async map"); }
+  try { await Promise.all(pushed(xs, fails)); } catch (e) { print("caught async push"); }
+  // A result that the statement discards; the control is a block local
+  // that `push` fills.
+  xs.map(dbl);
+  { const dropped: Promise<i32>[] = []; for (const x of xs) { dropped.push(dbl(x)); } }
+  // A result that the program binds and does not await.
+  const bound: Promise<i32>[] = xs.map(dbl);
+  const boundPush: Promise<i32>[] = [];
+  for (const x of xs) { boundPush.push(dbl(x)); }
+  print(`${bound.length} ${boundPush.length}`);
+  // A result that a function returns.
+  print((await Promise.all(mapped(xs))).join(","));
+  print((await Promise.all(pushedReturn(xs))).join(","));
+  // A result that is the direct receiver or argument of `slice` and
+  // `concat`, and its control.
+  print((await Promise.all(xs.map(dbl).slice(1))).join(","));
+  print((await Promise.all(pushed(xs, dbl).slice(1))).join(","));
+  print((await Promise.all(xs.map(dbl).concat(xs.map(dbl)))).join(","));
+  print((await Promise.all(pushed(xs, dbl).concat(pushed(xs, dbl)))).join(","));
+  const held: Promise<i32>[] = pushed(xs, dbl);
+  print((await Promise.all(held.concat(xs.map(dbl)))).join(","));
+  print((await Promise.all(held.concat(pushed(xs, dbl)))).join(","));
+  // The same with a callback that throws at the second element, in a `try`.
+  try { await Promise.all(xs.map((x: i32): Promise<i32> => dbl(check(x))).slice(1)); } catch (e) { print("caught map slice"); }
+  try { await Promise.all(pushed(xs, (x: i32): Promise<i32> => dbl(check(x))).slice(1)); } catch (e) { print("caught push slice"); }
+  try { await Promise.all(xs.map(dbl).concat(xs.map((x: i32): Promise<i32> => dbl(check(x))))); } catch (e) { print("caught map concat"); }
+  try { await Promise.all(pushed(xs, dbl).concat(pushed(xs, (x: i32): Promise<i32> => dbl(check(x))))); } catch (e) { print("caught push concat"); }
+  // A `map` in a loop of two passes.
+  for (let pass: i32 = 0; pass < 2; pass++) {
+    const each: Promise<i32>[] = xs.map(dbl);
+    const eachPush: Promise<i32>[] = pushed(xs, dbl);
+    print(`${(await Promise.all(each)).join(",")} ${(await Promise.all(eachPush)).join(",")}`);
+  }
+}
+"#;
+    outcome_with_output_in_three_tiers(
+        "s373-map-handle-result",
+        source,
+        0,
+        false,
+        Some(
+            b"12,14,16\n2,4,6\n2,4,6\n2,4,6\ncaught map\ncaught push\ncaught async map\ncaught async push\n3 3\n2,4,6\n2,4,6\n4,6\n4,6\n2,4,6,2,4,6\n2,4,6,2,4,6\n2,4,6,2,4,6\n2,4,6,2,4,6\ncaught map slice\ncaught push slice\ncaught map concat\ncaught push concat\n2,4,6 2,4,6\n2,4,6 2,4,6\n",
+        ),
+    );
+    eprintln!(
+        "s373 map task count: {:.1} s",
+        started.elapsed().as_secs_f64()
+    );
+}

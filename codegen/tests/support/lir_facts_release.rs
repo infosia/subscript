@@ -433,6 +433,9 @@ impl<'a> Walk<'a> {
             self.owners += match callee {
                 hir::Callee::Map(hir::MapFn::ForEach) => 2,
                 hir::Callee::Set(hir::SetFn::ForEach) => 1,
+                // compiler.md §373 rule 6: the result array of a counted
+                // `map` owns its handles at each callback call.
+                hir::Callee::Arr(hir::ArrFn::Map) if owned(&expr.ty) => 1,
                 _ => 0,
             };
         }

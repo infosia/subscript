@@ -142,4 +142,91 @@ Problem, measured at `c3c03755` with `tsc` 5.9.2 and the options of
 
 ### 373.5 Phase Review
 
+Form.
+
+- The checker accepts a handle as the callback result of `map`
+  (`compiler/src/check/expr/callback_shape.rs`,
+  `compiler/src/check/expr/method.rs`). The site
+  `ArrayMapAsyncResult` is deleted.
+- The inline loop is the one lowering (`codegen/src/lir/call.rs`,
+  `codegen/src/lir/stmt.rs`). An async callback is called through
+  its function value. The result binding stays in scope to the
+  normal exit, and the result value is a fresh owner there.
+- The verifier check is `codegen/src/lir/verify_map_counts.rs`. It
+  starts at each counted result of `ArrayWithCapacity` with one
+  count, and it follows retains, releases, counted stores, owned
+  edges, and returns. The balance must be zero at each `Return` and
+  at each raise that leaves the function. It shares its walk with
+  the generator check. It reads no fact that the lowering of this
+  section writes.
+- No tier and no runtime file changes.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a525` at the contract pin | 12 diagnostics, each S014, one for each `map` call |
+| `a525` after | Equal output in the three tiers and in `node`; the golden is correct by hand |
+| `tsc` 5.9.2 on `a525` and on each accepted probe of the review | Accepted |
+| The count test (interpreter, reload session of the development tier, ship tier): 12 rows, each with its `push` control | 0/0/0 for each; one program, one C build, 1.5 s |
+| The verifier with the fresh owner fix removed | It reports the first defect of problem 5 |
+| The verifier with the scope fix removed | It reports the second defect at the raises |
+| The two hand-built violating forms with the check off | `verify_module` accepts each |
+| The review probes, about 30 forms: an `await` in the callback and between `map` and `Promise.all`, an array of arrays, a spread, an argument, a return through three functions, `Promise.race`, a `for…of` over the result, an index read, `filter(…).map(…)`, a callback that throws before and after it makes its handle, a `return` in a `try` with a `finally`, a generator body, a default value, a callback that returns a handle with a holder, a `string[]`, a class, and a `FixedArray` receiver, a handle of a handle array | 0/0/0 for each |
+| Each position of rule 10, and `filter`, `find`, `some`, `every`, `findIndex`, `findLast`, `sort` with an async callback | S014, as at the pin; `forEach` is S013, as at the pin |
+| The generic API matrix | One more admitted instance (`FixedArray` `map` with a handle result) |
+| The LIR text snapshot | Moved: the block of `a525` only |
+
+Phase Review (a subagent with no context): no CRITICAL, 1 MAJOR, 5
+MINOR.
+
+- MAJOR, fixed. A `map` result that is the direct receiver or
+  argument of `slice` or `concat` stopped the build of a reload
+  session: `xs.map(dbl).slice(1)`. The new check reported a count
+  at a raise. In a reload build each call with a call site has a
+  raise edge (§121 rule 1). An array intrinsic borrows its
+  operands, and a fresh counted operand had no holder on that edge.
+  The same form is older than this section for a fresh call result
+  (`pushed(xs).slice(1)`), where no check reported it. The fix has
+  one place (`lower_call_with_holds`, `codegen/src/lir/call.rs`):
+  if the call has a raise trap, each fresh counted operand that the
+  call borrows goes to a hold binding. Five rows of the count test
+  hold it; they fail in the reload session with the fix removed.
+- MINOR, fixed: the check built its origin table for each function
+  before its early return; the test of rule 10 had no row for
+  `filter`, `some`, `every`, `findIndex`, and `sort`.
+- MINOR, open: §373.6 items 1 to 4.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 0bfa1abb362156ba29bb3c4187ea2513f1e6603d dirty:30 debug 4398/0/10 release 4375/0/10 skips 2/0 clippy 4/10/13 goldens-moved 1 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
 ### 373.6 Open
+
+1. No check reports a fresh call result that has no holder at a
+   raise. The check of rule 8 starts only at the result array of a
+   counted loop. A check for each fresh owner needs two more facts
+   in the walk: the result of a call is not live on the raise edge
+   of that call, and a suspension that owns its handle consumes it.
+   A trial with neither reported about 17 corpus entries in a
+   reload build.
+2. A local `map` result that the program does not await is
+   accepted, as a local array that `push` fills. A function that
+   returns the same array and an array literal are S013 in the same
+   place. `tsc` accepts each. The difference is older than this
+   section.
+3. The LIR fact support of the tests
+   (`codegen/tests/support/lir_facts/iteration.rs`) states the rule
+   for an async callback with the predicate of the lowering.
+4. *(contrived)* The verify time of one function with many `map`
+   calls grows faster than its length: 160 calls take 4.0 s in a
+   debug build, and the `push` form takes 2.8 s. The `push` form
+   has the same growth at the pin.
+5. A handle array in a field of an object that lives to the exit
+   keeps its tasks (3 for 3 elements). The `push` control gives the
+   same count. Older than this section.
+6. The items of §373.4.
