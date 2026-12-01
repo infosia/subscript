@@ -73,7 +73,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::DisjointMirrorConstantEquality => WitnessEntry::General { files: &["s364-mirror-constant-equality"], variant: None, reason: "" },
         RejectionSite::DisjointLiteralCase => WitnessEntry::General { files: &["s330-case"], variant: None, reason: "" },
         RejectionSite::ReadonlyLiteralStore => WitnessEntry::General { files: &["s316-readonly-store"], variant: None, reason: "" },
-        RejectionSite::ParameterCapture => WitnessEntry::General { files: &["s312-ParameterCapture.ts", "c-lookup-context-capture"], variant: Some(Divergence::MutableLocalCapture), reason: "" },
+        RejectionSite::ParameterCapture => WitnessEntry::General { files: &["s312-ParameterCapture.ts"], variant: Some(Divergence::MutableLocalCapture), reason: "" },
         RejectionSite::LaterLocalCaptureRead => WitnessEntry::General { files: &["s312-LaterLocalCaptureRead.ts", "s173-pending-lambda", "c-lookup-pending-closure"], variant: Some(Divergence::DeclarationScope), reason: "" },
         RejectionSite::SourceAmbientFunctionDeclaration => WitnessEntry::General { files: &["s312-SourceAmbientFunctionDeclaration.ts", "function-body-missing"], variant: Some(Divergence::FunctionBodyMissing), reason: "" },
         RejectionSite::ExportAllDeclaration => WitnessEntry::General { files: &["s312-ExportAllDeclaration.ts", "default-export-declaration-witness-3", "default-export-declaration-witness-5", "default-export-declaration-witness-7", "default-export-declaration-witness-9"], variant: Some(Divergence::NamedModuleSurface), reason: "" },

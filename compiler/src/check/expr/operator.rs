@@ -949,6 +949,7 @@ impl<'p> Checker<'p> {
                 async_origins: Default::default(),
                 caught: false,
                 function_value_required: None,
+                assignment: Default::default(),
             },
             fx,
         );

@@ -3148,7 +3148,7 @@ END FILE
 END PROGRAM
 PROGRAM	c-capture-mutable			0
 FILE	E	target/s154/forms/c-capture-mutable/capture-mutable.ts
-export function main(): void { let x:i32=1; const f:()=>i32=():i32=>x; print(`${f()}`); }
+export function main(): void { let x:i32=1; const f:()=>i32=():i32=>x; x=2; print(`${f()}`); }
 END FILE
 END PROGRAM
 PROGRAM	c-class-default			0
@@ -9020,7 +9020,7 @@ END FILE
 END PROGRAM
 PROGRAM	s167-capture			0
 FILE	E	target/s154/forms/s167-capture/main.ts
-export function main(): void { let n: i32 = 1; const f = async (): Promise<i32> => n; }
+export function main(): void { let n: i32 = 1; const f = async (): Promise<i32> => n; n = 2; }
 END FILE
 END PROGRAM
 PROGRAM	s167-result	TS1064		0
@@ -10032,7 +10032,7 @@ END PROGRAM
 PROGRAM	s312-ParameterCapture.ts			0
 FILE	E	main.ts
 export {};
-function f(param: i32): void { const read = (): i32 => param; }
+function f(param: i32): void { const read = (): i32 => param; param += 1; }
 END FILE
 END PROGRAM
 PROGRAM	s312-LaterLocalCaptureRead.ts			0

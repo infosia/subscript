@@ -46,9 +46,10 @@ export function main(): void {
   const counter: EventCounter = new EventCounter();
   // C5/Q13: a stored C callback cannot capture; both mutable objects cross
   // explicitly as userdata and remain alive through the later pump.
-  // Rejected alternative: capturing log in this constructed sink is S009,
-  // "capturing lambdas may not escape into constructed objects";
-  // corpus/reject/r10-escaping-capture.ts pins C5.
+  // Rejected alternative: a lambda that captures log in this constructed
+  // sink is S100, "a capturing lambda cannot take the C callback type
+  // `EngineEventCallback`"; corpus/reject/r503-c-callback-through-field.ts
+  // pins C5.
   const sink: EngineEventSink = new EngineEventSink(
     (message, userdata1, userdata2) => {
       if (userdata1 != null) {

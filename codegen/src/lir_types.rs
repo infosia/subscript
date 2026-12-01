@@ -463,3 +463,65 @@ mod tests {
         assert!(!removal_gives_absent(&class, None));
     }
 }
+
+/// Each function value whose content reaches a `Return` of `function`: a returned
+/// operand, an edge argument of a block parameter in the set, and the
+/// operand of a `Copy` whose result is in the set. A function value in the
+/// set keeps the environment that it got: a copy into storage of the frame
+/// does not outlive the return (compiler.md §371 rule 5b).
+pub(crate) fn returned_function_values(
+    function: &l::Function,
+) -> std::collections::HashSet<l::ValueId> {
+    let mut returned = std::collections::HashSet::new();
+    let mut work = Vec::new();
+    for block in &function.blocks {
+        if let l::Terminator::Return {
+            value: Some(l::Operand::Value(value)),
+            ..
+        } = &block.terminator
+        {
+            work.push(*value);
+        }
+    }
+    let is_function_value = |value: l::ValueId| {
+        function.values.get(value.0 as usize).is_some_and(
+            |value| matches!(&value.ty, l::ValueType::Data(ty) if ty.function_type().is_some()),
+        )
+    };
+    work.retain(|value| is_function_value(*value));
+    if work.is_empty() {
+        return returned;
+    }
+    // One pass gives the sources of each value: the operand of a `Copy`
+    // and the edge arguments of a block parameter.
+    let mut sources: std::collections::HashMap<l::ValueId, Vec<l::ValueId>> =
+        std::collections::HashMap::new();
+    for block in &function.blocks {
+        for instruction in &block.instructions {
+            if let (Some(result), l::InstructionKind::Copy, Some(l::Operand::Value(source))) = (
+                instruction.result,
+                &instruction.kind,
+                instruction.operands.first(),
+            ) {
+                sources.entry(result).or_default().push(*source);
+            }
+        }
+        for target in block.terminator.targets() {
+            let parameters = &function.blocks[target.block.0 as usize].parameters;
+            for (argument, parameter) in target.arguments.iter().zip(parameters) {
+                if let l::Operand::Value(source) = argument {
+                    sources.entry(*parameter).or_default().push(*source);
+                }
+            }
+        }
+    }
+    while let Some(value) = work.pop() {
+        if !is_function_value(value) || !returned.insert(value) {
+            continue;
+        }
+        if let Some(values) = sources.get(&value) {
+            work.extend(values.iter().copied());
+        }
+    }
+    returned
+}

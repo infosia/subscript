@@ -77,6 +77,7 @@ impl<'p> Checker<'p> {
                 &name,
                 Local {
                     function_value_required: None,
+                    assignment: Default::default(),
                     annotated: true,
                     ty: (*ty).clone(),
                     mutable: false,
@@ -127,6 +128,7 @@ impl<'p> Checker<'p> {
             &name,
             Local {
                 function_value_required: None,
+                assignment: Default::default(),
                 annotated: true,
                 ty: own.clone(),
                 mutable: false,

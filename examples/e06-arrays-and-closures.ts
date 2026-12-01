@@ -35,9 +35,10 @@ export function main(): void {
     0,
   );
 
-  // Rejected alternative: returning a callback that captures scale is S009,
-  // "capturing lambdas may not escape their defining function";
-  // corpus/reject/r10-escaping-capture.ts pins it.
+  // Rejected alternative: a callback that captures a binding that the
+  // function assigns is S009, "lambda captures `x`, which the function
+  // assigns at line N"; corpus/reject/r572-capture-of-an-assigned-parameter.ts
+  // pins it. A returned callback that captures scale owns its environment.
 
   // The three lines print the chain: every element times three, then the
   // members at or above eight, then their sum.

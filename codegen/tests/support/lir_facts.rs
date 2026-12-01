@@ -308,6 +308,13 @@ fn compare_function_entities(hir: &hir::Module, lir: &l::Module, findings: &mut 
 
     let mut hir_lambdas = collect_lambdas(hir);
     hir_lambdas.extend(defaults::captured_helpers(hir));
+    for default in defaults::omitted_lambda_defaults(hir) {
+        walk_expr(hir, default, &mut |expr| {
+            if matches!(&expr.kind, hir::ExprKind::Lambda { .. }) {
+                hir_lambdas.push(&expr.pos);
+            }
+        });
+    }
     let lir_lambdas = lir
         .functions
         .iter()

@@ -326,7 +326,10 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
 
     pub(super) fn set_value(&mut self, id: l::ValueId, mut value: RV) -> Result<(), String> {
         let ty = self.value_type(id)?.clone();
+        // compiler.md §371 rule 5b: a function value that reaches the return
+        // keeps the environment that it got.
         if self.closure_environment_layout.is_some()
+            && !self.returned_function_values.contains(&id)
             && matches!(&ty, l::ValueType::Data(ty) if ty.function_type().is_some())
         {
             value = self.own_closure_environment(id, value)?;

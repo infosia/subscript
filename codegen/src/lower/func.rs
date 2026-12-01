@@ -488,6 +488,9 @@ struct Body<'f, 'm, 'a, 'l, M: Module> {
     stable_addresses: HashMap<l::ValueId, u32>,
     closure_environments: HashMap<l::ValueId, u32>,
     closure_environment_layout: Option<(u32, u32)>,
+    /// Function values that reach a return keep their environment
+    /// (compiler.md §371 rule 5b).
+    returned_function_values: HashSet<l::ValueId>,
     consumed_traps: Vec<l::Trap>,
     count_action: Option<l::CountAction>,
     /// The handler landing block of the instruction that lowers now, when
@@ -586,6 +589,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 let ty = self.value_type(*parameter)?.clone();
                 let mut value = rv_from_params(&self.ml.layouts, &ty, &parameters, &mut cursor)?;
                 if self.closure_environment_layout.is_some()
+                    && !self.returned_function_values.contains(parameter)
                     && matches!(&ty, l::ValueType::Data(ty) if ty.function_type().is_some())
                 {
                     value = self.snapshot_closure_environment(value)?;
@@ -1064,6 +1068,7 @@ pub(crate) fn define_function<M: Module>(
             stable_addresses: HashMap::new(),
             closure_environments: HashMap::new(),
             closure_environment_layout,
+            returned_function_values: crate::lir_types::returned_function_values(function),
             consumed_traps: Vec::new(),
             raise_target: None,
             pending_checks: 0,
@@ -1247,6 +1252,7 @@ pub(crate) fn define_coroutine<M: Module>(
                 stable_addresses: HashMap::new(),
                 closure_environments: HashMap::new(),
                 closure_environment_layout,
+                returned_function_values: HashSet::new(),
                 consumed_traps: Vec::new(),
                 raise_target: None,
                 pending_checks: 0,
@@ -1436,6 +1442,7 @@ pub(crate) fn define_coroutine<M: Module>(
                 stable_addresses: plan.stable_addresses.clone(),
                 closure_environments: plan.closure_environments.clone(),
                 closure_environment_layout,
+                returned_function_values: HashSet::new(),
                 consumed_traps: Vec::new(),
                 raise_target: None,
                 pending_checks: 0,

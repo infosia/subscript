@@ -86,7 +86,7 @@ impl Flow<'_, '_> {
                 self.expression(els, &mut no);
                 state.held = yes.held && no.held;
             }
-            // A lambda owns separate locals. C5 rejects mutable captures before this pass.
+            // A lambda owns separate locals. C5 rejects a capture of an assigned binding before this pass (compiler.md §371 rule 7).
             hir::ExprKind::Lambda { .. } => {}
             _ => {
                 for child in expression.children() {

@@ -1,5 +1,6 @@
 use super::*;
 use crate::check::rejection::RejectionSite;
+use crate::parse::assignment::BindingAssignment;
 
 impl<'p> Checker<'p> {
     // ----- shared lookups -----
@@ -252,6 +253,7 @@ impl<'p> Checker<'p> {
                             async_origins: Default::default(),
                             caught: false,
                             function_value_required: None,
+                            assignment: Default::default(),
                         });
                     }
                 }
@@ -295,6 +297,7 @@ impl<'p> Checker<'p> {
                     async_origins: Default::default(),
                     caught: false,
                     function_value_required: None,
+                    assignment: Default::default(),
                 });
             }
             if let Some(local) = scope.vars.get(name) {
@@ -319,6 +322,7 @@ impl<'p> Checker<'p> {
                     async_origins: Default::default(),
                     caught: false,
                     function_value_required: None,
+                    assignment: Default::default(),
                 });
             }
             if scope.fn_boundary {
@@ -353,10 +357,15 @@ impl<'p> Checker<'p> {
                     .rev()
                     .take(crossed)
                     .any(|frame| frame.is_lambda && frame.is_async);
-            if async_capture && local.mutable {
+            // compiler.md §371 rule 3: an unassigned binding is captured as a `const` local is.
+            let by_value = !local.mutable || local.assignment == BindingAssignment::Unassigned;
+            if async_capture && !by_value {
                 self.reject_subset(
                     RejectionSite::AsyncArrowCapture,
-                    format!("async arrow captures mutable `{name}`; copy it into a `const` first, or use a class with a field"),
+                    format!(
+                        "async arrow captures `{name}`, {}; copy it into a `const` first, or use a class with a field",
+                        assigned_binding_text(&local.assignment)
+                    ),
                     pos.clone(),
                 );
             }
@@ -365,7 +374,7 @@ impl<'p> Checker<'p> {
                         "lambda captures Context-affine `{name}`; Worker, Inbox, and Outbox values may not be captured"
                     ), pos.clone());
             }
-            if local.mutable && !async_capture && !worker_capture {
+            if !by_value && !async_capture && !worker_capture {
                 self.reject_subset(
                     if fx.parameter_local(name) {
                         RejectionSite::ParameterCapture
@@ -373,9 +382,9 @@ impl<'p> Checker<'p> {
                         RejectionSite::MutableLocalCapture
                     },
                     format!(
-                        "lambda captures `{}`, which is not a `const` local; \
-                         capturing lambdas may capture only const locals by value",
-                        name
+                        "lambda captures `{name}`, {}; a lambda captures by value only a \
+                         `const` local or a binding that the function never assigns",
+                        assigned_binding_text(&local.assignment)
                     ),
                     pos.clone(),
                 );
@@ -394,6 +403,20 @@ impl<'p> Checker<'p> {
             }
         }
         Some(local)
+    }
+}
+
+/// The text of a captured binding that is not captured by value: the
+/// line of one assignment (compiler.md §371 rule 7).
+fn assigned_binding_text(assignment: &BindingAssignment) -> String {
+    match assignment {
+        BindingAssignment::Assigned(at) => {
+            format!("which the function assigns at line {}", at.line)
+        }
+        BindingAssignment::NoInitializer => "a `let` with no initializer".to_owned(),
+        BindingAssignment::Unknown | BindingAssignment::Unassigned => {
+            "which is not a `const` local".to_owned()
+        }
     }
 }
 

@@ -204,6 +204,9 @@ struct Body<'e, 'm, 'f> {
     dominator_children: Vec<Vec<l::BlockId>>,
     graph_roots: Vec<l::BlockId>,
     removable_edge_copies: HashSet<(l::BlockId, l::BlockId, usize)>,
+    /// Function values that reach a return keep their environment
+    /// (compiler.md §371 rule 5b).
+    returned_function_values: HashSet<l::ValueId>,
     value_storage: Vec<l::ValueId>,
     root_storage: RootStoragePlan,
     stable_values: std::collections::BTreeSet<l::ValueId>,

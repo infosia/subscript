@@ -884,9 +884,11 @@ earlier call produced. A call through a function value that returns a handle is 
 `Promise.resolve(value)`, `TaskGroup.join()`, and a call of a host
 completion function are awaitable too (§166, §350, §366, §170, §178).
 A named async function is a value. An async arrow can capture a `const`
-local of an enclosing function; the arrow can then be stored, returned,
-and called later (§181). A captured `let`, `var`, parameter, or `this`
-is rejected with `S009`: copy the value into a `const` first.
+local of an enclosing function, and a parameter or a `let` that the
+function never assigns. The arrow can then be stored, returned, and
+called later (§181, §371). A capture of a binding that the function
+assigns, or of `this`, is rejected with `S009`: copy the value into a
+`const` first.
 
 The returned object holds the arrow after `makeJob` returns:
 
@@ -1004,7 +1006,8 @@ index with the value, and race those calls. The
 form.
 
 `then`, `catch`, and `finally` on a handle create a new handle (§186).
-A callback lambda can capture a `const`. A callback parameter has the
+A callback lambda can capture a `const`, and a parameter or a `let`
+that the function never assigns (§371). A callback parameter has the
 value type of the handle, or `Error` in a rejection callback; another
 parameter type is rejected. A `catch` callback returns the
 value type of its handle; another result type is rejected with `S013`.
@@ -1801,7 +1804,7 @@ pinned corpus example, is in
 | S006 | `extends` on a value class |
 | S007 | Bare `number` |
 | S008 | A numeric literal that does not fit its context |
-| S009 | A synchronous capturing lambda that escapes its defining function or the block of a counted capture; an async arrow that captures a `let`, `var`, parameter, or `this`; a `TaskGroup` outside one `const` local |
+| S009 | A capturing lambda that a local outside the block of a counted capture receives; a lambda or an async arrow that captures a binding that the function assigns; an async arrow that captures `this`; a `TaskGroup` outside one `const` local |
 | S010 | An exception form outside the decided surface: a `throw` of a value outside the `Error` family, `catch (e: any)` |
 | S011 | Unions beyond `Ref \| null`, and unnarrowed access |
 | S012 | `undefined` outside a function result, `return undefined;`, and an absence comparison |
@@ -1906,8 +1909,10 @@ all 2 betaalpha
 
 Every handle needs one `await` (S013), so collect the handles in an
 array or a `TaskGroup` and await them.
-A synchronous `then` or `catch` callback can capture a `const` local
-(§186). A capture of a `let`, a `var`, or `this` is S009.
+A synchronous `then` or `catch` callback can capture a `const` local,
+and a parameter or a `let` that the function never assigns (§186,
+§371). A capture of a binding that the function assigns, or of `this`,
+is S009.
 A capturing callback allocates an environment that waits for a
 collection, and each handle is counted
 ([Memory: write no release code](#memory-write-no-release-code-and-the-host-controls-each-pause)).

@@ -92806,6 +92806,994 @@ fn f12 "main" kind=Free exported=true generator=false async=true -> Void entry=b
     AsyncHandleRelease(%48) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }] @ a517-promise-resolve.ts:61:17
     ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }] @ a517-promise-resolve.ts:61:17
     -> Unreachable { pos: Pos { file: "a517-promise-resolve.ts", line: 61, col: 17 } }
+===== a523-capture-of-an-unassigned-binding =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "Counter" value=false descriptor=false boundary=false align=None @ a523-capture-of-an-unassigned-binding.ts:44:7
+  field d3 "read": Func(FuncType { params: [], ret: I32 }) defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:45:12
+  method m1 "constructor" -> f1
+  method m2 "plus" -> f2
+class c2 "Defaults" value=false descriptor=false boundary=false align=None @ a523-capture-of-an-unassigned-binding.ts:72:7
+  field d4 "read": Func(FuncType { params: [], ret: I32 }) defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:73:3
+  method m3 "constructor" -> f3
+  method m4 "apply" -> f4
+class c3 "<callback environment 16>" value=false descriptor=false boundary=false align=None @ a523-capture-of-an-unassigned-binding.ts:47:17
+  field d5 "start": I32 defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:47:17
+class c4 "<callback environment 18>" value=false descriptor=false boundary=false align=None @ a523-capture-of-an-unassigned-binding.ts:12:10
+  field d6 "step": I32 defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:12:10
+class c5 "<async environment 22>" value=false descriptor=false boundary=false align=None @ a523-capture-of-an-unassigned-binding.ts:37:15
+  field d7 "name": Str defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:37:15
+  field d8 "suffix": Str defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:37:15
+  field d9 "count": I32 defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:37:15
+class c6 "<callback environment 29>" value=false descriptor=false boundary=false align=None @ a523-capture-of-an-unassigned-binding.ts:68:45
+  field d10 "k": I32 defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:68:45
+class c7 "<callback environment 32>" value=false descriptor=false boundary=false align=None @ a523-capture-of-an-unassigned-binding.ts:74:38
+  field d11 "k": I32 defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:74:38
+class c8 "<callback environment 35>" value=false descriptor=false boundary=false align=None @ a523-capture-of-an-unassigned-binding.ts:77:32
+  field d12 "k": I32 defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:77:32
+class c9 "<callback environment 39>" value=false descriptor=false boundary=false align=None @ a523-capture-of-an-unassigned-binding.ts:112:42
+  field d13 "k": I32 defaulted=false absence=false foreign=None @ a523-capture-of-an-unassigned-binding.ts:112:42
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "constructor" kind=Constructor { class: ClassId(1), method: MethodId(1) } exported=false generator=false async=false -> Void entry=b0 @ a523-capture-of-an-unassigned-binding.ts:46:3
+  param %0 "this": Data(Class(ClassId(1))) kind=Receiver storage=None @ a523-capture-of-an-unassigned-binding.ts:46:3
+  param %1 "start": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:46:15
+  value %0: Data(Class(ClassId(1))) name=Some("this")
+  value %1: Data(I32) name=Some("start")
+  value %2: Data(Class(ClassId(3))) name=None
+  value %3: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %4: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %5: Address(AddressType { pointee: Func(FuncType { params: [], ret: I32 }), array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Data(Class(ClassId(3))) = AllocateClass(ClassId(3))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 47, col: 17 } }] @ a523-capture-of-an-unassigned-binding.ts:47:17
+    %3: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(5)))(%2) @ a523-capture-of-an-unassigned-binding.ts:47:17
+    StoreAddress(%3, %1) @ a523-capture-of-an-unassigned-binding.ts:47:17
+    %4: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(16))(%2) @ a523-capture-of-an-unassigned-binding.ts:47:17
+    %5: Address(AddressType { pointee: Func(FuncType { params: [], ret: I32 }), array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 47, col: 5 } }] @ a523-capture-of-an-unassigned-binding.ts:47:10
+    StoreAddress(%5, %4) @ a523-capture-of-an-unassigned-binding.ts:47:10
+    -> Return { value: None, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 46, col: 3 } }
+fn f2 "plus" kind=Method { class: ClassId(1), method: MethodId(2) } exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:49:3
+  can-raise
+  param %0 "this": Data(Class(ClassId(1))) kind=Receiver storage=None @ a523-capture-of-an-unassigned-binding.ts:49:3
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:49:8
+  value %0: Data(Class(ClassId(1))) name=Some("this")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(17))(%1, %0) @ a523-capture-of-an-unassigned-binding.ts:50:15
+    %3: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%2) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 51, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 51, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:51:12
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 51, col: 5 } }
+fn f3 "constructor" kind=Constructor { class: ClassId(2), method: MethodId(3) } exported=false generator=false async=false -> Void entry=b0 @ a523-capture-of-an-unassigned-binding.ts:74:3
+  param %0 "this": Data(Class(ClassId(2))) kind=Receiver storage=None @ a523-capture-of-an-unassigned-binding.ts:74:3
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:74:15
+  param %2 "f": Data(Func(FuncType { params: [], ret: I32 })) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:74:23
+  value %0: Data(Class(ClassId(2))) name=Some("this")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(Func(FuncType { params: [], ret: I32 })) name=Some("f")
+  value %3: Address(AddressType { pointee: Func(FuncType { params: [], ret: I32 }), array_base: None }) name=None
+  b0 Some("entry"):
+    %3: Address(AddressType { pointee: Func(FuncType { params: [], ret: I32 }), array_base: None }) = AddressOfField(Class(FieldId(4)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 75, col: 5 } }] @ a523-capture-of-an-unassigned-binding.ts:75:10
+    StoreAddress(%3, %2) @ a523-capture-of-an-unassigned-binding.ts:75:10
+    -> Return { value: None, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 74, col: 3 } }
+fn f4 "apply" kind=Method { class: ClassId(2), method: MethodId(4) } exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:77:3
+  can-raise
+  param %0 "this": Data(Class(ClassId(2))) kind=Receiver storage=None @ a523-capture-of-an-unassigned-binding.ts:77:3
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:77:9
+  param %2 "f": Data(Func(FuncType { params: [], ret: I32 })) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:77:17
+  value %0: Data(Class(ClassId(2))) name=Some("this")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(Func(FuncType { params: [], ret: I32 })) name=Some("f")
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %3: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%2) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 78, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 78, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:78:12
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 78, col: 5 } }
+fn f5 "scaler" kind=Free exported=false generator=false async=false -> Func(FuncType { params: [], ret: I32 }) entry=b0 @ a523-capture-of-an-unassigned-binding.ts:11:10
+  param %0 "step": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:11:17
+  value %0: Data(I32) name=Some("step")
+  value %1: Data(Class(ClassId(4))) name=None
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %3: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  b0 Some("entry"):
+    %1: Data(Class(ClassId(4))) = AllocateClass(ClassId(4))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 12, col: 10 } }] @ a523-capture-of-an-unassigned-binding.ts:12:10
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(6)))(%1) @ a523-capture-of-an-unassigned-binding.ts:12:10
+    StoreAddress(%2, %0) @ a523-capture-of-an-unassigned-binding.ts:12:10
+    %3: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(18))(%1) @ a523-capture-of-an-unassigned-binding.ts:12:10
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 12, col: 3 } }
+fn f6 "sums" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:15:10
+  can-raise
+  param %0 "xs": Data(Array(I32)) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:15:15
+  param %1 "offset": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:15:26
+  value %0: Data(Array(I32)) name=Some("xs")
+  value %1: Data(I32) name=Some("offset")
+  value %2: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(Array(I32)) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(I32) name=None
+  value %8: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(I32) name=None
+  value %11: Data(Array(I32)) name=None
+  value %12: Data(I32) name=None
+  value %13: Data(I32) name=None
+  value %14: Data(I32) name=None
+  value %15: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %16: Data(I32) name=None
+  value %17: Data(I32) name=None
+  value %18: Data(Array(I32)) name=None
+  value %19: Data(I32) name=None
+  value %20: Data(I32) name=None
+  value %21: Data(I32) name=None
+  value %22: Data(Bool) name=None
+  value %23: Data(I32) name=None
+  value %24: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %25: Data(I32) name=None
+  value %26: Data(I32) name=None
+  value %27: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %28: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Live }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 18, col: 19 } }] @ a523-capture-of-an-unassigned-binding.ts:18:3
+    %3: Data(I32) = IteratorBound(%2) @ a523-capture-of-an-unassigned-binding.ts:18:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(0)), Value(ValueId(1)), Constant(Constant { ty: I32, kind: Integer(100) }), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(2)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(3))], ownership: [false, false, false, false, false, false, false] })
+  b1(%4: Data(Array(I32)), %5: Data(I32), %6: Data(I32), %7: Data(I32), %8: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %9: Data(I32), %10: Data(I32)) Some("for-of.cond"):
+    %22: Data(Bool) = IteratorHasNext(%8, %9, %10) @ a523-capture-of-an-unassigned-binding.ts:18:3
+    -> ConditionalBranch { condition: Value(ValueId(22)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(4)), Value(ValueId(5)), Value(ValueId(6)), Value(ValueId(7))], ownership: [false, false, false, false] } }
+  b2 Some("for-of.body"):
+    %23: Data(I32) = IteratorValue(%8, %9, %10) @ a523-capture-of-an-unassigned-binding.ts:18:3
+    %24: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(19))(%23, %5, %6) @ a523-capture-of-an-unassigned-binding.ts:19:17
+    %25: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%24) invalidates=[ValueId(0), ValueId(4)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 20, col: 14 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 20, col: 14 } }] @ a523-capture-of-an-unassigned-binding.ts:20:14
+    %26: Data(I32) = Binary(Add)(%7, %25) @ a523-capture-of-an-unassigned-binding.ts:20:5
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(4)), Value(ValueId(5)), Value(ValueId(6)), Value(ValueId(26)), Value(ValueId(8)), Value(ValueId(9)), Value(ValueId(10))], ownership: [false, false, false, false, false, false, false] })
+  b3(%11: Data(Array(I32)), %12: Data(I32), %13: Data(I32), %14: Data(I32), %15: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %16: Data(I32), %17: Data(I32)) Some("for-of.step"):
+    %27: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%15, %16, %17) @ a523-capture-of-an-unassigned-binding.ts:18:3
+    %28: Data(I32) = Binary(Add)(%16, Integer(1):I32) @ a523-capture-of-an-unassigned-binding.ts:18:3
+    CollectionPoll() @ a523-capture-of-an-unassigned-binding.ts:18:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(11)), Value(ValueId(12)), Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(27)), Value(ValueId(28)), Value(ValueId(17))], ownership: [false, false, false, false, false, false, false] })
+  b4(%18: Data(Array(I32)), %19: Data(I32), %20: Data(I32), %21: Data(I32)) Some("for-of.exit"):
+    -> Return { value: Some(Value(ValueId(21))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 22, col: 3 } }
+fn f7 "shifted" kind=Free exported=false generator=false async=false -> Str entry=b0 @ a523-capture-of-an-unassigned-binding.ts:25:10
+  can-raise
+  param %0 "xs": Data(Array(I32)) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:25:18
+  param %1 "delta": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:25:29
+  value %0: Data(Array(I32)) name=Some("xs")
+  value %1: Data(I32) name=Some("delta")
+  value %2: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %3: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(Array(I32)) name=None
+  value %6: Data(I32) name=None
+  value %7: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %8: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(I32) name=None
+  value %11: Data(Array(I32)) name=None
+  value %12: Data(I32) name=None
+  value %13: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %14: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %15: Data(I32) name=None
+  value %16: Data(I32) name=None
+  value %17: Data(Array(I32)) name=None
+  value %18: Data(I32) name=None
+  value %19: Data(Bool) name=None
+  value %20: Data(I32) name=None
+  value %21: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %22: Data(I32) name=None
+  value %23: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %24: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %25: Data(I32) name=None
+  value %26: Data(Array(I32)) name=None
+  value %27: Data(Array(I32)) name=None
+  value %28: Data(I32) name=None
+  value %29: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %30: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %31: Data(I32) name=None
+  value %32: Data(I32) name=None
+  value %33: Data(Array(I32)) name=None
+  value %34: Data(Array(I32)) name=None
+  value %35: Data(I32) name=None
+  value %36: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %37: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %38: Data(I32) name=None
+  value %39: Data(I32) name=None
+  value %40: Data(Array(I32)) name=None
+  value %41: Data(Array(I32)) name=None
+  value %42: Data(I32) name=None
+  value %43: Data(Array(I32)) name=None
+  value %44: Data(Bool) name=None
+  value %45: Data(I32) name=None
+  value %46: Data(I32) name=None
+  value %47: Data(I32) name=None
+  value %48: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %49: Data(I32) name=None
+  value %50: Data(Str) name=None
+  value %51: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(20))(%1) @ a523-capture-of-an-unassigned-binding.ts:26:14
+    %3: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 26, col: 3 } }] @ a523-capture-of-an-unassigned-binding.ts:26:3
+    %4: Data(I32) = IteratorBound(%3) @ a523-capture-of-an-unassigned-binding.ts:26:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(0)), Value(ValueId(1)), Value(ValueId(3)), Value(ValueId(2)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(4))], ownership: [false, false, false, false, false, false] })
+  b1(%5: Data(Array(I32)), %6: Data(I32), %7: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %8: Data(Func(FuncType { params: [I32], ret: Void })), %9: Data(I32), %10: Data(I32)) Some("array-callback.cond"):
+    %19: Data(Bool) = IteratorHasNext(%7, %9, %10) @ a523-capture-of-an-unassigned-binding.ts:26:3
+    -> ConditionalBranch { condition: Value(ValueId(19)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(5)), Value(ValueId(6))], ownership: [false, false] } }
+  b2 Some("array-callback.body"):
+    %20: Data(I32) = IteratorValue(%7, %9, %10) @ a523-capture-of-an-unassigned-binding.ts:26:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(20)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%8, %20) invalidates=[ValueId(0), ValueId(5)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 26, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 26, col: 3 } }] @ a523-capture-of-an-unassigned-binding.ts:26:3
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(5)), Value(ValueId(6)), Value(ValueId(7)), Value(ValueId(8)), Value(ValueId(9)), Value(ValueId(10))], ownership: [false, false, false, false, false, false] })
+  b3(%11: Data(Array(I32)), %12: Data(I32), %13: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %14: Data(Func(FuncType { params: [I32], ret: Void })), %15: Data(I32), %16: Data(I32)) Some("array-callback.step"):
+    %21: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%13, %15, %16) @ a523-capture-of-an-unassigned-binding.ts:26:3
+    %22: Data(I32) = Binary(Add)(%15, Integer(1):I32) @ a523-capture-of-an-unassigned-binding.ts:26:3
+    CollectionPoll() @ a523-capture-of-an-unassigned-binding.ts:26:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(11)), Value(ValueId(12)), Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(22)), Value(ValueId(16))], ownership: [false, false, false, false, false, false] })
+  b4(%17: Data(Array(I32)), %18: Data(I32)) Some("array-callback.exit"):
+    %23: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(21))(%18) @ a523-capture-of-an-unassigned-binding.ts:29:28
+    %24: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%17) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 29, col: 21 } }] @ a523-capture-of-an-unassigned-binding.ts:29:21
+    %25: Data(I32) = IteratorBound(%24) @ a523-capture-of-an-unassigned-binding.ts:29:21
+    %26: Data(Array(I32)) = ArrayWithCapacity(%25) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 29, col: 21 } }] @ a523-capture-of-an-unassigned-binding.ts:29:21
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(17)), Value(ValueId(18)), Value(ValueId(24)), Value(ValueId(23)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(25)), Value(ValueId(26))], ownership: [false, false, false, false, false, false, false] })
+  b5(%27: Data(Array(I32)), %28: Data(I32), %29: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %30: Data(Func(FuncType { params: [I32], ret: I32 })), %31: Data(I32), %32: Data(I32), %33: Data(Array(I32))) Some("array-callback.cond"):
+    %44: Data(Bool) = IteratorHasNext(%29, %31, %32) @ a523-capture-of-an-unassigned-binding.ts:29:21
+    -> ConditionalBranch { condition: Value(ValueId(44)), then_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(8), arguments: [Value(ValueId(27)), Value(ValueId(28)), Value(ValueId(33))], ownership: [false, false, false] } }
+  b6 Some("array-callback.body"):
+    %45: Data(I32) = IteratorValue(%29, %31, %32) @ a523-capture-of-an-unassigned-binding.ts:29:21
+    %46: Data(I32) = Call(CallTarget { kind: StaticClosure(FunctionId(21)), parameter_types: [Data(Func(FuncType { params: [I32], ret: I32 })), Data(I32)], return_type: Some(Data(I32)) })(%30, %45) invalidates=[ValueId(0), ValueId(5), ValueId(17), ValueId(26), ValueId(27), ValueId(33)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 29, col: 21 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 29, col: 21 } }] @ a523-capture-of-an-unassigned-binding.ts:29:21
+    %47: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%33, %46) invalidates=[ValueId(0), ValueId(5), ValueId(17), ValueId(26), ValueId(27), ValueId(33)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 29, col: 21 } }] @ a523-capture-of-an-unassigned-binding.ts:29:21
+    -> Branch(BlockTarget { block: BlockId(7), arguments: [Value(ValueId(27)), Value(ValueId(28)), Value(ValueId(29)), Value(ValueId(30)), Value(ValueId(31)), Value(ValueId(32)), Value(ValueId(33))], ownership: [false, false, false, false, false, false, false] })
+  b7(%34: Data(Array(I32)), %35: Data(I32), %36: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %37: Data(Func(FuncType { params: [I32], ret: I32 })), %38: Data(I32), %39: Data(I32), %40: Data(Array(I32))) Some("array-callback.step"):
+    %48: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%36, %38, %39) @ a523-capture-of-an-unassigned-binding.ts:29:21
+    %49: Data(I32) = Binary(Add)(%38, Integer(1):I32) @ a523-capture-of-an-unassigned-binding.ts:29:21
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(34)), Value(ValueId(35)), Value(ValueId(36)), Value(ValueId(37)), Value(ValueId(49)), Value(ValueId(39)), Value(ValueId(40))], ownership: [false, false, false, false, false, false, false] })
+  b8(%41: Data(Array(I32)), %42: Data(I32), %43: Data(Array(I32))) Some("array-callback.exit"):
+    %50: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 30, col: 18 } }] @ a523-capture-of-an-unassigned-binding.ts:30:18
+    %51: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%43, %50) invalidates=[ValueId(0), ValueId(5), ValueId(17), ValueId(26), ValueId(27), ValueId(33), ValueId(41), ValueId(43)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 30, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 30, col: 10 } }] @ a523-capture-of-an-unassigned-binding.ts:30:10
+    -> Return { value: Some(Value(ValueId(51))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 30, col: 3 } }
+fn f8 "tick" kind=Free exported=false generator=false async=true -> Void entry=b0 @ a523-capture-of-an-unassigned-binding.ts:33:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 33, col: 16 } }]
+  b0 Some("entry"):
+    -> Return { value: None, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 33, col: 16 } }
+fn f9 "greet" kind=Free exported=false generator=false async=true -> Str entry=b0 @ a523-capture-of-an-unassigned-binding.ts:35:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 35, col: 16 } }]
+  can-raise
+  param %0 "count": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:35:22
+  param %1 "name": Data(Str) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:35:34
+  value %0: Data(I32) name=Some("count")
+  value %1: Data(Str) name=Some("name")
+  value %2: Data(Str) name=None
+  value %3: Data(Class(ClassId(5))) name=None
+  value %4: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %7: Data(Func(FuncType { params: [], ret: AsyncHandle(Str) })) name=None
+  value %8: Data(AsyncHandle(Str)) name=None
+  value %9: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a523-capture-of-an-unassigned-binding.ts:35:16
+    %2: Data(Str) = StringLiteral("!")() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 36, col: 24 } }] @ a523-capture-of-an-unassigned-binding.ts:36:24
+    %3: Data(Class(ClassId(5))) = AllocateClass(ClassId(5))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 37, col: 15 } }] @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %4: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(7)))(%3) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    StoreAddress(%4, %1) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(8)))(%3) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    StoreAddress(%5, %2) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %6: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(9)))(%3) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    StoreAddress(%6, %0) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %7: Data(Func(FuncType { params: [], ret: AsyncHandle(Str) })) = MakeClosure(FunctionId(22))(%3) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %8: Data(AsyncHandle(Str)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: AsyncHandle(Str) }))], return_type: Some(Data(AsyncHandle(Str))) })(%7) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 41, col: 16 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 41, col: 16 } }] @ a523-capture-of-an-unassigned-binding.ts:41:16
+    -> Suspend { kind: AsyncHandle { handle: ValueId(8), owned: true }, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 41, col: 10 }, successor: BlockId(1), resume_value: Some(ValueId(9)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 41, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 41, col: 10 } }] }
+  b1(%9: Data(Str)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 41, col: 10 } }] @ a523-capture-of-an-unassigned-binding.ts:41:10
+    -> Return { value: Some(Value(ValueId(9))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 41, col: 3 } }
+fn f10 "outer" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:55:10
+  can-raise
+  param %0 "a": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:55:16
+  value %0: Data(I32) name=Some("a")
+  value %1: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(23))(%0) @ a523-capture-of-an-unassigned-binding.ts:56:18
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: I32 })), Data(I32)], return_type: Some(Data(I32)) })(%1, Integer(4):I32) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 60, col: 10 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 60, col: 10 } }] @ a523-capture-of-an-unassigned-binding.ts:60:10
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 60, col: 3 } }
+fn f11 "withDefault" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:63:10
+  can-raise
+  param %0 "limit": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:63:22
+  value %0: Data(I32) name=Some("limit")
+  value %1: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(25))(%0) @ a523-capture-of-an-unassigned-binding.ts:64:13
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%1) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 65, col: 10 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 65, col: 10 } }] @ a523-capture-of-an-unassigned-binding.ts:65:10
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 65, col: 3 } }
+fn f12 "fromDefault" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:68:10
+  can-raise
+  param %0 "k": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:68:22
+  param %1 "f": Data(Func(FuncType { params: [], ret: I32 })) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:68:30
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(Func(FuncType { params: [], ret: I32 })) name=Some("f")
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%1) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 69, col: 10 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 69, col: 10 } }] @ a523-capture-of-an-unassigned-binding.ts:69:10
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 69, col: 3 } }
+fn f13 "twice" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:82:10
+  can-raise
+  param %0 "cb": Data(Func(FuncType { params: [], ret: I32 })) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:82:16
+  param %1 "again": Data(Func(FuncType { params: [], ret: I32 })) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:82:31
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=Some("cb")
+  value %1: Data(Func(FuncType { params: [], ret: I32 })) name=Some("again")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 83, col: 10 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 83, col: 10 } }] @ a523-capture-of-an-unassigned-binding.ts:83:10
+    %3: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%1) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 83, col: 17 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 83, col: 17 } }] @ a523-capture-of-an-unassigned-binding.ts:83:17
+    %4: Data(I32) = Binary(Add)(%2, %3) @ a523-capture-of-an-unassigned-binding.ts:83:10
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 83, col: 3 } }
+fn f14 "hidden" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:86:10
+  can-raise
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %1: Data(I32) name=None
+  b0 Some("entry"):
+    %0: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(26))(Integer(30):I32) @ a523-capture-of-an-unassigned-binding.ts:91:15
+    %1: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 92, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 92, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:92:12
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 92, col: 5 } }
+fn f15 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a523-capture-of-an-unassigned-binding.ts:96:23
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 96, col: 23 } }]
+  can-raise
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %1: Data(I32) name=None
+  value %2: Data(Str) name=None
+  value %3: Data(Array(I32)) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(Str) name=None
+  value %6: Data(Array(I32)) name=None
+  value %7: Data(Str) name=None
+  value %8: Data(Str) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(Str) name=None
+  value %11: Data(Class(ClassId(1))) name=None
+  value %12: Data(I32) name=None
+  value %13: Data(Str) name=None
+  value %14: Data(I32) name=None
+  value %15: Data(Str) name=None
+  value %16: Data(I32) name=None
+  value %17: Data(I32) name=None
+  value %18: Data(Str) name=None
+  value %19: Data(I32) name=None
+  value %20: Data(Str) name=None
+  value %21: Data(I32) name=None
+  value %22: Data(Str) name=None
+  value %23: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %24: Data(I32) name=None
+  value %25: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %26: Data(I32) name=None
+  value %27: Data(Str) name=None
+  value %28: Data(Class(ClassId(2))) name=None
+  value %29: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %30: Data(Class(ClassId(2))) name=None
+  value %31: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %32: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %33: Data(I32) name=None
+  value %34: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %35: Data(I32) name=None
+  value %36: Data(Str) name=None
+  value %37: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %38: Data(I32) name=None
+  value %39: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %40: Data(I32) name=None
+  value %41: Data(Str) name=None
+  value %42: Data(Func(FuncType { params: [I32, Func(FuncType { params: [], ret: I32 })], ret: I32 })) name=None
+  value %43: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %44: Data(I32) name=None
+  value %45: Data(I32) name=None
+  value %46: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %47: Data(I32) name=None
+  value %48: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %49: Data(I32) name=None
+  value %50: Data(I32) name=None
+  value %51: Data(I32) name=None
+  value %52: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %53: Data(I32) name=None
+  value %54: Data(Str) name=None
+  value %55: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %56: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %57: Data(I32) name=None
+  value %58: Data(I32) name=None
+  value %59: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %60: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %61: Data(I32) name=None
+  value %62: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a523-capture-of-an-unassigned-binding.ts:96:23
+    %0: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [Data(I32)], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(Integer(21):I32) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 97, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:97:12
+    %1: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 97, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 97, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:97:12
+    %2: Data(Str) = Template([Operand { index: 0, format: I32 }])(%1) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 97, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:97:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%2) @ a523-capture-of-an-unassigned-binding.ts:97:3
+    %3: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32, Integer(3):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 98, col: 17 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 98, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 98, col: 21 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 98, col: 24 } }] @ a523-capture-of-an-unassigned-binding.ts:98:17
+    %4: Data(I32) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%3, Integer(10):I32) invalidates=[ValueId(3)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 98, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 98, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:98:12
+    %5: Data(Str) = Template([Operand { index: 0, format: I32 }])(%4) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 98, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:98:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%5) invalidates=[ValueId(3)] @ a523-capture-of-an-unassigned-binding.ts:98:3
+    %6: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32, Integer(3):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 99, col: 17 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 99, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 99, col: 21 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 99, col: 24 } }] @ a523-capture-of-an-unassigned-binding.ts:99:17
+    %7: Data(Str) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(Str)) })(%6, Integer(3):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 99, col: 9 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 99, col: 9 } }] @ a523-capture-of-an-unassigned-binding.ts:99:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%7) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:99:3
+    %8: Data(Str) = StringLiteral("hi")() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 100, col: 24 } }] @ a523-capture-of-an-unassigned-binding.ts:100:24
+    %9: Data(I32) = Copy(Integer(3):I32) @ a523-capture-of-an-unassigned-binding.ts:100:9
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(9)), parameter_types: [Data(I32), Data(Str)], return_type: Some(Data(Str)) }, operands: [ValueId(9), ValueId(8)] }, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 100, col: 9 }, successor: BlockId(1), resume_value: Some(ValueId(10)), arguments: [], ownership: [], invalidates: [ValueId(3), ValueId(6)], traps: [Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 100, col: 9 } }] }
+  b1(%10: Data(Str)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 100, col: 9 } }] @ a523-capture-of-an-unassigned-binding.ts:100:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%10) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:100:3
+    %11: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 101, col: 19 } }] @ a523-capture-of-an-unassigned-binding.ts:101:19
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Data(Class(ClassId(1))), Data(I32)], return_type: None })(%11, Integer(6):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 101, col: 19 } }] @ a523-capture-of-an-unassigned-binding.ts:101:19
+    %12: Data(I32) = Call(CallTarget { kind: Method(MethodId(2)), parameter_types: [Data(Class(ClassId(1))), Data(I32)], return_type: Some(Data(I32)) })(%11, Integer(4):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 102, col: 12 } }, Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 102, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 102, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:102:12
+    %13: Data(Str) = Template([Operand { index: 0, format: I32 }])(%12) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 102, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:102:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%13) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:102:3
+    %14: Data(I32) = Call(CallTarget { kind: Function(FunctionId(10)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(3):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 103, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 103, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:103:12
+    %15: Data(Str) = Template([Operand { index: 0, format: I32 }])(%14) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 103, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:103:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%15) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:103:3
+    %16: Data(I32) = Call(CallTarget { kind: Function(FunctionId(27)), parameter_types: [], return_type: Some(Data(I32)) })() invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 63, col: 35 } }] @ a523-capture-of-an-unassigned-binding.ts:63:35
+    %17: Data(I32) = Call(CallTarget { kind: Function(FunctionId(11)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(%16) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 104, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 104, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:104:12
+    %18: Data(Str) = Template([Operand { index: 0, format: I32 }])(%17) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 104, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:104:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%18) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:104:3
+    %19: Data(I32) = Call(CallTarget { kind: Function(FunctionId(11)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(5):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 105, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 105, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:105:12
+    %20: Data(Str) = Template([Operand { index: 0, format: I32 }])(%19) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 105, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:105:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%20) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:105:3
+    %21: Data(I32) = Call(CallTarget { kind: Function(FunctionId(14)), parameter_types: [], return_type: Some(Data(I32)) })() invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 106, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 106, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:106:12
+    %22: Data(Str) = Template([Operand { index: 0, format: I32 }])(%21) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 106, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:106:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%22) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:106:3
+    %23: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(28)), parameter_types: [Data(I32)], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(Integer(7):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 68, col: 45 } }] @ a523-capture-of-an-unassigned-binding.ts:68:45
+    %24: Data(I32) = Call(CallTarget { kind: Function(FunctionId(12)), parameter_types: [Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(Integer(7):I32, %23) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:107:12
+    %25: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(30))() @ a523-capture-of-an-unassigned-binding.ts:107:45
+    %26: Data(I32) = Call(CallTarget { kind: Function(FunctionId(12)), parameter_types: [Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(Integer(7):I32, %25) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 30 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 30 } }] @ a523-capture-of-an-unassigned-binding.ts:107:30
+    %27: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%24, %26) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 30 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 9 } }] @ a523-capture-of-an-unassigned-binding.ts:107:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%27) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:107:3
+    %28: Data(Class(ClassId(2))) = AllocateClass(ClassId(2))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 108, col: 20 } }] @ a523-capture-of-an-unassigned-binding.ts:108:20
+    %29: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(31)), parameter_types: [Data(Class(ClassId(2))), Data(I32)], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(%28, Integer(4):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 74, col: 38 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 74, col: 38 } }] @ a523-capture-of-an-unassigned-binding.ts:74:38
+    Call(CallTarget { kind: Method(MethodId(3)), parameter_types: [Data(Class(ClassId(2))), Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: None })(%28, Integer(4):I32, %29) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 108, col: 20 } }] @ a523-capture-of-an-unassigned-binding.ts:108:20
+    %30: Data(Class(ClassId(2))) = AllocateClass(ClassId(2))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 109, col: 17 } }] @ a523-capture-of-an-unassigned-binding.ts:109:17
+    %31: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(33))() @ a523-capture-of-an-unassigned-binding.ts:109:33
+    Call(CallTarget { kind: Method(MethodId(3)), parameter_types: [Data(Class(ClassId(2))), Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: None })(%30, Integer(4):I32, %31) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 109, col: 17 } }] @ a523-capture-of-an-unassigned-binding.ts:109:17
+    %32: Data(Func(FuncType { params: [], ret: I32 })) = LoadField(Class(FieldId(4)))(%28) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:110:21
+    %33: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:110:12
+    %34: Data(Func(FuncType { params: [], ret: I32 })) = LoadField(Class(FieldId(4)))(%30) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 31 } }] @ a523-capture-of-an-unassigned-binding.ts:110:37
+    %35: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%34) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 31 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 31 } }] @ a523-capture-of-an-unassigned-binding.ts:110:31
+    %36: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%33, %35) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 31 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 110, col: 9 } }] @ a523-capture-of-an-unassigned-binding.ts:110:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%36) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:110:3
+    %37: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(34)), parameter_types: [Data(Class(ClassId(2))), Data(I32)], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(%28, Integer(9):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 77, col: 32 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 77, col: 32 } }] @ a523-capture-of-an-unassigned-binding.ts:77:32
+    %38: Data(I32) = Call(CallTarget { kind: Method(MethodId(4)), parameter_types: [Data(Class(ClassId(2))), Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%28, Integer(9):I32, %37) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 12 } }, Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:111:12
+    %39: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(36))() @ a523-capture-of-an-unassigned-binding.ts:111:51
+    %40: Data(I32) = Call(CallTarget { kind: Method(MethodId(4)), parameter_types: [Data(Class(ClassId(2))), Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%28, Integer(9):I32, %39) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 33 } }, Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 33 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 33 } }] @ a523-capture-of-an-unassigned-binding.ts:111:33
+    %41: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%38, %40) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 33 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 9 } }] @ a523-capture-of-an-unassigned-binding.ts:111:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%41) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:111:3
+    %42: Data(Func(FuncType { params: [I32, Func(FuncType { params: [], ret: I32 })], ret: I32 })) = MakeClosure(FunctionId(37))() @ a523-capture-of-an-unassigned-binding.ts:112:18
+    %43: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(38)), parameter_types: [Data(I32)], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(Integer(2):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 42 } }] @ a523-capture-of-an-unassigned-binding.ts:112:42
+    %44: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32, Func(FuncType { params: [], ret: I32 })], ret: I32 })), Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%42, Integer(2):I32, %43) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:113:12
+    %45: Data(I32) = Call(CallTarget { kind: Function(FunctionId(10)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(1):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 25 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 25 } }] @ a523-capture-of-an-unassigned-binding.ts:113:25
+    %46: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(38)), parameter_types: [Data(I32)], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(Integer(5):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 42 } }] @ a523-capture-of-an-unassigned-binding.ts:112:42
+    %47: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32, Func(FuncType { params: [], ret: I32 })], ret: I32 })), Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%42, Integer(5):I32, %46) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 37 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 37 } }] @ a523-capture-of-an-unassigned-binding.ts:113:37
+    %48: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(38)), parameter_types: [Data(I32)], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(Integer(7):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 42 } }] @ a523-capture-of-an-unassigned-binding.ts:112:42
+    %49: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32, Func(FuncType { params: [], ret: I32 })], ret: I32 })), Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%42, Integer(7):I32, %48) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 50 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 50 } }] @ a523-capture-of-an-unassigned-binding.ts:113:50
+    %50: Data(I32) = Call(CallTarget { kind: Function(FunctionId(27)), parameter_types: [], return_type: Some(Data(I32)) })() invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 63, col: 35 } }] @ a523-capture-of-an-unassigned-binding.ts:63:35
+    %51: Data(I32) = Call(CallTarget { kind: Function(FunctionId(11)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(%50) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 63 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 63 } }] @ a523-capture-of-an-unassigned-binding.ts:113:63
+    %52: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(38)), parameter_types: [Data(I32)], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(Integer(9):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 42 } }] @ a523-capture-of-an-unassigned-binding.ts:112:42
+    %53: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32, Func(FuncType { params: [], ret: I32 })], ret: I32 })), Data(I32), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%42, Integer(9):I32, %52) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 80 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 80 } }] @ a523-capture-of-an-unassigned-binding.ts:113:80
+    %54: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }, Text(" "), Operand { index: 2, format: I32 }, Text(" "), Operand { index: 3, format: I32 }, Text(" "), Operand { index: 4, format: I32 }, Text(" "), Operand { index: 5, format: I32 }])(%44, %45, %47, %49, %51, %53) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 25 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 37 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 50 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 63 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 80 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 113, col: 9 } }] @ a523-capture-of-an-unassigned-binding.ts:113:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%54) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:113:3
+    %55: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(40))(Integer(6):I32) @ a523-capture-of-an-unassigned-binding.ts:115:18
+    %56: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(41)), parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(%55) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 82, col: 50 } }] @ a523-capture-of-an-unassigned-binding.ts:82:50
+    %57: Data(I32) = Call(CallTarget { kind: Function(FunctionId(13)), parameter_types: [Data(Func(FuncType { params: [], ret: I32 })), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%55, %56) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:115:12
+    %58: Data(I32) = Call(CallTarget { kind: Function(FunctionId(10)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(2):I32) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 38 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 38 } }] @ a523-capture-of-an-unassigned-binding.ts:115:38
+    %59: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(42))(Integer(6):I32) @ a523-capture-of-an-unassigned-binding.ts:115:56
+    %60: Data(Func(FuncType { params: [], ret: I32 })) = Call(CallTarget { kind: Function(FunctionId(41)), parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(Func(FuncType { params: [], ret: I32 }))) })(%59) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 82, col: 50 } }] @ a523-capture-of-an-unassigned-binding.ts:82:50
+    %61: Data(I32) = Call(CallTarget { kind: Function(FunctionId(13)), parameter_types: [Data(Func(FuncType { params: [], ret: I32 })), Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%59, %60) invalidates=[ValueId(3), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 50 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 50 } }] @ a523-capture-of-an-unassigned-binding.ts:115:50
+    %62: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }, Text(" "), Operand { index: 2, format: I32 }])(%57, %58, %61) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 38 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 50 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 9 } }] @ a523-capture-of-an-unassigned-binding.ts:115:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%62) invalidates=[ValueId(3), ValueId(6)] @ a523-capture-of-an-unassigned-binding.ts:115:3
+    -> Return { value: None, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 96, col: 23 } }
+fn f16 "<lambda a523-capture-of-an-unassigned-binding.ts:47:17>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:47:17
+  param %0 "<owned environment>": Data(Class(ClassId(3))) kind=OwnedEnvironment storage=None @ a523-capture-of-an-unassigned-binding.ts:47:17
+  value %0: Data(Class(ClassId(3))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(5)))(%0) @ a523-capture-of-an-unassigned-binding.ts:47:17
+    %2: Data(I32) = LoadAddress(%1) @ a523-capture-of-an-unassigned-binding.ts:47:17
+    %3: Data(I32) = Binary(Add)(%2, Integer(1):I32) @ a523-capture-of-an-unassigned-binding.ts:47:28
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 47, col: 28 } }
+fn f17 "<lambda a523-capture-of-an-unassigned-binding.ts:50:15>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:50:15
+  can-raise
+  param %0 "k": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:50:15
+  param %1 "this": Data(Class(ClassId(1))) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:50:15
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(Class(ClassId(1))) name=Some("this")
+  value %2: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a523-capture-of-an-unassigned-binding.ts:50:15
+    %2: Data(Func(FuncType { params: [], ret: I32 })) = LoadField(Class(FieldId(3)))(%1) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 50, col: 30 } }] @ a523-capture-of-an-unassigned-binding.ts:50:35
+    %3: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%2) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 50, col: 30 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 50, col: 30 } }] @ a523-capture-of-an-unassigned-binding.ts:50:30
+    %4: Data(I32) = Binary(Add)(%0, %3) @ a523-capture-of-an-unassigned-binding.ts:50:26
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 50, col: 26 } }
+fn f18 "<lambda a523-capture-of-an-unassigned-binding.ts:12:10>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:12:10
+  param %0 "<owned environment>": Data(Class(ClassId(4))) kind=OwnedEnvironment storage=None @ a523-capture-of-an-unassigned-binding.ts:12:10
+  value %0: Data(Class(ClassId(4))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(6)))(%0) @ a523-capture-of-an-unassigned-binding.ts:12:10
+    %2: Data(I32) = LoadAddress(%1) @ a523-capture-of-an-unassigned-binding.ts:12:10
+    %3: Data(I32) = Binary(Mul)(%2, Integer(2):I32) @ a523-capture-of-an-unassigned-binding.ts:12:21
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 12, col: 21 } }
+fn f19 "<lambda a523-capture-of-an-unassigned-binding.ts:19:17>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:19:17
+  param %0 "x": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:19:17
+  param %1 "offset": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:19:17
+  param %2 "base": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:19:17
+  value %0: Data(I32) name=Some("x")
+  value %1: Data(I32) name=Some("offset")
+  value %2: Data(I32) name=Some("base")
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %3: Data(I32) = Binary(Add)(%0, %1) @ a523-capture-of-an-unassigned-binding.ts:19:28
+    %4: Data(I32) = Binary(Add)(%3, %2) @ a523-capture-of-an-unassigned-binding.ts:19:28
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 19, col: 28 } }
+fn f20 "<lambda a523-capture-of-an-unassigned-binding.ts:26:14>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a523-capture-of-an-unassigned-binding.ts:26:14
+  param %0 "delta": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:26:14
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:26:14
+  value %0: Data(I32) name=Some("delta")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a523-capture-of-an-unassigned-binding.ts:26:14
+    %2: Data(I32) = Binary(Add)(%1, %0) @ a523-capture-of-an-unassigned-binding.ts:27:14
+    %3: Data(Str) = Template([Operand { index: 0, format: I32 }])(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 27, col: 14 } }] @ a523-capture-of-an-unassigned-binding.ts:27:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%3) @ a523-capture-of-an-unassigned-binding.ts:27:5
+    -> Return { value: None, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 26, col: 14 } }
+fn f21 "<lambda a523-capture-of-an-unassigned-binding.ts:29:28>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:29:28
+  param %0 "delta": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:29:28
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:29:28
+  value %0: Data(I32) name=Some("delta")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Binary(Mul)(%1, %0) @ a523-capture-of-an-unassigned-binding.ts:29:45
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 29, col: 45 } }
+fn f22 "<lambda a523-capture-of-an-unassigned-binding.ts:37:15>" kind=Lambda exported=false generator=false async=true -> Str entry=b0 @ a523-capture-of-an-unassigned-binding.ts:37:15
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 37, col: 15 } }]
+  param %0 "<owned environment>": Data(Class(ClassId(5))) kind=OwnedEnvironment storage=None @ a523-capture-of-an-unassigned-binding.ts:37:15
+  value %0: Data(Class(ClassId(5))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %2: Data(Str) name=None
+  value %3: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %4: Data(Str) name=None
+  value %5: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(Str) name=None
+  value %8: Data(Str) name=None
+  value %9: Data(Str) name=None
+  value %10: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %1: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(7)))(%0) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %2: Data(Str) = LoadAddress(%1) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %3: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(8)))(%0) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %4: Data(Str) = LoadAddress(%3) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %5: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(9)))(%0) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    %6: Data(I32) = LoadAddress(%5) @ a523-capture-of-an-unassigned-binding.ts:37:15
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(8)), parameter_types: [], return_type: None }, operands: [] }, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 38, col: 5 }, successor: BlockId(1), resume_value: None, arguments: [Value(ValueId(2)), Value(ValueId(4)), Value(ValueId(6))], ownership: [false, false, false], invalidates: [], traps: [Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 38, col: 5 } }] }
+  b1(%8: Data(Str), %9: Data(Str), %10: Data(I32)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a523-capture-of-an-unassigned-binding.ts:38:5
+    %7: Data(Str) = Template([Operand { index: 0, format: Str }, Operand { index: 1, format: Str }, Text(" x"), Operand { index: 2, format: I32 }])(%8, %9, %10) traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 39, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 39, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 39, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 39, col: 33 } }, Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 39, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:39:12
+    -> Return { value: Some(Value(ValueId(7))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 39, col: 5 } }
+fn f23 "<lambda a523-capture-of-an-unassigned-binding.ts:56:18>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:56:18
+  can-raise
+  param %0 "a": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:56:18
+  param %1 "b": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:56:18
+  value %0: Data(I32) name=Some("a")
+  value %1: Data(I32) name=Some("b")
+  value %2: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a523-capture-of-an-unassigned-binding.ts:56:18
+    %2: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(24))(%0, %1) @ a523-capture-of-an-unassigned-binding.ts:57:19
+    %3: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%2) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 58, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 58, col: 12 } }] @ a523-capture-of-an-unassigned-binding.ts:58:12
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 58, col: 5 } }
+fn f24 "<lambda a523-capture-of-an-unassigned-binding.ts:57:19>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:57:19
+  param %0 "a": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:57:19
+  param %1 "b": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:57:19
+  value %0: Data(I32) name=Some("a")
+  value %1: Data(I32) name=Some("b")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Binary(Mul)(%0, Integer(10):I32) @ a523-capture-of-an-unassigned-binding.ts:57:30
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a523-capture-of-an-unassigned-binding.ts:57:30
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 57, col: 30 } }
+fn f25 "<lambda a523-capture-of-an-unassigned-binding.ts:64:13>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:64:13
+  param %0 "limit": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:64:13
+  value %0: Data(I32) name=Some("limit")
+  value %1: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(I32) = Binary(Sub)(%0, Integer(1):I32) @ a523-capture-of-an-unassigned-binding.ts:64:24
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 64, col: 24 } }
+fn f26 "<lambda a523-capture-of-an-unassigned-binding.ts:91:15>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:91:15
+  param %0 "n": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:91:15
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(I32) = Binary(Add)(%0, Integer(5):I32) @ a523-capture-of-an-unassigned-binding.ts:91:26
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 91, col: 26 } }
+fn f27 "<default a523-capture-of-an-unassigned-binding.ts:63:35>" kind=SynthesizedHelper exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:63:35
+  b0 Some("entry"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(9) })), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 63, col: 35 } }
+fn f28 "<default a523-capture-of-an-unassigned-binding.ts:68:45>" kind=SynthesizedHelper exported=false generator=false async=false -> Func(FuncType { params: [], ret: I32 }) entry=b0 @ a523-capture-of-an-unassigned-binding.ts:68:45
+  param %0 "k": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:68:45
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(Class(ClassId(6))) name=None
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %3: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  b0 Some("entry"):
+    %1: Data(Class(ClassId(6))) = AllocateClass(ClassId(6))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 68, col: 45 } }] @ a523-capture-of-an-unassigned-binding.ts:68:45
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(10)))(%1) @ a523-capture-of-an-unassigned-binding.ts:68:45
+    StoreAddress(%2, %0) @ a523-capture-of-an-unassigned-binding.ts:68:45
+    %3: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(29))(%1) @ a523-capture-of-an-unassigned-binding.ts:68:45
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 68, col: 45 } }
+fn f29 "<lambda a523-capture-of-an-unassigned-binding.ts:68:45>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:68:45
+  param %0 "<owned environment>": Data(Class(ClassId(6))) kind=OwnedEnvironment storage=None @ a523-capture-of-an-unassigned-binding.ts:68:45
+  value %0: Data(Class(ClassId(6))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(10)))(%0) @ a523-capture-of-an-unassigned-binding.ts:68:45
+    %2: Data(I32) = LoadAddress(%1) @ a523-capture-of-an-unassigned-binding.ts:68:45
+    %3: Data(I32) = Binary(Add)(%2, Integer(100):I32) @ a523-capture-of-an-unassigned-binding.ts:68:56
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 68, col: 56 } }
+fn f30 "<lambda a523-capture-of-an-unassigned-binding.ts:107:45>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:107:45
+  b0 Some("entry"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(0) })), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 107, col: 56 } }
+fn f31 "<default a523-capture-of-an-unassigned-binding.ts:74:38>" kind=SynthesizedHelper exported=false generator=false async=false -> Func(FuncType { params: [], ret: I32 }) entry=b0 @ a523-capture-of-an-unassigned-binding.ts:74:38
+  param %0 "this": Data(Class(ClassId(2))) kind=Receiver storage=None @ a523-capture-of-an-unassigned-binding.ts:74:38
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:74:38
+  value %0: Data(Class(ClassId(2))) name=Some("this")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(Class(ClassId(7))) name=None
+  value %3: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %4: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  b0 Some("entry"):
+    %2: Data(Class(ClassId(7))) = AllocateClass(ClassId(7))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 74, col: 38 } }] @ a523-capture-of-an-unassigned-binding.ts:74:38
+    %3: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(11)))(%2) @ a523-capture-of-an-unassigned-binding.ts:74:38
+    StoreAddress(%3, %1) @ a523-capture-of-an-unassigned-binding.ts:74:38
+    %4: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(32))(%2) @ a523-capture-of-an-unassigned-binding.ts:74:38
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 74, col: 38 } }
+fn f32 "<lambda a523-capture-of-an-unassigned-binding.ts:74:38>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:74:38
+  param %0 "<owned environment>": Data(Class(ClassId(7))) kind=OwnedEnvironment storage=None @ a523-capture-of-an-unassigned-binding.ts:74:38
+  value %0: Data(Class(ClassId(7))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(11)))(%0) @ a523-capture-of-an-unassigned-binding.ts:74:38
+    %2: Data(I32) = LoadAddress(%1) @ a523-capture-of-an-unassigned-binding.ts:74:38
+    %3: Data(I32) = Binary(Mul)(%2, Integer(2):I32) @ a523-capture-of-an-unassigned-binding.ts:74:49
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 74, col: 49 } }
+fn f33 "<lambda a523-capture-of-an-unassigned-binding.ts:109:33>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:109:33
+  b0 Some("entry"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(3) })), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 109, col: 44 } }
+fn f34 "<default a523-capture-of-an-unassigned-binding.ts:77:32>" kind=SynthesizedHelper exported=false generator=false async=false -> Func(FuncType { params: [], ret: I32 }) entry=b0 @ a523-capture-of-an-unassigned-binding.ts:77:32
+  param %0 "this": Data(Class(ClassId(2))) kind=Receiver storage=None @ a523-capture-of-an-unassigned-binding.ts:77:32
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:77:32
+  value %0: Data(Class(ClassId(2))) name=Some("this")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(Class(ClassId(8))) name=None
+  value %3: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %4: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  b0 Some("entry"):
+    %2: Data(Class(ClassId(8))) = AllocateClass(ClassId(8))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 77, col: 32 } }] @ a523-capture-of-an-unassigned-binding.ts:77:32
+    %3: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(12)))(%2) @ a523-capture-of-an-unassigned-binding.ts:77:32
+    StoreAddress(%3, %1) @ a523-capture-of-an-unassigned-binding.ts:77:32
+    %4: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(35))(%2) @ a523-capture-of-an-unassigned-binding.ts:77:32
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 77, col: 32 } }
+fn f35 "<lambda a523-capture-of-an-unassigned-binding.ts:77:32>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:77:32
+  param %0 "<owned environment>": Data(Class(ClassId(8))) kind=OwnedEnvironment storage=None @ a523-capture-of-an-unassigned-binding.ts:77:32
+  value %0: Data(Class(ClassId(8))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(12)))(%0) @ a523-capture-of-an-unassigned-binding.ts:77:32
+    %2: Data(I32) = LoadAddress(%1) @ a523-capture-of-an-unassigned-binding.ts:77:32
+    %3: Data(I32) = Binary(Sub)(%2, Integer(1):I32) @ a523-capture-of-an-unassigned-binding.ts:77:43
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 77, col: 43 } }
+fn f36 "<lambda a523-capture-of-an-unassigned-binding.ts:111:51>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:111:51
+  b0 Some("entry"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(5) })), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 111, col: 62 } }
+fn f37 "<lambda a523-capture-of-an-unassigned-binding.ts:112:18>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:112:18
+  can-raise
+  param %0 "k": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:112:18
+  param %1 "g": Data(Func(FuncType { params: [], ret: I32 })) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:112:18
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(Func(FuncType { params: [], ret: I32 })) name=Some("g")
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a523-capture-of-an-unassigned-binding.ts:112:18
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%1) traps=[Trap { kind: Call, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 68 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 68 } }] @ a523-capture-of-an-unassigned-binding.ts:112:68
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 68 } }
+fn f38 "<default a523-capture-of-an-unassigned-binding.ts:112:42>" kind=SynthesizedHelper exported=false generator=false async=false -> Func(FuncType { params: [], ret: I32 }) entry=b0 @ a523-capture-of-an-unassigned-binding.ts:112:42
+  param %0 "k": Data(I32) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:112:42
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(Class(ClassId(9))) name=None
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %3: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  b0 Some("entry"):
+    %1: Data(Class(ClassId(9))) = AllocateClass(ClassId(9))() traps=[Trap { kind: Allocation, pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 42 } }] @ a523-capture-of-an-unassigned-binding.ts:112:42
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(13)))(%1) @ a523-capture-of-an-unassigned-binding.ts:112:42
+    StoreAddress(%2, %0) @ a523-capture-of-an-unassigned-binding.ts:112:42
+    %3: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(39))(%1) @ a523-capture-of-an-unassigned-binding.ts:112:42
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 42 } }
+fn f39 "<lambda a523-capture-of-an-unassigned-binding.ts:112:42>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:112:42
+  param %0 "<owned environment>": Data(Class(ClassId(9))) kind=OwnedEnvironment storage=None @ a523-capture-of-an-unassigned-binding.ts:112:42
+  value %0: Data(Class(ClassId(9))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(13)))(%0) @ a523-capture-of-an-unassigned-binding.ts:112:42
+    %2: Data(I32) = LoadAddress(%1) @ a523-capture-of-an-unassigned-binding.ts:112:42
+    %3: Data(I32) = Binary(Mul)(%2, Integer(4):I32) @ a523-capture-of-an-unassigned-binding.ts:112:53
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 112, col: 53 } }
+fn f40 "<lambda a523-capture-of-an-unassigned-binding.ts:115:18>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:115:18
+  param %0 "base": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:115:18
+  value %0: Data(I32) name=Some("base")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 29 } }
+fn f41 "<default a523-capture-of-an-unassigned-binding.ts:82:50>" kind=SynthesizedHelper exported=false generator=false async=false -> Func(FuncType { params: [], ret: I32 }) entry=b0 @ a523-capture-of-an-unassigned-binding.ts:82:50
+  param %0 "cb": Data(Func(FuncType { params: [], ret: I32 })) kind=Explicit storage=None @ a523-capture-of-an-unassigned-binding.ts:82:50
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=Some("cb")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 82, col: 50 } }
+fn f42 "<lambda a523-capture-of-an-unassigned-binding.ts:115:56>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a523-capture-of-an-unassigned-binding.ts:115:56
+  param %0 "base": Data(I32) kind=Capture storage=None @ a523-capture-of-an-unassigned-binding.ts:115:56
+  value %0: Data(I32) name=Some("base")
+  value %1: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(I32) = Binary(Add)(%0, Integer(1):I32) @ a523-capture-of-an-unassigned-binding.ts:115:67
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 67 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

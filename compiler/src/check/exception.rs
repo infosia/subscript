@@ -537,6 +537,7 @@ impl<'p> Checker<'p> {
                     async_origins: Default::default(),
                     caught: true,
                     function_value_required: None,
+                    assignment: Default::default(),
                 },
                 binding_pos.clone(),
                 fx,

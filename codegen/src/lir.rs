@@ -51,6 +51,7 @@ mod verify_instruction;
 mod verify_lifetime;
 mod verify_narrowing;
 mod verify_raise;
+mod verify_returned_closure;
 mod verify_terminator;
 
 use self::liveness::{classify_local_storage, thread_suspension_live_ins};
@@ -252,6 +253,7 @@ pub fn verify_module(module: &l::Module) -> Result<(), Vec<VerifyError>> {
     }
     verify_lifetime::verify(module, &mut errors);
     verify_collection_poll::verify(module, &mut errors);
+    verify_returned_closure::verify(module, &mut errors);
     let operations = array_ownership::RecordedOperations::new(&module.intrinsic_operations);
     for function in &module.functions {
         verify_function(module, &operations, function, &mut errors);

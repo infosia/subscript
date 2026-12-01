@@ -9,6 +9,7 @@ use oxc_ast_visit::{walk_mut, VisitMut};
 use oxc_span::Span;
 
 mod ambient;
+pub(crate) mod assignment;
 pub(crate) mod local_function;
 pub(crate) mod parameter_property;
 pub(crate) mod private_name;
@@ -136,6 +137,9 @@ pub(crate) struct ParsedProgram<'a> {
     pub local_functions: local_function::LocalFunctions,
     source_map: Vec<SourcePosition>,
     syntax_errors: Vec<(String, Pos)>,
+    /// The assignment fact of each parameter and `let` binding, by the
+    /// position of its name (compiler.md §371 rule 1).
+    pub assignments: std::sync::Arc<std::collections::HashMap<Pos, assignment::BindingAssignment>>,
 }
 
 #[derive(Clone)]
@@ -218,6 +222,7 @@ impl Clone for ParsedProgram<'_> {
             local_functions: self.local_functions.clone(),
             source_map: self.source_map.clone(),
             syntax_errors: self.syntax_errors.clone(),
+            assignments: self.assignments.clone(),
         }
     }
 }
@@ -372,8 +377,10 @@ pub(crate) fn parse_program<'a>(
         local_functions: local_function::LocalFunctions::default(),
         source_map: Vec::new(),
         syntax_errors: Vec::new(),
+        assignments: Default::default(),
     };
     let mut diagnostics = Vec::new();
+    let mut assignments = std::collections::HashMap::new();
     let mut base = 1u32;
     for source in sources {
         let Some(next_base) = u32::try_from(source.source.len())
@@ -420,9 +427,12 @@ pub(crate) fn parse_program<'a>(
                 position(&map, base + offset),
             ));
         } else {
-            program
-                .syntax_errors
-                .extend(syntax::check(&module, &map, source.dts));
+            program.syntax_errors.extend(syntax::check(
+                &module,
+                &map,
+                source.dts,
+                &mut assignments,
+            ));
             let mut values = value::Values::new(allocator);
             values.visit_program(&mut module);
             Directives(allocator).visit_program(&mut module);
@@ -460,6 +470,7 @@ pub(crate) fn parse_program<'a>(
         program.source_map.push(map);
         base = next_base;
     }
+    program.assignments = std::sync::Arc::new(assignments);
     if diagnostics.is_empty() {
         Ok(program)
     } else {

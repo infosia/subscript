@@ -39,7 +39,7 @@ LaterLocalCaptureRead	c-lookup-pending-closure	S100	`x` is read before its decla
 ImmediateNameWriteBeforeDeclaration	c-lookup-pending-write	S100	`x` is assigned before its declaration in this block
 BlockNameWriteBeforeDeclaration	c-lookup-write-closure	S100	`x` is assigned before its declaration in this block
 ContextAffineCapture	c-lookup-context-capture	S100	lambda captures Context-affine `box`; Worker, Inbox, and Outbox values may not be captured
-MutableLocalCapture	c-capture-mutable	S009	lambda captures `x`, which is not a `const` local; capturing lambdas may capture only const locals by value
+MutableLocalCapture	c-capture-mutable	S009	lambda captures `x`, which the function assigns at line 1; a lambda captures by value only a `const` local or a binding that the function never assigns
 ModuleVarDeclaration	module-var-declaration	S100	`var` is not in the language; use `let` or `const`
 ModuleInitializerMissing	module-initializer-missing	S100	module-level variables require an initializer
 SourceAmbientFunctionDeclaration	function-body-missing	S100	function bodies are required
@@ -413,7 +413,7 @@ ArrayOfTypeArgumentCount	a-s010	S100	`Array.of<T>` takes exactly one type argume
 MapCopyTypeArgumentCount	a-s011	S100	`new Map` takes exactly 2 type argument(s)
 MapCopyNullableSource	a-s012	S011	`Map<i32, i32> | null` may be null here; narrow with a null check first
 AsyncArrowFunction	r-s167-generic	S100	generic async arrows are not in the decided surface
-AsyncArrowCapture	s167-capture	S009	async arrow captures mutable `n`; copy it into a `const` first, or use a class with a field
+AsyncArrowCapture	s167-capture	S009	async arrow captures `n`, which the function assigns at line 1; copy it into a `const` first, or use a class with a field
 AsyncArrowResultAnnotation	s167-result	S100	an async arrow result annotation must be Promise<T>
 LambdaReturnCoverage	a-s106	S100	not all paths return a value
 RegexLiteralUnicodeSetsFlag	a-s107	S100	the `v` flag requires ES2024 in a regex literal; use `new RegExp(pattern, "v")`
@@ -792,8 +792,7 @@ LocalAliasDeclaration	c-worker-local-default	S100	nested declarations are not in
 LocalAliasDeclaration	c-worker-local-one	S100	nested declarations are not in the decided surface
 LocalAliasDeclaration	c-worker-local-scalar	S100	nested declarations are not in the decided surface
 LocalAliasDeclaration	LocalAliasDeclaration	S100	nested declarations are not in the decided surface
-ParameterCapture	c-lookup-context-capture	S009	lambda captures `box`, which is not a `const` local; capturing lambdas may capture only const locals by value
-MutableLocalCapture	c-lookup-switch-var-read	S009	lambda captures `x`, which is not a `const` local; capturing lambdas may capture only const locals by value
+MutableLocalCapture	c-lookup-switch-var-read	S009	lambda captures `x`, which is not a `const` local; a lambda captures by value only a `const` local or a binding that the function never assigns
 ScalarToStringArgumentCount	ScalarToStringArgumentCount	S100	`toString` expects 0 argument(s) (0 required), got 1
 ConstAssertionExpression	ConstAssertionExpression	S100	expression form outside the decided surface
 CompoundInvalidOperand	CompoundInvalidOperand	S100	operator `+=` is not defined for `boolean` and `boolean`
@@ -1579,7 +1578,7 @@ TypeofLiteral	s312-TypeofLiteral.ts	S100	unary operator outside the decided surf
 FileModuleReexport	s312-FileModuleReexport.ts	S100	accepted forms: readFile(path: string, encoding: "utf8"): Promise<string>; readFile(path: string): Promise<u8[]>; writeFile(path: string, data: string): Promise<void>; writeFile(path: string, data: u8[]): Promise<void>
 TextModuleReexport	s312-TextModuleReexport.ts	S100	import named functions from subscript:text; accepted forms: graphemeLength(s: string): i32; sliceGraphemes(s: string, start: i32, end?: i32): string
 BlockPendingReadWithoutProgramShadow	s312-shadowed-local.ts	S100	`outer` is read before its declaration in this block
-ParameterCapture	s312-ParameterCapture.ts	S009	lambda captures `param`, which is not a `const` local; capturing lambdas may capture only const locals by value
+ParameterCapture	s312-ParameterCapture.ts	S009	lambda captures `param`, which the function assigns at line 2; a lambda captures by value only a `const` local or a binding that the function never assigns
 TypeofOperator	s312-typeof-guard.ts	S100	unary operator outside the decided surface
 GenericUserAlias	s312-GenericListAlias.ts	S100	source type aliases cannot be generic
 GenericUserAlias	s312-GenericPairAlias.ts	S100	source type aliases cannot be generic

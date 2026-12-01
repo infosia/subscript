@@ -153,6 +153,11 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             dominator_children: declaration_scopes.dominator_children,
             graph_roots: declaration_scopes.graph_roots,
             removable_edge_copies,
+            returned_function_values: if coroutine {
+                HashSet::new()
+            } else {
+                crate::lir_types::returned_function_values(function)
+            },
             value_storage,
             root_storage,
             stable_values: root_storage::stable_values(function),
@@ -245,7 +250,10 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         id: l::ValueId,
         source: &str,
     ) -> Result<(), String> {
-        if !self.emitter.has_closure_environments() {
+        // compiler.md §371 rule 5b: a function value that reaches the return
+        // keeps the environment that it got. A copy into this frame would
+        // not outlive the return.
+        if !self.emitter.has_closure_environments() || self.returned_function_values.contains(&id) {
             return self.assign(out, Some(self.value(id)), source);
         }
         let temporary = self.fresh();

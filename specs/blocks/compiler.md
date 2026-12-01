@@ -222,7 +222,7 @@ Every section, with its status:
 | §178 | A host operation completes a promise | active | [`s178-a-host-operation-completes-a-promise.md`](compiler/s178-a-host-operation-completes-a-promise.md) |
 | §179 | A boundary value has its C ABI form | active | [`s179-a-boundary-value-has-its-c-abi-form.md`](compiler/s179-a-boundary-value-has-its-c-abi-form.md) |
 | §180 | A `finally` block runs on each exit | active | [`s180-a-finally-block-runs-on-each-exit.md`](compiler/s180-a-finally-block-runs-on-each-exit.md) |
-| §181 | An async arrow owns its captures | active | [`s181-an-async-arrow-owns-its-captures.md`](compiler/s181-an-async-arrow-owns-its-captures.md) |
+| §181 | An async arrow owns its captures | active; rule 1 amended by §371 | [`s181-an-async-arrow-owns-its-captures.md`](compiler/s181-an-async-arrow-owns-its-captures.md) |
 | §182 | A diagnostic shows the form it rejects | active | [`s182-a-diagnostic-shows-the-form-it-rejects.md`](compiler/s182-a-diagnostic-shows-the-form-it-rejects.md) |
 | §183 | A host-facing definition has its declared type | active | [`s183-a-host-facing-definition-has-its-declared-type.md`](compiler/s183-a-host-facing-definition-has-its-declared-type.md) |
 | §184 | A completion returns a string or bytes | active | [`s184-a-completion-returns-a-string-or-bytes.md`](compiler/s184-a-completion-returns-a-string-or-bytes.md) |

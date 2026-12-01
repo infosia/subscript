@@ -95,7 +95,6 @@ ObjectLiteralWithoutDescriptorContext	a-s084,await-using-declaration
 ObjectTypeOutsideBoundary	a-s081,a-s116,c-object-type,descriptor-options,descriptor-options-witness-2,new-align-count,new-align-empty,new-align-key,new-align-method,new-align-object,new-align-spread,new-align-string,new-align-value,unsupported-class-decorator,value-type-alignment-outside-set
 OptionalFunctionTypeParameter	s155-optional-field,s155-optional-initialized-field,s155-optional-one,s155-optional-two
 OptionalParameter	optional-parameter,optional-parameter-witness-2,optional-parameter-witness-3,optional-parameter-witness-4,optional-parameter-witness-5
-ParameterCapture	c-lookup-context-capture,s312-ParameterCapture.ts
 PromiseCombinatorCall	s186-then-no-callback,s186-then-null,s186-then-type-arguments
 PromiseFinallyAsyncResult	s186-finally-value,s312-PromiseFinallyAsyncResult.ts
 PromiseReactionParameter	s186-finally-optional-parameter,s186-then-number-parameter,s186-then-optional-parameter,s186-then-structural-parameter

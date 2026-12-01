@@ -716,7 +716,7 @@ pub enum Divergence {
     BlockNameWriteBeforeDeclaration,
     /// A worker handle belongs to one Context and cannot enter a closure environment.
     ContextAffineCapture,
-    /// A closure copies const local values; mutable captures need shared storage that the language does not provide.
+    /// A closure copies a binding by value; a binding that the function assigns needs shared storage.
     MutableLocalCapture,
     /// A worker handle belongs to one Context and cannot enter array storage.
     ContextAffineArrayElement,
@@ -928,7 +928,7 @@ pub enum Divergence {
     AwaitOutsideAsync,
     /// An async static method, generator, value-class method, or generic arrow.
     AsyncFunctionShape,
-    /// An async arrow captures a local binding.
+    /// An async arrow captures a binding that the function assigns.
     AsyncArrowCapture,
     /// An async call whose handle no holder awaits.
     DroppedAsyncHandle,

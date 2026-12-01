@@ -294,8 +294,24 @@ impl<'a> Analysis<'a> {
                     })
                     .map(|(_, _, e)| *e),
             )
+            .chain(self.default_lambdas())
             .collect();
         self.trace_values(work, false)
+    }
+    /// compiler.md §371 rule 5a: each lambda written in a parameter default
+    /// whose value reaches the result of the default. A local that the
+    /// default reads is an existing value, so the walk stops at it.
+    fn default_lambdas(&self) -> Vec<&'a Expr> {
+        let mut work = self.default_results.clone();
+        let mut lambdas = Vec::new();
+        while let Some(e) = work.pop() {
+            match &e.kind {
+                E::Lambda { .. } => lambdas.push(e),
+                E::Local(..) => {}
+                _ => self.visit_flow(e, |input| work.push(input)),
+            }
+        }
+        lambdas
     }
     fn trace_values(&self, mut work: Vec<&'a Expr>, require_fact: bool) -> HashSet<usize> {
         let mut expressions = HashSet::new();

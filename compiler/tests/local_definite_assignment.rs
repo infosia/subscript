@@ -363,7 +363,7 @@ fn all_function_owners_check_their_local_reads() {
 
 #[test]
 fn an_assigned_let_keeps_the_c5_capture_rejection() {
-    for declaration in ["let x:i32; x=1;", "let x:i32=1;"] {
+    for declaration in ["let x:i32; x=1;", "let x:i32=1; x=2;"] {
         let source = format!("export function main():void {{ {declaration} const read=():i32=>x; print(`${{read()}}`); }}");
         let diagnostics = check_program(&[SourceFile::entry("main.ts", source)]).unwrap_err();
         assert_eq!(diagnostics.len(), 1);

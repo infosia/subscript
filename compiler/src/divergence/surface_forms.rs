@@ -657,10 +657,10 @@ pub(super) const THISINPARAMETERDEFAULTARROW: DivergenceEntry = DivergenceEntry 
     collision: "C5", // compiler.md §157 rule 4
 };
 
-/// C24 row 36 requires immutable async captures.
+/// C24 row 36: an async arrow owns its captures by value (compiler.md §371 rule 3).
 pub(super) const ASYNC_ARROW_CAPTURE: DivergenceEntry = DivergenceEntry {
-    ts: "function f(): void { let n: i32 = 1; const job = async (): Promise<i32> => n; }",
-    subscript: "function f(): void { let n: i32 = 1; const copy = n; const job = async (): Promise<i32> => copy; }\nexport function main(): void {}",
-    why: "An async arrow owns immutable captures. A mutable binding needs an explicit const copy or a class field.",
+    ts: "function f(): void { let n: i32 = 1; const job = async (): Promise<i32> => n; n = 2; }",
+    subscript: "function f(): void { let n: i32 = 1; const copy = n; const job = async (): Promise<i32> => copy; n = 2; }\nexport function main(): void {}",
+    why: "An async arrow owns its captures by value. A binding that the function assigns needs an explicit const copy or a class field.",
     collision: "C24",
 };

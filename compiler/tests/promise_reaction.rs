@@ -28,7 +28,7 @@ fn reject_entries_report_their_rule_messages() {
         (
             "r403-then-captures-let.ts",
             RuleCode::S009,
-            "lambda captures `n`, which is not a `const` local; capturing lambdas may capture only const locals by value",
+            "lambda captures `n`, which the function assigns at line 11; a lambda captures by value only a `const` local or a binding that the function never assigns",
         ),
         (
             "r404-catch-callback-type.ts",

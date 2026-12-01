@@ -841,9 +841,9 @@ fn q27_array_index_arity_does_not_reach_map_or_set_callbacks() {
 }
 
 #[test]
-fn capturing_lambda_may_not_capture_mutable_locals() {
+fn capturing_lambda_may_not_capture_assigned_locals() {
     let err = check_one(
-        "export function main(): void {\n  let n: i32 = 1;\n  const f: (x: i32) => i32 = (x: i32): i32 => x + n;\n  print(`${f(1)}`);\n}\n",
+        "export function main(): void {\n  let n: i32 = 1;\n  const f: (x: i32) => i32 = (x: i32): i32 => x + n;\n  n = 2;\n  print(`${f(1)}`);\n}\n",
     )
     .unwrap_err();
     assert_eq!(err[0].code, RuleCode::S009);

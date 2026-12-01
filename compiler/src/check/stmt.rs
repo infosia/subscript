@@ -68,6 +68,7 @@ impl<'p> Checker<'p> {
             async_origins: Default::default(),
             caught: false,
             function_value_required: None,
+            assignment: Default::default(),
         };
         match outcome {
             LocalFunctionOutcome::Duplicate => {
@@ -151,6 +152,7 @@ impl<'p> Checker<'p> {
                                 async_origins: Default::default(),
                                 caught: false,
                                 function_value_required: None,
+                                assignment: Default::default(),
                             },
                             fx,
                         );
@@ -577,6 +579,7 @@ impl<'p> Checker<'p> {
                     async_origins,
                     caught: false,
                     function_value_required,
+                    assignment: Default::default(),
                 },
                 pos.clone(),
                 fx,

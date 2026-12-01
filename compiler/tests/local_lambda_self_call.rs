@@ -30,7 +30,7 @@ fn omitted_defaults_capture_locals_for_calls_and_self_calls() {
 
 #[test]
 fn a_default_capture_of_a_let_reports_one_s009() {
-    let errors = check("export function main(): void { let captured: i32 = 5; const rec = (n: i32 = captured): i32 => n; rec(); rec(); }").expect_err("mutable capture");
+    let errors = check("export function main(): void { let captured: i32 = 5; const rec = (n: i32 = captured): i32 => n; rec(); rec(); captured = 6; }").expect_err("capture of an assigned let");
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(errors[0].code, RuleCode::S009);
 }
@@ -121,10 +121,10 @@ fn a_global_lambda_default_reports_each_error_once() {
 #[test]
 fn a_capture_error_in_a_global_lambda_default_reports_once() {
     for source in [
-        "const top = (k: i32, f: () => i32 = (): i32 => k): i32 => f(); top(1); export function main(): void {}",
-        "function before(): i32 { return top(1); } const top = (k: i32, f: () => i32 = (): i32 => k): i32 => f(); export function main(): void {}",
+        "const top = (k: i32, f: () => i32 = (): i32 => k): i32 => { k = 2; return f(); }; top(1); export function main(): void {}",
+        "function before(): i32 { return top(1); } const top = (k: i32, f: () => i32 = (): i32 => k): i32 => { k = 2; return f(); }; export function main(): void {}",
     ] {
-        let errors = check(source).expect_err("a default lambda cannot capture a mutable parameter");
+        let errors = check(source).expect_err("a default lambda cannot capture an assigned parameter");
         assert_eq!(errors.len(), 1, "{source}: {errors:?}");
         assert_eq!(errors[0].code, RuleCode::S009, "{errors:?}");
     }

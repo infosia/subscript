@@ -124,7 +124,11 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
   passable and storable. A C callback type of a mirror takes only a
   named function or a lambda with no captures (`compiler.md` §274
   rule 7).
-- A lambda may capture only immutable (`const`) locals, by value. A
+- A lambda may capture only immutable (`const`) locals, by value.
+  *(Revised 2026-12-01, `compiler.md` §371.)* A parameter, and a
+  `let` local with an initializer, that no assignment of its function
+  names is immutable in the same way, and a lambda captures it by
+  value. A capture of a binding with an assignment stays rejected. A
   lambda that stays in its defining function (called locally, or passed
   down to a parameter that does not keep it) keeps its environment on
   the stack, with no allocation. A lambda that leaves it into managed
@@ -153,7 +157,8 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
   a capturing lambda, or a plain function value, never takes.
 
 Accept: `a13`, `a14`, `a262`, `a345-counted-capture-block`, `a446`,
-`a447-retired-capture-escape-shapes` (§274). Reject:
+`a447-retired-capture-escape-shapes` (§274), `a523` (§371). Reject:
+`r572` (§371),
 `r502-a-capturing-lambda-is-not-a-c-callback`, `r503-c-callback-through-field`, `r504-c-callback-through-return`, `r505-c-callback-through-indirect`, `r506-c-callback-through-array`, `r507-c-callback-through-method` (§274),
 retired:r10-escaping-capture, retired:r240-parameter-stored-in-field,
 retired:r241-parameter-returned,
@@ -639,7 +644,7 @@ non-null value does not end it. A module `const` global and a static
 readonly field are not shared: no code can store them after
 initialization, so they keep their narrowing as a `const` local does
 (§304 rule 3, §322). A local binding keeps its narrowing: a lambda
-captures only `const` locals, by value. A field of a boundary box that a
+captures only `const` locals and bindings with no assignment (§371), by value. A field of a boundary box that a
 local holds is shared, because another name can hold the same box. The program narrows again after the call
 or copies the value to a `const` local first.
 
@@ -859,7 +864,7 @@ it as a candidate to accept.
 | 33 | A call through a function value with fewer arguments than parameters, where `tsc` gives the value optional parameters (`const h = (a: i32, b: i32 = 5): i32 => a + b; h(1)`) | A function type has no optional parameter (C7), so a call through a function value passes every parameter. A default belongs to a declaration (`compiler.md` §164). | every argument; a direct call of the declaration |
 | 34 | A use of the `void[]` value of `await Promise.all(jobs)` with `jobs: Promise<void>[]` | The language has no `void[]` value (`compiler.md` §166 rule 2). | an `await` statement of the aggregate |
 | 35 | `Promise.all(jobs)` where the result type `T` holds a count: an async handle, or an array of async handles | The aggregate stores each result by a byte copy; a counted result needs the §70.3 store path (`compiler.md` §166 rule 12). | await each input, and build the array |
-| 36 | An async arrow that captures `let`, `var`, or `this` | An async arrow owns `const` captures in a reference environment (`compiler.md` §181). Mutable bindings need shared cells. `this` stays rejected. Rejects: `r379`, `r398`. Controls: `a336`, `a353`. | copy the value into a `const`; use a class field |
+| 36 | An async arrow that captures a `let` or a parameter with an assignment, a `var`, or `this` | An async arrow owns `const` captures in a reference environment (`compiler.md` §181), and captures of a binding with no assignment (§371). A binding with an assignment needs a shared cell. `this` stays rejected. Rejects: `r379`, `r398`. Controls: `a336`, `a353`. | copy the value into a `const`; use a class field |
 | 37 | A `TaskGroup` outside one `const` local or a synchronous parameter: a field, an array element, a global, a result, a `let`, an async parameter, a generator body, a type argument, a literal, an assignment, a return, a capture | A group checks its tasks when its one holder ends. A count does not reach every last holder, and a field holder ends only at an explicit collection (`compiler.md` §170 rules 2 and 15; `r384`–`r386`). | a `const` local and `join()` in the same scope; a synchronous helper with a `TaskGroup` parameter |
 | 38 | `Generator<T>` in a mirror parameter, result, or held type | The C ABI has no generator or frame registration function (`compiler.md` §314 rule 2a). Reject: `r519`. | no equivalent |
 

@@ -490,7 +490,8 @@ pub struct Function {
     pub pos: Pos,
 }
 
-/// One immutable local copied by value into a closure environment.
+/// One binding that no assignment changes, copied by value into a closure
+/// environment (compiler.md §371 rule 3).
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct Capture {

@@ -608,6 +608,10 @@ pub(crate) struct Local {
     /// uses: the left operand of `instanceof` and the operand of `throw`
     /// (compiler.md §115.3 rule 4).
     pub caught: bool,
+    /// The assignment fact of a parameter or a `let` binding. A lambda
+    /// captures an unassigned binding as it captures a `const` local
+    /// (compiler.md §371 rules 1 and 3).
+    pub assignment: crate::parse::assignment::BindingAssignment,
 }
 
 /// One lexical scope. `fn_boundary` marks the start of a lambda body:
@@ -1257,6 +1261,7 @@ impl<'p> FnCtx<'p> {
                             async_origins: Default::default(),
                             caught: false,
                             function_value_required: None,
+                            assignment: Default::default(),
                         },
                         false,
                     );

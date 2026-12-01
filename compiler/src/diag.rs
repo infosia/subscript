@@ -148,7 +148,7 @@ impl fmt::Display for RuleCode {
 }
 
 /// A TypeScript source position: file name, 1-based line, 1-based column.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Pos {
     /// Name of the source file as supplied to the checker.
     pub file: String,

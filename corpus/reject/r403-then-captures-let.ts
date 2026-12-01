@@ -3,7 +3,7 @@
 // exercises: Promise.then, mutable-capture
 // questions: compiler.md §186 rule 4, compiler.md §181 rule 1, collisions.md C8
 // tsc: accepts
-// expected-error: S009, which is not a `const` local
+// expected-error: S009, which the function assigns at line 11
 async function leaf(): Promise<i32> { return 1; }
 export async function main(): Promise<void> {
   let n: i32 = 1;

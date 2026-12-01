@@ -81,6 +81,32 @@ pub(super) fn captured_helpers(hir: &hir::Module) -> Vec<&Pos> {
     helpers.into_values().collect()
 }
 
+/// The default value of each lambda parameter that a call omits, once per
+/// lambda and parameter, as its default helper is lowered once. The walk of
+/// a lambda does not enter its defaults (compiler.md §288 rule 2), so a
+/// lambda written in such a default is reached here (§371 rule 5a).
+pub(crate) fn omitted_lambda_defaults(hir: &hir::Module) -> Vec<&hir::Expr> {
+    let mut values = BTreeMap::new();
+    let mut work = Vec::new();
+    walk_module_expressions(hir, &mut |expr| work.push(expr));
+    while let Some(expr) = work.pop() {
+        let hir::ExprKind::Call { callee, args } = &expr.kind else {
+            continue;
+        };
+        let Some(defaults) = callee.lambda_defaults() else {
+            continue;
+        };
+        for (index, param) in defaults.params.iter().enumerate().skip(args.len()) {
+            if let Some(default) = &param.default {
+                if values.insert((defaults.id.0, index), default).is_none() {
+                    walk_expr(hir, default, &mut |inner| work.push(inner));
+                }
+            }
+        }
+    }
+    values.into_values().collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

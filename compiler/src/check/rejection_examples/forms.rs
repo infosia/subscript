@@ -21,9 +21,9 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
         }
         RejectionSite::ParameterCapture => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
-                ts: "function f(param: i32): void { const read = (): i32 => param; }",
-                subscript: "function f(param: i32): void { const v = param; const read = (): i32 => v; }",
-                why: "A closure copies const locals. Copy the parameter into a const before the closure.",
+                ts: "function f(param: i32): void { const read = (): i32 => param; param += 1; }",
+                subscript: "function f(param: i32): void { const v = param; const read = (): i32 => v; param += 1; }",
+                why: "A closure copies a binding by value. The function assigns the parameter, so copy it into a const before the closure.",
                 ..Divergence::MutableLocalCapture.entry()
             };
             Some(&ENTRY)

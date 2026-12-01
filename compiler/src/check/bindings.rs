@@ -41,6 +41,7 @@ impl<'p> Checker<'p> {
                         async_origins: Default::default(),
                         caught: false,
                         function_value_required: None,
+                        assignment: Default::default(),
                     },
                     true,
                 );
@@ -74,7 +75,12 @@ impl<'p> Checker<'p> {
     }
 
     /// Declares one local and reports a duplicate in the current scope.
-    pub(crate) fn declare_local(&mut self, name: &str, local: Local, pos: Pos, fx: &mut FnCtx) {
+    pub(crate) fn declare_local(&mut self, name: &str, mut local: Local, pos: Pos, fx: &mut FnCtx) {
+        // compiler.md §371 rule 1: the position of the name selects the
+        // assignment fact of the binding.
+        if local.mutable {
+            local.assignment = self.prog.assignments.get(&pos).cloned().unwrap_or_default();
+        }
         if !local.mutable {
             if let Some(scope) = fx.scopes.last_mut() {
                 scope.const_keys.entry(name.to_owned()).or_insert_with(|| {
@@ -124,6 +130,7 @@ impl<'p> Checker<'p> {
                     async_origins: Default::default(),
                     caught: false,
                     function_value_required: None,
+                    assignment: Default::default(),
                 },
                 fx,
             );
@@ -238,6 +245,7 @@ impl<'p> Checker<'p> {
                     async_origins,
                     caught: false,
                     function_value_required: None,
+                    assignment: Default::default(),
                 },
                 pos.clone(),
                 fx,
@@ -313,6 +321,7 @@ impl<'p> Checker<'p> {
                 async_origins,
                 caught: false,
                 function_value_required: None,
+                assignment: Default::default(),
             },
             fx,
         );
