@@ -93794,6 +93794,656 @@ fn f42 "<lambda a523-capture-of-an-unassigned-binding.ts:115:56>" kind=Lambda ex
   b0 Some("entry"):
     %1: Data(I32) = Binary(Add)(%0, Integer(1):I32) @ a523-capture-of-an-unassigned-binding.ts:115:67
     -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a523-capture-of-an-unassigned-binding.ts", line: 115, col: 67 } }
+===== a524-narrowing-of-a-captured-binding =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "A" value=false descriptor=false boundary=false align=None @ a524-narrowing-of-a-captured-binding.ts:11:7
+  field d3 "x": I32 defaulted=false absence=false foreign=None @ a524-narrowing-of-a-captured-binding.ts:12:3
+class c2 "<async environment 14>" value=false descriptor=false boundary=false align=None @ a524-narrowing-of-a-captured-binding.ts:57:13
+  field d4 "a": Nullable(Class(ClassId(1))) defaulted=false absence=false foreign=None @ a524-narrowing-of-a-captured-binding.ts:57:13
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "bang" kind=Free exported=false generator=false async=false -> Str entry=b0 @ a524-narrowing-of-a-captured-binding.ts:15:10
+  can-raise
+  param %0 "x": Data(Nullable(Str)) kind=Explicit storage=None @ a524-narrowing-of-a-captured-binding.ts:15:15
+  value %0: Data(Nullable(Str)) name=Some("x")
+  value %1: Data(Bool) name=None
+  value %2: Data(Func(FuncType { params: [], ret: Str })) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Nullable(Str)) name=None
+  value %5: Data(Str) name=None
+  b0 Some("entry"):
+    %1: Data(Bool) = Binary(Ne)(%0, Null:Null) @ a524-narrowing-of-a-captured-binding.ts:16:7
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %2: Data(Func(FuncType { params: [], ret: Str })) = MakeClosure(FunctionId(9))(%0) @ a524-narrowing-of-a-captured-binding.ts:17:15
+    %3: Data(Str) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: Str }))], return_type: Some(Data(Str)) })(%2) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 18, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 18, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:18:12
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 18, col: 5 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0))], ownership: [false] })
+  b3(%4: Data(Nullable(Str))) Some("if.join"):
+    %5: Data(Str) = StringLiteral("none")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 20, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:20:10
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 20, col: 3 } }
+fn f2 "ask" kind=Free exported=false generator=false async=false -> Str entry=b0 @ a524-narrowing-of-a-captured-binding.ts:23:10
+  can-raise
+  param %0 "x": Data(Nullable(Str)) kind=Explicit storage=None @ a524-narrowing-of-a-captured-binding.ts:23:14
+  value %0: Data(Nullable(Str)) name=Some("x")
+  value %1: Data(Bool) name=None
+  value %2: Data(Str) name=None
+  value %3: Data(Nullable(Str)) name=None
+  value %4: Data(Func(FuncType { params: [], ret: Str })) name=None
+  value %5: Data(Str) name=None
+  b0 Some("entry"):
+    %1: Data(Bool) = Binary(Eq)(%0, Null:Null) @ a524-narrowing-of-a-captured-binding.ts:24:7
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %2: Data(Str) = StringLiteral("none")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 25, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:25:12
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 25, col: 5 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0))], ownership: [false] })
+  b3(%3: Data(Nullable(Str))) Some("if.join"):
+    %4: Data(Func(FuncType { params: [], ret: Str })) = MakeClosure(FunctionId(10))(%3) @ a524-narrowing-of-a-captured-binding.ts:27:13
+    %5: Data(Str) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: Str }))], return_type: Some(Data(Str)) })(%4) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 28, col: 10 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 28, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:28:10
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 28, col: 3 } }
+fn f3 "prefixed" kind=Free exported=false generator=false async=false -> Array(Str) entry=b0 @ a524-narrowing-of-a-captured-binding.ts:31:10
+  can-raise
+  param %0 "xs": Data(Array(Str)) kind=Explicit storage=None @ a524-narrowing-of-a-captured-binding.ts:31:19
+  param %1 "pre": Data(Nullable(Str)) kind=Explicit storage=None @ a524-narrowing-of-a-captured-binding.ts:31:33
+  value %0: Data(Array(Str)) name=Some("xs")
+  value %1: Data(Nullable(Str)) name=Some("pre")
+  value %2: Data(Bool) name=None
+  value %3: Data(Array(Str)) name=None
+  value %4: Data(Nullable(Str)) name=None
+  value %5: Data(Func(FuncType { params: [Str], ret: Str })) name=None
+  value %6: Iterator(IteratorType { kind: ArrayValues, element: Str }) name=None
+  value %7: Data(I32) name=None
+  value %8: Data(Array(Str)) name=None
+  value %9: Data(Array(Str)) name=None
+  value %10: Data(Nullable(Str)) name=None
+  value %11: Iterator(IteratorType { kind: ArrayValues, element: Str }) name=None
+  value %12: Data(Func(FuncType { params: [Str], ret: Str })) name=None
+  value %13: Data(I32) name=None
+  value %14: Data(I32) name=None
+  value %15: Data(Array(Str)) name=None
+  value %16: Data(Array(Str)) name=None
+  value %17: Data(Nullable(Str)) name=None
+  value %18: Iterator(IteratorType { kind: ArrayValues, element: Str }) name=None
+  value %19: Data(Func(FuncType { params: [Str], ret: Str })) name=None
+  value %20: Data(I32) name=None
+  value %21: Data(I32) name=None
+  value %22: Data(Array(Str)) name=None
+  value %23: Data(Array(Str)) name=None
+  value %24: Data(Nullable(Str)) name=None
+  value %25: Data(Array(Str)) name=None
+  value %26: Data(Bool) name=None
+  value %27: Data(Str) name=None
+  value %28: Data(Str) name=None
+  value %29: Data(I32) name=None
+  value %30: Iterator(IteratorType { kind: ArrayValues, element: Str }) name=None
+  value %31: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(Bool) = Binary(Eq)(%1, Null:Null) @ a524-narrowing-of-a-captured-binding.ts:32:7
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 33, col: 5 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b3(%3: Data(Array(Str)), %4: Data(Nullable(Str))) Some("if.join"):
+    %5: Data(Func(FuncType { params: [Str], ret: Str })) = MakeClosure(FunctionId(11))(%4) @ a524-narrowing-of-a-captured-binding.ts:35:17
+    %6: Iterator(IteratorType { kind: ArrayValues, element: Str }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%3) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 35, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:35:10
+    %7: Data(I32) = IteratorBound(%6) @ a524-narrowing-of-a-captured-binding.ts:35:10
+    %8: Data(Array(Str)) = ArrayWithCapacity(%7) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 35, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:35:10
+    -> Branch(BlockTarget { block: BlockId(4), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(6)), Value(ValueId(5)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(7)), Value(ValueId(8))], ownership: [false, false, false, false, false, false, false] })
+  b4(%9: Data(Array(Str)), %10: Data(Nullable(Str)), %11: Iterator(IteratorType { kind: ArrayValues, element: Str }), %12: Data(Func(FuncType { params: [Str], ret: Str })), %13: Data(I32), %14: Data(I32), %15: Data(Array(Str))) Some("array-callback.cond"):
+    %26: Data(Bool) = IteratorHasNext(%11, %13, %14) @ a524-narrowing-of-a-captured-binding.ts:35:10
+    -> ConditionalBranch { condition: Value(ValueId(26)), then_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(7), arguments: [Value(ValueId(9)), Value(ValueId(10)), Value(ValueId(15))], ownership: [false, false, false] } }
+  b5 Some("array-callback.body"):
+    %27: Data(Str) = IteratorValue(%11, %13, %14) @ a524-narrowing-of-a-captured-binding.ts:35:10
+    %28: Data(Str) = Call(CallTarget { kind: StaticClosure(FunctionId(11)), parameter_types: [Data(Func(FuncType { params: [Str], ret: Str })), Data(Str)], return_type: Some(Data(Str)) })(%12, %27) invalidates=[ValueId(0), ValueId(3), ValueId(8), ValueId(9), ValueId(15)] traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 35, col: 10 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 35, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:35:10
+    %29: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(Str)), Data(Str)], return_type: Some(Data(I32)) })(%15, %28) invalidates=[ValueId(0), ValueId(3), ValueId(8), ValueId(9), ValueId(15)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 35, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:35:10
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(9)), Value(ValueId(10)), Value(ValueId(11)), Value(ValueId(12)), Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(15))], ownership: [false, false, false, false, false, false, false] })
+  b6(%16: Data(Array(Str)), %17: Data(Nullable(Str)), %18: Iterator(IteratorType { kind: ArrayValues, element: Str }), %19: Data(Func(FuncType { params: [Str], ret: Str })), %20: Data(I32), %21: Data(I32), %22: Data(Array(Str))) Some("array-callback.step"):
+    %30: Iterator(IteratorType { kind: ArrayValues, element: Str }) = IteratorAdvance(%18, %20, %21) @ a524-narrowing-of-a-captured-binding.ts:35:10
+    %31: Data(I32) = Binary(Add)(%20, Integer(1):I32) @ a524-narrowing-of-a-captured-binding.ts:35:10
+    CollectionPoll() @ a524-narrowing-of-a-captured-binding.ts:35:10
+    -> Branch(BlockTarget { block: BlockId(4), arguments: [Value(ValueId(16)), Value(ValueId(17)), Value(ValueId(18)), Value(ValueId(19)), Value(ValueId(31)), Value(ValueId(21)), Value(ValueId(22))], ownership: [false, false, false, false, false, false, false] })
+  b7(%23: Data(Array(Str)), %24: Data(Nullable(Str)), %25: Data(Array(Str))) Some("array-callback.exit"):
+    -> Return { value: Some(Value(ValueId(25))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 35, col: 3 } }
+fn f4 "copied" kind=Free exported=false generator=false async=false -> Str entry=b0 @ a524-narrowing-of-a-captured-binding.ts:38:10
+  can-raise
+  param %0 "x": Data(Nullable(Str)) kind=Explicit storage=None @ a524-narrowing-of-a-captured-binding.ts:38:17
+  value %0: Data(Nullable(Str)) name=Some("x")
+  value %1: Data(Bool) name=None
+  value %2: Data(Func(FuncType { params: [], ret: Str })) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Nullable(Str)) name=None
+  value %5: Data(Nullable(Str)) name=None
+  value %6: Data(Str) name=None
+  b0 Some("entry"):
+    %1: Data(Bool) = Binary(Ne)(%0, Null:Null) @ a524-narrowing-of-a-captured-binding.ts:40:7
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %2: Data(Func(FuncType { params: [], ret: Str })) = MakeClosure(FunctionId(12))(%0) @ a524-narrowing-of-a-captured-binding.ts:41:15
+    %3: Data(Str) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: Str }))], return_type: Some(Data(Str)) })(%2) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 42, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 42, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:42:12
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 42, col: 5 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(0))], ownership: [false, false] })
+  b3(%4: Data(Nullable(Str)), %5: Data(Nullable(Str))) Some("if.join"):
+    %6: Data(Str) = StringLiteral("none")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 44, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:44:10
+    -> Return { value: Some(Value(ValueId(6))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 44, col: 3 } }
+fn f5 "declared" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a524-narrowing-of-a-captured-binding.ts:47:10
+  can-raise
+  value %0: Data(Class(ClassId(1))) name=None
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(Nullable(Class(ClassId(1)))) name=None
+  value %3: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %0: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 48, col: 21 } }] @ a524-narrowing-of-a-captured-binding.ts:48:21
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) @ a524-narrowing-of-a-captured-binding.ts:12:3
+    StoreAddress(%1, Integer(1):I32) @ a524-narrowing-of-a-captured-binding.ts:12:3
+    %2: Data(Nullable(Class(ClassId(1)))) = Coerce(%0) @ a524-narrowing-of-a-captured-binding.ts:48:7
+    %3: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(13))(%2) @ a524-narrowing-of-a-captured-binding.ts:49:13
+    %4: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%3) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 50, col: 10 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 50, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:50:10
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 50, col: 3 } }
+fn f6 "later" kind=Free exported=false generator=false async=true -> I32 entry=b0 @ a524-narrowing-of-a-captured-binding.ts:53:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 53, col: 16 } }]
+  can-raise
+  param %0 "a": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a524-narrowing-of-a-captured-binding.ts:53:22
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("a")
+  value %1: Data(Bool) name=None
+  value %2: Data(Nullable(Class(ClassId(1)))) name=None
+  value %3: Data(Class(ClassId(2))) name=None
+  value %4: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) name=None
+  value %5: Data(Func(FuncType { params: [], ret: AsyncHandle(I32) })) name=None
+  value %6: Data(AsyncHandle(I32)) name=None
+  value %7: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a524-narrowing-of-a-captured-binding.ts:53:16
+    %1: Data(Bool) = Binary(Eq)(%0, Null:Null) @ a524-narrowing-of-a-captured-binding.ts:54:7
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(0) })), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 55, col: 5 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0))], ownership: [false] })
+  b3(%2: Data(Nullable(Class(ClassId(1))))) Some("if.join"):
+    %3: Data(Class(ClassId(2))) = AllocateClass(ClassId(2))() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 57, col: 13 } }] @ a524-narrowing-of-a-captured-binding.ts:57:13
+    %4: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) = AddressOfField(Class(FieldId(4)))(%3) @ a524-narrowing-of-a-captured-binding.ts:57:13
+    StoreAddress(%4, %2) @ a524-narrowing-of-a-captured-binding.ts:57:13
+    %5: Data(Func(FuncType { params: [], ret: AsyncHandle(I32) })) = MakeClosure(FunctionId(14))(%3) @ a524-narrowing-of-a-captured-binding.ts:57:13
+    %6: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: AsyncHandle(I32) }))], return_type: Some(Data(AsyncHandle(I32))) })(%5) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 58, col: 16 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 58, col: 16 } }] @ a524-narrowing-of-a-captured-binding.ts:58:16
+    -> Suspend { kind: AsyncHandle { handle: ValueId(6), owned: true }, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 58, col: 10 }, successor: BlockId(4), resume_value: Some(ValueId(7)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 58, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 58, col: 10 } }] }
+  b4(%7: Data(I32)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 58, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:58:10
+    -> Return { value: Some(Value(ValueId(7))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 58, col: 3 } }
+fn f7 "nested" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a524-narrowing-of-a-captured-binding.ts:61:10
+  can-raise
+  param %0 "a": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a524-narrowing-of-a-captured-binding.ts:61:17
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("a")
+  value %1: Data(Bool) name=None
+  value %2: Data(Nullable(Class(ClassId(1)))) name=None
+  value %3: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(Bool) = Binary(Eq)(%0, Null:Null) @ a524-narrowing-of-a-captured-binding.ts:62:7
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(0) })), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 63, col: 5 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0))], ownership: [false] })
+  b3(%2: Data(Nullable(Class(ClassId(1))))) Some("if.join"):
+    %3: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(15))(%2) @ a524-narrowing-of-a-captured-binding.ts:65:13
+    %4: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%3) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 69, col: 10 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 69, col: 10 } }] @ a524-narrowing-of-a-captured-binding.ts:69:10
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 69, col: 3 } }
+fn f8 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a524-narrowing-of-a-captured-binding.ts:72:23
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 72, col: 23 } }]
+  can-raise
+  value %0: Data(Str) name=None
+  value %1: Data(Nullable(Str)) name=None
+  value %2: Data(Str) name=None
+  value %3: Data(Nullable(Str)) name=None
+  value %4: Data(Str) name=None
+  value %5: Data(Str) name=None
+  value %6: Data(Str) name=None
+  value %7: Data(Nullable(Str)) name=None
+  value %8: Data(Str) name=None
+  value %9: Data(Nullable(Str)) name=None
+  value %10: Data(Str) name=None
+  value %11: Data(Str) name=None
+  value %12: Data(Str) name=None
+  value %13: Data(Str) name=None
+  value %14: Data(Array(Str)) name=None
+  value %15: Data(Str) name=None
+  value %16: Data(Nullable(Str)) name=None
+  value %17: Data(Array(Str)) name=None
+  value %18: Data(Str) name=None
+  value %19: Data(Str) name=None
+  value %20: Data(Str) name=None
+  value %21: Data(Str) name=None
+  value %22: Data(Array(Str)) name=None
+  value %23: Data(Nullable(Str)) name=None
+  value %24: Data(Array(Str)) name=None
+  value %25: Data(Str) name=None
+  value %26: Data(Str) name=None
+  value %27: Data(Str) name=None
+  value %28: Data(Nullable(Str)) name=None
+  value %29: Data(Str) name=None
+  value %30: Data(Nullable(Str)) name=None
+  value %31: Data(Str) name=None
+  value %32: Data(Str) name=None
+  value %33: Data(I32) name=None
+  value %34: Data(Str) name=None
+  value %35: Data(Class(ClassId(1))) name=None
+  value %36: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %37: Data(Nullable(Class(ClassId(1)))) name=None
+  value %38: Data(I32) name=None
+  value %39: Data(Nullable(Class(ClassId(1)))) name=None
+  value %40: Data(I32) name=None
+  value %41: Data(Str) name=None
+  value %42: Data(Class(ClassId(1))) name=None
+  value %43: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %44: Data(Nullable(Class(ClassId(1)))) name=None
+  value %45: Data(I32) name=None
+  value %46: Data(Nullable(Class(ClassId(1)))) name=None
+  value %47: Data(I32) name=None
+  value %48: Data(Str) name=None
+  value %49: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a524-narrowing-of-a-captured-binding.ts:72:23
+    %0: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 73, col: 17 } }] @ a524-narrowing-of-a-captured-binding.ts:73:17
+    %1: Data(Nullable(Str)) = Coerce(%0) @ a524-narrowing-of-a-captured-binding.ts:15:15
+    %2: Data(Str) = Call(CallTarget { kind: Function(FunctionId(1)), parameter_types: [Data(Nullable(Str))], return_type: Some(Data(Str)) })(%1) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 73, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 73, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:73:12
+    %3: Data(Nullable(Str)) = Coerce(Null:Null) @ a524-narrowing-of-a-captured-binding.ts:15:15
+    %4: Data(Str) = Call(CallTarget { kind: Function(FunctionId(1)), parameter_types: [Data(Nullable(Str))], return_type: Some(Data(Str)) })(%3) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 73, col: 25 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 73, col: 25 } }] @ a524-narrowing-of-a-captured-binding.ts:73:25
+    %5: Data(Str) = Template([Operand { index: 0, format: Str }, Text(" "), Operand { index: 1, format: Str }])(%2, %4) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 73, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 73, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 73, col: 9 } }] @ a524-narrowing-of-a-captured-binding.ts:73:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%5) @ a524-narrowing-of-a-captured-binding.ts:73:3
+    %6: Data(Str) = StringLiteral("b")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 74, col: 16 } }] @ a524-narrowing-of-a-captured-binding.ts:74:16
+    %7: Data(Nullable(Str)) = Coerce(%6) @ a524-narrowing-of-a-captured-binding.ts:23:14
+    %8: Data(Str) = Call(CallTarget { kind: Function(FunctionId(2)), parameter_types: [Data(Nullable(Str))], return_type: Some(Data(Str)) })(%7) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 74, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 74, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:74:12
+    %9: Data(Nullable(Str)) = Coerce(Null:Null) @ a524-narrowing-of-a-captured-binding.ts:23:14
+    %10: Data(Str) = Call(CallTarget { kind: Function(FunctionId(2)), parameter_types: [Data(Nullable(Str))], return_type: Some(Data(Str)) })(%9) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 74, col: 24 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 74, col: 24 } }] @ a524-narrowing-of-a-captured-binding.ts:74:24
+    %11: Data(Str) = Template([Operand { index: 0, format: Str }, Text(" "), Operand { index: 1, format: Str }])(%8, %10) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 74, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 74, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 74, col: 9 } }] @ a524-narrowing-of-a-captured-binding.ts:74:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%11) @ a524-narrowing-of-a-captured-binding.ts:74:3
+    %12: Data(Str) = StringLiteral("p")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 19 } }] @ a524-narrowing-of-a-captured-binding.ts:75:19
+    %13: Data(Str) = StringLiteral("q")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 24 } }] @ a524-narrowing-of-a-captured-binding.ts:75:24
+    %14: Data(Array(Str)) = ArrayLiteral(%12, %13) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 19 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 24 } }] @ a524-narrowing-of-a-captured-binding.ts:75:18
+    %15: Data(Str) = StringLiteral("-")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 30 } }] @ a524-narrowing-of-a-captured-binding.ts:75:30
+    %16: Data(Nullable(Str)) = Coerce(%15) @ a524-narrowing-of-a-captured-binding.ts:31:33
+    %17: Data(Array(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [Data(Array(Str)), Data(Nullable(Str))], return_type: Some(Data(Array(Str))) })(%14, %16) invalidates=[ValueId(14)] traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 9 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 9 } }] @ a524-narrowing-of-a-captured-binding.ts:75:9
+    %18: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 40 } }] @ a524-narrowing-of-a-captured-binding.ts:75:40
+    %19: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Str)), Data(Str)], return_type: Some(Data(Str)) })(%17, %18) invalidates=[ValueId(14), ValueId(17)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 75, col: 9 } }] @ a524-narrowing-of-a-captured-binding.ts:75:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%19) invalidates=[ValueId(14), ValueId(17)] @ a524-narrowing-of-a-captured-binding.ts:75:3
+    %20: Data(Str) = StringLiteral("p")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 19 } }] @ a524-narrowing-of-a-captured-binding.ts:76:19
+    %21: Data(Str) = StringLiteral("q")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 24 } }] @ a524-narrowing-of-a-captured-binding.ts:76:24
+    %22: Data(Array(Str)) = ArrayLiteral(%20, %21) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 19 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 24 } }] @ a524-narrowing-of-a-captured-binding.ts:76:18
+    %23: Data(Nullable(Str)) = Coerce(Null:Null) @ a524-narrowing-of-a-captured-binding.ts:31:33
+    %24: Data(Array(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [Data(Array(Str)), Data(Nullable(Str))], return_type: Some(Data(Array(Str))) })(%22, %23) invalidates=[ValueId(14), ValueId(17), ValueId(22)] traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 9 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 9 } }] @ a524-narrowing-of-a-captured-binding.ts:76:9
+    %25: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 41 } }] @ a524-narrowing-of-a-captured-binding.ts:76:41
+    %26: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Str)), Data(Str)], return_type: Some(Data(Str)) })(%24, %25) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 76, col: 9 } }] @ a524-narrowing-of-a-captured-binding.ts:76:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%26) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] @ a524-narrowing-of-a-captured-binding.ts:76:3
+    %27: Data(Str) = StringLiteral("c")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 77, col: 19 } }] @ a524-narrowing-of-a-captured-binding.ts:77:19
+    %28: Data(Nullable(Str)) = Coerce(%27) @ a524-narrowing-of-a-captured-binding.ts:38:17
+    %29: Data(Str) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Nullable(Str))], return_type: Some(Data(Str)) })(%28) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 77, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 77, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:77:12
+    %30: Data(Nullable(Str)) = Coerce(Null:Null) @ a524-narrowing-of-a-captured-binding.ts:38:17
+    %31: Data(Str) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Nullable(Str))], return_type: Some(Data(Str)) })(%30) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 77, col: 27 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 77, col: 27 } }] @ a524-narrowing-of-a-captured-binding.ts:77:27
+    %32: Data(Str) = Template([Operand { index: 0, format: Str }, Text(" "), Operand { index: 1, format: Str }])(%29, %31) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 77, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 77, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 77, col: 9 } }] @ a524-narrowing-of-a-captured-binding.ts:77:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%32) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] @ a524-narrowing-of-a-captured-binding.ts:77:3
+    %33: Data(I32) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: Some(Data(I32)) })() invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 78, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 78, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:78:12
+    %34: Data(Str) = Template([Operand { index: 0, format: I32 }])(%33) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 78, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:78:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%34) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] @ a524-narrowing-of-a-captured-binding.ts:78:3
+    %35: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 24 } }] @ a524-narrowing-of-a-captured-binding.ts:79:24
+    %36: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%35) @ a524-narrowing-of-a-captured-binding.ts:12:3
+    StoreAddress(%36, Integer(1):I32) @ a524-narrowing-of-a-captured-binding.ts:12:3
+    %37: Data(Nullable(Class(ClassId(1)))) = Coerce(%35) @ a524-narrowing-of-a-captured-binding.ts:53:22
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) }, operands: [ValueId(37)] }, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 12 }, successor: BlockId(1), resume_value: Some(ValueId(38)), arguments: [], ownership: [], invalidates: [ValueId(14), ValueId(17), ValueId(22), ValueId(24)], traps: [Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 12 } }] }
+  b1(%38: Data(I32)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:79:12
+    %39: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a524-narrowing-of-a-captured-binding.ts:53:22
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) }, operands: [ValueId(39)] }, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 36 }, successor: BlockId(2), resume_value: Some(ValueId(40)), arguments: [Value(ValueId(38))], ownership: [false], invalidates: [ValueId(14), ValueId(17), ValueId(22), ValueId(24)], traps: [Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 36 } }] }
+  b2(%40: Data(I32), %49: Data(I32)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 36 } }] @ a524-narrowing-of-a-captured-binding.ts:79:36
+    %41: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%49, %40) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 36 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 79, col: 9 } }] @ a524-narrowing-of-a-captured-binding.ts:79:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%41) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] @ a524-narrowing-of-a-captured-binding.ts:79:3
+    %42: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 19 } }] @ a524-narrowing-of-a-captured-binding.ts:80:19
+    %43: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%42) @ a524-narrowing-of-a-captured-binding.ts:12:3
+    StoreAddress(%43, Integer(1):I32) @ a524-narrowing-of-a-captured-binding.ts:12:3
+    %44: Data(Nullable(Class(ClassId(1)))) = Coerce(%42) @ a524-narrowing-of-a-captured-binding.ts:61:17
+    %45: Data(I32) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%44) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:80:12
+    %46: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a524-narrowing-of-a-captured-binding.ts:61:17
+    %47: Data(I32) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%46) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 31 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 31 } }] @ a524-narrowing-of-a-captured-binding.ts:80:31
+    %48: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%45, %47) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 31 } }, Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 80, col: 9 } }] @ a524-narrowing-of-a-captured-binding.ts:80:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%48) invalidates=[ValueId(14), ValueId(17), ValueId(22), ValueId(24)] @ a524-narrowing-of-a-captured-binding.ts:80:3
+    -> Return { value: None, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 72, col: 23 } }
+fn f9 "<lambda a524-narrowing-of-a-captured-binding.ts:17:15>" kind=Lambda exported=false generator=false async=false -> Str entry=b0 @ a524-narrowing-of-a-captured-binding.ts:17:15
+  param %0 "x": Data(Nullable(Str)) kind=Capture storage=None @ a524-narrowing-of-a-captured-binding.ts:17:15
+  value %0: Data(Nullable(Str)) name=Some("x")
+  value %1: Data(Str) name=None
+  value %2: Data(Str) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a524-narrowing-of-a-captured-binding.ts:17:15
+    %1: Data(Str) = NarrowNonNull(Local)(%0) @ a524-narrowing-of-a-captured-binding.ts:17:29
+    %2: Data(Str) = StringLiteral("!")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 17, col: 33 } }] @ a524-narrowing-of-a-captured-binding.ts:17:33
+    %3: Data(Str) = Binary(Add)(%1, %2) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 17, col: 29 } }] @ a524-narrowing-of-a-captured-binding.ts:17:29
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 17, col: 29 } }
+fn f10 "<lambda a524-narrowing-of-a-captured-binding.ts:27:13>" kind=Lambda exported=false generator=false async=false -> Str entry=b0 @ a524-narrowing-of-a-captured-binding.ts:27:13
+  param %0 "x": Data(Nullable(Str)) kind=Capture storage=None @ a524-narrowing-of-a-captured-binding.ts:27:13
+  value %0: Data(Nullable(Str)) name=Some("x")
+  value %1: Data(Str) name=None
+  value %2: Data(Str) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a524-narrowing-of-a-captured-binding.ts:27:13
+    %1: Data(Str) = NarrowNonNull(Local)(%0) @ a524-narrowing-of-a-captured-binding.ts:27:27
+    %2: Data(Str) = StringLiteral("?")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 27, col: 31 } }] @ a524-narrowing-of-a-captured-binding.ts:27:31
+    %3: Data(Str) = Binary(Add)(%1, %2) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 27, col: 27 } }] @ a524-narrowing-of-a-captured-binding.ts:27:27
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 27, col: 27 } }
+fn f11 "<lambda a524-narrowing-of-a-captured-binding.ts:35:17>" kind=Lambda exported=false generator=false async=false -> Str entry=b0 @ a524-narrowing-of-a-captured-binding.ts:35:17
+  param %0 "pre": Data(Nullable(Str)) kind=Capture storage=None @ a524-narrowing-of-a-captured-binding.ts:35:17
+  param %1 "s": Data(Str) kind=Explicit storage=None @ a524-narrowing-of-a-captured-binding.ts:35:17
+  value %0: Data(Nullable(Str)) name=Some("pre")
+  value %1: Data(Str) name=Some("s")
+  value %2: Data(Str) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a524-narrowing-of-a-captured-binding.ts:35:17
+    %2: Data(Str) = NarrowNonNull(Local)(%0) @ a524-narrowing-of-a-captured-binding.ts:35:40
+    %3: Data(Str) = Binary(Add)(%2, %1) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 35, col: 40 } }] @ a524-narrowing-of-a-captured-binding.ts:35:40
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 35, col: 40 } }
+fn f12 "<lambda a524-narrowing-of-a-captured-binding.ts:41:15>" kind=Lambda exported=false generator=false async=false -> Str entry=b0 @ a524-narrowing-of-a-captured-binding.ts:41:15
+  param %0 "y": Data(Nullable(Str)) kind=Capture storage=None @ a524-narrowing-of-a-captured-binding.ts:41:15
+  value %0: Data(Nullable(Str)) name=Some("y")
+  value %1: Data(Str) name=None
+  value %2: Data(Str) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a524-narrowing-of-a-captured-binding.ts:41:15
+    %1: Data(Str) = NarrowNonNull(Local)(%0) @ a524-narrowing-of-a-captured-binding.ts:41:29
+    %2: Data(Str) = StringLiteral("!")() traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 41, col: 33 } }] @ a524-narrowing-of-a-captured-binding.ts:41:33
+    %3: Data(Str) = Binary(Add)(%1, %2) traps=[Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 41, col: 29 } }] @ a524-narrowing-of-a-captured-binding.ts:41:29
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 41, col: 29 } }
+fn f13 "<lambda a524-narrowing-of-a-captured-binding.ts:49:13>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a524-narrowing-of-a-captured-binding.ts:49:13
+  param %0 "a": Data(Nullable(Class(ClassId(1)))) kind=Capture storage=None @ a524-narrowing-of-a-captured-binding.ts:49:13
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("a")
+  value %1: Data(Class(ClassId(1))) name=None
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%0) @ a524-narrowing-of-a-captured-binding.ts:49:24
+    %2: Data(I32) = LoadField(Class(FieldId(3)))(%1) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 49, col: 24 } }] @ a524-narrowing-of-a-captured-binding.ts:49:26
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 49, col: 26 } }
+fn f14 "<lambda a524-narrowing-of-a-captured-binding.ts:57:13>" kind=Lambda exported=false generator=false async=true -> I32 entry=b0 @ a524-narrowing-of-a-captured-binding.ts:57:13
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 57, col: 13 } }]
+  param %0 "<owned environment>": Data(Class(ClassId(2))) kind=OwnedEnvironment storage=None @ a524-narrowing-of-a-captured-binding.ts:57:13
+  value %0: Data(Class(ClassId(2))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) name=None
+  value %2: Data(Nullable(Class(ClassId(1)))) name=None
+  value %3: Data(Class(ClassId(1))) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) = AddressOfField(Class(FieldId(4)))(%0) @ a524-narrowing-of-a-captured-binding.ts:57:13
+    %2: Data(Nullable(Class(ClassId(1)))) = LoadAddress(%1) @ a524-narrowing-of-a-captured-binding.ts:57:13
+    %3: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%2) @ a524-narrowing-of-a-captured-binding.ts:57:39
+    %4: Data(I32) = LoadField(Class(FieldId(3)))(%3) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 57, col: 39 } }] @ a524-narrowing-of-a-captured-binding.ts:57:41
+    %5: Data(I32) = Binary(Add)(%4, Integer(10):I32) @ a524-narrowing-of-a-captured-binding.ts:57:39
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 57, col: 39 } }
+fn f15 "<lambda a524-narrowing-of-a-captured-binding.ts:65:13>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a524-narrowing-of-a-captured-binding.ts:65:13
+  can-raise
+  param %0 "a": Data(Nullable(Class(ClassId(1)))) kind=Capture storage=None @ a524-narrowing-of-a-captured-binding.ts:65:13
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("a")
+  value %1: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a524-narrowing-of-a-captured-binding.ts:65:13
+    %1: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(16))(%0) @ a524-narrowing-of-a-captured-binding.ts:66:15
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%1) traps=[Trap { kind: Call, pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 67, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 67, col: 12 } }] @ a524-narrowing-of-a-captured-binding.ts:67:12
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 67, col: 5 } }
+fn f16 "<lambda a524-narrowing-of-a-captured-binding.ts:66:15>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a524-narrowing-of-a-captured-binding.ts:66:15
+  param %0 "a": Data(Nullable(Class(ClassId(1)))) kind=Capture storage=None @ a524-narrowing-of-a-captured-binding.ts:66:15
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("a")
+  value %1: Data(Class(ClassId(1))) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%0) @ a524-narrowing-of-a-captured-binding.ts:66:26
+    %2: Data(I32) = LoadField(Class(FieldId(3)))(%1) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 66, col: 26 } }] @ a524-narrowing-of-a-captured-binding.ts:66:28
+    %3: Data(I32) = Binary(Add)(%2, Integer(20):I32) @ a524-narrowing-of-a-captured-binding.ts:66:26
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a524-narrowing-of-a-captured-binding.ts", line: 66, col: 26 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

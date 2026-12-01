@@ -178,7 +178,7 @@ Problem, measured at `ce887fd9` with `tsc` 5.9.2 and the options of
   that leaves need a shared cell.
 - A capture of `this` by an async arrow (§167 rule 9).
 - A narrowing of a captured unassigned `let` inside the lambda. It
-  keeps the rule of today.
+  keeps the rule of today. *(§372 adds it.)*
 - A handle result of `map`.
 
 ### 371.5 Phase Review
@@ -273,12 +273,8 @@ gate full 842213b99dd4bce49cf8620b29c864b67a36fb19 dirty:62 debug 4388/0/10 rele
    breaks: its frame is not used again before the read. The
    verifier rule holds rule 5a for each tier. For rule 5b the ship
    tier is the only witness.
-2. *(realistic)* A captured unassigned parameter keeps no
-   narrowing inside the lambda (§371.4): `if (x !== null) { const
-   g = (): string => x + "!"; }` for a parameter `x: string | null`
-   is S100, and the message gives no hint to copy `x` into a
-   `const`. `tsc` accepts it. The lambda entry drops the facts of
-   each binding that is not a `const`.
+2. *(Closed by §372, 2026-12-01.)* A captured unassigned
+   parameter kept no narrowing inside the lambda.
 3. A default lambda that captures `this` stays S009. Its reason
    text states that the default runs outside the frame of the
    method. With rule 5a the lambda owns its environment, so the

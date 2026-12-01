@@ -36,9 +36,6 @@ No item is open in this group.
     medium; a shared cell for an async arrow, a lambda that leaves,
     and the counter of a `for` (C24 row 36), large; the `matchAll`
     fusion, which waits for the result type of §103.5 item 1.
-45. A captured unassigned binding keeps no narrowing inside the
-    lambda, and the diagnostic gives no hint (§371.6 item 2).
-    `tsc` narrows it. Small to medium.
 46. A default lambda that captures `this` (§371.6 item 3), and a
     call of a getter that returns a function value (§371.6 item
     4). `tsc` accepts each.

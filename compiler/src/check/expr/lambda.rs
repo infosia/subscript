@@ -537,6 +537,7 @@ impl<'p> Checker<'p> {
             ..Default::default()
         });
         let saved_narrowed = std::mem::take(&mut fx.narrowed);
+        // compiler.md §372 rule 1: a binding that the lambda captures by value keeps its facts.
         fx.narrowed = saved_narrowed
             .iter()
             .filter(|fact| {
@@ -551,7 +552,7 @@ impl<'p> Checker<'p> {
                                     .iter()
                                     .rev()
                                     .find_map(|scope| scope.vars.get(&fact.key))
-                                    .is_some_and(|local| !local.mutable)))
+                                    .is_some_and(Local::captured_by_value)))
             })
             .cloned()
             .collect();

@@ -233,7 +233,8 @@ nullable pointer; narrowing is required before member access. A null
 check, a non-null initializer, and a non-null assignment narrow a
 location; C17 ends the narrowing of a shared location (`compiler.md`
 §159). A negation, a loop head and exit, and a lambda follow the
-narrowing flow (`compiler.md` §162). A whole local keeps its entry fact if
+narrowing flow (`compiler.md` §162). A lambda body keeps the fact of
+each binding that it captures by value (§372; `a524`, `r573`). A whole local keeps its entry fact if
 each loop back edge holds it (§315; `a462`, `a463`, `r520`).
 Jump edges carry finalizer stores through nested tries (§315 rule 1a;
 `r521`, `r522`). A finalizer ends jump facts but never establishes them.

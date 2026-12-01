@@ -867,6 +867,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S009,
         9,
     ),
+    (
+        "r573-captured-parameter-without-a-null-test.ts",
+        RuleCode::S011,
+        11,
+    ),
     ("r380-dropped-indirect-async-handle.ts", RuleCode::S013, 11),
     ("r381-async-arrow-result-annotation.ts", RuleCode::S100, 9),
     ("r373-indexed-read-after-null-check.ts", RuleCode::S011, 11),

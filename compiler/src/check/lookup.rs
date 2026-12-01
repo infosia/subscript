@@ -357,8 +357,7 @@ impl<'p> Checker<'p> {
                     .rev()
                     .take(crossed)
                     .any(|frame| frame.is_lambda && frame.is_async);
-            // compiler.md §371 rule 3: an unassigned binding is captured as a `const` local is.
-            let by_value = !local.mutable || local.assignment == BindingAssignment::Unassigned;
+            let by_value = local.captured_by_value();
             if async_capture && !by_value {
                 self.reject_subset(
                     RejectionSite::AsyncArrowCapture,
@@ -403,6 +402,16 @@ impl<'p> Checker<'p> {
             }
         }
         Some(local)
+    }
+}
+
+impl Local {
+    /// True when a lambda captures this binding by value: a `const` local,
+    /// or a parameter or a `let` that no assignment names (compiler.md §371
+    /// rule 3). The capture check and the lambda entry both call it
+    /// (compiler.md §372 rule 2).
+    pub(crate) fn captured_by_value(&self) -> bool {
+        !self.mutable || self.assignment == BindingAssignment::Unassigned
     }
 }
 

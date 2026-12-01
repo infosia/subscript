@@ -109,4 +109,43 @@ Problem, measured at `ecbc275c` with `tsc` 5.9.2 and the options of
 
 ### 372.5 Phase Review
 
+Form.
+
+- One predicate states that a lambda captures a binding by value
+  (`Local::captured_by_value`, `compiler/src/check/lookup.rs`). The
+  capture check and the lambda entry
+  (`compiler/src/check/expr/lambda.rs`) call it.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a524` at the contract pin | 7 diagnostics, one for each row: S100 at 4 rows, S011 at 3 rows |
+| `a524` after | Equal output in the development tier, the ship tier, and `node`; the golden is correct by hand |
+| `r573` | S011 at line 11; `tsc` 5.9.2 gives TS18047 at the same place |
+| `tsc` 5.9.2 on `a524` | Accepted |
+| The assignment forms of the review: a destructuring assignment of an array and of an object, `??=`, an assignment in a nested lambda, in a nested function, and in a default lambda, the update of a `for`, an assignment in a `while` body | S009 for each; the fact is not kept |
+| A binding of the same name in the lambda: a parameter, a destructured parameter, a parameter with a default, a `let`, a `const`, a parameter of a nested function | S011; the fact of the outer binding does not apply |
+| The other accepted forms of the review: a `for…of` variable, a `let` of a loop body with lambdas called after the loop, a `catch` binding, a default value that reads the narrowed parameter, a parameter of an outer lambda, a generic `T \| null` parameter, a method and a constructor parameter, a fact of a `while` exit, a lambda that is returned | Accepted here and by `tsc`; correct output in the development tier |
+| A parameter with a non-null default and no test | S011; `tsc` gives TS18047 |
+| The test file `captured_binding_narrowing` | 4 tests, 48 checker calls, 0.06 s; 3 tests fail at the pin |
+| The LIR text snapshot | Moved: the block of `a524` only (an entry with an async function) |
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR,
+1 MINOR, fixed: two cost lines of the test file had a wrong count.
+The review found no form that this checker accepts and `tsc`
+rejects.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 66e1d3cffb1fc5d3481551a1cbf5bad2e207c975 dirty:10 debug 4392/0/10 release 4369/0/10 skips 2/0 clippy 4/10/13 goldens-moved 1 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
 ### 372.6 Open
+
+1. The interpreter run of `a524` is the run of the gate. The review
+   did not run it alone.
+2. The items of §372.4.
