@@ -78,6 +78,8 @@ conversions do not exist; mixed-type arithmetic without `as` is rejected.
 `as` also spells checked reference narrowing: `x as C`, where `x` is the
 boundary-opaque `object | null` (C7 boundary forms), traps (C6 model) on
 `null` or on class mismatch, in both tiers.
+`null as T | null` is the `null` of a nullable reference type, with
+no null fact (C7, `compiler.md` §374 rule 18).
 `i64`/`u64` values are exact 64-bit at runtime in both tiers. An integer
 literal reads from its spelling at the target's width, so the full `i64`
 and `u64` ranges have surface spellings (R26 evidence; `compiler.md`
@@ -134,6 +136,14 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
   the stack, with no allocation. A lambda that leaves it into managed
   storage owns its environment (`compiler.md` §274). No capturing lambda
   reaches a C callback.
+  *(Revised 2026-12-01, `compiler.md` §374.)* A sync lambda literal
+  that is the direct callback of a callback built-in (`forEach`,
+  `map`, `sort`, and the others of §374 rule 2), or that the program
+  calls at once, stays in its function by its syntax. It captures a
+  binding with an assignment by reference: it can read it and assign
+  it. Each other lambda keeps the rule above. The variable of a
+  `for…of` and a binding of a counted type are not captured by
+  reference.
 - C callbacks (plan §4 pattern 4) therefore take the manual form: a
   non-capturing function plus explicit `userdata`.
 - *(Added 2026-09-27, `compiler.md` §118.)* The checker enforces
@@ -157,8 +167,9 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
   a capturing lambda, or a plain function value, never takes.
 
 Accept: `a13`, `a14`, `a262`, `a345-counted-capture-block`, `a446`,
-`a447-retired-capture-escape-shapes` (§274), `a523` (§371). Reject:
-`r572` (§371),
+`a447-retired-capture-escape-shapes` (§274), `a523` (§371), `a526`
+(§374). Reject:
+`r572` (§371), `r574`, `r575`, `r576` (§374),
 `r502-a-capturing-lambda-is-not-a-c-callback`, `r503-c-callback-through-field`, `r504-c-callback-through-return`, `r505-c-callback-through-indirect`, `r506-c-callback-through-array`, `r507-c-callback-through-method` (§274),
 retired:r10-escaping-capture, retired:r240-parameter-stored-in-field,
 retired:r241-parameter-returned,
@@ -234,7 +245,12 @@ check, a non-null initializer, and a non-null assignment narrow a
 location; C17 ends the narrowing of a shared location (`compiler.md`
 §159). A negation, a loop head and exit, and a lambda follow the
 narrowing flow (`compiler.md` §162). A lambda body keeps the fact of
-each binding that it captures by value (§372; `a524`, `r573`). A whole local keeps its entry fact if
+each binding that it captures by value (§372; `a524`, `r573`). A
+binding that a lambda captures by reference loses its facts at the
+lambda (§374 rule 8; `r577`). A local has the null fact after a
+store of the `null` literal; `tsc` does not see a store in a
+callback, so a read of a local with the null fact and a non-null
+fact together is rejected (§374 rules 16 and 17; `r578`). A whole local keeps its entry fact if
 each loop back edge holds it (§315; `a462`, `a463`, `r520`).
 Jump edges carry finalizer stores through nested tries (§315 rule 1a;
 `r521`, `r522`). A finalizer ends jump facts but never establishes them.

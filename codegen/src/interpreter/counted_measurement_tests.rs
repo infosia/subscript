@@ -14,7 +14,7 @@ fn outcome_in_three_tiers(label: &str, source: &str, expected: usize, traps: boo
     outcome_with_output_in_three_tiers(label, source, expected, traps, None);
 }
 
-fn outcome_with_output_in_three_tiers(
+pub(super) fn outcome_with_output_in_three_tiers(
     label: &str,
     source: &str,
     expected: usize,

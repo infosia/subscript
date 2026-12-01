@@ -728,6 +728,8 @@ impl Divergence {
             }
             Divergence::AmbientClassConstruction => established_tail::AMBIENTCLASSCONSTRUCTION,
             Divergence::ThisBeforeFieldValues => established_tail::THISBEFOREFIELDVALUES,
+            Divergence::LambdaDefiniteAssignment => established_tail::LAMBDADEFINITEASSIGNMENT,
+            Divergence::NullFactRead => established_tail::NULLFACTREAD,
         }
     }
 }

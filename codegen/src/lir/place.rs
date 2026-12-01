@@ -55,13 +55,17 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                         ));
                     }
                 };
-                let local = self.bindings[binding.0].storage.ok_or_else(|| {
-                    self.error(
-                        &expr.pos,
-                        format!("local `{name}` is used as an address but has no storage"),
-                    )
-                })?;
-                PreparedPlaceKind::Local(local, ty)
+                if let Some(address) = self.bindings[binding.0].indirect.clone() {
+                    PreparedPlaceKind::ExistingAddress(address, ty)
+                } else {
+                    let local = self.bindings[binding.0].storage.ok_or_else(|| {
+                        self.error(
+                            &expr.pos,
+                            format!("local `{name}` is used as an address but has no storage"),
+                        )
+                    })?;
+                    PreparedPlaceKind::Local(local, ty)
+                }
             }
             hir::ExprKind::Global(name, _) => {
                 let global = self.lowering.globals.get(name).copied().ok_or_else(|| {

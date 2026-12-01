@@ -28,13 +28,17 @@ No item is open in this group.
     `**`, labels, string `<`/`>`, `yield*`, type-parameter defaults,
     local class or enum, generic aliases, `typeof`, and others. Each
     needs a design decision.
-16. The capture forms that §371 does not have, in the order of the
-    owner review of 2026-12-01 (§373 has the handle result of
-    `map`): an assignment to a `let` from a
-    lambda that stays in its function (`forEach` with `acc += x`),
-    medium; a shared cell for an async arrow, a lambda that leaves,
-    and the counter of a `for` (C24 row 36), large; the `matchAll`
-    fusion, which waits for the result type of §103.5 item 1.
+16. The capture forms that §371 and §374 do not have: a lambda in a
+    `const` that its function calls (it needs a check of where the
+    value goes), medium; a shared cell for an async arrow, a lambda
+    that leaves, and a binding of a counted type, large; the
+    `matchAll` fusion, which waits for the result type of §103.5
+    item 1.
+49. A field store to a value type binding from a lambda goes to a
+    copy, in each tier (§374.6 item 1). Realistic; a defect that
+    the tiers share. Next.
+50. The null fact for a field and for a module global (§374.6 item
+    2): `tsc` rejects, this checker accepts.
 47. No check reports a fresh call result with no holder at a
     raise edge (§373.6 item 1). The walk needs two more facts.
     Medium.

@@ -549,7 +549,7 @@ const ALLOWLIST: &[AllowGroup] = &[
         reason: "The receiver retains its declared interface constraint before apparent_type selects the instance class (compiler.md §335 rules 1 and 2).",
         sites: &[
             ("constraint_call.rs", "check_constrained_method_call", 0x37a699478f014c1b),
-            ("expr/namespace.rs", "check_receiver", 0x0c1e88cd9b565bdb),
+            ("expr/namespace.rs", "check_receiver_of", 0x0c1e88cd9b565bdb),
         ],
     },
     AllowGroup {

@@ -362,6 +362,12 @@ impl AssocKeyKind {
 }
 
 impl MapFn {
+    /// True for the methods that take a script callback.
+    #[must_use]
+    pub fn takes_callback(self) -> bool {
+        matches!(self, MapFn::ForEach | MapFn::GroupBy)
+    }
+
     /// Every accepted operation, in discriminant order.
     pub const ALL: [MapFn; 10] = [
         MapFn::New,
@@ -458,6 +464,12 @@ impl MapFn {
 }
 
 impl SetFn {
+    /// True for the methods that take a script callback.
+    #[must_use]
+    pub fn takes_callback(self) -> bool {
+        matches!(self, SetFn::ForEach)
+    }
+
     /// Every accepted operation, in discriminant order.
     pub const ALL: [SetFn; 14] = [
         SetFn::New,

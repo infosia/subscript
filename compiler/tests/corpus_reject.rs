@@ -435,6 +435,27 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S100,
         12,
     ),
+    ("r574-a-const-lambda-that-assigns.ts", RuleCode::S009, 11),
+    (
+        "r575-assignment-of-a-for-of-variable-from-a-lambda.ts",
+        RuleCode::S009,
+        12,
+    ),
+    (
+        "r576-read-after-a-store-in-a-callback.ts",
+        RuleCode::S100,
+        14,
+    ),
+    (
+        "r577-null-store-in-a-callback-then-a-read.ts",
+        RuleCode::S011,
+        18,
+    ),
+    (
+        "r578-member-read-after-a-store-in-a-callback.ts",
+        RuleCode::S011,
+        18,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

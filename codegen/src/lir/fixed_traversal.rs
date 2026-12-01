@@ -148,6 +148,7 @@ impl FunctionBuilder<'_, '_> {
                 mutable: false,
                 storage: Some(local),
                 value: None,
+                indirect: None,
             });
             let scope = self.scopes.last_mut();
             scope

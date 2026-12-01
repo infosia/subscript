@@ -293,4 +293,116 @@ The prototype is reverted.
 
 ### 374.5 Phase Review
 
+Form.
+
+- The capture record of the HIR states a capture by reference
+  (`hir::Capture::by_reference`). In the LIR the capture is a
+  parameter of an address type; the maker gives `AddressOfLocal`,
+  a read is `LoadAddress`, and a store is `StoreAddress`
+  (`codegen/src/lir/binding.rs`).
+- The staying positions and the set of callback built-ins are in
+  `compiler/src/check/staying.rs`. The set comes from
+  `takes_callback` of the method tables: 13 array methods,
+  `Map.forEach`, and `Set.forEach`. Its one difference from
+  `Callee::runs_script` is `Map.groupBy`.
+- A store through a capture by reference is an escape in the
+  capture analysis (`compiler/src/check/capture.rs`).
+- The LIR verifier reports an address capture in an async
+  function, a generator, or a function with an owned environment,
+  and a store through an address capture of a function value with
+  a stack environment
+  (`codegen/src/lir/verify_reference_capture.rs`).
+- The null fact is a fact kind of the narrowing flow
+  (`FactKind::Null`). One check at the read of a local holds rule
+  17 (`reject_null_fact_read`).
+- The definite assignment flow reads a lambda body. A second flow
+  with the view of `tsc` runs only for a read that fails, and it
+  selects the class of the diagnostic.
+
+Sites this section adds: `LoopVariableUpdateCapture` (rule 10a),
+`LocalReadUnassignedInLambda` (rule 15), `NullFactMemberUse` and
+`NullFactRead` (rule 17).
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a526` at the contract pin | 35 diagnostics, each S009 |
+| `a526` after | Equal output in the three tiers and in `node`; the golden is correct by hand; `tsc` accepts |
+| `r574` to `r578`: `tsc` 5.9.2 | accepts, TS2454, TS2454, accepts, TS2339 |
+| The three-tier test (interpreter, reload session, ship tier) | One program, one C build, 1.2 s; equal to `node`; no task at the exit |
+| The six programs of rule 14 (a captured number, an instance with a collection, a `const` only, a lambda called at once, a `const` lambda of the callback, a callback parameter) | Equal in the three tiers; with the escape removed the development tier stops |
+| The second review, about 25 paths of a function value to a binding of the function (a conditional, `??`, two levels of staying lambdas, a `let` of the callback, an array and a class literal, `push`, `Map.set`, the result of a helper, an async arrow, a generator) | Equal to `node` in the three tiers |
+| Rule 17 against `tsc`, 17 rows | Each row that `tsc` rejects has the class of a form that `tsc` rejects; each row that `tsc` accepts has the other class |
+| 30 usual programs with a null store (search loops, a linked list, a tree insert, `try`, `switch`, an early return, `??=`) | Accepted here and by `tsc` |
+| `null as T \| null` for a class, a string, an array, a function type, and a generic `T` | Equal to `node` in the three tiers; `null as A` stays rejected |
+| Existing test programs that the null fact rejects | One: `const h: Tree \| null = null; h?.kid ?? null`, which is TS2339 in `tsc`; the test has `null as Tree \| null` now |
+| The accept corpus, `tsc_corpus`, and the examples | No program is rejected |
+| The LIR text snapshot | Moved: the block of `a526` only |
+| `check` of the largest corpus entry, debug, mean of 20 | 13.0 ms at the pin, 13.2 ms after |
+| `compiler/tests/staying_lambda_capture.rs` | 11 tests, 0.08 s |
+
+Phase Review, two rounds (each a subagent with no context).
+
+- First: 1 CRITICAL, 2 MAJOR, 3 MINOR.
+  - CRITICAL, fixed. A function value that a callback stored in a
+    binding of the function kept its environment in the frame of
+    the callback (problem 10). Rule 14 and the verifier rule close
+    the class.
+  - MAJOR, fixed. The checker accepted the search of problem 8,
+    which `tsc` rejects. Rules 16 to 18.
+  - MAJOR, not in this section: a field store to a value type
+    binding from a lambda (§374.4, §374.6 item 1). It is older
+    than this section.
+  - MINOR, fixed: three diagnostics stated that `tsc` rejects a
+    form that it accepts (rules 10a and 15); a rejected capture of
+    a handle gave a second diagnostic.
+- Second: no CRITICAL, 2 MAJOR, 7 MINOR.
+  - MAJOR, fixed. The first form of rule 17 listed the uses, and
+    `tsc` rejects more: a call of a function value, a `for…of`, an
+    index store, a copy. Rule 17 rejects each read.
+  - MAJOR, fixed. `compiler/tests/corpus_reject.rs` passed 2,000
+    lines. Its first rows are in a file of their own, in a commit
+    of its own (`c944b79f`).
+  - MINOR, fixed: a store in a lambda that the program calls at
+    once ends the null fact (rule 16); the contract named an index
+    read as a use that `tsc` rejects, and `tsc` accepts it; the
+    class of the `for…of` site for a lambda called at once and for
+    an async arrow.
+  - MINOR, open: §374.6 items 2 to 6.
+- The change after the second review is one check at the read of a
+  local and one exception. It has no third review; the `tsc` table
+  and the three corpus runs are measured again.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full c944b79ffef88fae7c1951b2fd3d3fc90931e50a dirty:62 debug 4414/0/10 release 4391/0/10 skips 2/0 clippy 4/10/13 goldens-moved 1 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
 ### 374.6 Open
+
+1. *(realistic)* A field store to a value type binding from a
+   lambda goes to a copy (§374.4). `w.x += x` in a callback leaves
+   `w.x` as it was in each tier.
+2. *(realistic)* The null fact is a fact of a local. For a field
+   and for a module global, `tsc` rejects and this checker
+   accepts: `this.a = null; this.fill(); if (this.a !== null) {
+   this.a.x }` is TS2339. Older than this section.
+3. Rule 17 rejects a read that `tsc` accepts: `if (a !== null) {
+   return a; }` after a store in a callback. The diagnostic gives
+   the form `null as T | null`.
+4. A copy of a local in the state of rule 17 has the class of a
+   form that `tsc` accepts, and `tsc` rejects the member read of
+   the copy.
+5. The verifier rule of rule 14 follows a function value through a
+   copy and a block parameter. The escape of the capture analysis
+   closes the class; a store in managed storage is an escape by
+   §274.
+6. *(contrived)* The message of an update of a `for…of` variable
+   in an async arrow is the text of the async arrow site. The unit
+   test of rule 10a has no row for a lambda that the program calls
+   at once.
+7. The items of §374.4.

@@ -668,6 +668,7 @@ impl<'p> Checker<'p> {
                 pos,
             };
             self.apply_narrowing(&mut expr, fx);
+            self.reject_null_fact_read(&expr, fx);
             return expr;
         }
         if matches!(

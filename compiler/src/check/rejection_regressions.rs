@@ -120,7 +120,12 @@ fn nullable_flow_does_not_cross_a_conditional_write_or_function_boundary() {
         let source = format!("{prefix}{body}");
         let diagnostics = check_program(&[SourceFile::entry("main.ts", source)]).expect_err("nullable read");
         let nullable = diagnostics.iter().find(|d| d.code.as_str()=="S011").unwrap();
-        assert_eq!(nullable.divergence, None, "{body}: {diagnostics:?}");
+        // compiler.md §374 rule 15: `tsc` keeps the fact in a lambda written
+        // after the last assignment, so that read has the shared site.
+        let expected = body
+            .contains("const cb")
+            .then_some(crate::divergence::Divergence::SharedLocationNarrowing);
+        assert_eq!(nullable.divergence, expected, "{body}: {diagnostics:?}");
     }
 }
 

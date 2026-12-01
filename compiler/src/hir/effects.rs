@@ -27,6 +27,9 @@ pub(crate) struct NarrowingEffects {
     pub(crate) replaced_fields: HashSet<String>,
     pub(crate) globals: HashSet<Symbol>,
     pub(crate) locals: HashSet<String>,
+    /// The bindings that a lambda captures by reference: the lambda can
+    /// store to each one (compiler.md §374 rules 8 and 16).
+    pub(crate) reference_stores: HashSet<String>,
     /// Exact receiver stores end element-check facts (§163).
     pub(crate) stores: HashSet<String>,
     /// Indexed stores keep the receiver and the key, including unknown keys.
@@ -51,6 +54,7 @@ impl NarrowingEffects {
         self.replaced_fields.extend(other.replaced_fields);
         self.globals.extend(other.globals);
         self.locals.extend(other.locals);
+        self.reference_stores.extend(other.reference_stores);
         self.stores.extend(other.stores);
         self.indexed_stores.extend(other.indexed_stores);
         self.nullable_stores.extend(other.nullable_stores);
@@ -393,6 +397,15 @@ impl Expr {
                 }
                 _ => {}
             },
+            // compiler.md §374 rule 8: the loop summary reads a lambda as a
+            // store of a nullable value to each binding that it captures by
+            // reference.
+            ExprKind::Lambda { captures, .. } => {
+                for capture in captures.iter().filter(|capture| capture.by_reference) {
+                    effects.reference_stores.insert(capture.name.clone());
+                    effects.nullable_stores.insert(capture.name.clone());
+                }
+            }
             ExprKind::New { class, .. } | ExprKind::DescriptorLit { class, .. }
                 if visiting.insert(*class) =>
             {
@@ -648,7 +661,8 @@ impl Stmt {
 }
 
 impl Callee {
-    fn runs_script(&self, helpers: &HashSet<Symbol>) -> bool {
+    /// True when the callee can run script code.
+    pub(crate) fn runs_script(&self, helpers: &HashSet<Symbol>) -> bool {
         match self {
             Callee::Func(name) => !helpers.contains(name),
             Callee::Standard(_)

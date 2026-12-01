@@ -17,8 +17,12 @@ pub(crate) enum BindingAssignment {
     Unknown,
     /// No assignment names the binding after its declaration.
     Unassigned,
-    /// The position of the first assignment that names the binding.
-    Assigned(Pos),
+    /// The positions of the first and the last assignment that name the
+    /// binding (compiler.md §374 rule 15).
+    Assigned(Pos, Pos),
+    /// The variable of a `for…of` with an assignment: the positions of the
+    /// first and the last assignment (compiler.md §374 rule 10).
+    AssignedLoopVariable(Pos, Pos),
     /// A `let` with no initializer and no assignment.
     NoInitializer,
 }
@@ -56,13 +60,21 @@ pub(super) fn facts(
         {
             continue;
         }
-        let write = scoping
-            .get_resolved_references(symbol)
-            .filter(|reference| reference.is_write())
-            .map(|reference| nodes.kind(reference.node_id()).span().start)
-            .min();
+        let writes = || {
+            scoping
+                .get_resolved_references(symbol)
+                .filter(|reference| reference.is_write())
+                .map(|reference| nodes.kind(reference.node_id()).span().start)
+        };
+        let write = writes().min().zip(writes().max());
+        let at = |start: u32| position(source, source.base + start);
         let fact = match (write, kind) {
-            (Some(start), _) => BindingAssignment::Assigned(position(source, source.base + start)),
+            (Some((first, last)), AstKind::VariableDeclarator(_))
+                if for_in_or_of(semantic, declaration) =>
+            {
+                BindingAssignment::AssignedLoopVariable(at(first), at(last))
+            }
+            (Some((first, last)), _) => BindingAssignment::Assigned(at(first), at(last)),
             (None, AstKind::VariableDeclarator(declarator))
                 if declarator.init.is_none() && !for_in_or_of(semantic, declaration) =>
             {
@@ -77,6 +89,22 @@ pub(super) fn facts(
             AstKind::FormalParameter(_) | AstKind::FormalParameterRest(_)
         ) {
             out.insert(position(source, source.base + kind.span().start), fact);
+        }
+    }
+}
+
+impl BindingAssignment {
+    /// True for the variable of a `for…of` with an assignment
+    /// (compiler.md §374 rule 10).
+    pub(crate) fn is_loop_variable(&self) -> bool {
+        matches!(self, Self::AssignedLoopVariable(..))
+    }
+
+    /// The position of the last assignment, if the binding has one.
+    pub(crate) fn last_assignment(&self) -> Option<&Pos> {
+        match self {
+            Self::Assigned(_, last) | Self::AssignedLoopVariable(_, last) => Some(last),
+            Self::Unknown | Self::Unassigned | Self::NoInitializer => None,
         }
     }
 }

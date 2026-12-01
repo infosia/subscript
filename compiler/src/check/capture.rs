@@ -32,6 +32,8 @@ struct Analysis<'a> {
     counted_capture: bool,
     block_equations: Vec<usize>,
     capture_blocks: Vec<BTreeSet<usize>>,
+    /// The bindings that an enclosing lambda captures by reference.
+    reference_captures: Vec<usize>,
 }
 impl<'a> Analysis<'a> {
     fn carries(&self, t: &Type) -> bool {
@@ -275,8 +277,16 @@ impl<'a> Analysis<'a> {
                 let mut scope = env.clone();
                 let parent = self.enter_block();
                 let saved = self.lambda_parameters.replace((*id, params));
+                let references = self.reference_captures.len();
+                self.reference_captures.extend(
+                    captures
+                        .iter()
+                        .filter(|capture| capture.by_reference)
+                        .filter_map(|capture| env.get(&capture.name).copied()),
+                );
                 self.params(params, &mut scope);
                 self.sequence(body, &mut scope);
+                self.reference_captures.truncate(references);
                 self.lambda_parameters = saved;
                 self.block = parent;
                 return;
@@ -285,6 +295,12 @@ impl<'a> Analysis<'a> {
                 E::Local(name, _, _) => {
                     if let Some(id) = env.get(name) {
                         self.equations.push((*id, value));
+                        // compiler.md §374 rule 14: a store through a capture
+                        // by reference is a store to another frame.
+                        if self.reference_captures.contains(id) {
+                            self.escapes
+                                .push(("store through a capture by reference".to_owned(), value));
+                        }
                     }
                 }
                 E::Global(_, _) => self.escapes.push(("global store".to_owned(), value)),
@@ -643,6 +659,7 @@ fn analyze(module: &mut hir::Module, select_ownership: bool) -> Result<(), Vec<D
         counted_capture: false,
         block_equations: vec![],
         capture_blocks: vec![],
+        reference_captures: vec![],
     };
     for e in module.globals.iter().map(|g| &g.init).chain(
         module

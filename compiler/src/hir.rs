@@ -499,6 +499,9 @@ pub struct Capture {
     pub name: String,
     /// Resolved type stored in the environment.
     pub ty: Type,
+    /// The environment holds the address of the frame slot of the binding,
+    /// not a copy of its value (compiler.md §374 rule 7).
+    pub by_reference: bool,
 }
 
 /// A checked expression: kind, resolved type, TS position.

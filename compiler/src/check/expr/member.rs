@@ -126,7 +126,10 @@ impl<'p> Checker<'p> {
         }
         let (name, prop_pos) = match &m.prop {
             super::MemberKey::Computed(c) => {
-                let obj = self.check_receiver(m.object, fx);
+                // compiler.md §374 rule 17: `tsc` accepts an index read of
+                // `never`.
+                let obj =
+                    self.check_receiver_of(m.object, crate::check::staying::TypedUse::Untyped, fx);
                 let index_context = match &self.apparent_type(&obj.ty) {
                     Type::Class(id) => self.classes[id.0]
                         .index_signature

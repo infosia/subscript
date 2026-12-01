@@ -35,9 +35,12 @@ export function main(): void {
     0,
   );
 
-  // Rejected alternative: a callback that captures a binding that the
-  // function assigns is S009, "lambda captures `x`, which the function
-  // assigns at line N"; corpus/reject/r572-capture-of-an-assigned-parameter.ts
+  // compiler.md §374: a callback written directly in a call of map,
+  // forEach, or another callback method can also assign a let of this
+  // function; corpus/accept/a526-assignment-from-a-staying-lambda.ts shows it.
+  // Rejected alternative: a lambda in a const that captures a binding that
+  // the function assigns is S009, "lambda captures `x`, which the function
+  // assigns at line N"; corpus/reject/r574-a-const-lambda-that-assigns.ts
   // pins it. A returned callback that captures scale owns its environment.
 
   // The three lines print the chain: every element times three, then the

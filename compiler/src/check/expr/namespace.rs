@@ -19,7 +19,20 @@ impl<'p> Checker<'p> {
         obj: &ast::Expression,
         fx: &mut FnCtx<'p>,
     ) -> hir::Expr {
+        self.check_receiver_of(obj, crate::check::staying::TypedUse::Member, fx)
+    }
+
+    /// [`Self::check_receiver`] with the kind of use of a local receiver
+    /// (compiler.md §374 rule 17).
+    pub(super) fn check_receiver_of(
+        &mut self,
+        obj: &ast::Expression,
+        typed_use: crate::check::staying::TypedUse,
+        fx: &mut FnCtx<'p>,
+    ) -> hir::Expr {
+        self.mark_typed_use(obj, typed_use);
         let mut checked = self.check_expr_with_header_receiver(obj, None, fx, true);
+        self.clear_typed_use();
         self.apply_narrowing(&mut checked, fx);
         if let Type::Nullable(_, _) = self.apparent_type(&checked.ty) {
             let name = self.type_name(&checked.ty);

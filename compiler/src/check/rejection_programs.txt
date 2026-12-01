@@ -10029,6 +10029,26 @@ export {};
 class A { x: i32 = 1; } function use(a: A): void {} function f(a: A | null, next: A | null): void { if (a !== null) { while (true) { use(a); a = next; } } }
 END FILE
 END PROGRAM
+PROGRAM	s374-NullFactRead			0
+FILE	E	target/s154/forms/s374-NullFactRead/main.ts
+class A { x: i32 = 1; } function f(): A | null { let a: A | null = null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { return a; } return null; } export function main(): void { f(); }
+END FILE
+END PROGRAM
+PROGRAM	s374-NullFactMemberUse	TS2339		0
+FILE	E	target/s154/forms/s374-NullFactMemberUse/main.ts
+class A { x: i32 = 1; } export function main(): void { let a: A | null = null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { print(`${a.x}`); } }
+END FILE
+END PROGRAM
+PROGRAM	s374-LocalReadUnassignedInLambda			0
+FILE	E	target/s154/forms/s374-LocalReadUnassignedInLambda/main.ts
+export function main(): void { let x: i32; [1].forEach((v: i32): void => { print(`${x}`); }); x = 1; }
+END FILE
+END PROGRAM
+PROGRAM	s374-LoopVariableUpdateCapture	TS2454		0
+FILE	E	target/s154/forms/s374-LoopVariableUpdateCapture/main.ts
+export function main(): void { for (let k of [1, 2]) { [10].forEach((x: i32): void => { k += x; }); print(`${k}`); } }
+END FILE
+END PROGRAM
 PROGRAM	s312-ParameterCapture.ts			0
 FILE	E	main.ts
 export {};

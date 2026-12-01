@@ -134,6 +134,13 @@ impl Checker<'_> {
                     fx.ended_shared_narrowing.remove(&key);
                 }
             }
+            // compiler.md §374 rule 16: a store of the `null` literal to a
+            // local gives the null fact; the effects above end the old one.
+            if matches!(value.kind, ExprKind::Null) && matches!(target.kind, ExprKind::Local(..)) {
+                if let Some(key) = path_key(target) {
+                    fx.narrowed.insert_fact(NarrowingFact::null(&key));
+                }
+            }
         }
     }
 
@@ -810,15 +817,24 @@ fn path_kills(key: &NarrowingFact, effects: &hir::NarrowingEffects) -> (bool, bo
                 .contains(&(receiver.clone(), Some(element.clone())));
         return (false, killed);
     }
+    // compiler.md §374 rule 16: each store to the local in the flow of the
+    // function ends its null fact, and a store in a lambda does not.
+    if let Some(local) = key.null_local() {
+        return (false, effects.locals.contains(local));
+    }
     let root = super::stmt::root_of(key);
     let global = root.starts_with("[[global]]");
     let shared_kill = shared_path_kills(key, effects);
     let local_kill = effects.nullable_store_ends(key)
         || !global
-            && effects.locals.iter().any(|stored| {
-                key.key == *stored && !stored.contains('.')
-                    || key.starts_with(&format!("{stored}."))
-            });
+            && effects
+                .locals
+                .iter()
+                .chain(&effects.reference_stores)
+                .any(|stored| {
+                    key.key == *stored && !stored.contains('.')
+                        || key.starts_with(&format!("{stored}."))
+                });
     (shared_kill, local_kill)
 }
 
@@ -846,6 +862,7 @@ fn loop_path_kills(key: &NarrowingFact, effects: &hir::NarrowingEffects) -> (boo
             && effects
                 .locals
                 .iter()
+                .chain(&effects.reference_stores)
                 .any(|stored| key.starts_with(&format!("{stored}.")));
     (shared_kill, local_kill)
 }

@@ -1,0 +1,151 @@
+//! A capture by reference in the three tiers, for the forms that the
+//! corpus does not hold (compiler.md §374.2 item 4): a generator as the
+//! function, a collection in a callback and in a `sort` comparator while
+//! the frame slot holds the only reference, a value type with a field
+//! store and a whole store, a method with `this`, recursion, and a
+//! function value that a callback stores in a binding of the function
+//! (§374 rule 14).
+//!
+//! Cost (debug): one checker call, one interpreter run, one reload
+//! session, and one C build; measured 0.90 s.
+
+use super::counted_measurement_tests::outcome_with_output_in_three_tiers;
+
+const PROGRAM: &str = r#"class Box {
+  v: i32;
+  constructor(v: i32) {
+    this.v = v;
+  }
+}
+@ValueType
+class V2 {
+  x: f64 = 0;
+  y: f64 = 0;
+}
+class Acc {
+  total: i32 = 0;
+  add(xs: i32[]): i32 {
+    let local: i32 = 0;
+    xs.forEach((x: i32): void => {
+      local += x;
+      this.total += x;
+    });
+    return local;
+  }
+}
+function* sums(xs: i32[]): Generator<i32> {
+  let acc: i32 = 0;
+  xs.forEach((x: i32): void => {
+    acc += x;
+  });
+  yield acc;
+  xs.forEach((x: i32): void => {
+    acc += x * 10;
+  });
+  yield acc;
+}
+function churn(): void {
+  for (let i: i32 = 0; i < 200; i++) {
+    const t = new Box(i);
+  }
+}
+function depth(n: i32): i32 {
+  let acc: i32 = 0;
+  [1, 2].forEach((x: i32): void => {
+    acc += x;
+    if (n > 0) {
+      acc += depth(n - 1);
+    }
+  });
+  return acc;
+}
+export async function main(): Promise<void> {
+  for (const s of sums([1, 2])) {
+    print(`gen ${s}`);
+  }
+  let keep: Box = new Box(-1);
+  let text: string = "";
+  [3, 5, 7].forEach((x: i32): void => {
+    keep = new Box(x * 10);
+    text = text + `${x}`;
+    churn();
+    Context.collect();
+    print(`keep ${keep.v} ${text}`);
+  });
+  churn();
+  Context.collect();
+  print(`after ${keep.v} ${text}`);
+  const words: string[] = ["b", "a", "c"];
+  let log: string = "";
+  let last: Box = new Box(0);
+  words.sort((a: string, b: string): i32 => {
+    log = log + a + b;
+    last = new Box(last.v + 1);
+    churn();
+    Context.collect();
+    return a.charCodeAt(0) - b.charCodeAt(0);
+  });
+  print(`sort ${words.join("")} ${log.length > 0} ${last.v > 0}`);
+  let v: V2 = new V2();
+  [1, 2, 3].forEach((k: i32): void => {
+    v.x += k as f64;
+  });
+  [5].forEach((k: i32): void => {
+    const w = new V2();
+    w.x = v.x;
+    w.y = k as f64;
+    v = w;
+  });
+  print(`value ${v.x} ${v.y}`);
+  const a = new Acc();
+  print(`method ${a.add([1, 2])} ${a.add([3])} ${a.total}`);
+  print(`depth ${depth(3)}`);
+  let f: () => i32 = (): i32 => 0;
+  [3, 5, 7].forEach((x: i32): void => {
+    const y: i32 = x * 100;
+    f = (): i32 => y;
+  });
+  print(`number ${f()}`);
+  let h: () => i32 = (): i32 => 0;
+  [3, 5, 7].forEach((x: i32): void => {
+    const b: Box = new Box(x);
+    h = (): i32 => b.v;
+  });
+  churn();
+  Context.collect();
+  print(`instance ${h()}`);
+  const base: i32 = 4;
+  let k: () => i32 = (): i32 => 0;
+  [1].forEach((x: i32): void => {
+    k = (): i32 => base * 10;
+  });
+  print(`const ${k()}`);
+  let g: () => i32 = (): i32 => 0;
+  ((): void => {
+    const z: i32 = 41;
+    g = (): i32 => z + 1;
+  })();
+  print(`at once ${g()}`);
+  let m: () => i32 = (): i32 => 0;
+  [6].forEach((x: i32): void => {
+    const local = (): i32 => x * 2;
+    m = local;
+  });
+  print(`local ${m()}`);
+  const fm = new Map<i32, () => i32>();
+  fm.set(1, (): i32 => 9);
+  let p: () => i32 = (): i32 => 0;
+  fm.forEach((cb: () => i32, key: i32): void => {
+    p = cb;
+  });
+  print(`param ${p()}`);
+}
+"#;
+
+/// The output of `node` for `PROGRAM`, checked by hand.
+const OUTPUT: &[u8] = b"gen 3\ngen 33\nkeep 30 3\nkeep 50 35\nkeep 70 357\nafter 70 357\nsort abc true true\nvalue 6 5\nmethod 3 3 6\ndepth 45\nnumber 700\ninstance 7\nconst 40\nat once 42\nlocal 12\nparam 9\n";
+
+#[test]
+fn a_capture_by_reference_agrees_in_the_three_tiers() {
+    outcome_with_output_in_three_tiers("staying-capture", PROGRAM, 0, false, Some(OUTPUT));
+}

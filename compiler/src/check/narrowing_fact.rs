@@ -16,6 +16,9 @@ pub(crate) struct NarrowingFact {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum FactKind {
     Narrowing,
+    /// The local holds the `null` literal (compiler.md §374 rule 16). The
+    /// key is [`NarrowingFact::null_key`] of the local.
+    Null,
     ElementCheck {
         receiver: String,
         key: String,
@@ -33,12 +36,33 @@ impl NarrowingFact {
             FactKind::ElementCheck { const_bindings, .. } => const_bindings
                 .iter()
                 .any(|(name, identity)| bindings.get(name) == Some(identity)),
-            FactKind::Narrowing => false,
+            FactKind::Narrowing | FactKind::Null => false,
         }
     }
 
     pub(super) fn narrows_type(&self) -> bool {
         self.kind == FactKind::Narrowing
+    }
+
+    /// The key of the null fact of the local `name`.
+    pub(super) fn null_key(name: &str) -> String {
+        format!("[[null]]{name}")
+    }
+
+    /// The null fact of the local `name` (compiler.md §374 rule 16).
+    pub(super) fn null(name: &str) -> Self {
+        Self {
+            key: Self::null_key(name),
+            shared: false,
+            kind: FactKind::Null,
+        }
+    }
+
+    /// The local of a null fact.
+    pub(super) fn null_local(&self) -> Option<&str> {
+        (self.kind == FactKind::Null)
+            .then(|| self.key.strip_prefix("[[null]]"))
+            .flatten()
     }
 }
 

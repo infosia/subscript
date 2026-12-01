@@ -547,7 +547,7 @@ pub fn render_language_reference(repository_root: &Path) -> io::Result<String> {
     writeln!(out, "\n## Rejection rules").expect("write to String");
     writeln!(
         out,
-        "\nEach excerpt comes from the first `(file, code, line)` pin for that code in `compiler/tests/corpus_reject.rs`; S100 therefore uses its first table entry. Excerpts include two source lines before and after the pinned line when available."
+        "\nEach excerpt comes from the first `(file, code, line)` pin for that code in `compiler/tests/corpus_reject/expected_first.rs`, then `compiler/tests/corpus_reject.rs`; S100 therefore uses its first table entry. Excerpts include two source lines before and after the pinned line when available."
     )
     .expect("write to String");
     for code in RuleCode::ALL {
@@ -839,9 +839,12 @@ fn render_corpus_table(out: &mut String, repository_root: &Path, arm: &str) -> i
 }
 
 fn reject_pins(repository_root: &Path) -> io::Result<Vec<Pin>> {
+    // The first part of the table is a module of the test file.
+    let first = repository_root.join("compiler/tests/corpus_reject/expected_first.rs");
+    let mut pins = parse_pin_table(&first, &read(&first)?, "EXPECTED_FIRST", "RuleCode::")?;
     let path = repository_root.join("compiler/tests/corpus_reject.rs");
     let source = read(&path)?;
-    let mut pins = parse_pin_table(&path, &source, "EXPECTED", "RuleCode::")?;
+    pins.extend(parse_pin_table(&path, &source, "EXPECTED", "RuleCode::")?);
     pins.extend(parse_pin_table(
         &path,
         &source,

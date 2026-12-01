@@ -7,7 +7,7 @@ use oxc_ast::ast;
 use oxc_span::GetSpan;
 
 use super::entry::ContextKind;
-use crate::check::{Checker, FnCtx, Frame, Local, ParamSig, Scope};
+use crate::check::{Checker, FactSet, FnCtx, Frame, Local, NarrowingFact, ParamSig, Scope};
 use crate::diag::Pos;
 use crate::hir::{self, ExprKind};
 use crate::types::Type;
@@ -511,6 +511,7 @@ impl<'p> Checker<'p> {
         };
         self.note_worker_arrow_lambda(a.span, id);
         let called_at_once = std::mem::take(&mut self.lambda_called_at_once);
+        self.note_staying_lambda(a, called_at_once, id);
         let frame = Frame {
             ret: ret.clone().unwrap_or(Type::Error),
             result_kind,
@@ -558,6 +559,27 @@ impl<'p> Checker<'p> {
             .collect();
         let saved_finally = std::mem::take(&mut fx.finally_ended_narrowing);
         let saved_notes = std::mem::take(&mut fx.ended_shared_narrowing);
+        // compiler.md §374 rule 15: `tsc` keeps the fact of a binding in a
+        // lambda written after the last assignment of the binding, so a
+        // member read of that binding in the body has the shared site.
+        for fact in saved_narrowed
+            .iter()
+            .filter(|fact| fact.narrows_type() && !fact.contains('.'))
+        {
+            let kept_by_tsc = fx
+                .scopes
+                .iter()
+                .rev()
+                .find_map(|scope| scope.vars.get(&fact.key))
+                .filter(|local| !local.captured_by_value())
+                .and_then(|local| local.assignment.last_assignment())
+                .is_some_and(|last| {
+                    last.file == pos.file && (last.line, last.col) < (pos.line, pos.col)
+                });
+            if kept_by_tsc {
+                fx.ended_shared_narrowing.insert_fact(fact.clone());
+            }
+        }
         let saved_loops = std::mem::take(&mut fx.loop_break_facts);
         let saved_loop_notes = std::mem::take(&mut fx.loop_ended_narrowing);
         let saved_switches = std::mem::take(&mut fx.switch_break_facts);
@@ -774,8 +796,35 @@ impl<'p> Checker<'p> {
             ret = Some(Type::Error);
         }
         self.inferring_result_operand = saved_operand;
-        let captures = frame.map(|f| f.captures.into_inner()).unwrap_or_default();
-        self.report_unhandled_async_origins(fx, origin_start);
+        let captures: Vec<hir::Capture> =
+            frame.map(|f| f.captures.into_inner()).unwrap_or_default();
+        // compiler.md §374 rule 8: a fact of a binding that the lambda
+        // captures by reference ends at the lambda. The lambda shares the
+        // binding, so a later read names the shared location (C17).
+        for capture in captures.iter().filter(|capture| capture.by_reference) {
+            let prefix = format!("{}.", capture.name);
+            let ends = |fact: &NarrowingFact| fact.key == capture.name || fact.starts_with(&prefix);
+            let ended: Vec<_> = fx
+                .narrowed
+                .iter()
+                .filter(|fact| ends(fact))
+                .cloned()
+                .collect();
+            fx.narrowed.retain(|fact| !ends(fact));
+            // compiler.md §374 rule 16: a lambda that the program calls at
+            // once is in the flow of the function, so its store ends the
+            // null fact.
+            if called_at_once {
+                fx.narrowed
+                    .remove(NarrowingFact::null_key(&capture.name).as_str());
+            }
+            for fact in ended.into_iter().filter(|fact| fact.narrows_type()) {
+                fx.ended_shared_narrowing.insert_fact(fact);
+            }
+        }
+        if !self.has_rejected_capture(id) {
+            self.report_unhandled_async_origins(fx, origin_start);
+        }
         fx.async_origins.truncate(origin_start);
         fx.group_origins.retain(|id| (*id as usize) < origin_start);
         let ret = ret.unwrap_or(Type::Error);

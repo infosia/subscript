@@ -336,6 +336,7 @@ rejection_classes! {
     Self::MutableLocalCapture => {
         (RuleCode::S009, Diverges(Divergence::MutableLocalCapture))
     }
+    Self::LoopVariableUpdateCapture => (RuleCode::S009, TscRejects),
     Self::ModuleVarDeclaration => (
         RuleCode::S100,
         Diverges(Divergence::ModuleVarDeclarationForm),
@@ -417,6 +418,11 @@ rejection_classes! {
     Self::AwaitUsingDeclaration => (RuleCode::S100, Diverges(Divergence::UsingDeclaration)),
     Self::LocalReadUnassigned => {
         (RuleCode::S100, TscRejects)
+    }
+    Self::NullFactMemberUse => (RuleCode::S011, TscRejects),
+    Self::NullFactRead => (RuleCode::S011, Diverges(Divergence::NullFactRead)),
+    Self::LocalReadUnassignedInLambda => {
+        (RuleCode::S100, Diverges(Divergence::LambdaDefiniteAssignment))
     }
     Self::LocalTypeWithoutInitializer => (
         RuleCode::S100,

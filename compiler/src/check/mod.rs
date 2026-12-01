@@ -99,6 +99,7 @@ pub(crate) mod pattern;
 mod signatures;
 mod snapshot;
 mod source_alias;
+mod staying;
 mod string_operand;
 use snapshot::Shared;
 mod async_return;
@@ -1370,14 +1371,16 @@ impl<'p> FnCtx<'p> {
             scope.pending.remove(name);
             scope.insert_local(name.to_string(), local, rejected);
             let prefix = format!("{name}.");
+            // compiler.md §374 rule 16: the null fact belongs to the binding.
+            let null = NarrowingFact::null_key(name);
             scope.shadowed_narrowing.extend_facts(
                 self.narrowed
                     .iter()
-                    .filter(|key| *key == name || key.starts_with(&prefix))
+                    .filter(|key| *key == name || **key == null || key.starts_with(&prefix))
                     .cloned(),
             );
             self.narrowed
-                .retain(|key| key != name && !key.starts_with(&prefix));
+                .retain(|key| key != name && *key != null && !key.starts_with(&prefix));
             scope.shadowed_ended_shared.extend_facts(
                 self.ended_shared_narrowing
                     .iter()
@@ -1444,6 +1447,8 @@ pub(crate) struct Checker<'p> {
     /// The next lambda is the callee of a call, so its body runs at once
     /// (compiler.md §241 rule 2).
     lambda_called_at_once: bool,
+    /// The lambdas that stay in their function (compiler.md §374 rule 1).
+    staying: staying::StayingLambdas,
     /// The arrow that is the active worker entry (compiler.md §362 rule 5).
     worker_arrow: Option<expr::worker_arrow::WorkerArrow>,
     /// The lambda written at a Promise callback argument (§329 rule 2).

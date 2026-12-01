@@ -683,7 +683,7 @@ pub(super) const CONTEXTAFFINECAPTURE: DivergenceEntry = DivergenceEntry {
 pub(super) const MUTABLELOCALCAPTURE: DivergenceEntry = DivergenceEntry {
                 ts: "export function main(): void { let x:i32=1; const f:()=>i32=():i32=>x; x=2; print(`${f()}`); }",
                 subscript: "class Cell { x: i32 = 1; }\nexport function main(): void { const cell = new Cell(); const f = (): i32 => cell.x; cell.x = 2; print(`${f()}`); }",
-                why: "A closure copies a binding by value. A binding that the function assigns needs shared storage, such as a class field.",
+                why: "A lambda in a const copies the binding. A direct callback of a built-in such as forEach shares it. Else use a class field.",
                 collision: "C5",
             };
 

@@ -47,6 +47,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             .iter()
             .map(|capture| {
                 let binding = self.lookup_binding(&capture.name, &expr.pos)?;
+                if capture.by_reference {
+                    return self.reference_capture_operand(binding, capture, &expr.pos);
+                }
                 self.read_binding(binding, &expr.pos)
             })
             .collect::<Result<Vec<_>, _>>()?;

@@ -124,6 +124,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             }
         } else {
             for capture in captures {
+                if capture.by_reference {
+                    builder.add_reference_capture(capture)?;
+                    continue;
+                }
                 builder.add_parameter(
                     capture.name,
                     l::ValueType::Data(capture.ty),
@@ -312,7 +316,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         state_bindings.retain(|binding| {
             self.bindings
                 .get(binding.0)
-                .is_some_and(|binding| binding.storage.is_none())
+                // compiler.md §374 rule 7: a binding read through an address
+                // is not a state binding.
+                .is_some_and(|binding| binding.storage.is_none() && binding.indirect.is_none())
         });
         let mut parameter_types = prefix_types;
         parameter_types.extend(
@@ -325,7 +331,11 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         block
     }
 
-    fn new_value(&mut self, ty: l::ValueType, source_name: Option<String>) -> l::ValueId {
+    pub(super) fn new_value(
+        &mut self,
+        ty: l::ValueType,
+        source_name: Option<String>,
+    ) -> l::ValueId {
         let id = l::ValueId(self.values.len() as u32);
         if matches!(&ty, l::ValueType::Data(Type::Array(_))) {
             self.array_values.push(id);
@@ -399,6 +409,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             mutable,
             storage,
             value: storage.is_none().then_some(value),
+            indirect: None,
         });
         let scope = self.scopes.last_mut().expect("one binding scope");
         if scope.insert(source_name.clone(), id).is_some() {
@@ -423,6 +434,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             mutable: true,
             storage: None,
             value: Some(value),
+            indirect: None,
         });
         if matches!(&self.bindings[id.0].ty, l::ValueType::Iterator(_))
             && is_async_owner_type(&self.bindings[id.0].ty)
@@ -929,7 +941,17 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             .get(binding.0)
             .cloned()
             .ok_or_else(|| self.error(pos, format!("binding {} is missing", binding.0)))?;
-        if let Some(local) = entry.storage {
+        if let Some(address) = entry.indirect {
+            self.emit(
+                l::InstructionKind::LoadAddress,
+                vec![address],
+                Some(entry.ty.clone()),
+                false,
+                Vec::new(),
+                pos.clone(),
+            )?
+            .ok_or_else(|| self.error(pos, "indirect load produced no value"))
+        } else if let Some(local) = entry.storage {
             self.load_local(local, pos)
         } else {
             entry.value.ok_or_else(|| {
@@ -959,7 +981,24 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         } else {
             None
         };
-        if let Some(local) = entry.storage {
+        if let Some(address) = entry.indirect {
+            self.emit_store_instruction(
+                l::InstructionKind::StoreAddress,
+                vec![address, value],
+                vec![StoredOperand {
+                    index: 1,
+                    ty: entry.ty.clone(),
+                    action: OwnerStoreAction::Acquire(hir::AsyncCopySite::Assignment),
+                    pos: pos.clone(),
+                }],
+                (None, false),
+                traps,
+                pos.clone(),
+            )?;
+            if let Some(old_owner) = old_owner {
+                self.release_owner(old_owner, &entry.ty, pos)?;
+            }
+        } else if let Some(local) = entry.storage {
             self.emit_store_instruction(
                 l::InstructionKind::StoreLocal(local),
                 vec![value],

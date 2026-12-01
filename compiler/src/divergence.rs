@@ -1046,6 +1046,11 @@ pub enum Divergence {
     AmbientClassConstruction,
     /// `this` that escapes a constructor before every field holds a value.
     ThisBeforeFieldValues,
+    /// A read in a lambda of a `let` that holds no value at the lambda.
+    LambdaDefiniteAssignment,
+    /// A read of a local that TypeScript reads as `null`, in a use that
+    /// `tsc` accepts on `never`.
+    NullFactRead,
 }
 
 /// The four facts that a divergence diagnostic shows.
@@ -1574,6 +1579,8 @@ impl Divergence {
         Divergence::NestedFieldAssignmentEveryNormalExit,
         Divergence::AmbientClassConstruction,
         Divergence::ThisBeforeFieldValues,
+        Divergence::LambdaDefiniteAssignment,
+        Divergence::NullFactRead,
     ];
 }
 

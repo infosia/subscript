@@ -280,7 +280,14 @@ impl AddressTaken<'_> {
                 self.place(expr);
                 return;
             }
-            K::Lambda { .. } => return,
+            K::Lambda { captures, .. } => {
+                // compiler.md §374 rule 7: a capture by reference takes the
+                // address of the frame slot.
+                for capture in captures.iter().filter(|capture| capture.by_reference) {
+                    self.mark(&capture.name);
+                }
+                return;
+            }
             _ => {}
         }
         for child in expr.children() {

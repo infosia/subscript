@@ -95763,6 +95763,1772 @@ fn f12 "<lambda a525-map-with-a-handle-result.ts:57:35>" kind=Lambda exported=fa
     %2: Data(I32) = LoadAddress(%1) @ a525-map-with-a-handle-result.ts:57:35
     %4: Data(I32) = Binary(Add)(%3, %2) @ a525-map-with-a-handle-result.ts:57:67
     -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a525-map-with-a-handle-result.ts", line: 57, col: 67 } }
+===== a526-assignment-from-a-staying-lambda =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "Box" value=false descriptor=false boundary=false align=None @ a526-assignment-from-a-staying-lambda.ts:11:7
+  field d3 "v": I32 defaulted=false absence=false foreign=None @ a526-assignment-from-a-staying-lambda.ts:12:3
+  method m1 "constructor" -> f1
+class c2 "<callback environment 13>" value=false descriptor=false boundary=false align=None @ a526-assignment-from-a-staying-lambda.ts:76:14
+  field d4 "seen": I32 defaulted=false absence=false foreign=None @ a526-assignment-from-a-staying-lambda.ts:76:14
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "constructor" kind=Constructor { class: ClassId(1), method: MethodId(1) } exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:13:3
+  param %0 "this": Data(Class(ClassId(1))) kind=Receiver storage=None @ a526-assignment-from-a-staying-lambda.ts:13:3
+  param %1 "v": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:13:15
+  value %0: Data(Class(ClassId(1))) name=Some("this")
+  value %1: Data(I32) name=Some("v")
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 14, col: 5 } }] @ a526-assignment-from-a-staying-lambda.ts:14:10
+    StoreAddress(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:14:10
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 13, col: 3 } }
+fn f2 "addAll" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a526-assignment-from-a-staying-lambda.ts:18:10
+  can-raise
+  param %0 "total": Data(I32) kind=Explicit storage=Some(LocalId(0)) @ a526-assignment-from-a-staying-lambda.ts:18:17
+  param %1 "xs": Data(Array(I32)) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:18:29
+  local l0 "total": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:18:17
+  value %0: Data(I32) name=Some("total")
+  value %1: Data(Array(I32)) name=Some("xs")
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %3: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %4: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(Array(I32)) name=None
+  value %7: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %8: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(I32) name=None
+  value %11: Data(Array(I32)) name=None
+  value %12: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %13: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %14: Data(I32) name=None
+  value %15: Data(I32) name=None
+  value %16: Data(Array(I32)) name=None
+  value %17: Data(Bool) name=None
+  value %18: Data(I32) name=None
+  value %19: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %20: Data(I32) name=None
+  value %21: Data(I32) name=None
+  b0 Some("entry"):
+    StoreLocal(LocalId(0))(%0) @ a526-assignment-from-a-staying-lambda.ts:18:17
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(0))() @ a526-assignment-from-a-staying-lambda.ts:19:14
+    %3: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(6))(%2) @ a526-assignment-from-a-staying-lambda.ts:19:14
+    %4: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%1) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 19, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:19:3
+    %5: Data(I32) = IteratorBound(%4) @ a526-assignment-from-a-staying-lambda.ts:19:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(1)), Value(ValueId(4)), Value(ValueId(3)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(5))], ownership: [false, false, false, false, false] })
+  b1(%6: Data(Array(I32)), %7: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %8: Data(Func(FuncType { params: [I32], ret: Void })), %9: Data(I32), %10: Data(I32)) Some("array-callback.cond"):
+    %17: Data(Bool) = IteratorHasNext(%7, %9, %10) @ a526-assignment-from-a-staying-lambda.ts:19:3
+    -> ConditionalBranch { condition: Value(ValueId(17)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(6))], ownership: [false] } }
+  b2 Some("array-callback.body"):
+    %18: Data(I32) = IteratorValue(%7, %9, %10) @ a526-assignment-from-a-staying-lambda.ts:19:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(6)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%8, %18) invalidates=[ValueId(1), ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 19, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 19, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:19:3
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(6)), Value(ValueId(7)), Value(ValueId(8)), Value(ValueId(9)), Value(ValueId(10))], ownership: [false, false, false, false, false] })
+  b3(%11: Data(Array(I32)), %12: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %13: Data(Func(FuncType { params: [I32], ret: Void })), %14: Data(I32), %15: Data(I32)) Some("array-callback.step"):
+    %19: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%12, %14, %15) @ a526-assignment-from-a-staying-lambda.ts:19:3
+    %20: Data(I32) = Binary(Add)(%14, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:19:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(11)), Value(ValueId(12)), Value(ValueId(13)), Value(ValueId(20)), Value(ValueId(15))], ownership: [false, false, false, false, false] })
+  b4(%16: Data(Array(I32))) Some("array-callback.exit"):
+    %21: Data(I32) = LoadLocal(LocalId(0))() @ a526-assignment-from-a-staying-lambda.ts:22:10
+    -> Return { value: Some(Value(ValueId(21))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 22, col: 3 } }
+fn f3 "tick" kind=Free exported=false generator=false async=true -> I32 entry=b0 @ a526-assignment-from-a-staying-lambda.ts:25:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 25, col: 16 } }]
+  b0 Some("entry"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(1) })), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 26, col: 3 } }
+fn f4 "later" kind=Free exported=false generator=false async=true -> I32 entry=b0 @ a526-assignment-from-a-staying-lambda.ts:29:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 29, col: 16 } }]
+  can-raise
+  param %0 "xs": Data(Array(I32)) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:29:22
+  local l0 "acc": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:30:7
+  value %0: Data(Array(I32)) name=Some("xs")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %3: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(Array(I32)) name=None
+  value %6: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %7: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %8: Data(I32) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(Array(I32)) name=None
+  value %11: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %12: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %13: Data(I32) name=None
+  value %14: Data(I32) name=None
+  value %15: Data(Array(I32)) name=None
+  value %16: Data(Bool) name=None
+  value %17: Data(I32) name=None
+  value %18: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %19: Data(I32) name=None
+  value %20: Data(I32) name=None
+  value %21: Data(Array(I32)) name=None
+  value %22: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %23: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %24: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %25: Data(I32) name=None
+  value %26: Data(Array(I32)) name=None
+  value %27: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %28: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %29: Data(I32) name=None
+  value %30: Data(I32) name=None
+  value %31: Data(Array(I32)) name=None
+  value %32: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %33: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %34: Data(I32) name=None
+  value %35: Data(I32) name=None
+  value %36: Data(Array(I32)) name=None
+  value %37: Data(Bool) name=None
+  value %38: Data(I32) name=None
+  value %39: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %40: Data(I32) name=None
+  value %41: Data(I32) name=None
+  value %42: Data(I32) name=None
+  value %43: Data(Array(I32)) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:29:16
+    StoreLocal(LocalId(0))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:30:7
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(0))() @ a526-assignment-from-a-staying-lambda.ts:31:14
+    %2: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(7))(%1) @ a526-assignment-from-a-staying-lambda.ts:31:14
+    %3: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 31, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:31:3
+    %4: Data(I32) = IteratorBound(%3) @ a526-assignment-from-a-staying-lambda.ts:31:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(0)), Value(ValueId(3)), Value(ValueId(2)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(4))], ownership: [false, false, false, false, false] })
+  b1(%5: Data(Array(I32)), %6: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %7: Data(Func(FuncType { params: [I32], ret: Void })), %8: Data(I32), %9: Data(I32)) Some("array-callback.cond"):
+    %16: Data(Bool) = IteratorHasNext(%6, %8, %9) @ a526-assignment-from-a-staying-lambda.ts:31:3
+    -> ConditionalBranch { condition: Value(ValueId(16)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(5))], ownership: [false] } }
+  b2 Some("array-callback.body"):
+    %17: Data(I32) = IteratorValue(%6, %8, %9) @ a526-assignment-from-a-staying-lambda.ts:31:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(7)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%7, %17) invalidates=[ValueId(0), ValueId(5)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 31, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 31, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:31:3
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(5)), Value(ValueId(6)), Value(ValueId(7)), Value(ValueId(8)), Value(ValueId(9))], ownership: [false, false, false, false, false] })
+  b3(%10: Data(Array(I32)), %11: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %12: Data(Func(FuncType { params: [I32], ret: Void })), %13: Data(I32), %14: Data(I32)) Some("array-callback.step"):
+    %18: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%11, %13, %14) @ a526-assignment-from-a-staying-lambda.ts:31:3
+    %19: Data(I32) = Binary(Add)(%13, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:31:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(10)), Value(ValueId(11)), Value(ValueId(12)), Value(ValueId(19)), Value(ValueId(14))], ownership: [false, false, false, false, false] })
+  b4(%15: Data(Array(I32))) Some("array-callback.exit"):
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(I32)) }, operands: [] }, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 34, col: 18 }, successor: BlockId(5), resume_value: Some(ValueId(20)), arguments: [Value(ValueId(15))], ownership: [false], invalidates: [ValueId(0), ValueId(5), ValueId(10), ValueId(15)], traps: [Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 34, col: 18 } }] }
+  b5(%20: Data(I32), %43: Data(Array(I32))) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a526-assignment-from-a-staying-lambda.ts:34:18
+    %21: Data(Array(I32)) = ArrayLiteral(Integer(100):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 35, col: 3 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 35, col: 4 } }] @ a526-assignment-from-a-staying-lambda.ts:35:3
+    %22: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(0))() @ a526-assignment-from-a-staying-lambda.ts:35:17
+    %23: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(8))(%22) @ a526-assignment-from-a-staying-lambda.ts:35:17
+    %24: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%21) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 35, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:35:3
+    %25: Data(I32) = IteratorBound(%24) @ a526-assignment-from-a-staying-lambda.ts:35:3
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(43)), Value(ValueId(24)), Value(ValueId(23)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(25))], ownership: [false, false, false, false, false] })
+  b6(%26: Data(Array(I32)), %27: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %28: Data(Func(FuncType { params: [I32], ret: Void })), %29: Data(I32), %30: Data(I32)) Some("array-callback.cond"):
+    %37: Data(Bool) = IteratorHasNext(%27, %29, %30) @ a526-assignment-from-a-staying-lambda.ts:35:3
+    -> ConditionalBranch { condition: Value(ValueId(37)), then_target: BlockTarget { block: BlockId(7), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(9), arguments: [Value(ValueId(26))], ownership: [false] } }
+  b7 Some("array-callback.body"):
+    %38: Data(I32) = IteratorValue(%27, %29, %30) @ a526-assignment-from-a-staying-lambda.ts:35:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(8)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%28, %38) invalidates=[ValueId(0), ValueId(5), ValueId(43), ValueId(21), ValueId(26)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 35, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 35, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:35:3
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(26)), Value(ValueId(27)), Value(ValueId(28)), Value(ValueId(29)), Value(ValueId(30))], ownership: [false, false, false, false, false] })
+  b8(%31: Data(Array(I32)), %32: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %33: Data(Func(FuncType { params: [I32], ret: Void })), %34: Data(I32), %35: Data(I32)) Some("array-callback.step"):
+    %39: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%32, %34, %35) @ a526-assignment-from-a-staying-lambda.ts:35:3
+    %40: Data(I32) = Binary(Add)(%34, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:35:3
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(31)), Value(ValueId(32)), Value(ValueId(33)), Value(ValueId(40)), Value(ValueId(35))], ownership: [false, false, false, false, false] })
+  b9(%36: Data(Array(I32))) Some("array-callback.exit"):
+    %41: Data(I32) = LoadLocal(LocalId(0))() @ a526-assignment-from-a-staying-lambda.ts:38:10
+    %42: Data(I32) = Binary(Add)(%41, %20) @ a526-assignment-from-a-staying-lambda.ts:38:10
+    -> Return { value: Some(Value(ValueId(42))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 38, col: 3 } }
+fn f5 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:41:23
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 41, col: 23 } }]
+  can-raise
+  local l0 "sum": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:44:7
+  local l1 "max": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:45:7
+  local l2 "count": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:46:7
+  local l3 "text": Data(Str) mutable=true @ a526-assignment-from-a-staying-lambda.ts:47:7
+  local l4 "last": Data(Nullable(Class(ClassId(1)))) mutable=true @ a526-assignment-from-a-staying-lambda.ts:60:7
+  local l5 "big": Data(Class(ClassId(1))) mutable=true @ a526-assignment-from-a-staying-lambda.ts:61:7
+  local l6 "report": Data(Func(FuncType { params: [], ret: Str })) mutable=true @ a526-assignment-from-a-staying-lambda.ts:73:7
+  local l7 "outer": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:80:7
+  local l8 "nested": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:91:7
+  local l9 "calls": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:100:7
+  local l10 "compared": Data(Bool) mutable=true @ a526-assignment-from-a-staying-lambda.ts:129:7
+  local l11 "mapped": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:142:7
+  local l12 "keys": Data(Str) mutable=true @ a526-assignment-from-a-staying-lambda.ts:143:7
+  local l13 "n": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:153:7
+  local l14 "seen": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:163:7
+  local l15 "partial": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:173:7
+  local l16 "fixed": Data(FixedArray(I32, 3)) mutable=false @ a526-assignment-from-a-staying-lambda.ts:188:9
+  local l17 "fixedSum": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:189:7
+  local l18 "i": Data(I32) mutable=true @ a526-assignment-from-a-staying-lambda.ts:195:12
+  value %0: Data(Array(I32)) name=None
+  value %1: Data(Str) name=None
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %3: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %4: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %7: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %8: Data(I32) name=None
+  value %9: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %10: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %11: Data(I32) name=None
+  value %12: Data(I32) name=None
+  value %13: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %14: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %15: Data(I32) name=None
+  value %16: Data(I32) name=None
+  value %17: Data(Bool) name=None
+  value %18: Data(I32) name=None
+  value %19: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %20: Data(I32) name=None
+  value %21: Data(I32) name=None
+  value %22: Data(I32) name=None
+  value %23: Data(I32) name=None
+  value %24: Data(Str) name=None
+  value %25: Data(Str) name=None
+  value %26: Data(I32) name=None
+  value %27: Data(Str) name=None
+  value %28: Data(Nullable(Class(ClassId(1)))) name=None
+  value %29: Data(Class(ClassId(1))) name=None
+  value %30: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) name=None
+  value %31: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %32: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %33: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %34: Data(I32) name=None
+  value %35: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %36: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %37: Data(I32) name=None
+  value %38: Data(I32) name=None
+  value %39: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %40: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %41: Data(I32) name=None
+  value %42: Data(I32) name=None
+  value %43: Data(Bool) name=None
+  value %44: Data(I32) name=None
+  value %45: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %46: Data(I32) name=None
+  value %47: Data(Class(ClassId(1))) name=None
+  value %48: Data(I32) name=None
+  value %49: Data(Str) name=None
+  value %50: Data(Nullable(Class(ClassId(1)))) name=None
+  value %51: Data(Bool) name=None
+  value %52: Data(Nullable(Class(ClassId(1)))) name=None
+  value %53: Data(Class(ClassId(1))) name=None
+  value %54: Data(I32) name=None
+  value %55: Data(Str) name=None
+  value %56: Data(Func(FuncType { params: [], ret: Str })) name=None
+  value %57: Address(AddressType { pointee: Func(FuncType { params: [], ret: Str }), array_base: None }) name=None
+  value %58: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %59: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %60: Data(I32) name=None
+  value %61: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %62: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %63: Data(I32) name=None
+  value %64: Data(I32) name=None
+  value %65: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %66: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %67: Data(I32) name=None
+  value %68: Data(I32) name=None
+  value %69: Data(Bool) name=None
+  value %70: Data(I32) name=None
+  value %71: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %72: Data(I32) name=None
+  value %73: Data(Func(FuncType { params: [], ret: Str })) name=None
+  value %74: Data(Str) name=None
+  value %75: Data(Array(I32)) name=None
+  value %76: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %77: Data(I32) name=None
+  value %78: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %79: Data(I32) name=None
+  value %80: Data(I32) name=None
+  value %81: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %82: Data(I32) name=None
+  value %83: Data(I32) name=None
+  value %84: Data(Bool) name=None
+  value %85: Data(I32) name=None
+  value %86: Data(Bool) name=None
+  value %87: Data(Array(I32)) name=None
+  value %88: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %89: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %90: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %91: Data(I32) name=None
+  value %92: Data(I32) name=None
+  value %93: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %94: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %95: Data(I32) name=None
+  value %96: Data(I32) name=None
+  value %97: Data(I32) name=None
+  value %98: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %99: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %100: Data(I32) name=None
+  value %101: Data(I32) name=None
+  value %102: Data(I32) name=None
+  value %103: Data(Bool) name=None
+  value %104: Data(I32) name=None
+  value %105: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %106: Data(I32) name=None
+  value %107: Data(I32) name=None
+  value %108: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %109: Data(I32) name=None
+  value %110: Data(I32) name=None
+  value %111: Data(Str) name=None
+  value %112: Data(Array(I32)) name=None
+  value %113: Data(Array(I32)) name=None
+  value %114: Data(Array(I32)) name=None
+  value %115: Data(Array(Array(I32))) name=None
+  value %116: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %117: Data(Func(FuncType { params: [Array(I32)], ret: Void })) name=None
+  value %118: Iterator(IteratorType { kind: ArrayValues, element: Array(I32) }) name=None
+  value %119: Data(I32) name=None
+  value %120: Iterator(IteratorType { kind: ArrayValues, element: Array(I32) }) name=None
+  value %121: Data(Func(FuncType { params: [Array(I32)], ret: Void })) name=None
+  value %122: Data(I32) name=None
+  value %123: Data(I32) name=None
+  value %124: Iterator(IteratorType { kind: ArrayValues, element: Array(I32) }) name=None
+  value %125: Data(Func(FuncType { params: [Array(I32)], ret: Void })) name=None
+  value %126: Data(I32) name=None
+  value %127: Data(I32) name=None
+  value %128: Data(Bool) name=None
+  value %129: Data(Array(I32)) name=None
+  value %130: Iterator(IteratorType { kind: ArrayValues, element: Array(I32) }) name=None
+  value %131: Data(I32) name=None
+  value %132: Data(I32) name=None
+  value %133: Data(Str) name=None
+  value %134: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %135: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %136: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %137: Data(I32) name=None
+  value %138: Data(Array(I32)) name=None
+  value %139: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %140: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %141: Data(I32) name=None
+  value %142: Data(I32) name=None
+  value %143: Data(Array(I32)) name=None
+  value %144: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %145: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %146: Data(I32) name=None
+  value %147: Data(I32) name=None
+  value %148: Data(Array(I32)) name=None
+  value %149: Data(Array(I32)) name=None
+  value %150: Data(Bool) name=None
+  value %151: Data(I32) name=None
+  value %152: Data(I32) name=None
+  value %153: Data(I32) name=None
+  value %154: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %155: Data(I32) name=None
+  value %156: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %157: Data(Func(FuncType { params: [I32], ret: Bool })) name=None
+  value %158: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %159: Data(I32) name=None
+  value %160: Data(Array(I32)) name=None
+  value %161: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %162: Data(Func(FuncType { params: [I32], ret: Bool })) name=None
+  value %163: Data(I32) name=None
+  value %164: Data(I32) name=None
+  value %165: Data(Array(I32)) name=None
+  value %166: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %167: Data(Func(FuncType { params: [I32], ret: Bool })) name=None
+  value %168: Data(I32) name=None
+  value %169: Data(I32) name=None
+  value %170: Data(Array(I32)) name=None
+  value %171: Data(Array(I32)) name=None
+  value %172: Data(Bool) name=None
+  value %173: Data(I32) name=None
+  value %174: Data(Bool) name=None
+  value %175: Data(I32) name=None
+  value %176: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %177: Data(I32) name=None
+  value %178: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %179: Data(Func(FuncType { params: [I32, I32], ret: I32 })) name=None
+  value %180: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %181: Data(I32) name=None
+  value %182: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %183: Data(Func(FuncType { params: [I32, I32], ret: I32 })) name=None
+  value %184: Data(I32) name=None
+  value %185: Data(I32) name=None
+  value %186: Data(I32) name=None
+  value %187: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %188: Data(Func(FuncType { params: [I32, I32], ret: I32 })) name=None
+  value %189: Data(I32) name=None
+  value %190: Data(I32) name=None
+  value %191: Data(I32) name=None
+  value %192: Data(I32) name=None
+  value %193: Data(Bool) name=None
+  value %194: Data(I32) name=None
+  value %195: Data(I32) name=None
+  value %196: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %197: Data(I32) name=None
+  value %198: Data(Str) name=None
+  value %199: Data(Str) name=None
+  value %200: Data(Str) name=None
+  value %201: Data(Array(Str)) name=None
+  value %202: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %203: Data(Func(FuncType { params: [Str], ret: Bool })) name=None
+  value %204: Data(Nullable(Str)) name=None
+  value %205: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %206: Data(Func(FuncType { params: [I32], ret: Bool })) name=None
+  value %207: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %208: Data(I32) name=None
+  value %209: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %210: Data(Func(FuncType { params: [I32], ret: Bool })) name=None
+  value %211: Data(I32) name=None
+  value %212: Data(I32) name=None
+  value %213: Data(Bool) name=None
+  value %214: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %215: Data(Func(FuncType { params: [I32], ret: Bool })) name=None
+  value %216: Data(I32) name=None
+  value %217: Data(I32) name=None
+  value %218: Data(Bool) name=None
+  value %219: Data(Bool) name=None
+  value %220: Data(Bool) name=None
+  value %221: Data(I32) name=None
+  value %222: Data(Bool) name=None
+  value %223: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %224: Data(I32) name=None
+  value %225: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %226: Data(Func(FuncType { params: [I32], ret: Array(I32) })) name=None
+  value %227: Data(Array(I32)) name=None
+  value %228: Data(I32) name=None
+  value %229: Data(Str) name=None
+  value %230: Data(Str) name=None
+  value %231: Data(Str) name=None
+  value %232: Data(Str) name=None
+  value %233: Data(Bool) name=None
+  value %234: Data(Str) name=None
+  value %235: Data(Str) name=None
+  value %236: Data(Str) name=None
+  value %237: Data(I32) name=None
+  value %238: Data(Str) name=None
+  value %239: Data(Array(I32)) name=None
+  value %240: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %241: Data(Func(FuncType { params: [I32, I32], ret: I32 })) name=None
+  value %242: Data(Array(I32)) name=None
+  value %243: Data(Str) name=None
+  value %244: Data(Str) name=None
+  value %245: Data(Bool) name=None
+  value %246: Data(Str) name=None
+  value %247: Data(Map(Str, I32)) name=None
+  value %248: Data(Str) name=None
+  value %249: Data(Map(Str, I32)) name=None
+  value %250: Data(Str) name=None
+  value %251: Data(Map(Str, I32)) name=None
+  value %252: Data(Set(I32)) name=None
+  value %253: Data(Set(I32)) name=None
+  value %254: Data(Set(I32)) name=None
+  value %255: Data(Str) name=None
+  value %256: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %257: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %258: Data(Func(FuncType { params: [I32, Str], ret: Void })) name=None
+  value %259: Iterator(IteratorType { kind: MapValues, element: I32 }) name=None
+  value %260: Iterator(IteratorType { kind: MapKeys, element: Str }) name=None
+  value %261: Data(I32) name=None
+  value %262: Iterator(IteratorType { kind: MapValues, element: I32 }) name=None
+  value %263: Iterator(IteratorType { kind: MapKeys, element: Str }) name=None
+  value %264: Data(Func(FuncType { params: [I32, Str], ret: Void })) name=None
+  value %265: Data(I32) name=None
+  value %266: Data(I32) name=None
+  value %267: Iterator(IteratorType { kind: MapValues, element: I32 }) name=None
+  value %268: Iterator(IteratorType { kind: MapKeys, element: Str }) name=None
+  value %269: Data(Func(FuncType { params: [I32, Str], ret: Void })) name=None
+  value %270: Data(I32) name=None
+  value %271: Data(I32) name=None
+  value %272: Iterator(IteratorType { kind: MapValues, element: I32 }) name=None
+  value %273: Iterator(IteratorType { kind: MapKeys, element: Str }) name=None
+  value %274: Data(Bool) name=None
+  value %275: Data(I32) name=None
+  value %276: Data(Str) name=None
+  value %277: Iterator(IteratorType { kind: MapValues, element: I32 }) name=None
+  value %278: Iterator(IteratorType { kind: MapKeys, element: Str }) name=None
+  value %279: Data(I32) name=None
+  value %280: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %281: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %282: Iterator(IteratorType { kind: SetValues, element: I32 }) name=None
+  value %283: Data(I32) name=None
+  value %284: Iterator(IteratorType { kind: SetValues, element: I32 }) name=None
+  value %285: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %286: Data(I32) name=None
+  value %287: Data(I32) name=None
+  value %288: Iterator(IteratorType { kind: SetValues, element: I32 }) name=None
+  value %289: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %290: Data(I32) name=None
+  value %291: Data(I32) name=None
+  value %292: Iterator(IteratorType { kind: SetValues, element: I32 }) name=None
+  value %293: Data(Bool) name=None
+  value %294: Data(I32) name=None
+  value %295: Iterator(IteratorType { kind: SetValues, element: I32 }) name=None
+  value %296: Data(I32) name=None
+  value %297: Data(I32) name=None
+  value %298: Data(Str) name=None
+  value %299: Data(Str) name=None
+  value %300: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %301: Data(Func(FuncType { params: [], ret: Void })) name=None
+  value %302: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %303: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %304: Data(I32) name=None
+  value %305: Data(I32) name=None
+  value %306: Data(Str) name=None
+  value %307: Data(Array(I32)) name=None
+  value %308: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %309: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %310: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %311: Data(I32) name=None
+  value %312: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %313: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %314: Data(I32) name=None
+  value %315: Data(I32) name=None
+  value %316: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %317: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %318: Data(I32) name=None
+  value %319: Data(I32) name=None
+  value %320: Data(Bool) name=None
+  value %321: Data(I32) name=None
+  value %322: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %323: Data(I32) name=None
+  value %324: Data(I32) name=None
+  value %325: Data(Str) name=None
+  value %326: Data(Class(ClassId(0))) name=None
+  value %327: Data(Array(I32)) name=None
+  value %328: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %329: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %330: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %331: Data(I32) name=None
+  value %332: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %333: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %334: Data(I32) name=None
+  value %335: Data(I32) name=None
+  value %336: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %337: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %338: Data(I32) name=None
+  value %339: Data(I32) name=None
+  value %340: Data(Bool) name=None
+  value %341: Data(I32) name=None
+  value %342: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %343: Data(I32) name=None
+  value %344: Data(Class(ClassId(0))) name=None
+  value %345: Data(Str) name=None
+  value %346: Data(I32) name=None
+  value %347: Data(Str) name=None
+  value %348: Data(I32) name=None
+  value %349: Data(Str) name=None
+  value %350: Data(FixedArray(I32, 3)) name=None
+  value %351: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %352: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %353: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %354: Data(I32) name=None
+  value %355: Data(I32) name=None
+  value %356: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %357: Data(I32) name=None
+  value %358: Data(I32) name=None
+  value %359: Data(Bool) name=None
+  value %360: Address(AddressType { pointee: FixedArray(I32, 3), array_base: None }) name=None
+  value %361: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %362: Data(I32) name=None
+  value %363: Data(I32) name=None
+  value %364: Data(I32) name=None
+  value %365: Data(Str) name=None
+  value %366: Data(I32) name=None
+  value %367: Data(Bool) name=None
+  value %368: Data(Array(I32)) name=None
+  value %369: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %370: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %371: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %372: Data(I32) name=None
+  value %373: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %374: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %375: Data(I32) name=None
+  value %376: Data(I32) name=None
+  value %377: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %378: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %379: Data(I32) name=None
+  value %380: Data(I32) name=None
+  value %381: Data(Bool) name=None
+  value %382: Data(I32) name=None
+  value %383: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %384: Data(I32) name=None
+  value %385: Data(I32) name=None
+  value %386: Data(Str) name=None
+  value %387: Data(I32) name=None
+  value %388: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:41:23
+    %0: Data(Array(I32)) = ArrayLiteral(Integer(4):I32, Integer(9):I32, Integer(1):I32, Integer(6):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 42, col: 21 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 42, col: 22 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 42, col: 25 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 42, col: 28 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 42, col: 31 } }] @ a526-assignment-from-a-staying-lambda.ts:42:21
+    StoreLocal(LocalId(0))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:44:7
+    StoreLocal(LocalId(1))(Integer(-1):I32) @ a526-assignment-from-a-staying-lambda.ts:45:7
+    StoreLocal(LocalId(2))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:46:7
+    %1: Data(Str) = StringLiteral("")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 47, col: 22 } }] @ a526-assignment-from-a-staying-lambda.ts:47:22
+    StoreLocal(LocalId(3))(%1) @ a526-assignment-from-a-staying-lambda.ts:47:7
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(0))() @ a526-assignment-from-a-staying-lambda.ts:48:14
+    %3: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(1))() @ a526-assignment-from-a-staying-lambda.ts:48:14
+    %4: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(2))() @ a526-assignment-from-a-staying-lambda.ts:48:14
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfLocal(LocalId(3))() @ a526-assignment-from-a-staying-lambda.ts:48:14
+    %6: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(9))(%2, %3, %4, %5) @ a526-assignment-from-a-staying-lambda.ts:48:14
+    %7: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 48, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:48:3
+    %8: Data(I32) = IteratorBound(%7) @ a526-assignment-from-a-staying-lambda.ts:48:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(7)), Value(ValueId(6)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(8))], ownership: [false, false, false, false] })
+  b1(%9: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %10: Data(Func(FuncType { params: [I32], ret: Void })), %11: Data(I32), %12: Data(I32)) Some("array-callback.cond"):
+    %17: Data(Bool) = IteratorHasNext(%9, %11, %12) @ a526-assignment-from-a-staying-lambda.ts:48:3
+    -> ConditionalBranch { condition: Value(ValueId(17)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] } }
+  b2 Some("array-callback.body"):
+    %18: Data(I32) = IteratorValue(%9, %11, %12) @ a526-assignment-from-a-staying-lambda.ts:48:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(9)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%10, %18) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 48, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 48, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:48:3
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(9)), Value(ValueId(10)), Value(ValueId(11)), Value(ValueId(12))], ownership: [false, false, false, false] })
+  b3(%13: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %14: Data(Func(FuncType { params: [I32], ret: Void })), %15: Data(I32), %16: Data(I32)) Some("array-callback.step"):
+    %19: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%13, %15, %16) @ a526-assignment-from-a-staying-lambda.ts:48:3
+    %20: Data(I32) = Binary(Add)(%15, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:48:3
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:48:3
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(20)), Value(ValueId(16))], ownership: [false, false, false, false] })
+  b4 Some("array-callback.exit"):
+    %21: Data(I32) = LoadLocal(LocalId(0))() @ a526-assignment-from-a-staying-lambda.ts:56:16
+    %22: Data(I32) = LoadLocal(LocalId(1))() @ a526-assignment-from-a-staying-lambda.ts:56:27
+    %23: Data(I32) = LoadLocal(LocalId(2))() @ a526-assignment-from-a-staying-lambda.ts:56:40
+    %24: Data(Str) = LoadLocal(LocalId(3))() @ a526-assignment-from-a-staying-lambda.ts:56:54
+    %25: Data(Str) = Template([Text("sum "), Operand { index: 0, format: I32 }, Text(" max "), Operand { index: 1, format: I32 }, Text(" count "), Operand { index: 2, format: I32 }, Text(" text "), Operand { index: 3, format: Str }])(%21, %22, %23, %24) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 16 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 27 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 40 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 56, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:56:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%25) invalidates=[ValueId(0)] @ a526-assignment-from-a-staying-lambda.ts:56:3
+    %26: Data(I32) = Call(CallTarget { kind: Function(FunctionId(2)), parameter_types: [Data(I32), Data(Array(I32))], return_type: Some(Data(I32)) })(Integer(100):I32, %0) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 58, col: 18 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 58, col: 18 } }] @ a526-assignment-from-a-staying-lambda.ts:58:18
+    %27: Data(Str) = Template([Text("param "), Operand { index: 0, format: I32 }])(%26) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 58, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 58, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 58, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:58:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%27) invalidates=[ValueId(0)] @ a526-assignment-from-a-staying-lambda.ts:58:3
+    %28: Data(Nullable(Class(ClassId(1)))) = Cast(Null:Null) @ a526-assignment-from-a-staying-lambda.ts:60:14
+    StoreLocal(LocalId(4))(%28) @ a526-assignment-from-a-staying-lambda.ts:60:7
+    %29: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 61, col: 18 } }] @ a526-assignment-from-a-staying-lambda.ts:61:18
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Data(Class(ClassId(1))), Data(I32)], return_type: None })(%29, Integer(0):I32) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 61, col: 18 } }] @ a526-assignment-from-a-staying-lambda.ts:61:18
+    StoreLocal(LocalId(5))(%29) @ a526-assignment-from-a-staying-lambda.ts:61:7
+    %30: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) = AddressOfLocal(LocalId(4))() @ a526-assignment-from-a-staying-lambda.ts:62:14
+    %31: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = AddressOfLocal(LocalId(5))() @ a526-assignment-from-a-staying-lambda.ts:62:14
+    %32: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(10))(%30, %31) @ a526-assignment-from-a-staying-lambda.ts:62:14
+    %33: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 62, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:62:3
+    %34: Data(I32) = IteratorBound(%33) @ a526-assignment-from-a-staying-lambda.ts:62:3
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(33)), Value(ValueId(32)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(34))], ownership: [false, false, false, false] })
+  b5(%35: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %36: Data(Func(FuncType { params: [I32], ret: Void })), %37: Data(I32), %38: Data(I32)) Some("array-callback.cond"):
+    %43: Data(Bool) = IteratorHasNext(%35, %37, %38) @ a526-assignment-from-a-staying-lambda.ts:62:3
+    -> ConditionalBranch { condition: Value(ValueId(43)), then_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(8), arguments: [], ownership: [] } }
+  b6 Some("array-callback.body"):
+    %44: Data(I32) = IteratorValue(%35, %37, %38) @ a526-assignment-from-a-staying-lambda.ts:62:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(10)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%36, %44) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 62, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 62, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:62:3
+    -> Branch(BlockTarget { block: BlockId(7), arguments: [Value(ValueId(35)), Value(ValueId(36)), Value(ValueId(37)), Value(ValueId(38))], ownership: [false, false, false, false] })
+  b7(%39: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %40: Data(Func(FuncType { params: [I32], ret: Void })), %41: Data(I32), %42: Data(I32)) Some("array-callback.step"):
+    %45: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%39, %41, %42) @ a526-assignment-from-a-staying-lambda.ts:62:3
+    %46: Data(I32) = Binary(Add)(%41, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:62:3
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:62:3
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(39)), Value(ValueId(40)), Value(ValueId(46)), Value(ValueId(42))], ownership: [false, false, false, false] })
+  b8 Some("array-callback.exit"):
+    %47: Data(Class(ClassId(1))) = LoadLocal(LocalId(5))() @ a526-assignment-from-a-staying-lambda.ts:68:16
+    %48: Data(I32) = LoadField(Class(FieldId(3)))(%47) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 68, col: 16 } }] @ a526-assignment-from-a-staying-lambda.ts:68:20
+    %49: Data(Str) = Template([Text("big "), Operand { index: 0, format: I32 }])(%48) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 68, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 68, col: 20 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 68, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:68:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%49) invalidates=[ValueId(0)] @ a526-assignment-from-a-staying-lambda.ts:68:3
+    %50: Data(Nullable(Class(ClassId(1)))) = LoadLocal(LocalId(4))() @ a526-assignment-from-a-staying-lambda.ts:69:7
+    %51: Data(Bool) = Binary(Ne)(%50, Null:Null) @ a526-assignment-from-a-staying-lambda.ts:69:7
+    -> ConditionalBranch { condition: Value(ValueId(51)), then_target: BlockTarget { block: BlockId(9), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(10), arguments: [], ownership: [] } }
+  b9 Some("if.then"):
+    %52: Data(Nullable(Class(ClassId(1)))) = LoadLocal(LocalId(4))() @ a526-assignment-from-a-staying-lambda.ts:70:19
+    %53: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%52) @ a526-assignment-from-a-staying-lambda.ts:70:19
+    %54: Data(I32) = LoadField(Class(FieldId(3)))(%53) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 70, col: 19 } }] @ a526-assignment-from-a-staying-lambda.ts:70:24
+    %55: Data(Str) = Template([Text("last "), Operand { index: 0, format: I32 }])(%54) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 70, col: 11 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 70, col: 24 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 70, col: 11 } }] @ a526-assignment-from-a-staying-lambda.ts:70:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%55) invalidates=[ValueId(0)] @ a526-assignment-from-a-staying-lambda.ts:70:5
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [], ownership: [] })
+  b10 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [], ownership: [] })
+  b11 Some("if.join"):
+    %56: Data(Func(FuncType { params: [], ret: Str })) = MakeClosure(FunctionId(11))() @ a526-assignment-from-a-staying-lambda.ts:73:30
+    StoreLocal(LocalId(6))(%56) @ a526-assignment-from-a-staying-lambda.ts:73:7
+    %57: Address(AddressType { pointee: Func(FuncType { params: [], ret: Str }), array_base: None }) = AddressOfLocal(LocalId(6))() @ a526-assignment-from-a-staying-lambda.ts:74:14
+    %58: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(12))(%57) @ a526-assignment-from-a-staying-lambda.ts:74:14
+    %59: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 74, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:74:3
+    %60: Data(I32) = IteratorBound(%59) @ a526-assignment-from-a-staying-lambda.ts:74:3
+    -> Branch(BlockTarget { block: BlockId(12), arguments: [Value(ValueId(59)), Value(ValueId(58)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(60))], ownership: [false, false, false, false] })
+  b12(%61: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %62: Data(Func(FuncType { params: [I32], ret: Void })), %63: Data(I32), %64: Data(I32)) Some("array-callback.cond"):
+    %69: Data(Bool) = IteratorHasNext(%61, %63, %64) @ a526-assignment-from-a-staying-lambda.ts:74:3
+    -> ConditionalBranch { condition: Value(ValueId(69)), then_target: BlockTarget { block: BlockId(13), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(15), arguments: [], ownership: [] } }
+  b13 Some("array-callback.body"):
+    %70: Data(I32) = IteratorValue(%61, %63, %64) @ a526-assignment-from-a-staying-lambda.ts:74:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(12)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%62, %70) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 74, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 74, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:74:3
+    -> Branch(BlockTarget { block: BlockId(14), arguments: [Value(ValueId(61)), Value(ValueId(62)), Value(ValueId(63)), Value(ValueId(64))], ownership: [false, false, false, false] })
+  b14(%65: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %66: Data(Func(FuncType { params: [I32], ret: Void })), %67: Data(I32), %68: Data(I32)) Some("array-callback.step"):
+    %71: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%65, %67, %68) @ a526-assignment-from-a-staying-lambda.ts:74:3
+    %72: Data(I32) = Binary(Add)(%67, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:74:3
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:74:3
+    -> Branch(BlockTarget { block: BlockId(12), arguments: [Value(ValueId(65)), Value(ValueId(66)), Value(ValueId(72)), Value(ValueId(68))], ownership: [false, false, false, false] })
+  b15 Some("array-callback.exit"):
+    %73: Data(Func(FuncType { params: [], ret: Str })) = LoadLocal(LocalId(6))() @ a526-assignment-from-a-staying-lambda.ts:78:9
+    %74: Data(Str) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: Str }))], return_type: Some(Data(Str)) })(%73) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 78, col: 9 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 78, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:78:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%74) invalidates=[ValueId(0)] @ a526-assignment-from-a-staying-lambda.ts:78:3
+    StoreLocal(LocalId(7))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:80:7
+    %75: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 81, col: 19 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 81, col: 20 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 81, col: 23 } }] @ a526-assignment-from-a-staying-lambda.ts:81:19
+    %76: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Live }(%75) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 81, col: 19 } }] @ a526-assignment-from-a-staying-lambda.ts:81:3
+    %77: Data(I32) = IteratorBound(%76) @ a526-assignment-from-a-staying-lambda.ts:81:3
+    -> Branch(BlockTarget { block: BlockId(16), arguments: [Value(ValueId(76)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(77))], ownership: [false, false, false] })
+  b16(%78: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %79: Data(I32), %80: Data(I32)) Some("for-of.cond"):
+    %84: Data(Bool) = IteratorHasNext(%78, %79, %80) @ a526-assignment-from-a-staying-lambda.ts:81:3
+    -> ConditionalBranch { condition: Value(ValueId(84)), then_target: BlockTarget { block: BlockId(17), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(19), arguments: [], ownership: [] } }
+  b17 Some("for-of.body"):
+    %85: Data(I32) = IteratorValue(%78, %79, %80) @ a526-assignment-from-a-staying-lambda.ts:81:3
+    %86: Data(Bool) = Binary(Gt)(%85, Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:82:9
+    -> ConditionalBranch { condition: Value(ValueId(86)), then_target: BlockTarget { block: BlockId(20), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(21), arguments: [], ownership: [] } }
+  b18(%81: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %82: Data(I32), %83: Data(I32)) Some("for-of.step"):
+    %108: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%81, %82, %83) @ a526-assignment-from-a-staying-lambda.ts:81:3
+    %109: Data(I32) = Binary(Add)(%82, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:81:3
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:81:3
+    -> Branch(BlockTarget { block: BlockId(16), arguments: [Value(ValueId(108)), Value(ValueId(109)), Value(ValueId(83))], ownership: [false, false, false] })
+  b19 Some("for-of.exit"):
+    %110: Data(I32) = LoadLocal(LocalId(7))() @ a526-assignment-from-a-staying-lambda.ts:88:18
+    %111: Data(Str) = Template([Text("outer "), Operand { index: 0, format: I32 }])(%110) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 88, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 88, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 88, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:88:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%111) invalidates=[ValueId(0), ValueId(75)] @ a526-assignment-from-a-staying-lambda.ts:88:3
+    %112: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 26 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 27 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 30 } }] @ a526-assignment-from-a-staying-lambda.ts:90:26
+    %113: Data(Array(I32)) = ArrayLiteral(Integer(3):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 34 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 35 } }] @ a526-assignment-from-a-staying-lambda.ts:90:34
+    %114: Data(Array(I32)) = ArrayLiteral(Integer(4):I32, Integer(5):I32, Integer(6):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 39 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 40 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 43 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 46 } }] @ a526-assignment-from-a-staying-lambda.ts:90:39
+    %115: Data(Array(Array(I32))) = ArrayLiteral(%112, %113, %114) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 25 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 26 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 34 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 90, col: 39 } }] @ a526-assignment-from-a-staying-lambda.ts:90:25
+    StoreLocal(LocalId(8))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:91:7
+    %116: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(8))() @ a526-assignment-from-a-staying-lambda.ts:92:16
+    %117: Data(Func(FuncType { params: [Array(I32)], ret: Void })) = MakeClosure(FunctionId(15))(%116) @ a526-assignment-from-a-staying-lambda.ts:92:16
+    %118: Iterator(IteratorType { kind: ArrayValues, element: Array(I32) }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%115) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 92, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:92:3
+    %119: Data(I32) = IteratorBound(%118) @ a526-assignment-from-a-staying-lambda.ts:92:3
+    -> Branch(BlockTarget { block: BlockId(27), arguments: [Value(ValueId(118)), Value(ValueId(117)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(119))], ownership: [false, false, false, false] })
+  b20 Some("if.then"):
+    %87: Data(Array(I32)) = ArrayLiteral(Integer(10):I32, Integer(20):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 83, col: 7 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 83, col: 8 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 83, col: 12 } }] @ a526-assignment-from-a-staying-lambda.ts:83:7
+    %88: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(7))() @ a526-assignment-from-a-staying-lambda.ts:83:24
+    %89: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(14))(%88, %85) @ a526-assignment-from-a-staying-lambda.ts:83:24
+    %90: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%87) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 83, col: 7 } }] @ a526-assignment-from-a-staying-lambda.ts:83:7
+    %91: Data(I32) = IteratorBound(%90) @ a526-assignment-from-a-staying-lambda.ts:83:7
+    -> Branch(BlockTarget { block: BlockId(22), arguments: [Value(ValueId(85)), Value(ValueId(90)), Value(ValueId(89)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(91))], ownership: [false, false, false, false, false] })
+  b21 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(26), arguments: [Value(ValueId(85))], ownership: [false] })
+  b22(%92: Data(I32), %93: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %94: Data(Func(FuncType { params: [I32], ret: Void })), %95: Data(I32), %96: Data(I32)) Some("array-callback.cond"):
+    %103: Data(Bool) = IteratorHasNext(%93, %95, %96) @ a526-assignment-from-a-staying-lambda.ts:83:7
+    -> ConditionalBranch { condition: Value(ValueId(103)), then_target: BlockTarget { block: BlockId(23), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(25), arguments: [Value(ValueId(92))], ownership: [false] } }
+  b23 Some("array-callback.body"):
+    %104: Data(I32) = IteratorValue(%93, %95, %96) @ a526-assignment-from-a-staying-lambda.ts:83:7
+    Call(CallTarget { kind: StaticClosure(FunctionId(14)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%94, %104) invalidates=[ValueId(0), ValueId(75), ValueId(87)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 83, col: 7 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 83, col: 7 } }] @ a526-assignment-from-a-staying-lambda.ts:83:7
+    -> Branch(BlockTarget { block: BlockId(24), arguments: [Value(ValueId(92)), Value(ValueId(93)), Value(ValueId(94)), Value(ValueId(95)), Value(ValueId(96))], ownership: [false, false, false, false, false] })
+  b24(%97: Data(I32), %98: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %99: Data(Func(FuncType { params: [I32], ret: Void })), %100: Data(I32), %101: Data(I32)) Some("array-callback.step"):
+    %105: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%98, %100, %101) @ a526-assignment-from-a-staying-lambda.ts:83:7
+    %106: Data(I32) = Binary(Add)(%100, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:83:7
+    -> Branch(BlockTarget { block: BlockId(22), arguments: [Value(ValueId(97)), Value(ValueId(98)), Value(ValueId(99)), Value(ValueId(106)), Value(ValueId(101))], ownership: [false, false, false, false, false] })
+  b25(%102: Data(I32)) Some("array-callback.exit"):
+    -> Branch(BlockTarget { block: BlockId(26), arguments: [Value(ValueId(102))], ownership: [false] })
+  b26(%107: Data(I32)) Some("if.join"):
+    -> Branch(BlockTarget { block: BlockId(18), arguments: [Value(ValueId(78)), Value(ValueId(79)), Value(ValueId(80))], ownership: [false, false, false] })
+  b27(%120: Iterator(IteratorType { kind: ArrayValues, element: Array(I32) }), %121: Data(Func(FuncType { params: [Array(I32)], ret: Void })), %122: Data(I32), %123: Data(I32)) Some("array-callback.cond"):
+    %128: Data(Bool) = IteratorHasNext(%120, %122, %123) @ a526-assignment-from-a-staying-lambda.ts:92:3
+    -> ConditionalBranch { condition: Value(ValueId(128)), then_target: BlockTarget { block: BlockId(28), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(30), arguments: [], ownership: [] } }
+  b28 Some("array-callback.body"):
+    %129: Data(Array(I32)) = IteratorValue(%120, %122, %123) @ a526-assignment-from-a-staying-lambda.ts:92:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(15)), parameter_types: [Data(Func(FuncType { params: [Array(I32)], ret: Void })), Data(Array(I32))], return_type: None })(%121, %129) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(129)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 92, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 92, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:92:3
+    -> Branch(BlockTarget { block: BlockId(29), arguments: [Value(ValueId(120)), Value(ValueId(121)), Value(ValueId(122)), Value(ValueId(123))], ownership: [false, false, false, false] })
+  b29(%124: Iterator(IteratorType { kind: ArrayValues, element: Array(I32) }), %125: Data(Func(FuncType { params: [Array(I32)], ret: Void })), %126: Data(I32), %127: Data(I32)) Some("array-callback.step"):
+    %130: Iterator(IteratorType { kind: ArrayValues, element: Array(I32) }) = IteratorAdvance(%124, %126, %127) @ a526-assignment-from-a-staying-lambda.ts:92:3
+    %131: Data(I32) = Binary(Add)(%126, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:92:3
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:92:3
+    -> Branch(BlockTarget { block: BlockId(27), arguments: [Value(ValueId(124)), Value(ValueId(125)), Value(ValueId(131)), Value(ValueId(127))], ownership: [false, false, false, false] })
+  b30 Some("array-callback.exit"):
+    %132: Data(I32) = LoadLocal(LocalId(8))() @ a526-assignment-from-a-staying-lambda.ts:98:19
+    %133: Data(Str) = Template([Text("nested "), Operand { index: 0, format: I32 }])(%132) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 98, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 98, col: 19 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 98, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:98:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%133) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115)] @ a526-assignment-from-a-staying-lambda.ts:98:3
+    StoreLocal(LocalId(9))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:100:7
+    %134: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(9))() @ a526-assignment-from-a-staying-lambda.ts:101:33
+    %135: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(17))(%134) @ a526-assignment-from-a-staying-lambda.ts:101:33
+    %136: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 101, col: 26 } }] @ a526-assignment-from-a-staying-lambda.ts:101:26
+    %137: Data(I32) = IteratorBound(%136) @ a526-assignment-from-a-staying-lambda.ts:101:26
+    %138: Data(Array(I32)) = ArrayWithCapacity(%137) traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 101, col: 26 } }] @ a526-assignment-from-a-staying-lambda.ts:101:26
+    -> Branch(BlockTarget { block: BlockId(31), arguments: [Value(ValueId(136)), Value(ValueId(135)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(137)), Value(ValueId(138))], ownership: [false, false, false, false, false] })
+  b31(%139: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %140: Data(Func(FuncType { params: [I32], ret: I32 })), %141: Data(I32), %142: Data(I32), %143: Data(Array(I32))) Some("array-callback.cond"):
+    %150: Data(Bool) = IteratorHasNext(%139, %141, %142) @ a526-assignment-from-a-staying-lambda.ts:101:26
+    -> ConditionalBranch { condition: Value(ValueId(150)), then_target: BlockTarget { block: BlockId(32), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(34), arguments: [Value(ValueId(143))], ownership: [false] } }
+  b32 Some("array-callback.body"):
+    %151: Data(I32) = IteratorValue(%139, %141, %142) @ a526-assignment-from-a-staying-lambda.ts:101:26
+    %152: Data(I32) = Call(CallTarget { kind: StaticClosure(FunctionId(17)), parameter_types: [Data(Func(FuncType { params: [I32], ret: I32 })), Data(I32)], return_type: Some(Data(I32)) })(%140, %151) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 101, col: 26 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 101, col: 26 } }] @ a526-assignment-from-a-staying-lambda.ts:101:26
+    %153: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%143, %152) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 101, col: 26 } }] @ a526-assignment-from-a-staying-lambda.ts:101:26
+    -> Branch(BlockTarget { block: BlockId(33), arguments: [Value(ValueId(139)), Value(ValueId(140)), Value(ValueId(141)), Value(ValueId(142)), Value(ValueId(143))], ownership: [false, false, false, false, false] })
+  b33(%144: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %145: Data(Func(FuncType { params: [I32], ret: I32 })), %146: Data(I32), %147: Data(I32), %148: Data(Array(I32))) Some("array-callback.step"):
+    %154: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%144, %146, %147) @ a526-assignment-from-a-staying-lambda.ts:101:26
+    %155: Data(I32) = Binary(Add)(%146, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:101:26
+    -> Branch(BlockTarget { block: BlockId(31), arguments: [Value(ValueId(144)), Value(ValueId(145)), Value(ValueId(155)), Value(ValueId(147)), Value(ValueId(148))], ownership: [false, false, false, false, false] })
+  b34(%149: Data(Array(I32))) Some("array-callback.exit"):
+    %156: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(9))() @ a526-assignment-from-a-staying-lambda.ts:105:32
+    %157: Data(Func(FuncType { params: [I32], ret: Bool })) = MakeClosure(FunctionId(18))(%156) @ a526-assignment-from-a-staying-lambda.ts:105:32
+    %158: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 105, col: 22 } }] @ a526-assignment-from-a-staying-lambda.ts:105:22
+    %159: Data(I32) = IteratorBound(%158) @ a526-assignment-from-a-staying-lambda.ts:105:22
+    %160: Data(Array(I32)) = ArrayWithCapacity(%159) traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 105, col: 22 } }] @ a526-assignment-from-a-staying-lambda.ts:105:22
+    -> Branch(BlockTarget { block: BlockId(35), arguments: [Value(ValueId(158)), Value(ValueId(157)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(159)), Value(ValueId(160))], ownership: [false, false, false, false, false] })
+  b35(%161: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %162: Data(Func(FuncType { params: [I32], ret: Bool })), %163: Data(I32), %164: Data(I32), %165: Data(Array(I32))) Some("array-callback.cond"):
+    %172: Data(Bool) = IteratorHasNext(%161, %163, %164) @ a526-assignment-from-a-staying-lambda.ts:105:22
+    -> ConditionalBranch { condition: Value(ValueId(172)), then_target: BlockTarget { block: BlockId(36), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(38), arguments: [Value(ValueId(165))], ownership: [false] } }
+  b36 Some("array-callback.body"):
+    %173: Data(I32) = IteratorValue(%161, %163, %164) @ a526-assignment-from-a-staying-lambda.ts:105:22
+    %174: Data(Bool) = Call(CallTarget { kind: StaticClosure(FunctionId(18)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Bool })), Data(I32)], return_type: Some(Data(Bool)) })(%162, %173) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 105, col: 22 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 105, col: 22 } }] @ a526-assignment-from-a-staying-lambda.ts:105:22
+    -> ConditionalBranch { condition: Value(ValueId(174)), then_target: BlockTarget { block: BlockId(39), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(37), arguments: [Value(ValueId(161)), Value(ValueId(162)), Value(ValueId(163)), Value(ValueId(164)), Value(ValueId(165))], ownership: [false, false, false, false, false] } }
+  b37(%166: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %167: Data(Func(FuncType { params: [I32], ret: Bool })), %168: Data(I32), %169: Data(I32), %170: Data(Array(I32))) Some("array-callback.step"):
+    %176: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%166, %168, %169) @ a526-assignment-from-a-staying-lambda.ts:105:22
+    %177: Data(I32) = Binary(Add)(%168, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:105:22
+    -> Branch(BlockTarget { block: BlockId(35), arguments: [Value(ValueId(166)), Value(ValueId(167)), Value(ValueId(177)), Value(ValueId(169)), Value(ValueId(170))], ownership: [false, false, false, false, false] })
+  b38(%171: Data(Array(I32))) Some("array-callback.exit"):
+    %178: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(9))() @ a526-assignment-from-a-staying-lambda.ts:109:32
+    %179: Data(Func(FuncType { params: [I32, I32], ret: I32 })) = MakeClosure(FunctionId(19))(%178) @ a526-assignment-from-a-staying-lambda.ts:109:32
+    %180: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 109, col: 22 } }] @ a526-assignment-from-a-staying-lambda.ts:109:22
+    %181: Data(I32) = IteratorBound(%180) @ a526-assignment-from-a-staying-lambda.ts:109:22
+    -> Branch(BlockTarget { block: BlockId(40), arguments: [Value(ValueId(180)), Value(ValueId(179)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(181)), Constant(Constant { ty: I32, kind: Integer(0) })], ownership: [false, false, false, false, false] })
+  b39 Some("array-callback.push"):
+    %175: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%165, %173) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 105, col: 22 } }] @ a526-assignment-from-a-staying-lambda.ts:105:22
+    -> Branch(BlockTarget { block: BlockId(37), arguments: [Value(ValueId(161)), Value(ValueId(162)), Value(ValueId(163)), Value(ValueId(164)), Value(ValueId(165))], ownership: [false, false, false, false, false] })
+  b40(%182: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %183: Data(Func(FuncType { params: [I32, I32], ret: I32 })), %184: Data(I32), %185: Data(I32), %186: Data(I32)) Some("array-callback.cond"):
+    %193: Data(Bool) = IteratorHasNext(%182, %184, %185) @ a526-assignment-from-a-staying-lambda.ts:109:22
+    -> ConditionalBranch { condition: Value(ValueId(193)), then_target: BlockTarget { block: BlockId(41), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(43), arguments: [Value(ValueId(186))], ownership: [false] } }
+  b41 Some("array-callback.body"):
+    %194: Data(I32) = IteratorValue(%182, %184, %185) @ a526-assignment-from-a-staying-lambda.ts:109:22
+    %195: Data(I32) = Call(CallTarget { kind: StaticClosure(FunctionId(19)), parameter_types: [Data(Func(FuncType { params: [I32, I32], ret: I32 })), Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%183, %186, %194) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 109, col: 22 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 109, col: 22 } }] @ a526-assignment-from-a-staying-lambda.ts:109:22
+    -> Branch(BlockTarget { block: BlockId(42), arguments: [Value(ValueId(182)), Value(ValueId(183)), Value(ValueId(184)), Value(ValueId(185)), Value(ValueId(195))], ownership: [false, false, false, false, false] })
+  b42(%187: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %188: Data(Func(FuncType { params: [I32, I32], ret: I32 })), %189: Data(I32), %190: Data(I32), %191: Data(I32)) Some("array-callback.step"):
+    %196: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%187, %189, %190) @ a526-assignment-from-a-staying-lambda.ts:109:22
+    %197: Data(I32) = Binary(Add)(%189, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:109:22
+    -> Branch(BlockTarget { block: BlockId(40), arguments: [Value(ValueId(187)), Value(ValueId(188)), Value(ValueId(197)), Value(ValueId(190)), Value(ValueId(191))], ownership: [false, false, false, false, false] })
+  b43(%192: Data(I32)) Some("array-callback.exit"):
+    %198: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 113, col: 28 } }] @ a526-assignment-from-a-staying-lambda.ts:113:28
+    %199: Data(Str) = StringLiteral("b")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 113, col: 33 } }] @ a526-assignment-from-a-staying-lambda.ts:113:33
+    %200: Data(Str) = StringLiteral("c")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 113, col: 38 } }] @ a526-assignment-from-a-staying-lambda.ts:113:38
+    %201: Data(Array(Str)) = ArrayLiteral(%198, %199, %200) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 113, col: 27 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 113, col: 28 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 113, col: 33 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 113, col: 38 } }] @ a526-assignment-from-a-staying-lambda.ts:113:27
+    %202: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(9))() @ a526-assignment-from-a-staying-lambda.ts:114:28
+    %203: Data(Func(FuncType { params: [Str], ret: Bool })) = MakeClosure(FunctionId(20))(%202) @ a526-assignment-from-a-staying-lambda.ts:114:28
+    %204: Data(Nullable(Str)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 22, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Str)), Data(Func(FuncType { params: [Str], ret: Bool }))], return_type: Some(Data(Nullable(Str))) })(%201, %203) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 114, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 114, col: 17 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 114, col: 17 } }] @ a526-assignment-from-a-staying-lambda.ts:114:17
+    %205: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(9))() @ a526-assignment-from-a-staying-lambda.ts:118:32
+    %206: Data(Func(FuncType { params: [I32], ret: Bool })) = MakeClosure(FunctionId(21))(%205) @ a526-assignment-from-a-staying-lambda.ts:118:32
+    %207: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 118, col: 24 } }] @ a526-assignment-from-a-staying-lambda.ts:118:24
+    %208: Data(I32) = IteratorBound(%207) @ a526-assignment-from-a-staying-lambda.ts:118:24
+    -> Branch(BlockTarget { block: BlockId(44), arguments: [Value(ValueId(207)), Value(ValueId(206)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(208)), Constant(Constant { ty: Bool, kind: Boolean(false) })], ownership: [false, false, false, false, false] })
+  b44(%209: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %210: Data(Func(FuncType { params: [I32], ret: Bool })), %211: Data(I32), %212: Data(I32), %213: Data(Bool)) Some("array-callback.cond"):
+    %220: Data(Bool) = IteratorHasNext(%209, %211, %212) @ a526-assignment-from-a-staying-lambda.ts:118:24
+    -> ConditionalBranch { condition: Value(ValueId(220)), then_target: BlockTarget { block: BlockId(45), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(47), arguments: [Value(ValueId(213))], ownership: [false] } }
+  b45 Some("array-callback.body"):
+    %221: Data(I32) = IteratorValue(%209, %211, %212) @ a526-assignment-from-a-staying-lambda.ts:118:24
+    %222: Data(Bool) = Call(CallTarget { kind: StaticClosure(FunctionId(21)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Bool })), Data(I32)], return_type: Some(Data(Bool)) })(%210, %221) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 118, col: 24 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 118, col: 24 } }] @ a526-assignment-from-a-staying-lambda.ts:118:24
+    -> ConditionalBranch { condition: Value(ValueId(222)), then_target: BlockTarget { block: BlockId(48), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(46), arguments: [Value(ValueId(209)), Value(ValueId(210)), Value(ValueId(211)), Value(ValueId(212)), Value(ValueId(213))], ownership: [false, false, false, false, false] } }
+  b46(%214: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %215: Data(Func(FuncType { params: [I32], ret: Bool })), %216: Data(I32), %217: Data(I32), %218: Data(Bool)) Some("array-callback.step"):
+    %223: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%214, %216, %217) @ a526-assignment-from-a-staying-lambda.ts:118:24
+    %224: Data(I32) = Binary(Add)(%216, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:118:24
+    -> Branch(BlockTarget { block: BlockId(44), arguments: [Value(ValueId(214)), Value(ValueId(215)), Value(ValueId(224)), Value(ValueId(217)), Value(ValueId(218))], ownership: [false, false, false, false, false] })
+  b47(%219: Data(Bool)) Some("array-callback.exit"):
+    %225: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(9))() @ a526-assignment-from-a-staying-lambda.ts:122:35
+    %226: Data(Func(FuncType { params: [I32], ret: Array(I32) })) = MakeClosure(FunctionId(22))(%225) @ a526-assignment-from-a-staying-lambda.ts:122:35
+    %227: Data(Array(I32)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 25, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Func(FuncType { params: [I32], ret: Array(I32) }))], return_type: Some(Data(Array(I32))) })(%0, %226) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 122, col: 24 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 122, col: 24 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 122, col: 24 } }] @ a526-assignment-from-a-staying-lambda.ts:122:24
+    %228: Data(I32) = LoadLocal(LocalId(9))() @ a526-assignment-from-a-staying-lambda.ts:126:18
+    %229: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 40 } }] @ a526-assignment-from-a-staying-lambda.ts:126:40
+    %230: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%149, %229) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 27 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 27 } }] @ a526-assignment-from-a-staying-lambda.ts:126:27
+    %231: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 57 } }] @ a526-assignment-from-a-staying-lambda.ts:126:57
+    %232: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%171, %231) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 48 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 48 } }] @ a526-assignment-from-a-staying-lambda.ts:126:48
+    %233: Data(Bool) = Binary(Ne)(%204, Null:Null) @ a526-assignment-from-a-staying-lambda.ts:126:74
+    -> ConditionalBranch { condition: Value(ValueId(233)), then_target: BlockTarget { block: BlockId(49), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(50), arguments: [], ownership: [] } }
+  b48 Some("array-callback.finish"):
+    -> Branch(BlockTarget { block: BlockId(47), arguments: [Constant(Constant { ty: Bool, kind: Boolean(true) })], ownership: [false] })
+  b49 Some("cond.then"):
+    %235: Data(Str) = NarrowNonNull(Local)(%204) @ a526-assignment-from-a-staying-lambda.ts:126:74
+    -> Branch(BlockTarget { block: BlockId(51), arguments: [Value(ValueId(235))], ownership: [false] })
+  b50 Some("cond.else"):
+    %236: Data(Str) = StringLiteral("-")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 83 } }] @ a526-assignment-from-a-staying-lambda.ts:126:83
+    -> Branch(BlockTarget { block: BlockId(51), arguments: [Value(ValueId(236))], ownership: [false] })
+  b51(%234: Data(Str)) Some("cond.merge"):
+    %237: Data(I32) = Length(%227) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 97 } }] @ a526-assignment-from-a-staying-lambda.ts:126:103
+    %238: Data(Str) = Template([Text("calls "), Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: Str }, Text(" "), Operand { index: 2, format: Str }, Text(" "), Operand { index: 3, format: I32 }, Text(" "), Operand { index: 4, format: Str }, Text(" "), Operand { index: 5, format: Bool }, Text(" "), Operand { index: 6, format: I32 }])(%228, %230, %232, %192, %234, %219, %237) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 65 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 90 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 103 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 126, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:126:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%238) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227)] @ a526-assignment-from-a-staying-lambda.ts:126:3
+    %239: Data(Array(I32)) = ArrayLiteral(Integer(3):I32, Integer(1):I32, Integer(2):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 128, col: 21 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 128, col: 22 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 128, col: 25 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 128, col: 28 } }] @ a526-assignment-from-a-staying-lambda.ts:128:21
+    StoreLocal(LocalId(10))(Boolean(false):Bool) @ a526-assignment-from-a-staying-lambda.ts:129:7
+    %240: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfLocal(LocalId(10))() @ a526-assignment-from-a-staying-lambda.ts:130:11
+    %241: Data(Func(FuncType { params: [I32, I32], ret: I32 })) = MakeClosure(FunctionId(23))(%240) @ a526-assignment-from-a-staying-lambda.ts:130:11
+    %242: Data(Array(I32)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 15, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Func(FuncType { params: [I32, I32], ret: I32 }))], return_type: Some(Data(Array(I32))) })(%239, %241) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 130, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 130, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 130, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:130:3
+    %243: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 134, col: 27 } }] @ a526-assignment-from-a-staying-lambda.ts:134:27
+    %244: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%239, %243) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 134, col: 19 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 134, col: 19 } }] @ a526-assignment-from-a-staying-lambda.ts:134:19
+    %245: Data(Bool) = LoadLocal(LocalId(10))() @ a526-assignment-from-a-staying-lambda.ts:134:35
+    %246: Data(Str) = Template([Text("sorted "), Operand { index: 0, format: Str }, Text(" "), Operand { index: 1, format: Bool }])(%244, %245) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 134, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 134, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 134, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 134, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 134, col: 35 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 134, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:134:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%246) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] @ a526-assignment-from-a-staying-lambda.ts:134:3
+    %247: Data(Map(Str, I32)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [], return_type: Some(Data(Map(Str, I32))) })() count=Uncounted invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 136, col: 13 } }] @ a526-assignment-from-a-staying-lambda.ts:136:13
+    %248: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 137, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:137:9
+    %249: Data(Map(Str, I32)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 4, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, I32)), Data(Str), Data(I32)], return_type: Some(Data(Map(Str, I32))) })(%247, %248, Integer(1):I32) count=Uncounted invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 137, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 137, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:137:3
+    %250: Data(Str) = StringLiteral("b")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 138, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:138:9
+    %251: Data(Map(Str, I32)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 4, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, I32)), Data(Str), Data(I32)], return_type: Some(Data(Map(Str, I32))) })(%247, %250, Integer(2):I32) count=Uncounted invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 138, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 138, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:138:3
+    %252: Data(Set(I32)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Set, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [], return_type: Some(Data(Set(I32))) })() invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 139, col: 13 } }] @ a526-assignment-from-a-staying-lambda.ts:139:13
+    %253: Data(Set(I32)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Set, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Set(I32)), Data(I32)], return_type: Some(Data(Set(I32))) })(%252, Integer(10):I32) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 140, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 140, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:140:3
+    %254: Data(Set(I32)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Set, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Set(I32)), Data(I32)], return_type: Some(Data(Set(I32))) })(%252, Integer(20):I32) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 141, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 141, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:141:3
+    StoreLocal(LocalId(11))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:142:7
+    %255: Data(Str) = StringLiteral("")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 143, col: 22 } }] @ a526-assignment-from-a-staying-lambda.ts:143:22
+    StoreLocal(LocalId(12))(%255) @ a526-assignment-from-a-staying-lambda.ts:143:7
+    %256: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(11))() @ a526-assignment-from-a-staying-lambda.ts:144:13
+    %257: Address(AddressType { pointee: Str, array_base: None }) = AddressOfLocal(LocalId(12))() @ a526-assignment-from-a-staying-lambda.ts:144:13
+    %258: Data(Func(FuncType { params: [I32, Str], ret: Void })) = MakeClosure(FunctionId(24))(%256, %257) @ a526-assignment-from-a-staying-lambda.ts:144:13
+    %259: Iterator(IteratorType { kind: MapValues, element: I32 }) = IteratorCreate { kind: MapValues, bound: Live }(%247) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:144:3
+    %260: Iterator(IteratorType { kind: MapKeys, element: Str }) = IteratorCreate { kind: MapKeys, bound: Live }(%247) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:144:3
+    %261: Data(I32) = IteratorBound(%259) @ a526-assignment-from-a-staying-lambda.ts:144:3
+    -> Branch(BlockTarget { block: BlockId(52), arguments: [Value(ValueId(259)), Value(ValueId(260)), Value(ValueId(258)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(261))], ownership: [true, true, false, false, false] })
+  b52(%262: Iterator(IteratorType { kind: MapValues, element: I32 }), %263: Iterator(IteratorType { kind: MapKeys, element: Str }), %264: Data(Func(FuncType { params: [I32, Str], ret: Void })), %265: Data(I32), %266: Data(I32)) Some("for-each.cond"):
+    %274: Data(Bool) = IteratorHasNext(%262, %265, %266) @ a526-assignment-from-a-staying-lambda.ts:144:3
+    -> ConditionalBranch { condition: Value(ValueId(274)), then_target: BlockTarget { block: BlockId(53), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(55), arguments: [Value(ValueId(262)), Value(ValueId(263))], ownership: [true, true] } }
+  b53 Some("for-each.body"):
+    %275: Data(I32) = IteratorValue(%262, %265, %266) @ a526-assignment-from-a-staying-lambda.ts:144:3
+    %276: Data(Str) = IteratorValue(%263, %265, %266) @ a526-assignment-from-a-staying-lambda.ts:144:3
+    Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32, Str], ret: Void })), Data(I32), Data(Str)], return_type: None })(%264, %275, %276) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }, Trap { kind: Raise(Handler(BlockId(56))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:144:3
+    -> Branch(BlockTarget { block: BlockId(54), arguments: [Value(ValueId(262)), Value(ValueId(263)), Value(ValueId(264)), Value(ValueId(265)), Value(ValueId(266))], ownership: [true, true, false, false, false] })
+  b54(%267: Iterator(IteratorType { kind: MapValues, element: I32 }), %268: Iterator(IteratorType { kind: MapKeys, element: Str }), %269: Data(Func(FuncType { params: [I32, Str], ret: Void })), %270: Data(I32), %271: Data(I32)) Some("for-each.step"):
+    %277: Iterator(IteratorType { kind: MapValues, element: I32 }) = IteratorAdvance(%267, %270, %271) @ a526-assignment-from-a-staying-lambda.ts:144:3
+    %278: Iterator(IteratorType { kind: MapKeys, element: Str }) = IteratorAdvance(%268, %270, %271) @ a526-assignment-from-a-staying-lambda.ts:144:3
+    %279: Data(I32) = Binary(Add)(%270, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:144:3
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:144:3
+    -> Branch(BlockTarget { block: BlockId(52), arguments: [Value(ValueId(277)), Value(ValueId(278)), Value(ValueId(269)), Value(ValueId(279)), Value(ValueId(271))], ownership: [true, true, false, false, false] })
+  b55(%272: Iterator(IteratorType { kind: MapValues, element: I32 }), %273: Iterator(IteratorType { kind: MapKeys, element: Str })) Some("for-each.exit"):
+    AsyncHandleArrayRelease(%273) count=AssocIterator traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:144:3
+    AsyncHandleArrayRelease(%272) count=AssocIterator traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:144:3
+    %280: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(11))() @ a526-assignment-from-a-staying-lambda.ts:148:13
+    %281: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(25))(%280) @ a526-assignment-from-a-staying-lambda.ts:148:13
+    %282: Iterator(IteratorType { kind: SetValues, element: I32 }) = IteratorCreate { kind: SetValues, bound: Live }(%252) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 148, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:148:3
+    %283: Data(I32) = IteratorBound(%282) @ a526-assignment-from-a-staying-lambda.ts:148:3
+    -> Branch(BlockTarget { block: BlockId(57), arguments: [Value(ValueId(282)), Value(ValueId(281)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(283))], ownership: [true, false, false, false] })
+  b56 Some("release.landing"):
+    ExceptionPark() @ a526-assignment-from-a-staying-lambda.ts:144:3
+    AsyncHandleArrayRelease(%263) count=AssocIterator traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:144:3
+    AsyncHandleArrayRelease(%262) count=AssocIterator traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:144:3
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:144:3
+    -> Unreachable { pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 3 } }
+  b57(%284: Iterator(IteratorType { kind: SetValues, element: I32 }), %285: Data(Func(FuncType { params: [I32], ret: Void })), %286: Data(I32), %287: Data(I32)) Some("for-each.cond"):
+    %293: Data(Bool) = IteratorHasNext(%284, %286, %287) @ a526-assignment-from-a-staying-lambda.ts:148:3
+    -> ConditionalBranch { condition: Value(ValueId(293)), then_target: BlockTarget { block: BlockId(58), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(60), arguments: [Value(ValueId(284))], ownership: [true] } }
+  b58 Some("for-each.body"):
+    %294: Data(I32) = IteratorValue(%284, %286, %287) @ a526-assignment-from-a-staying-lambda.ts:148:3
+    Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%285, %294) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 148, col: 3 } }, Trap { kind: Raise(Handler(BlockId(61))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 148, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:148:3
+    -> Branch(BlockTarget { block: BlockId(59), arguments: [Value(ValueId(284)), Value(ValueId(285)), Value(ValueId(286)), Value(ValueId(287))], ownership: [true, false, false, false] })
+  b59(%288: Iterator(IteratorType { kind: SetValues, element: I32 }), %289: Data(Func(FuncType { params: [I32], ret: Void })), %290: Data(I32), %291: Data(I32)) Some("for-each.step"):
+    %295: Iterator(IteratorType { kind: SetValues, element: I32 }) = IteratorAdvance(%288, %290, %291) @ a526-assignment-from-a-staying-lambda.ts:148:3
+    %296: Data(I32) = Binary(Add)(%290, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:148:3
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:148:3
+    -> Branch(BlockTarget { block: BlockId(57), arguments: [Value(ValueId(295)), Value(ValueId(289)), Value(ValueId(296)), Value(ValueId(291))], ownership: [true, false, false, false] })
+  b60(%292: Iterator(IteratorType { kind: SetValues, element: I32 })) Some("for-each.exit"):
+    AsyncHandleArrayRelease(%292) count=AssocIterator traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 148, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:148:3
+    %297: Data(I32) = LoadLocal(LocalId(11))() @ a526-assignment-from-a-staying-lambda.ts:151:16
+    %298: Data(Str) = LoadLocal(LocalId(12))() @ a526-assignment-from-a-staying-lambda.ts:151:26
+    %299: Data(Str) = Template([Text("map "), Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: Str }])(%297, %298) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 151, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 151, col: 16 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 151, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 151, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 151, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 151, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:151:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%299) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] @ a526-assignment-from-a-staying-lambda.ts:151:3
+    StoreLocal(LocalId(13))(Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:153:7
+    %300: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(13))() @ a526-assignment-from-a-staying-lambda.ts:154:4
+    %301: Data(Func(FuncType { params: [], ret: Void })) = MakeClosure(FunctionId(26))(%300) @ a526-assignment-from-a-staying-lambda.ts:154:4
+    Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: Void }))], return_type: None })(%301) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 154, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 154, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:154:3
+    %302: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(13))() @ a526-assignment-from-a-staying-lambda.ts:157:19
+    %303: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(27))(%302) @ a526-assignment-from-a-staying-lambda.ts:157:19
+    %304: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%303) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 157, col: 18 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 157, col: 18 } }] @ a526-assignment-from-a-staying-lambda.ts:157:18
+    %305: Data(I32) = LoadLocal(LocalId(13))() @ a526-assignment-from-a-staying-lambda.ts:161:20
+    %306: Data(Str) = Template([Text("at once "), Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%305, %304) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 161, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 161, col: 20 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 161, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 161, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 161, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 161, col: 25 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 161, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:161:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%306) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242)] @ a526-assignment-from-a-staying-lambda.ts:161:3
+    StoreLocal(LocalId(14))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:163:7
+    %307: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32, Integer(3):I32, Integer(4):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 164, col: 3 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 164, col: 4 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 164, col: 7 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 164, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 164, col: 13 } }] @ a526-assignment-from-a-staying-lambda.ts:164:3
+    %308: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(14))() @ a526-assignment-from-a-staying-lambda.ts:164:24
+    %309: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(28))(%308) @ a526-assignment-from-a-staying-lambda.ts:164:24
+    %310: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%307) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 164, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:164:3
+    %311: Data(I32) = IteratorBound(%310) @ a526-assignment-from-a-staying-lambda.ts:164:3
+    -> Branch(BlockTarget { block: BlockId(62), arguments: [Value(ValueId(310)), Value(ValueId(309)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(311))], ownership: [false, false, false, false] })
+  b61 Some("release.landing"):
+    ExceptionPark() @ a526-assignment-from-a-staying-lambda.ts:148:3
+    AsyncHandleArrayRelease(%284) count=AssocIterator traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 148, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:148:3
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 148, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:148:3
+    -> Unreachable { pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 148, col: 3 } }
+  b62(%312: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %313: Data(Func(FuncType { params: [I32], ret: Void })), %314: Data(I32), %315: Data(I32)) Some("array-callback.cond"):
+    %320: Data(Bool) = IteratorHasNext(%312, %314, %315) @ a526-assignment-from-a-staying-lambda.ts:164:3
+    -> ConditionalBranch { condition: Value(ValueId(320)), then_target: BlockTarget { block: BlockId(63), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(65), arguments: [], ownership: [] } }
+  b63 Some("array-callback.body"):
+    %321: Data(I32) = IteratorValue(%312, %314, %315) @ a526-assignment-from-a-staying-lambda.ts:164:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(28)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%313, %321) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 164, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 164, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:164:3
+    -> Branch(BlockTarget { block: BlockId(64), arguments: [Value(ValueId(312)), Value(ValueId(313)), Value(ValueId(314)), Value(ValueId(315))], ownership: [false, false, false, false] })
+  b64(%316: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %317: Data(Func(FuncType { params: [I32], ret: Void })), %318: Data(I32), %319: Data(I32)) Some("array-callback.step"):
+    %322: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%316, %318, %319) @ a526-assignment-from-a-staying-lambda.ts:164:3
+    %323: Data(I32) = Binary(Add)(%318, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:164:3
+    -> Branch(BlockTarget { block: BlockId(62), arguments: [Value(ValueId(316)), Value(ValueId(317)), Value(ValueId(323)), Value(ValueId(319))], ownership: [false, false, false, false] })
+  b65 Some("array-callback.exit"):
+    %324: Data(I32) = LoadLocal(LocalId(14))() @ a526-assignment-from-a-staying-lambda.ts:171:17
+    %325: Data(Str) = Template([Text("seen "), Operand { index: 0, format: I32 }])(%324) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 171, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 171, col: 17 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 171, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:171:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%325) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307)] @ a526-assignment-from-a-staying-lambda.ts:171:3
+    StoreLocal(LocalId(15))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:173:7
+    %327: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32, Integer(3):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 175, col: 5 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 175, col: 6 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 175, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 175, col: 12 } }] @ a526-assignment-from-a-staying-lambda.ts:175:5
+    %328: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(15))() @ a526-assignment-from-a-staying-lambda.ts:175:23
+    %329: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(29))(%328) @ a526-assignment-from-a-staying-lambda.ts:175:23
+    %330: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%327) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 175, col: 5 } }] @ a526-assignment-from-a-staying-lambda.ts:175:5
+    %331: Data(I32) = IteratorBound(%330) @ a526-assignment-from-a-staying-lambda.ts:175:5
+    -> Branch(BlockTarget { block: BlockId(67), arguments: [Value(ValueId(330)), Value(ValueId(329)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(331))], ownership: [false, false, false, false] })
+  b66(%326: Data(Class(ClassId(0)))) Some("catch"):
+    %345: Data(Str) = StringLiteral("caught")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 182, col: 11 } }] @ a526-assignment-from-a-staying-lambda.ts:182:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%345) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307), ValueId(327)] @ a526-assignment-from-a-staying-lambda.ts:182:5
+    -> Branch(BlockTarget { block: BlockId(72), arguments: [], ownership: [] })
+  b67(%332: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %333: Data(Func(FuncType { params: [I32], ret: Void })), %334: Data(I32), %335: Data(I32)) Some("array-callback.cond"):
+    %340: Data(Bool) = IteratorHasNext(%332, %334, %335) @ a526-assignment-from-a-staying-lambda.ts:175:5
+    -> ConditionalBranch { condition: Value(ValueId(340)), then_target: BlockTarget { block: BlockId(68), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(70), arguments: [], ownership: [] } }
+  b68 Some("array-callback.body"):
+    %341: Data(I32) = IteratorValue(%332, %334, %335) @ a526-assignment-from-a-staying-lambda.ts:175:5
+    Call(CallTarget { kind: StaticClosure(FunctionId(29)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%333, %341) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307), ValueId(327)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 175, col: 5 } }, Trap { kind: Raise(Handler(BlockId(71))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 175, col: 5 } }] @ a526-assignment-from-a-staying-lambda.ts:175:5
+    -> Branch(BlockTarget { block: BlockId(69), arguments: [Value(ValueId(332)), Value(ValueId(333)), Value(ValueId(334)), Value(ValueId(335))], ownership: [false, false, false, false] })
+  b69(%336: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %337: Data(Func(FuncType { params: [I32], ret: Void })), %338: Data(I32), %339: Data(I32)) Some("array-callback.step"):
+    %342: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%336, %338, %339) @ a526-assignment-from-a-staying-lambda.ts:175:5
+    %343: Data(I32) = Binary(Add)(%338, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:175:5
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:175:5
+    -> Branch(BlockTarget { block: BlockId(67), arguments: [Value(ValueId(336)), Value(ValueId(337)), Value(ValueId(343)), Value(ValueId(339))], ownership: [false, false, false, false] })
+  b70 Some("array-callback.exit"):
+    -> Branch(BlockTarget { block: BlockId(72), arguments: [], ownership: [] })
+  b71 Some("catch.landing"):
+    %344: Data(Class(ClassId(0))) = CatchEntry() @ a526-assignment-from-a-staying-lambda.ts:174:3
+    -> Branch(BlockTarget { block: BlockId(66), arguments: [Value(ValueId(344))], ownership: [false] })
+  b72 Some("try.join"):
+    %346: Data(I32) = LoadLocal(LocalId(15))() @ a526-assignment-from-a-staying-lambda.ts:184:20
+    %347: Data(Str) = Template([Text("partial "), Operand { index: 0, format: I32 }])(%346) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 184, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 184, col: 20 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 184, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:184:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%347) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307), ValueId(327)] @ a526-assignment-from-a-staying-lambda.ts:184:3
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Array(I32))], return_type: Some(Data(I32)) }, operands: [ValueId(0)] }, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 186, col: 18 }, successor: BlockId(73), resume_value: Some(ValueId(348)), arguments: [], ownership: [], invalidates: [ValueId(0), ValueId(75), ValueId(87), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(129), ValueId(138), ValueId(143), ValueId(148), ValueId(149), ValueId(160), ValueId(165), ValueId(170), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307), ValueId(327)], traps: [Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 186, col: 18 } }] }
+  b73(%348: Data(I32)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 186, col: 18 } }] @ a526-assignment-from-a-staying-lambda.ts:186:18
+    %349: Data(Str) = Template([Text("later "), Operand { index: 0, format: I32 }])(%348) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 186, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 186, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 186, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:186:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%349) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307), ValueId(327)] @ a526-assignment-from-a-staying-lambda.ts:186:3
+    %350: Data(FixedArray(I32, 3)) = ArrayLiteral(Integer(1):I32, Integer(2):I32, Integer(3):I32) @ a526-assignment-from-a-staying-lambda.ts:188:37
+    StoreLocal(LocalId(16))(%350) @ a526-assignment-from-a-staying-lambda.ts:188:9
+    StoreLocal(LocalId(17))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:189:7
+    %351: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(17))() @ a526-assignment-from-a-staying-lambda.ts:190:17
+    %352: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(30))(%351) @ a526-assignment-from-a-staying-lambda.ts:190:17
+    -> Branch(BlockTarget { block: BlockId(74), arguments: [Value(ValueId(352)), Constant(Constant { ty: I32, kind: Integer(0) }), Constant(Constant { ty: I32, kind: Integer(3) })], ownership: [false, false, false] })
+  b74(%353: Data(Func(FuncType { params: [I32], ret: Void })), %354: Data(I32), %355: Data(I32)) Some("array-callback.cond"):
+    %359: Data(Bool) = Binary(Lt)(%354, %355) @ a526-assignment-from-a-staying-lambda.ts:190:3
+    -> ConditionalBranch { condition: Value(ValueId(359)), then_target: BlockTarget { block: BlockId(75), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(77), arguments: [], ownership: [] } }
+  b75 Some("array-callback.body"):
+    %360: Address(AddressType { pointee: FixedArray(I32, 3), array_base: None }) = AddressOfLocal(LocalId(16))() @ a526-assignment-from-a-staying-lambda.ts:190:3
+    %361: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%360, %354) @ a526-assignment-from-a-staying-lambda.ts:190:3
+    %362: Data(I32) = LoadAddress(%361) @ a526-assignment-from-a-staying-lambda.ts:190:3
+    Call(CallTarget { kind: StaticClosure(FunctionId(30)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%353, %362) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307), ValueId(327)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 190, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 190, col: 3 } }] @ a526-assignment-from-a-staying-lambda.ts:190:3
+    -> Branch(BlockTarget { block: BlockId(76), arguments: [Value(ValueId(353)), Value(ValueId(354)), Value(ValueId(355))], ownership: [false, false, false] })
+  b76(%356: Data(Func(FuncType { params: [I32], ret: Void })), %357: Data(I32), %358: Data(I32)) Some("array-callback.step"):
+    %363: Data(I32) = Binary(Add)(%357, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:190:3
+    -> Branch(BlockTarget { block: BlockId(74), arguments: [Value(ValueId(356)), Value(ValueId(363)), Value(ValueId(358))], ownership: [false, false, false] })
+  b77 Some("array-callback.exit"):
+    %364: Data(I32) = LoadLocal(LocalId(17))() @ a526-assignment-from-a-staying-lambda.ts:193:18
+    %365: Data(Str) = Template([Text("fixed "), Operand { index: 0, format: I32 }])(%364) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 193, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 193, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 193, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:193:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%365) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307), ValueId(327)] @ a526-assignment-from-a-staying-lambda.ts:193:3
+    StoreLocal(LocalId(18))(Integer(0):I32) @ a526-assignment-from-a-staying-lambda.ts:195:12
+    -> Branch(BlockTarget { block: BlockId(78), arguments: [], ownership: [] })
+  b78 Some("for.cond"):
+    %366: Data(I32) = LoadLocal(LocalId(18))() @ a526-assignment-from-a-staying-lambda.ts:195:24
+    %367: Data(Bool) = Binary(Lt)(%366, Integer(3):I32) @ a526-assignment-from-a-staying-lambda.ts:195:24
+    -> ConditionalBranch { condition: Value(ValueId(367)), then_target: BlockTarget { block: BlockId(79), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(81), arguments: [], ownership: [] } }
+  b79 Some("for.body"):
+    %368: Data(Array(I32)) = ArrayLiteral(Integer(1):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 196, col: 5 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 196, col: 6 } }] @ a526-assignment-from-a-staying-lambda.ts:196:5
+    %369: Address(AddressType { pointee: I32, array_base: None }) = AddressOfLocal(LocalId(18))() @ a526-assignment-from-a-staying-lambda.ts:196:17
+    %370: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(31))(%369) @ a526-assignment-from-a-staying-lambda.ts:196:17
+    %371: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%368) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 196, col: 5 } }] @ a526-assignment-from-a-staying-lambda.ts:196:5
+    %372: Data(I32) = IteratorBound(%371) @ a526-assignment-from-a-staying-lambda.ts:196:5
+    -> Branch(BlockTarget { block: BlockId(82), arguments: [Value(ValueId(371)), Value(ValueId(370)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(372))], ownership: [false, false, false, false] })
+  b80 Some("for.step"):
+    %387: Data(I32) = LoadLocal(LocalId(18))() @ a526-assignment-from-a-staying-lambda.ts:195:31
+    %388: Data(I32) = Binary(Add)(%387, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:195:31
+    StoreLocal(LocalId(18))(%388) @ a526-assignment-from-a-staying-lambda.ts:195:31
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:195:31
+    -> Branch(BlockTarget { block: BlockId(78), arguments: [], ownership: [] })
+  b81 Some("for.exit"):
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 41, col: 23 } }
+  b82(%373: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %374: Data(Func(FuncType { params: [I32], ret: Void })), %375: Data(I32), %376: Data(I32)) Some("array-callback.cond"):
+    %381: Data(Bool) = IteratorHasNext(%373, %375, %376) @ a526-assignment-from-a-staying-lambda.ts:196:5
+    -> ConditionalBranch { condition: Value(ValueId(381)), then_target: BlockTarget { block: BlockId(83), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(85), arguments: [], ownership: [] } }
+  b83 Some("array-callback.body"):
+    %382: Data(I32) = IteratorValue(%373, %375, %376) @ a526-assignment-from-a-staying-lambda.ts:196:5
+    Call(CallTarget { kind: StaticClosure(FunctionId(31)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%374, %382) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307), ValueId(327), ValueId(368)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 196, col: 5 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 196, col: 5 } }] @ a526-assignment-from-a-staying-lambda.ts:196:5
+    -> Branch(BlockTarget { block: BlockId(84), arguments: [Value(ValueId(373)), Value(ValueId(374)), Value(ValueId(375)), Value(ValueId(376))], ownership: [false, false, false, false] })
+  b84(%377: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %378: Data(Func(FuncType { params: [I32], ret: Void })), %379: Data(I32), %380: Data(I32)) Some("array-callback.step"):
+    %383: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%377, %379, %380) @ a526-assignment-from-a-staying-lambda.ts:196:5
+    %384: Data(I32) = Binary(Add)(%379, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:196:5
+    -> Branch(BlockTarget { block: BlockId(82), arguments: [Value(ValueId(377)), Value(ValueId(378)), Value(ValueId(384)), Value(ValueId(380))], ownership: [false, false, false, false] })
+  b85 Some("array-callback.exit"):
+    %385: Data(I32) = LoadLocal(LocalId(18))() @ a526-assignment-from-a-staying-lambda.ts:199:22
+    %386: Data(Str) = Template([Text("counter "), Operand { index: 0, format: I32 }])(%385) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 199, col: 11 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 199, col: 22 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 199, col: 11 } }] @ a526-assignment-from-a-staying-lambda.ts:199:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%386) invalidates=[ValueId(0), ValueId(75), ValueId(112), ValueId(113), ValueId(114), ValueId(115), ValueId(138), ValueId(143), ValueId(149), ValueId(160), ValueId(165), ValueId(171), ValueId(201), ValueId(227), ValueId(239), ValueId(242), ValueId(307), ValueId(327), ValueId(368)] @ a526-assignment-from-a-staying-lambda.ts:199:5
+    -> Branch(BlockTarget { block: BlockId(80), arguments: [], ownership: [] })
+fn f6 "<lambda a526-assignment-from-a-staying-lambda.ts:19:14>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:19:14
+  param %0 "total": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:19:14
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:19:14
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("total")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:20:5
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:20:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:20:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 19, col: 14 } }
+fn f7 "<lambda a526-assignment-from-a-staying-lambda.ts:31:14>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:31:14
+  param %0 "acc": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:31:14
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:31:14
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("acc")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:32:5
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:32:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:32:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 31, col: 14 } }
+fn f8 "<lambda a526-assignment-from-a-staying-lambda.ts:35:17>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:35:17
+  param %0 "acc": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:35:17
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:35:17
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("acc")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:36:5
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:36:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:36:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 35, col: 17 } }
+fn f9 "<lambda a526-assignment-from-a-staying-lambda.ts:48:14>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:48:14
+  param %0 "sum": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:48:14
+  param %1 "max": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:48:14
+  param %2 "count": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:48:14
+  param %3 "text": Address(AddressType { pointee: Str, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:48:14
+  param %4 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:48:14
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("sum")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=Some("max")
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=Some("count")
+  value %3: Address(AddressType { pointee: Str, array_base: None }) name=Some("text")
+  value %4: Data(I32) name=Some("x")
+  value %5: Data(I32) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(I32) name=None
+  value %8: Data(Bool) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(I32) name=None
+  value %11: Data(I32) name=None
+  value %12: Data(Str) name=None
+  value %13: Data(Str) name=None
+  value %14: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:48:14
+    %5: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:49:5
+    %6: Data(I32) = Binary(Add)(%5, %4) @ a526-assignment-from-a-staying-lambda.ts:49:5
+    StoreAddress(%0, %6) @ a526-assignment-from-a-staying-lambda.ts:49:5
+    %7: Data(I32) = LoadAddress(%1) @ a526-assignment-from-a-staying-lambda.ts:50:13
+    %8: Data(Bool) = Binary(Gt)(%4, %7) @ a526-assignment-from-a-staying-lambda.ts:50:9
+    -> ConditionalBranch { condition: Value(ValueId(8)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    StoreAddress(%1, %4) @ a526-assignment-from-a-staying-lambda.ts:51:7
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(4))], ownership: [false] })
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(4))], ownership: [false] })
+  b3(%9: Data(I32)) Some("if.join"):
+    %10: Data(I32) = LoadAddress(%2) @ a526-assignment-from-a-staying-lambda.ts:53:5
+    %11: Data(I32) = Binary(Add)(%10, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:53:5
+    StoreAddress(%2, %11) @ a526-assignment-from-a-staying-lambda.ts:53:5
+    %12: Data(Str) = LoadAddress(%3) @ a526-assignment-from-a-staying-lambda.ts:54:12
+    %13: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(";")])(%9) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 54, col: 22 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 54, col: 19 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 54, col: 19 } }] @ a526-assignment-from-a-staying-lambda.ts:54:19
+    %14: Data(Str) = Binary(Add)(%12, %13) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 54, col: 12 } }] @ a526-assignment-from-a-staying-lambda.ts:54:12
+    StoreAddress(%3, %14) @ a526-assignment-from-a-staying-lambda.ts:54:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 48, col: 14 } }
+fn f10 "<lambda a526-assignment-from-a-staying-lambda.ts:62:14>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:62:14
+  param %0 "last": Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:62:14
+  param %1 "big": Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:62:14
+  param %2 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:62:14
+  value %0: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) name=Some("last")
+  value %1: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=Some("big")
+  value %2: Data(I32) name=Some("x")
+  value %3: Data(Class(ClassId(1))) name=None
+  value %4: Data(Nullable(Class(ClassId(1)))) name=None
+  value %5: Data(Class(ClassId(1))) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(Bool) name=None
+  value %8: Data(Class(ClassId(1))) name=None
+  value %9: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:62:14
+    %3: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 63, col: 12 } }] @ a526-assignment-from-a-staying-lambda.ts:63:12
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Data(Class(ClassId(1))), Data(I32)], return_type: None })(%3, %2) traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 63, col: 12 } }] @ a526-assignment-from-a-staying-lambda.ts:63:12
+    %4: Data(Nullable(Class(ClassId(1)))) = Coerce(%3) @ a526-assignment-from-a-staying-lambda.ts:63:5
+    StoreAddress(%0, %4) @ a526-assignment-from-a-staying-lambda.ts:63:5
+    %5: Data(Class(ClassId(1))) = LoadAddress(%1) @ a526-assignment-from-a-staying-lambda.ts:64:13
+    %6: Data(I32) = LoadField(Class(FieldId(3)))(%5) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 64, col: 13 } }] @ a526-assignment-from-a-staying-lambda.ts:64:17
+    %7: Data(Bool) = Binary(Gt)(%2, %6) @ a526-assignment-from-a-staying-lambda.ts:64:9
+    -> ConditionalBranch { condition: Value(ValueId(7)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %8: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 65, col: 13 } }] @ a526-assignment-from-a-staying-lambda.ts:65:13
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Data(Class(ClassId(1))), Data(I32)], return_type: None })(%8, %2) traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 65, col: 13 } }] @ a526-assignment-from-a-staying-lambda.ts:65:13
+    StoreAddress(%1, %8) @ a526-assignment-from-a-staying-lambda.ts:65:7
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(2))], ownership: [false] })
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(2))], ownership: [false] })
+  b3(%9: Data(I32)) Some("if.join"):
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 62, col: 14 } }
+fn f11 "<lambda a526-assignment-from-a-staying-lambda.ts:73:30>" kind=Lambda exported=false generator=false async=false -> Str entry=b0 @ a526-assignment-from-a-staying-lambda.ts:73:30
+  value %0: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:73:30
+    %0: Data(Str) = StringLiteral("none")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 73, col: 44 } }] @ a526-assignment-from-a-staying-lambda.ts:73:44
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 73, col: 44 } }
+fn f12 "<lambda a526-assignment-from-a-staying-lambda.ts:74:14>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:74:14
+  param %0 "report": Address(AddressType { pointee: Func(FuncType { params: [], ret: Str }), array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:74:14
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:74:14
+  value %0: Address(AddressType { pointee: Func(FuncType { params: [], ret: Str }), array_base: None }) name=Some("report")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(Class(ClassId(2))) name=None
+  value %4: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %5: Data(Func(FuncType { params: [], ret: Str })) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:74:14
+    %2: Data(I32) = Binary(Mul)(%1, Integer(10):I32) @ a526-assignment-from-a-staying-lambda.ts:75:23
+    %3: Data(Class(ClassId(2))) = AllocateClass(ClassId(2))() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 76, col: 14 } }] @ a526-assignment-from-a-staying-lambda.ts:76:14
+    %4: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(4)))(%3) @ a526-assignment-from-a-staying-lambda.ts:76:14
+    StoreAddress(%4, %2) @ a526-assignment-from-a-staying-lambda.ts:76:14
+    %5: Data(Func(FuncType { params: [], ret: Str })) = MakeClosure(FunctionId(13))(%3) @ a526-assignment-from-a-staying-lambda.ts:76:14
+    StoreAddress(%0, %5) @ a526-assignment-from-a-staying-lambda.ts:76:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 74, col: 14 } }
+fn f13 "<lambda a526-assignment-from-a-staying-lambda.ts:76:14>" kind=Lambda exported=false generator=false async=false -> Str entry=b0 @ a526-assignment-from-a-staying-lambda.ts:76:14
+  param %0 "<owned environment>": Data(Class(ClassId(2))) kind=OwnedEnvironment storage=None @ a526-assignment-from-a-staying-lambda.ts:76:14
+  value %0: Data(Class(ClassId(2))) name=Some("<owned environment>")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:76:14
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(4)))(%0) @ a526-assignment-from-a-staying-lambda.ts:76:14
+    %2: Data(I32) = LoadAddress(%1) @ a526-assignment-from-a-staying-lambda.ts:76:14
+    %3: Data(Str) = Template([Text("seen "), Operand { index: 0, format: I32 }])(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 76, col: 28 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 76, col: 36 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 76, col: 28 } }] @ a526-assignment-from-a-staying-lambda.ts:76:28
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 76, col: 28 } }
+fn f14 "<lambda a526-assignment-from-a-staying-lambda.ts:83:24>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:83:24
+  param %0 "outer": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:83:24
+  param %1 "k": Data(I32) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:83:24
+  param %2 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:83:24
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("outer")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(I32) name=Some("x")
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(I32) name=None
+  b0 Some("entry"):
+    %3: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:84:9
+    %4: Data(I32) = Binary(Mul)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:84:18
+    %5: Data(I32) = Binary(Add)(%3, %4) @ a526-assignment-from-a-staying-lambda.ts:84:9
+    StoreAddress(%0, %5) @ a526-assignment-from-a-staying-lambda.ts:84:9
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 83, col: 24 } }
+fn f15 "<lambda a526-assignment-from-a-staying-lambda.ts:92:16>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:92:16
+  can-raise
+  param %0 "nested": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:92:16
+  param %1 "row": Data(Array(I32)) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:92:16
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("nested")
+  value %1: Data(Array(I32)) name=Some("row")
+  value %2: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %3: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(Array(I32)) name=None
+  value %6: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %7: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %8: Data(I32) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(Array(I32)) name=None
+  value %11: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %12: Data(Func(FuncType { params: [I32], ret: Void })) name=None
+  value %13: Data(I32) name=None
+  value %14: Data(I32) name=None
+  value %15: Data(Array(I32)) name=None
+  value %16: Data(Bool) name=None
+  value %17: Data(I32) name=None
+  value %18: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %19: Data(I32) name=None
+  value %20: Data(I32) name=None
+  value %21: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:92:16
+    %2: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(16))(%0) @ a526-assignment-from-a-staying-lambda.ts:93:17
+    %3: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%1) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 93, col: 5 } }] @ a526-assignment-from-a-staying-lambda.ts:93:5
+    %4: Data(I32) = IteratorBound(%3) @ a526-assignment-from-a-staying-lambda.ts:93:5
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(1)), Value(ValueId(3)), Value(ValueId(2)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(4))], ownership: [false, false, false, false, false] })
+  b1(%5: Data(Array(I32)), %6: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %7: Data(Func(FuncType { params: [I32], ret: Void })), %8: Data(I32), %9: Data(I32)) Some("array-callback.cond"):
+    %16: Data(Bool) = IteratorHasNext(%6, %8, %9) @ a526-assignment-from-a-staying-lambda.ts:93:5
+    -> ConditionalBranch { condition: Value(ValueId(16)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(5))], ownership: [false] } }
+  b2 Some("array-callback.body"):
+    %17: Data(I32) = IteratorValue(%6, %8, %9) @ a526-assignment-from-a-staying-lambda.ts:93:5
+    Call(CallTarget { kind: StaticClosure(FunctionId(16)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%7, %17) invalidates=[ValueId(1), ValueId(5)] traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 93, col: 5 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 93, col: 5 } }] @ a526-assignment-from-a-staying-lambda.ts:93:5
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(5)), Value(ValueId(6)), Value(ValueId(7)), Value(ValueId(8)), Value(ValueId(9))], ownership: [false, false, false, false, false] })
+  b3(%10: Data(Array(I32)), %11: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %12: Data(Func(FuncType { params: [I32], ret: Void })), %13: Data(I32), %14: Data(I32)) Some("array-callback.step"):
+    %18: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%11, %13, %14) @ a526-assignment-from-a-staying-lambda.ts:93:5
+    %19: Data(I32) = Binary(Add)(%13, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:93:5
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(10)), Value(ValueId(11)), Value(ValueId(12)), Value(ValueId(19)), Value(ValueId(14))], ownership: [false, false, false, false, false] })
+  b4(%15: Data(Array(I32))) Some("array-callback.exit"):
+    %20: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:96:5
+    %21: Data(I32) = Binary(Add)(%20, Integer(100):I32) @ a526-assignment-from-a-staying-lambda.ts:96:5
+    StoreAddress(%0, %21) @ a526-assignment-from-a-staying-lambda.ts:96:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 92, col: 16 } }
+fn f16 "<lambda a526-assignment-from-a-staying-lambda.ts:93:17>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:93:17
+  param %0 "nested": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:93:17
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:93:17
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("nested")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:94:7
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:94:7
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:94:7
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 93, col: 17 } }
+fn f17 "<lambda a526-assignment-from-a-staying-lambda.ts:101:33>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a526-assignment-from-a-staying-lambda.ts:101:33
+  param %0 "calls": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:101:33
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:101:33
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("calls")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:102:5
+    %3: Data(I32) = Binary(Add)(%2, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:102:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:102:5
+    %4: Data(I32) = Binary(Mul)(%1, %1) @ a526-assignment-from-a-staying-lambda.ts:103:12
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 103, col: 5 } }
+fn f18 "<lambda a526-assignment-from-a-staying-lambda.ts:105:32>" kind=Lambda exported=false generator=false async=false -> Bool entry=b0 @ a526-assignment-from-a-staying-lambda.ts:105:32
+  param %0 "calls": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:105:32
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:105:32
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("calls")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(Bool) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:106:5
+    %3: Data(I32) = Binary(Add)(%2, Integer(10):I32) @ a526-assignment-from-a-staying-lambda.ts:106:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:106:5
+    %4: Data(I32) = Binary(Rem)(%1, Integer(2):I32) traps=[Trap { kind: DivisionByZero, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 107, col: 12 } }] @ a526-assignment-from-a-staying-lambda.ts:107:12
+    %5: Data(Bool) = Binary(Eq)(%4, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:107:12
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 107, col: 5 } }
+fn f19 "<lambda a526-assignment-from-a-staying-lambda.ts:109:32>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a526-assignment-from-a-staying-lambda.ts:109:32
+  param %0 "calls": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:109:32
+  param %1 "a": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:109:32
+  param %2 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:109:32
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("calls")
+  value %1: Data(I32) name=Some("a")
+  value %2: Data(I32) name=Some("x")
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(I32) name=None
+  b0 Some("entry"):
+    %3: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:110:5
+    %4: Data(I32) = Binary(Add)(%3, Integer(100):I32) @ a526-assignment-from-a-staying-lambda.ts:110:5
+    StoreAddress(%0, %4) @ a526-assignment-from-a-staying-lambda.ts:110:5
+    %5: Data(I32) = Binary(Add)(%1, %2) @ a526-assignment-from-a-staying-lambda.ts:111:12
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 111, col: 5 } }
+fn f20 "<lambda a526-assignment-from-a-staying-lambda.ts:114:28>" kind=Lambda exported=false generator=false async=false -> Bool entry=b0 @ a526-assignment-from-a-staying-lambda.ts:114:28
+  param %0 "calls": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:114:28
+  param %1 "x": Data(Str) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:114:28
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("calls")
+  value %1: Data(Str) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(Str) name=None
+  value %5: Data(Bool) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:114:28
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:115:5
+    %3: Data(I32) = Binary(Add)(%2, Integer(1000):I32) @ a526-assignment-from-a-staying-lambda.ts:115:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:115:5
+    %4: Data(Str) = StringLiteral("b")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 116, col: 18 } }] @ a526-assignment-from-a-staying-lambda.ts:116:18
+    %5: Data(Bool) = Binary(Eq)(%1, %4) @ a526-assignment-from-a-staying-lambda.ts:116:12
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 116, col: 5 } }
+fn f21 "<lambda a526-assignment-from-a-staying-lambda.ts:118:32>" kind=Lambda exported=false generator=false async=false -> Bool entry=b0 @ a526-assignment-from-a-staying-lambda.ts:118:32
+  param %0 "calls": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:118:32
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:118:32
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("calls")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(Bool) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:119:5
+    %3: Data(I32) = Binary(Add)(%2, Integer(10000):I32) @ a526-assignment-from-a-staying-lambda.ts:119:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:119:5
+    %4: Data(Bool) = Binary(Gt)(%1, Integer(5):I32) @ a526-assignment-from-a-staying-lambda.ts:120:12
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 120, col: 5 } }
+fn f22 "<lambda a526-assignment-from-a-staying-lambda.ts:122:35>" kind=Lambda exported=false generator=false async=false -> Array(I32) entry=b0 @ a526-assignment-from-a-staying-lambda.ts:122:35
+  param %0 "calls": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:122:35
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:122:35
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("calls")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(Array(I32)) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:122:35
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:123:5
+    %3: Data(I32) = Binary(Add)(%2, Integer(100000):I32) @ a526-assignment-from-a-staying-lambda.ts:123:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:123:5
+    %4: Data(I32) = Unary(Neg)(%1) @ a526-assignment-from-a-staying-lambda.ts:124:16
+    %5: Data(Array(I32)) = ArrayLiteral(%1, %4) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 124, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 124, col: 13 } }, Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 124, col: 16 } }] @ a526-assignment-from-a-staying-lambda.ts:124:12
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 124, col: 5 } }
+fn f23 "<lambda a526-assignment-from-a-staying-lambda.ts:130:11>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a526-assignment-from-a-staying-lambda.ts:130:11
+  param %0 "compared": Address(AddressType { pointee: Bool, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:130:11
+  param %1 "a": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:130:11
+  param %2 "b": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:130:11
+  value %0: Address(AddressType { pointee: Bool, array_base: None }) name=Some("compared")
+  value %1: Data(I32) name=Some("a")
+  value %2: Data(I32) name=Some("b")
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    StoreAddress(%0, Boolean(true):Bool) @ a526-assignment-from-a-staying-lambda.ts:131:5
+    %3: Data(I32) = Binary(Sub)(%1, %2) @ a526-assignment-from-a-staying-lambda.ts:132:12
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 132, col: 5 } }
+fn f24 "<lambda a526-assignment-from-a-staying-lambda.ts:144:13>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:144:13
+  param %0 "mapped": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:144:13
+  param %1 "keys": Address(AddressType { pointee: Str, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:144:13
+  param %2 "v": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:144:13
+  param %3 "k": Data(Str) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:144:13
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("mapped")
+  value %1: Address(AddressType { pointee: Str, array_base: None }) name=Some("keys")
+  value %2: Data(I32) name=Some("v")
+  value %3: Data(Str) name=Some("k")
+  value %4: Data(I32) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(Str) name=None
+  value %7: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:144:13
+    %4: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:145:5
+    %5: Data(I32) = Binary(Add)(%4, %2) @ a526-assignment-from-a-staying-lambda.ts:145:5
+    StoreAddress(%0, %5) @ a526-assignment-from-a-staying-lambda.ts:145:5
+    %6: Data(Str) = LoadAddress(%1) @ a526-assignment-from-a-staying-lambda.ts:146:12
+    %7: Data(Str) = Binary(Add)(%6, %3) traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 146, col: 12 } }] @ a526-assignment-from-a-staying-lambda.ts:146:12
+    StoreAddress(%1, %7) @ a526-assignment-from-a-staying-lambda.ts:146:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 144, col: 13 } }
+fn f25 "<lambda a526-assignment-from-a-staying-lambda.ts:148:13>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:148:13
+  param %0 "mapped": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:148:13
+  param %1 "v": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:148:13
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("mapped")
+  value %1: Data(I32) name=Some("v")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:149:5
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:149:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:149:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 148, col: 13 } }
+fn f26 "<lambda a526-assignment-from-a-staying-lambda.ts:154:4>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:154:4
+  param %0 "n": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:154:4
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("n")
+  value %1: Data(I32) name=None
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:155:9
+    %2: Data(I32) = Binary(Mul)(%1, Integer(7):I32) @ a526-assignment-from-a-staying-lambda.ts:155:9
+    StoreAddress(%0, %2) @ a526-assignment-from-a-staying-lambda.ts:155:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 154, col: 4 } }
+fn f27 "<lambda a526-assignment-from-a-staying-lambda.ts:157:19>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a526-assignment-from-a-staying-lambda.ts:157:19
+  param %0 "n": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:157:19
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("n")
+  value %1: Data(I32) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:158:5
+    %2: Data(I32) = Binary(Add)(%1, Integer(1):I32) @ a526-assignment-from-a-staying-lambda.ts:158:5
+    StoreAddress(%0, %2) @ a526-assignment-from-a-staying-lambda.ts:158:5
+    %3: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:159:12
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 159, col: 5 } }
+fn f28 "<lambda a526-assignment-from-a-staying-lambda.ts:164:24>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:164:24
+  param %0 "seen": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:164:24
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:164:24
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("seen")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(Bool) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:165:5
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:165:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:165:5
+    %4: Data(Bool) = Binary(Gt)(%1, Integer(2):I32) @ a526-assignment-from-a-staying-lambda.ts:166:9
+    -> ConditionalBranch { condition: Value(ValueId(4)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 167, col: 7 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(1))], ownership: [false] })
+  b3(%5: Data(I32)) Some("if.join"):
+    %6: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:169:5
+    %7: Data(I32) = Binary(Add)(%6, Integer(100):I32) @ a526-assignment-from-a-staying-lambda.ts:169:5
+    StoreAddress(%0, %7) @ a526-assignment-from-a-staying-lambda.ts:169:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 164, col: 24 } }
+fn f29 "<lambda a526-assignment-from-a-staying-lambda.ts:175:23>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:175:23
+  can-raise
+  param %0 "partial": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:175:23
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:175:23
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("partial")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(Bool) name=None
+  value %5: Data(Class(ClassId(0))) name=None
+  value %6: Data(Str) name=None
+  value %7: Data(Str) name=None
+  value %8: Data(Str) name=None
+  value %9: Data(Str) name=None
+  value %10: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a526-assignment-from-a-staying-lambda.ts:175:23
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:176:7
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:176:7
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:176:7
+    %4: Data(Bool) = Binary(Eq)(%1, Integer(2):I32) @ a526-assignment-from-a-staying-lambda.ts:177:11
+    -> ConditionalBranch { condition: Value(ValueId(4)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %5: Data(Class(ClassId(0))) = AllocateClass(ClassId(0))() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 178, col: 15 } }] @ a526-assignment-from-a-staying-lambda.ts:178:15
+    %6: Data(Str) = StringLiteral("Error")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 178, col: 15 } }] @ a526-assignment-from-a-staying-lambda.ts:178:15
+    %7: Data(Str) = StringLiteral("stop")() traps=[Trap { kind: Allocation, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 178, col: 25 } }] @ a526-assignment-from-a-staying-lambda.ts:178:25
+    Call(CallTarget { kind: Method(MethodId(0)), parameter_types: [Data(Class(ClassId(0))), Data(U32), Data(Str), Data(Str)], return_type: None })(%5, Integer(0):U32, %6, %7) traps=[Trap { kind: Call, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 178, col: 15 } }] @ a526-assignment-from-a-staying-lambda.ts:178:15
+    %8: Data(Str) = LoadField(Class(FieldId(1)))(%5) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 178, col: 15 } }] @ a526-assignment-from-a-staying-lambda.ts:178:9
+    %9: Data(Str) = LoadField(Class(FieldId(2)))(%5) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 178, col: 15 } }] @ a526-assignment-from-a-staying-lambda.ts:178:9
+    Throw(%5, %8, %9) traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 178, col: 9 } }] @ a526-assignment-from-a-staying-lambda.ts:178:9
+    -> Unreachable { pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 178, col: 9 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(1))], ownership: [false] })
+  b3(%10: Data(I32)) Some("if.join"):
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 175, col: 23 } }
+fn f30 "<lambda a526-assignment-from-a-staying-lambda.ts:190:17>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:190:17
+  param %0 "fixedSum": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:190:17
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:190:17
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("fixedSum")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:191:5
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:191:5
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:191:5
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 190, col: 17 } }
+fn f31 "<lambda a526-assignment-from-a-staying-lambda.ts:196:17>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a526-assignment-from-a-staying-lambda.ts:196:17
+  param %0 "i": Address(AddressType { pointee: I32, array_base: None }) kind=Capture storage=None @ a526-assignment-from-a-staying-lambda.ts:196:17
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a526-assignment-from-a-staying-lambda.ts:196:17
+  value %0: Address(AddressType { pointee: I32, array_base: None }) name=Some("i")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = LoadAddress(%0) @ a526-assignment-from-a-staying-lambda.ts:197:7
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a526-assignment-from-a-staying-lambda.ts:197:7
+    StoreAddress(%0, %3) @ a526-assignment-from-a-staying-lambda.ts:197:7
+    -> Return { value: None, pos: Pos { file: "a526-assignment-from-a-staying-lambda.ts", line: 196, col: 17 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

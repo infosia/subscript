@@ -593,7 +593,16 @@ impl<'p> Checker<'p> {
                 ends_in_call: false,
             };
         }
+        // compiler.md §374 rule 17: the tested receiver of an optional
+        // chain is a typed use, and the null fact alone gives `never`.
+        if matches!(
+            steps.first(),
+            Some(OptionalStep::Member { tested: true, .. })
+        ) {
+            self.mark_typed_use(root, crate::check::staying::TypedUse::Optional);
+        }
         let mut current = self.check_expr(root, None, fx);
+        self.clear_typed_use();
         let mut tests = Vec::new();
         let mut ends_in_call = false;
         let mut index = 0;
@@ -1774,6 +1783,18 @@ impl<'p> Checker<'p> {
             return inner;
         }
         let src = inner.ty.clone();
+        // compiler.md §374 rule 18: `null as T | null` is the value `null`
+        // with the type `T | null`, and it gives no null fact.
+        if matches!(inner.kind, ExprKind::Null)
+            && matches!(self.apparent_type(&target), Type::Nullable(_, _))
+        {
+            return hir::Expr {
+                pending_work: None,
+                kind: ExprKind::Cast(Box::new(inner)),
+                ty: target,
+                pos,
+            };
+        }
         let generic_cast = (self
             .instance_restriction(crate::check::opaque::InstanceRestriction::CastKind, &src)
             || self.instance_restriction(

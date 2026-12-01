@@ -38,6 +38,8 @@ pub(super) enum IterationSubject {
 }
 
 pub(super) fn root_of(key: &str) -> &str {
+    // compiler.md §374 rule 16: a null fact belongs to its local.
+    let key = key.strip_prefix("[[null]]").unwrap_or(key);
     key.split('.').next().unwrap_or(key)
 }
 
@@ -626,6 +628,14 @@ impl<'p> Checker<'p> {
                     shared: false,
                 });
             }
+            // compiler.md §374 rule 16: the `null` literal gives the null fact.
+            if matches!(
+                d.init.as_ref().map(super::expr::unparen_expr),
+                Some(ast::Expression::NullLiteral(_))
+            ) && matches!(self.apparent_type(&ty), Type::Nullable(_, _))
+            {
+                fx.narrowed.insert_fact(super::NarrowingFact::null(&name));
+            }
             out.push(hir::Stmt::Let {
                 name,
                 ty,
@@ -1164,7 +1174,10 @@ impl<'p> Checker<'p> {
                 checker.check_for_of_call_subject(call, expression, fx)
             });
         }
+        // compiler.md §374 rule 17: an iteration is a typed use.
+        self.mark_typed_use(expression, super::staying::TypedUse::Member);
         let subject = self.check_expr(expression, None, fx);
+        self.clear_typed_use();
         self.for_of_subject_from(subject)
     }
 
@@ -1249,7 +1262,10 @@ impl<'p> Checker<'p> {
             }
         }
 
+        // compiler.md §374 rule 17: an iteration is a typed use.
+        self.mark_typed_use(expression, super::staying::TypedUse::Member);
         let subject = self.check_expr(expression, None, fx);
+        self.clear_typed_use();
         self.for_of_subject_from(subject)
     }
 
@@ -1626,5 +1642,6 @@ mod tests {
     fn root_of_takes_first_segment() {
         assert_eq!(root_of("node.next"), "node");
         assert_eq!(root_of("node"), "node");
+        assert_eq!(root_of("[[null]]node"), "node");
     }
 }

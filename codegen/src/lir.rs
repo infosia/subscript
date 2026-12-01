@@ -14,6 +14,8 @@ mod foreign_provenance;
 use foreign_provenance::convert_provenance;
 
 mod address_taken;
+mod binding;
+use binding::{Binding, BindingId};
 pub mod allocation;
 mod array_ownership;
 mod async_defaults;
@@ -52,6 +54,7 @@ mod verify_lifetime;
 mod verify_map_counts;
 mod verify_narrowing;
 mod verify_raise;
+mod verify_reference_capture;
 mod verify_returned_closure;
 mod verify_terminator;
 
@@ -255,6 +258,7 @@ pub fn verify_module(module: &l::Module) -> Result<(), Vec<VerifyError>> {
     verify_lifetime::verify(module, &mut errors);
     verify_collection_poll::verify(module, &mut errors);
     verify_returned_closure::verify(module, &mut errors);
+    verify_reference_capture::verify(module, &mut errors);
     let operations = array_ownership::RecordedOperations::new(&module.intrinsic_operations);
     for function in &module.functions {
         verify_function(module, &operations, function, &mut errors);
@@ -752,18 +756,6 @@ struct BlockDraft {
     state_bindings: Vec<BindingId>,
     instructions: Vec<l::Instruction>,
     terminator: Option<l::Terminator>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-struct BindingId(usize);
-
-#[derive(Clone)]
-struct Binding {
-    source_name: String,
-    ty: l::ValueType,
-    mutable: bool,
-    storage: Option<l::LocalId>,
-    value: Option<l::Operand>,
 }
 
 fn is_async_owner_type(ty: &l::ValueType) -> bool {

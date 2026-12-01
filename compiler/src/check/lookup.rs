@@ -183,7 +183,8 @@ impl<'p> Checker<'p> {
 
     /// Looks a name up in the local scope stack. A hit that crosses a
     /// lambda boundary is a capture: it is recorded on every crossed
-    /// lambda frame and must refer to a `const` binding (C5).
+    /// lambda frame. It is by value, or by reference through staying
+    /// lambdas only (C5; compiler.md §371 rule 3, §374 rule 3).
     pub(crate) fn lookup_local(
         &mut self,
         name: &str,
@@ -358,9 +359,25 @@ impl<'p> Checker<'p> {
                     .take(crossed)
                     .any(|frame| frame.is_lambda && frame.is_async);
             let by_value = local.captured_by_value();
+            // compiler.md §374 rule 10a: `tsc` rejects a compound assignment
+            // and an update of a `for…of` variable in a lambda that runs
+            // later (TS2454); it reads a lambda called at once inline.
+            let loop_update = local.assignment.is_loop_variable()
+                && !for_read
+                && fx.arithmetic_write
+                && fx
+                    .frames
+                    .iter()
+                    .rev()
+                    .take(crossed)
+                    .any(|frame| frame.deferred);
             if async_capture && !by_value {
                 self.reject_subset(
-                    RejectionSite::AsyncArrowCapture,
+                    if loop_update {
+                        RejectionSite::LoopVariableUpdateCapture
+                    } else {
+                        RejectionSite::AsyncArrowCapture
+                    },
                     format!(
                         "async arrow captures `{name}`, {}; copy it into a `const` first, or use a class with a field",
                         assigned_binding_text(&local.assignment)
@@ -374,19 +391,54 @@ impl<'p> Checker<'p> {
                     ), pos.clone());
             }
             if !by_value && !async_capture && !worker_capture {
-                self.reject_subset(
-                    if fx.parameter_local(name) {
+                // compiler.md §374 rules 3, 4, 10, and 10a: a capture by
+                // reference crosses only staying lambdas, and it is not a
+                // `for…of` variable or a binding of a counted type.
+                let staying = self.crosses_only_staying_lambdas(fx, crossed);
+                let loop_variable = local.assignment.is_loop_variable();
+                let counted = self.apparent_type(&local.ty).counted_type().is_some();
+                let message = if loop_variable {
+                    Some(format!(
+                        "lambda captures `{name}`, the variable of a `for…of`, {}; a lambda \
+                         captures a `for…of` variable only by value; copy `{name}` into a \
+                         `const`, or declare a `let` before the loop",
+                        assigned_binding_text(&local.assignment)
+                    ))
+                } else if counted {
+                    Some(format!(
+                        "lambda captures `{name}`, {}; a lambda captures a binding of a \
+                         counted type (an async handle, a generator, or an array of them) only \
+                         by value; copy `{name}` into a `const`",
+                        assigned_binding_text(&local.assignment)
+                    ))
+                } else if staying {
+                    None
+                } else {
+                    // compiler.md §374 rule 11: the message names the three
+                    // accepted forms.
+                    Some(format!(
+                        "lambda captures `{name}`, {}; write the lambda directly as the \
+                         callback of a built-in such as `forEach`, copy `{name}` into a \
+                         `const`, or keep the value in a class field",
+                        assigned_binding_text(&local.assignment)
+                    ))
+                };
+                if let Some(message) = message {
+                    // compiler.md §374 rule 10a: `tsc` rejects a compound
+                    // assignment and an update of a `for…of` variable in a
+                    // lambda (TS2454).
+                    let site = if fx.parameter_local(name) {
                         RejectionSite::ParameterCapture
+                    } else if loop_update {
+                        RejectionSite::LoopVariableUpdateCapture
                     } else {
                         RejectionSite::MutableLocalCapture
-                    },
-                    format!(
-                        "lambda captures `{name}`, {}; a lambda captures by value only a \
-                         `const` local or a binding that the function never assigns",
-                        assigned_binding_text(&local.assignment)
-                    ),
-                    pos.clone(),
-                );
+                    };
+                    self.reject_subset(site, message, pos.clone());
+                    // compiler.md §374 rule 15: the store of a rejected
+                    // capture gives no second diagnostic.
+                    self.note_rejected_capture(fx, crossed);
+                }
             }
             let mut remaining = crossed;
             for frame in fx.frames.iter_mut().rev() {
@@ -419,7 +471,7 @@ impl Local {
 /// line of one assignment (compiler.md §371 rule 7).
 fn assigned_binding_text(assignment: &BindingAssignment) -> String {
     match assignment {
-        BindingAssignment::Assigned(at) => {
+        BindingAssignment::Assigned(at, _) | BindingAssignment::AssignedLoopVariable(at, _) => {
             format!("which the function assigns at line {}", at.line)
         }
         BindingAssignment::NoInitializer => "a `let` with no initializer".to_owned(),
@@ -431,10 +483,12 @@ fn assigned_binding_text(assignment: &BindingAssignment) -> String {
 
 /// The capture of the local `name` by a lambda: its storage type, not a
 /// narrowed type (compiler.md §246 rule 3). A lambda written in the source
-/// and the adapter of §246 rule 1 both take it.
+/// and the adapter of §246 rule 1 both take it. A binding that is not
+/// captured by value is captured by reference (compiler.md §374 rule 7).
 pub(crate) fn local_capture(name: &str, local: &Local) -> hir::Capture {
     hir::Capture {
         name: name.to_string(),
         ty: local.ty.clone(),
+        by_reference: !local.captured_by_value(),
     }
 }

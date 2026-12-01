@@ -8,7 +8,7 @@ subscript is a deliberately closed, TypeScript-shaped language for deterministic
 
 ## Rejection rules
 
-Each excerpt comes from the first `(file, code, line)` pin for that code in `compiler/tests/corpus_reject.rs`; S100 therefore uses its first table entry. Excerpts include two source lines before and after the pinned line when available.
+Each excerpt comes from the first `(file, code, line)` pin for that code in `compiler/tests/corpus_reject/expected_first.rs`, then `compiler/tests/corpus_reject.rs`; S100 therefore uses its first table entry. Excerpts include two source lines before and after the pinned line when available.
 
 ### S001
 

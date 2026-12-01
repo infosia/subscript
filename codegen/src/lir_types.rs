@@ -472,7 +472,6 @@ mod tests {
 pub(crate) fn returned_function_values(
     function: &l::Function,
 ) -> std::collections::HashSet<l::ValueId> {
-    let mut returned = std::collections::HashSet::new();
     let mut work = Vec::new();
     for block in &function.blocks {
         if let l::Terminator::Return {
@@ -489,6 +488,21 @@ pub(crate) fn returned_function_values(
         )
     };
     work.retain(|value| is_function_value(*value));
+    function_value_sources(function, work)
+}
+
+/// The function values that reach one of `roots` through a `Copy` or a
+/// block parameter, with the roots.
+pub(crate) fn function_value_sources(
+    function: &l::Function,
+    mut work: Vec<l::ValueId>,
+) -> std::collections::HashSet<l::ValueId> {
+    let mut returned = std::collections::HashSet::new();
+    let is_function_value = |value: l::ValueId| {
+        function.values.get(value.0 as usize).is_some_and(
+            |value| matches!(&value.ty, l::ValueType::Data(ty) if ty.function_type().is_some()),
+        )
+    };
     if work.is_empty() {
         return returned;
     }

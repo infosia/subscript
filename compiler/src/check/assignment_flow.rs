@@ -29,6 +29,10 @@ struct Flow<'a, 'b> {
     checker: &'a Checker<'b>,
     binding: Binding<'a>,
     reads: Vec<(Pos, bool)>,
+    /// The flow that `tsc` reads: a lambda that the program calls at once
+    /// is inline, and each other lambda body is not read (compiler.md
+    /// §374 rule 15).
+    tsc_view: bool,
 }
 
 impl Flow<'_, '_> {
@@ -86,8 +90,45 @@ impl Flow<'_, '_> {
                 self.expression(els, &mut no);
                 state.held = yes.held && no.held;
             }
-            // A lambda owns separate locals. C5 rejects a capture of an assigned binding before this pass (compiler.md §371 rule 7).
-            hir::ExprKind::Lambda { .. } => {}
+            // compiler.md §374 rule 9: the body of a lambda that captures the
+            // binding by reference starts from the state at the lambda. Its
+            // stores do not reach the state after the call. A lambda that
+            // captures by value owns separate locals (§371 rule 3).
+            hir::ExprKind::Call {
+                callee: hir::Callee::Value(callee),
+                args,
+            } if self.tsc_view => {
+                for argument in args {
+                    self.expression(argument, state);
+                }
+                if let hir::ExprKind::Lambda { body, .. } = &callee.kind {
+                    if state.active {
+                        let exits = self.body(body, *state);
+                        if !exits.is_empty() {
+                            state.held = exits.iter().all(|exit| match exit {
+                                Exit::Next(s)
+                                | Exit::Return(s)
+                                | Exit::Break(s)
+                                | Exit::Continue(s) => s.held,
+                            });
+                        }
+                    }
+                } else {
+                    self.expression(callee, state);
+                }
+            }
+            hir::ExprKind::Lambda { .. } if self.tsc_view => {}
+            hir::ExprKind::Lambda { captures, body, .. } => {
+                if let Binding::Local(binding, _) = self.binding {
+                    if state.active
+                        && captures
+                            .iter()
+                            .any(|capture| capture.by_reference && capture.name == binding)
+                    {
+                        let _ = self.body(body, *state);
+                    }
+                }
+            }
             _ => {
                 for child in expression.children() {
                     if let hir::HirChild::Expr(child) = child {
@@ -435,7 +476,13 @@ impl<'a> LocalStatements<'a> {
                 hir::ExprKind::Local(name, _, _) => {
                     names.insert(name);
                 }
-                hir::ExprKind::Lambda { .. } => return,
+                // compiler.md §374 rule 9: a capture by reference names the binding.
+                hir::ExprKind::Lambda { captures, .. } => {
+                    for capture in captures.iter().filter(|capture| capture.by_reference) {
+                        names.insert(&capture.name);
+                    }
+                    return;
+                }
                 _ => {}
             }
             for child in value.children() {
@@ -619,6 +666,7 @@ pub(super) fn field_on_normal_exit(checker: &Checker<'_>, body: &[hir::Stmt], fi
         checker,
         binding,
         reads: Vec::new(),
+        tsc_view: false,
     };
     flow.body(body, initial(binding))
         .into_iter()
@@ -641,6 +689,7 @@ pub(super) fn field_held_before_read(
         checker,
         binding,
         reads: Vec::new(),
+        tsc_view: false,
     };
     flow.body(body, initial(binding));
     let reads: Vec<_> = flow.reads.iter().filter(|(read, _)| read == pos).collect();
@@ -648,7 +697,7 @@ pub(super) fn field_held_before_read(
 }
 
 /// Check each owning function before lowering consumes the zero-storage marker.
-pub(super) fn local_diagnostics(checker: &Checker<'_>) -> Vec<(String, Pos)> {
+pub(super) fn local_diagnostics(checker: &Checker<'_>) -> Vec<(String, Pos, bool)> {
     fn declarations<'a>(body: &'a [hir::Stmt], out: &mut Vec<(&'a str, &'a Pos)>) {
         for statement in body {
             if let hir::Stmt::Let {
@@ -666,7 +715,7 @@ pub(super) fn local_diagnostics(checker: &Checker<'_>) -> Vec<(String, Pos)> {
             }
         }
     }
-    fn lambdas(checker: &Checker<'_>, expression: &hir::Expr, out: &mut Vec<(String, Pos)>) {
+    fn lambdas(checker: &Checker<'_>, expression: &hir::Expr, out: &mut Vec<(String, Pos, bool)>) {
         if let hir::ExprKind::Lambda { body, params, .. } = &expression.kind {
             function(checker, body, out);
             defaults(checker, params, out);
@@ -678,7 +727,7 @@ pub(super) fn local_diagnostics(checker: &Checker<'_>) -> Vec<(String, Pos)> {
             }
         }
     }
-    fn nested(checker: &Checker<'_>, body: &[hir::Stmt], out: &mut Vec<(String, Pos)>) {
+    fn nested(checker: &Checker<'_>, body: &[hir::Stmt], out: &mut Vec<(String, Pos, bool)>) {
         for statement in body {
             for child in statement.children() {
                 match child {
@@ -688,34 +737,47 @@ pub(super) fn local_diagnostics(checker: &Checker<'_>) -> Vec<(String, Pos)> {
             }
         }
     }
-    fn function(checker: &Checker<'_>, body: &[hir::Stmt], out: &mut Vec<(String, Pos)>) {
+    fn function(checker: &Checker<'_>, body: &[hir::Stmt], out: &mut Vec<(String, Pos, bool)>) {
         let mut locals = Vec::new();
         declarations(body, &mut locals);
         let index = (!locals.is_empty()).then(|| LocalStatements::new(body));
         for (name, pos) in locals {
             let binding = Binding::Local(name, pos);
-            let mut flow = Flow {
-                checker,
-                binding,
-                reads: Vec::new(),
+            let run = |tsc_view: bool| {
+                let mut flow = Flow {
+                    checker,
+                    binding,
+                    reads: Vec::new(),
+                    tsc_view,
+                };
+                if let Some(index) = &index {
+                    let selected = index.for_local(name);
+                    flow.statements(selected.iter().map(|&i| &body[i]), initial(binding));
+                }
+                flow.reads
             };
-            if let Some(index) = &index {
-                let selected = index.for_local(name);
-                flow.statements(selected.iter().map(|&i| &body[i]), initial(binding));
-            }
-            for (pos, held) in flow.reads {
+            let reads = run(false);
+            // compiler.md §374 rule 15: a read that the flow of `tsc` does
+            // not reject has the site of a form that `tsc` accepts.
+            let tsc_reads = if reads.iter().any(|(_, held)| !held) {
+                run(true)
+            } else {
+                Vec::new()
+            };
+            for (pos, held) in reads {
                 if !held
                     && !out
                         .iter()
-                        .any(|(existing, read)| existing == name && read == &pos)
+                        .any(|(existing, read, _)| existing == name && read == &pos)
                 {
-                    out.push((name.to_owned(), pos));
+                    let tsc_accepts = !tsc_reads.iter().any(|(read, held)| read == &pos && !held);
+                    out.push((name.to_owned(), pos, tsc_accepts));
                 }
             }
         }
         nested(checker, body, out);
     }
-    fn defaults(checker: &Checker<'_>, params: &[hir::Param], out: &mut Vec<(String, Pos)>) {
+    fn defaults(checker: &Checker<'_>, params: &[hir::Param], out: &mut Vec<(String, Pos, bool)>) {
         for param in params {
             if let Some(value) = &param.default {
                 lambdas(checker, value, out);
@@ -752,9 +814,13 @@ pub(super) fn local_diagnostics(checker: &Checker<'_>) -> Vec<(String, Pos)> {
 impl Checker<'_> {
     /// Emit assignment diagnostics while the owning bodies remain available.
     pub(super) fn check_local_assignments(&mut self) {
-        for (name, pos) in local_diagnostics(self) {
+        for (name, pos, tsc_accepts) in local_diagnostics(self) {
             self.reject_subset(
-                super::RejectionSite::LocalReadUnassigned,
+                if tsc_accepts {
+                    super::RejectionSite::LocalReadUnassignedInLambda
+                } else {
+                    super::RejectionSite::LocalReadUnassigned
+                },
                 format!("local `{name}` is read before assignment; assign `{name}` on every path before this read, or give it an initializer"),
                 pos,
             );

@@ -1835,6 +1835,8 @@ mod completion_tests;
 mod counted_measurement_tests;
 #[cfg(test)]
 mod reference_holder_tests;
+#[cfg(test)]
+mod staying_capture_tests;
 
 mod text;
 

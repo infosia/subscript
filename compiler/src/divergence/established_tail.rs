@@ -1094,6 +1094,20 @@ pub(super) const AMBIENTCLASSCONSTRUCTION: DivergenceEntry = DivergenceEntry {
     collision: "compiler.md §108",
 };
 
+pub(super) const LAMBDADEFINITEASSIGNMENT: DivergenceEntry = DivergenceEntry {
+    ts: "export function main(): void { let x: i32; [1].forEach((v: i32): void => { print(`${x}`); }); x = 1; }",
+    subscript: "export function main(): void { let x: i32 = 0; [1].forEach((v: i32): void => { print(`${x}`); }); x = 1; }",
+    why: "The lambda runs where the `let` holds no value. `tsc` does not follow the flow into a callback. Give the `let` an initializer.",
+    collision: "compiler.md §374",
+};
+
+pub(super) const NULLFACTREAD: DivergenceEntry = DivergenceEntry {
+    ts: "class A { x: i32 = 1; } function f(): A | null { let a: A | null = null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { return a; } return null; }",
+    subscript: "class A { x: i32 = 1; } function f(): A | null { let a = null as A | null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { return a; } return null; }",
+    why: "TypeScript reads the local as `null` after a `null` store and does not see the callback store; each use with a type fails.",
+    collision: "compiler.md §374",
+};
+
 pub(super) const THISBEFOREFIELDVALUES: DivergenceEntry = DivergenceEntry {
                 ts: "class Inner {}
 class Holder { inner: Inner; constructor() { this.show(); this.inner = new Inner(); } show(): void {} }",

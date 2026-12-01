@@ -689,10 +689,13 @@ pub(crate) fn closure_environment_layout(
                 .get(parameter.value.0 as usize)
                 .filter(|value| value.id == parameter.value)
                 .ok_or_else(|| internal("closure capture value is missing"))?;
-            let lir::ValueType::Data(ty) = &value.ty else {
-                return Err(internal("closure capture is not a data value"));
+            // compiler.md §374 rule 7: a capture by reference is one
+            // address, the size of a reference.
+            let (field_size, field_align) = match &value.ty {
+                lir::ValueType::Data(ty) => layouts.size_align(ty)?,
+                lir::ValueType::Address(_) => (8, 8),
+                _ => return Err(internal("closure capture is not a data value")),
             };
-            let (field_size, field_align) = layouts.size_align(ty)?;
             size = round_up(size, field_align.max(1))?;
             size = checked_add_size(size, field_size.max(1), "closure environment layout")?;
             align = align.max(field_align.max(1));

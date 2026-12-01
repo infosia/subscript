@@ -90,7 +90,9 @@ impl<'p> Checker<'p> {
                 return call;
             }
             if fx.owns_local_name(&name) {
+                checker.mark_typed_use_name(crate::check::staying::TypedUse::Member);
                 let callee = checker.check_ident(id, None, fx);
+                checker.clear_typed_use();
                 return checker.check_indirect_call(callee, c, fx, pos);
             }
             let item = checker.scope_item(&name, &ident_pos, fx);
@@ -1182,6 +1184,7 @@ impl<'p> Checker<'p> {
             ty,
             pos,
         };
+        checker.note_staying_callback(&recv.ty, &name, c);
         match checker.apparent_type(&recv.ty.clone()) {
             Type::Error => checker.err_expr(pos),
             ty if checker.apparent_type(&ty).is_numeric() => {

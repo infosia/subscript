@@ -499,12 +499,12 @@ fn nullish_null_in_the_generic_and_optional_chain_paths() {
     // Optional chain with a non-nullable value: `h?.kid ?? null` is `Leaf | null`.
     let tree = "class Leaf { v: i32 = 1; }\nclass Tree { kid: Leaf = new Leaf(); }\n";
     assert_accepted(&format!(
-        "{tree}export function main(): void {{ const h: Tree | null = null; const x: Leaf | null = h?.kid ?? null; const y = h?.kid ?? null; print(`${{x === null}} ${{y === null}}`); }}"
+        "{tree}export function main(): void {{ const h = null as Tree | null; const x: Leaf | null = h?.kid ?? null; const y = h?.kid ?? null; print(`${{x === null}} ${{y === null}}`); }}"
     ));
     // Control: the result has the `null` spelling.
     assert_row(
         &format!(
-            "{tree}export function main(): void {{ const h: Tree | null = null; const y = h?.kid ?? null; print(`${{y === undefined}}`); }}"
+            "{tree}export function main(): void {{ const h = null as Tree | null; const y = h?.kid ?? null; print(`${{y === undefined}}`); }}"
         ),
         RuleCode::S012,
         "`===` compares a `null` and an `undefined` absence",
