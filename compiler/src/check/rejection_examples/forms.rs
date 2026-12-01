@@ -28,6 +28,15 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
             };
             Some(&ENTRY)
         }
+        RejectionSite::ValueTypePathStoreCapture => {
+            const ENTRY: DivergenceEntry = DivergenceEntry {
+                ts: "@ValueType class V { x: i32 = 0; }\nfunction f(): i32 { const w = new V(); const read = (): i32 => w.x; w.x = 5; return read(); }",
+                subscript: "@ValueType class V { x: i32 = 0; }\nfunction f(): i32 { const w = new V(); w.x = 5; const c = w; const read = (): i32 => c.x; return read(); }",
+                why: "A lambda in a const copies a value type binding. The function stores to its field, so copy it into a const before the lambda.",
+                ..Divergence::MutableLocalCapture.entry()
+            };
+            Some(&ENTRY)
+        }
         RejectionSite::LaterLocalCaptureRead => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
                 ts: "function f(): void { const read = (): i32 => x; const x: i32 = 4; }",

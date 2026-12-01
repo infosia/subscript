@@ -34,9 +34,9 @@ No item is open in this group.
     that leaves, and a binding of a counted type, large; the
     `matchAll` fusion, which waits for the result type of §103.5
     item 1.
-49. A field store to a value type binding from a lambda goes to a
-    copy, in each tier (§374.6 item 1). Realistic; a defect that
-    the tiers share. Next.
+51. A lambda created after the last path store of a value type
+    binding is S009 (§375.6 item 1). A flow fact for "no store
+    after this point" can accept it. Medium.
 50. The null fact for a field and for a module global (§374.6 item
     2): `tsc` rejects, this checker accepts.
 47. No check reports a fresh call result with no holder at a

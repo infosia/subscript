@@ -371,8 +371,7 @@ impl<'p> Checker<'p> {
         prefix: &mut Option<&mut SyntheticPrefix>,
         fx: &mut FnCtx<'p>,
     ) -> (hir::Expr, hir::Expr) {
-        let value_typed = self.is_value_class(&receiver.ty)
-            || matches!(self.apparent_type(&receiver.ty), Type::FixedArray(..));
+        let value_typed = self.is_inline_value_type(&receiver.ty);
         if value_typed
             && !is_place_expr(&receiver)
             && matches!(

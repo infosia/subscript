@@ -173,6 +173,13 @@ count=5 doubled=10 made=1
 ```
 
 `b` is a copy of `a`, so the write to `b.x` leaves `a.x` at 3.
+A pass, an index, and the variable of a `for…of` copy too. A lambda
+does not copy a value type binding that the function stores into (a
+field, an element, or a method that stores through `this`). A direct
+callback of a built-in uses the storage of the binding. Another lambda
+that captures it is `S009`. If that lambda only reads the binding, copy
+it into a `const` before the lambda. Otherwise, use a reference class
+(§375).
 
 The class body carries more than fields. Field initializers run on
 every construction. Static fields and static methods live on the class.
@@ -376,8 +383,11 @@ lazy true
   code calls at once can do the same. In each other lambda, a capture
   of a binding that the function assigns is `S009`: copy the value into
   a `const`, or keep it in a class field. The variable of a `for…of`
-  and an async handle stay `S009` in each lambda (§374). A `let` that
-  starts as `null` and that a callback assigns is declared
+  and an async handle stay `S009` in each lambda (§374). A store to a
+  field or an element of a value type binding (a value class or a
+  `FixedArray`) assigns the binding: a direct callback reads and stores
+  its storage, and another lambda that captures it is `S009` (§375).
+  A `let` that starts as `null` and that a callback assigns is declared
   `let best = null as Box | null;`: TypeScript reads a plain `= null`
   as `null` after the callback, and a member use there is `S011`.
 - `??=`, `||=`, and `&&=` assign only when the test passes.
@@ -902,7 +912,8 @@ local of an enclosing function, and a parameter or a `let` that the
 function never assigns. The arrow can then be stored, returned, and
 called later (§181, §371). A capture of a binding that the function
 assigns, or of `this`, is rejected with `S009`: copy the value into a
-`const` first.
+`const` first. A store to a field or an element of a value type
+binding assigns the binding (§375).
 
 The returned object holds the arrow after `makeJob` returns:
 
@@ -1818,7 +1829,7 @@ pinned corpus example, is in
 | S006 | `extends` on a value class |
 | S007 | Bare `number` |
 | S008 | A numeric literal that does not fit its context |
-| S009 | A capturing lambda that a local outside the block of a counted capture receives; an async arrow, or a lambda that is not the direct callback of a built-in or called at once, that captures a binding that the function assigns; a lambda that captures an assigned `for…of` variable or an assigned handle; an async arrow that captures `this`; a `TaskGroup` outside one `const` local |
+| S009 | A capturing lambda that a local outside the block of a counted capture receives; an async arrow, or a lambda that is not the direct callback of a built-in or called at once, that captures a binding that the function assigns; a lambda that captures an assigned `for…of` variable or an assigned handle; a lambda that is not the direct callback of a built-in or called at once and captures a value type binding with a store to its storage; an async arrow that captures `this`; a `TaskGroup` outside one `const` local |
 | S010 | An exception form outside the decided surface: a `throw` of a value outside the `Error` family, `catch (e: any)` |
 | S011 | Unions beyond `Ref \| null`, and unnarrowed access |
 | S012 | `undefined` outside a function result, `return undefined;`, and an absence comparison |

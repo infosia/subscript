@@ -3,6 +3,7 @@ use std::borrow::Borrow;
 use std::collections::{hash_map, HashMap};
 use std::hash::Hash;
 use std::ops::{Deref, Index, IndexMut};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// A map records only the entries that a speculative check can change.
 pub(crate) struct Map<K, V> {
@@ -146,11 +147,24 @@ enum Change<T> {
     Set(usize, T),
 }
 
+/// The source of vector generations. Each value is unique in the process.
+static GENERATIONS: AtomicU64 = AtomicU64::new(0);
+
+/// A generation that no vector had before.
+fn next_generation() -> u64 {
+    GENERATIONS.fetch_add(1, Ordering::Relaxed)
+}
+
 /// A vector records appends and the individual records that a check changes.
 pub(crate) struct Vector<T> {
     values: Vec<T>,
     undo: Vec<Change<T>>,
     marks: Vec<(usize, usize)>,
+    /// A value that changes at each mutable access to the values. Two
+    /// equal generations of one vector mean equal values, so a fact
+    /// derived from the values stays valid while the generation is the
+    /// same.
+    generation: u64,
 }
 
 impl<T> Default for Vector<T> {
@@ -159,6 +173,7 @@ impl<T> Default for Vector<T> {
             values: Vec::new(),
             undo: Vec::new(),
             marks: Vec::new(),
+            generation: next_generation(),
         }
     }
 }
@@ -166,6 +181,13 @@ impl<T> Default for Vector<T> {
 impl<T> Vector<T> {
     pub(super) fn into_inner(self) -> Vec<T> {
         self.values
+    }
+    /// The generation of the values. It changes at each mutable access.
+    pub(super) fn generation(&self) -> u64 {
+        self.generation
+    }
+    fn touch(&mut self) {
+        self.generation = next_generation();
     }
 }
 
@@ -202,6 +224,7 @@ impl<T: Clone> Vector<T> {
         let Some((mark, _)) = self.marks.pop() else {
             return;
         };
+        self.touch();
         while self.undo.len() > mark {
             if let Some(change) = self.undo.pop() {
                 match change {
@@ -221,12 +244,14 @@ impl<T: Clone> Vector<T> {
         }
     }
     pub(super) fn push(&mut self, value: T) {
+        self.touch();
         if !self.marks.is_empty() {
             self.undo.push(Change::Pop);
         }
         self.values.push(value);
     }
     pub(super) fn pop(&mut self) -> Option<T> {
+        self.touch();
         let value = self.values.pop()?;
         if !self.marks.is_empty() {
             self.undo
@@ -235,6 +260,7 @@ impl<T: Clone> Vector<T> {
         Some(value)
     }
     pub(super) fn remove(&mut self, index: usize) -> T {
+        self.touch();
         let value = self.values.remove(index);
         if !self.marks.is_empty() {
             self.undo.push(Change::Insert(index, value.clone()));
@@ -242,6 +268,7 @@ impl<T: Clone> Vector<T> {
         value
     }
     pub(super) fn get_mut(&mut self, index: usize) -> Option<&mut T> {
+        self.touch();
         if !self.marks.is_empty() {
             if let Some(value) = self.values.get(index) {
                 self.undo.push(Change::Set(index, value.clone()));
@@ -250,6 +277,7 @@ impl<T: Clone> Vector<T> {
         self.values.get_mut(index)
     }
     pub(super) fn iter_mut(&mut self) -> std::slice::IterMut<'_, T> {
+        self.touch();
         if !self.marks.is_empty() {
             self.undo.extend(
                 self.values
@@ -271,6 +299,7 @@ impl<T: Clone> Vector<T> {
         }
     }
     pub(super) fn take(&mut self) -> Vec<T> {
+        self.touch();
         if self.marks.is_empty() {
             return std::mem::take(&mut self.values);
         }
@@ -299,6 +328,7 @@ impl<T, I: std::slice::SliceIndex<[T]>> Index<I> for Vector<T> {
 
 impl<T: Clone> IndexMut<usize> for Vector<T> {
     fn index_mut(&mut self, index: usize) -> &mut Self::Output {
+        self.touch();
         if !self.marks.is_empty() {
             if let Some(value) = self.values.get(index) {
                 self.undo.push(Change::Set(index, value.clone()));
@@ -443,5 +473,42 @@ mod tests {
         assert_eq!(map.snapshot(), HashMap::from([(1, vec![1]), (2, vec![2])]));
         assert_eq!(&*vector, &[1, 2, 3]);
         eprintln!("s315 nested journal cost: {:?}", started.elapsed());
+    }
+
+    /// The generation of a vector changes at each mutable access and stays
+    /// at each read (compiler.md §375 rule 4). A new vector has a
+    /// generation that no other vector had.
+    /// Measured cost: under 0.0001 seconds; no compiler or engine subprocess.
+    #[test]
+    fn a_vector_generation_changes_at_each_mutable_access() {
+        let mut vector: Vector<i32> = vec![1, 2, 3].into();
+        let other: Vector<i32> = vec![1, 2, 3].into();
+        assert_ne!(vector.generation(), other.generation());
+        let read = vector.generation();
+        let _ = (vector[0], vector.len(), vector.snapshot());
+        assert_eq!(vector.generation(), read);
+        let mut seen = vec![read];
+        let mut next = |vector: &Vector<i32>| {
+            assert!(!seen.contains(&vector.generation()));
+            seen.push(vector.generation());
+        };
+        vector.begin();
+        vector.push(4);
+        next(&vector);
+        vector[0] = 5;
+        next(&vector);
+        vector.get_mut(1);
+        next(&vector);
+        let _ = vector.iter_mut();
+        next(&vector);
+        vector.remove(2);
+        next(&vector);
+        vector.pop();
+        next(&vector);
+        vector.take();
+        next(&vector);
+        vector.rollback();
+        next(&vector);
+        assert_eq!(&*vector, &[1, 2, 3]);
     }
 }

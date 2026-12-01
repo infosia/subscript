@@ -214,3 +214,82 @@ The prototype is reverted.
   binding (a shared cell, `backlog.md` item 16).
 - W004 for a store through a capture by reference to a copy binding
   that nothing reads.
+
+### 375.5 Phase Review
+
+Form.
+
+- The assignment fact of a binding has a kind for a path store
+  (`BindingAssignment::PathStored`), with the first and the last
+  position. `Local::captured_by_value` reads it.
+- The parse stage records each member path with the root of a
+  binding or of `this`, with its steps and its end: a store, a
+  call, or a read (`compiler/src/parse/assignment.rs`). Parentheses,
+  `!`, and `satisfies` are not steps.
+- The checker reads the types of the steps and derives the fact of
+  each member of a value class (`compiler/src/check/path_store.rs`).
+  The facts are in one record of the checker. The record is valid
+  for one state of the class table: each change of the table gives
+  the table a new number, and the record with an old number is
+  empty.
+- One predicate states that a type is inline in a binding
+  (`is_inline_value_type`).
+
+Site this section adds: `ValueTypePathStoreCapture` (rule 7).
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a527` at the contract pin | 9 of 10 lines differ from the golden |
+| `a528` at the contract pin | 9 of 11 lines differ from the golden |
+| `r579` to `r581` at the contract pin | Accepted |
+| `a527` after | Equal output in the three tiers and in `node` 24.22.1; the golden is correct by hand |
+| `a528` after | Equal output in the three tiers; correct by hand; `node` with a shim differs at 3 lines, each a copy with a form (a pass, the variable of a `for…of`, `const c = src`) |
+| `r579` to `r581`: `tsc` 5.9.2 | Accepts each |
+| The 9 rows of the problem table | S009 at rows 4 and 7; each other row is accepted; `tsc` accepts each row |
+| `a406` | The source has the two `const` copies; the golden did not move |
+| The three-tier test | One program, one C build, 0.92 s before and 1.33 s after; 24 lines equal to `node` |
+| The LIR text snapshot | Moved: the block of `a406` only. No new entry is async or a generator |
+| `check` of the largest corpus entry, debug, mean of 20 | 12.2 ms at the pin, 12.1 ms after |
+| `check` of a program of 3,302 lines with 10 value classes and 6,000 method calls on bindings, debug | 1,374 ms at the pin; 5,392 ms with the first form of the method fact; 1,443 ms after |
+| A count of the path checks for a chain of K methods and N bindings | At most `4 * (K + N)`; with no shared record, 10,100 for K = N = 50 |
+| `compiler/tests/value_type_path_store_capture.rs` | 11 tests, 130 checker calls |
+
+Phase Review (a subagent with no context): no CRITICAL, 1 MAJOR,
+7 MINOR.
+
+- MAJOR, fixed. The checker derived the method facts again for each
+  binding, and the time of `check` was quadratic. The facts are in
+  one record, and a query reads only the members that the binding
+  reaches.
+- MINOR, fixed: `satisfies` hid a path store; the message gave the
+  `const` copy for a lambda that stores (rule 7 has the condition
+  now); two cost lines of the test file; the test of problem 8 did
+  not read the full set of `FixedArray` methods; a comment of an
+  example.
+- MINOR, open: §375.6 items 1 and 2.
+- The review found no form that this checker accepts and `tsc`
+  rejects, and no program where a tier differs from another.
+- The changes after the review have no second review. The cost is
+  measured again, and each other change has a test that fails
+  without it.
+
+`tools/gate.sh full` on the tree before this record. The first run
+stopped at the build: a new test had a warning for a result with no
+use. The run after that correction:
+
+```text
+gate full 5de7b1e21ce60cb10cca3d5406cfcec20446bbb8 dirty:41 debug 4428/0/10 release 4405/0/10 skips 2/0 clippy 4/10/13 goldens-moved 1 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 375.6 Open
+
+1. *(realistic)* A lambda created after the last path store is
+   S009 (§375.4): a program fills a `FixedArray` in a loop and then
+   makes a lambda that reads it. The copy in a `const` is the form.
+2. A capture with two reads gives two diagnostics. Each S009 site
+   of a capture does the same.
+3. The items of §375.4.

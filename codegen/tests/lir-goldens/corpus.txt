@@ -53704,38 +53704,38 @@ fn f18 "capturedCopy" kind=Free exported=false generator=false async=false -> Vo
     %0: Data(FixedArray(I32, 2)) = ArrayLiteral(Integer(1):I32, Integer(2):I32) @ a406-fixed-array-traversal-storage.ts:164:33
     StoreLocal(LocalId(0))(%0) @ a406-fixed-array-traversal-storage.ts:164:9
     %1: Data(Array(I32)) = ArrayLiteral() traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 165, col: 23 } }] @ a406-fixed-array-traversal-storage.ts:165:23
-    %2: Data(FixedArray(I32, 2)) = LoadLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:166:13
-    %3: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(22))(%1, %2) @ a406-fixed-array-traversal-storage.ts:166:13
-    %4: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:169:3
-    %5: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%4, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:169:3
-    StoreAddress(%5, Integer(9):I32) @ a406-fixed-array-traversal-storage.ts:169:3
+    %2: Data(FixedArray(I32, 2)) = LoadLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:166:18
+    %3: Data(Func(FuncType { params: [I32], ret: Void })) = MakeClosure(FunctionId(22))(%1, %2) @ a406-fixed-array-traversal-storage.ts:167:13
+    %4: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:170:3
+    %5: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%4, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:170:3
+    StoreAddress(%5, Integer(9):I32) @ a406-fixed-array-traversal-storage.ts:170:3
     -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(3)), Constant(Constant { ty: I32, kind: Integer(0) }), Constant(Constant { ty: I32, kind: Integer(2) })], ownership: [false, false, false] })
   b1(%6: Data(Func(FuncType { params: [I32], ret: Void })), %7: Data(I32), %8: Data(I32)) Some("array-callback.cond"):
-    %12: Data(Bool) = Binary(Lt)(%7, %8) @ a406-fixed-array-traversal-storage.ts:170:3
+    %12: Data(Bool) = Binary(Lt)(%7, %8) @ a406-fixed-array-traversal-storage.ts:171:3
     -> ConditionalBranch { condition: Value(ValueId(12)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] } }
   b2 Some("array-callback.body"):
-    %13: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:170:3
-    %14: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%13, %7) @ a406-fixed-array-traversal-storage.ts:170:3
-    %15: Data(I32) = LoadAddress(%14) @ a406-fixed-array-traversal-storage.ts:170:3
-    Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%6, %15) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 170, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 170, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:170:3
+    %13: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:171:3
+    %14: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%13, %7) @ a406-fixed-array-traversal-storage.ts:171:3
+    %15: Data(I32) = LoadAddress(%14) @ a406-fixed-array-traversal-storage.ts:171:3
+    Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: Void })), Data(I32)], return_type: None })(%6, %15) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 171, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 171, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:171:3
     -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(6)), Value(ValueId(7)), Value(ValueId(8))], ownership: [false, false, false] })
   b3(%9: Data(Func(FuncType { params: [I32], ret: Void })), %10: Data(I32), %11: Data(I32)) Some("array-callback.step"):
-    %16: Data(I32) = Binary(Add)(%10, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:170:3
-    CollectionPoll() @ a406-fixed-array-traversal-storage.ts:170:3
+    %16: Data(I32) = Binary(Add)(%10, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:171:3
+    CollectionPoll() @ a406-fixed-array-traversal-storage.ts:171:3
     -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(9)), Value(ValueId(16)), Value(ValueId(11))], ownership: [false, false, false] })
   b4 Some("array-callback.exit"):
-    %17: Data(Str) = StringLiteral("captured")() traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 171, col: 8 } }] @ a406-fixed-array-traversal-storage.ts:171:8
-    Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Str), Data(Array(I32))], return_type: None })(%17, %1) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 171, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:171:3
-    %18: Data(FixedArray(I32, 2)) = LoadLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:172:16
-    %19: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(23))(%18) @ a406-fixed-array-traversal-storage.ts:172:16
-    %20: Data(Str) = StringLiteral("captured-walk")() traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 8 } }] @ a406-fixed-array-traversal-storage.ts:179:8
-    %21: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%19) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 26 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 26 } }] @ a406-fixed-array-traversal-storage.ts:179:26
-    %22: Data(Array(I32)) = ArrayLiteral(%21) traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 25 } }, Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 26 } }] @ a406-fixed-array-traversal-storage.ts:179:25
-    Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Str), Data(Array(I32))], return_type: None })(%20, %22) invalidates=[ValueId(1), ValueId(22)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:179:3
+    %17: Data(Str) = StringLiteral("captured")() traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 172, col: 8 } }] @ a406-fixed-array-traversal-storage.ts:172:8
+    Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Str), Data(Array(I32))], return_type: None })(%17, %1) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 172, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:172:3
+    %18: Data(FixedArray(I32, 2)) = LoadLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:173:17
+    %19: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(23))(%18) @ a406-fixed-array-traversal-storage.ts:174:16
+    %20: Data(Str) = StringLiteral("captured-walk")() traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 181, col: 8 } }] @ a406-fixed-array-traversal-storage.ts:181:8
+    %21: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%19) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 181, col: 26 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 181, col: 26 } }] @ a406-fixed-array-traversal-storage.ts:181:26
+    %22: Data(Array(I32)) = ArrayLiteral(%21) traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 181, col: 25 } }, Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 181, col: 26 } }] @ a406-fixed-array-traversal-storage.ts:181:25
+    Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Str), Data(Array(I32))], return_type: None })(%20, %22) invalidates=[ValueId(1), ValueId(22)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 181, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:181:3
     -> Return { value: None, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 163, col: 10 } }
-fn f19 "main" kind=Free exported=true generator=false async=false -> Void entry=b0 @ a406-fixed-array-traversal-storage.ts:182:17
+fn f19 "main" kind=Free exported=true generator=false async=false -> Void entry=b0 @ a406-fixed-array-traversal-storage.ts:184:17
   can-raise
-  local l0 "b": Data(FixedArray(I32, 2)) mutable=false @ a406-fixed-array-traversal-storage.ts:192:9
+  local l0 "b": Data(FixedArray(I32, 2)) mutable=false @ a406-fixed-array-traversal-storage.ts:194:9
   value %0: Data(FixedArray(I32, 2)) name=None
   value %1: Data(FixedArray(I32, 2)) name=None
   value %2: Data(Str) name=None
@@ -53744,28 +53744,28 @@ fn f19 "main" kind=Free exported=true generator=false async=false -> Void entry=
   value %5: Data(I32) name=None
   value %6: Data(Array(I32)) name=None
   b0 Some("entry"):
-    Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 183, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:183:3
-    Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 184, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:184:3
-    Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 185, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:185:3
-    Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 186, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:186:3
-    Call(CallTarget { kind: Function(FunctionId(9)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 187, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:187:3
-    Call(CallTarget { kind: Function(FunctionId(10)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 188, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 188, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:188:3
-    Call(CallTarget { kind: Function(FunctionId(11)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 189, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 189, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:189:3
-    Call(CallTarget { kind: Function(FunctionId(12)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 190, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:190:3
-    Call(CallTarget { kind: Function(FunctionId(14)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 191, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:191:3
-    %0: Data(FixedArray(I32, 2)) = ArrayLiteral(Integer(1):I32, Integer(2):I32) @ a406-fixed-array-traversal-storage.ts:192:33
-    StoreLocal(LocalId(0))(%0) @ a406-fixed-array-traversal-storage.ts:192:9
-    %1: Data(FixedArray(I32, 2)) = LoadLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:193:13
-    Call(CallTarget { kind: Function(FunctionId(15)), parameter_types: [Data(FixedArray(I32, 2))], return_type: None })(%1) traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 193, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:193:3
-    %2: Data(Str) = StringLiteral("parameter-caller")() traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 194, col: 8 } }] @ a406-fixed-array-traversal-storage.ts:194:8
-    %3: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:194:29
-    %4: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%3, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:194:29
-    %5: Data(I32) = LoadAddress(%4) @ a406-fixed-array-traversal-storage.ts:194:29
-    %6: Data(Array(I32)) = ArrayLiteral(%5) traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 194, col: 28 } }, Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 194, col: 29 } }] @ a406-fixed-array-traversal-storage.ts:194:28
-    Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Str), Data(Array(I32))], return_type: None })(%2, %6) invalidates=[ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 194, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:194:3
-    Call(CallTarget { kind: Function(FunctionId(17)), parameter_types: [], return_type: None })() invalidates=[ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 195, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:195:3
-    Call(CallTarget { kind: Function(FunctionId(18)), parameter_types: [], return_type: None })() invalidates=[ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 196, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 196, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:196:3
-    -> Return { value: None, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 182, col: 17 } }
+    Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 185, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:185:3
+    Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 186, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:186:3
+    Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 187, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:187:3
+    Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 188, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:188:3
+    Call(CallTarget { kind: Function(FunctionId(9)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 189, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:189:3
+    Call(CallTarget { kind: Function(FunctionId(10)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 190, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 190, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:190:3
+    Call(CallTarget { kind: Function(FunctionId(11)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 191, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 191, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:191:3
+    Call(CallTarget { kind: Function(FunctionId(12)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 192, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:192:3
+    Call(CallTarget { kind: Function(FunctionId(14)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 193, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:193:3
+    %0: Data(FixedArray(I32, 2)) = ArrayLiteral(Integer(1):I32, Integer(2):I32) @ a406-fixed-array-traversal-storage.ts:194:33
+    StoreLocal(LocalId(0))(%0) @ a406-fixed-array-traversal-storage.ts:194:9
+    %1: Data(FixedArray(I32, 2)) = LoadLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:195:13
+    Call(CallTarget { kind: Function(FunctionId(15)), parameter_types: [Data(FixedArray(I32, 2))], return_type: None })(%1) traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 195, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:195:3
+    %2: Data(Str) = StringLiteral("parameter-caller")() traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 196, col: 8 } }] @ a406-fixed-array-traversal-storage.ts:196:8
+    %3: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:196:29
+    %4: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%3, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:196:29
+    %5: Data(I32) = LoadAddress(%4) @ a406-fixed-array-traversal-storage.ts:196:29
+    %6: Data(Array(I32)) = ArrayLiteral(%5) traps=[Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 196, col: 28 } }, Trap { kind: Allocation, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 196, col: 29 } }] @ a406-fixed-array-traversal-storage.ts:196:28
+    Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Str), Data(Array(I32))], return_type: None })(%2, %6) invalidates=[ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 196, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:196:3
+    Call(CallTarget { kind: Function(FunctionId(17)), parameter_types: [], return_type: None })() invalidates=[ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 197, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:197:3
+    Call(CallTarget { kind: Function(FunctionId(18)), parameter_types: [], return_type: None })() invalidates=[ValueId(6)] traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 198, col: 3 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 198, col: 3 } }] @ a406-fixed-array-traversal-storage.ts:198:3
+    -> Return { value: None, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 184, col: 17 } }
 fn f20 "<lambda a406-fixed-array-traversal-storage.ts:21:26>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a406-fixed-array-traversal-storage.ts:21:26
   param %0 "acc": Data(I32) kind=Explicit storage=None @ a406-fixed-array-traversal-storage.ts:21:26
   param %1 "x": Data(I32) kind=Explicit storage=None @ a406-fixed-array-traversal-storage.ts:21:26
@@ -53796,13 +53796,13 @@ fn f21 "<lambda a406-fixed-array-traversal-storage.ts:98:17>" kind=Lambda export
     %6: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%5, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:100:5
     StoreAddress(%6, Integer(9):I32) @ a406-fixed-array-traversal-storage.ts:100:5
     -> Return { value: None, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 98, col: 17 } }
-fn f22 "<lambda a406-fixed-array-traversal-storage.ts:166:13>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a406-fixed-array-traversal-storage.ts:166:13
-  param %0 "seen": Data(Array(I32)) kind=Capture storage=None @ a406-fixed-array-traversal-storage.ts:166:13
-  param %1 "b": Data(FixedArray(I32, 2)) kind=Capture storage=Some(LocalId(0)) @ a406-fixed-array-traversal-storage.ts:166:13
-  param %2 "x": Data(I32) kind=Explicit storage=None @ a406-fixed-array-traversal-storage.ts:166:13
-  local l0 "b": Data(FixedArray(I32, 2)) mutable=true @ a406-fixed-array-traversal-storage.ts:166:13
+fn f22 "<lambda a406-fixed-array-traversal-storage.ts:167:13>" kind=Lambda exported=false generator=false async=false -> Void entry=b0 @ a406-fixed-array-traversal-storage.ts:167:13
+  param %0 "seen": Data(Array(I32)) kind=Capture storage=None @ a406-fixed-array-traversal-storage.ts:167:13
+  param %1 "before": Data(FixedArray(I32, 2)) kind=Capture storage=Some(LocalId(0)) @ a406-fixed-array-traversal-storage.ts:167:13
+  param %2 "x": Data(I32) kind=Explicit storage=None @ a406-fixed-array-traversal-storage.ts:167:13
+  local l0 "before": Data(FixedArray(I32, 2)) mutable=true @ a406-fixed-array-traversal-storage.ts:167:13
   value %0: Data(Array(I32)) name=Some("seen")
-  value %1: Data(FixedArray(I32, 2)) name=Some("b")
+  value %1: Data(FixedArray(I32, 2)) name=Some("before")
   value %2: Data(I32) name=Some("x")
   value %3: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) name=None
   value %4: Address(AddressType { pointee: I32, array_base: None }) name=None
@@ -53810,19 +53810,19 @@ fn f22 "<lambda a406-fixed-array-traversal-storage.ts:166:13>" kind=Lambda expor
   value %6: Data(I32) name=None
   value %7: Data(I32) name=None
   b0 Some("entry"):
-    StoreLocal(LocalId(0))(%1) @ a406-fixed-array-traversal-storage.ts:166:13
-    CollectionPoll() @ a406-fixed-array-traversal-storage.ts:166:13
-    %3: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:167:19
-    %4: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%3, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:167:19
-    %5: Data(I32) = LoadAddress(%4) @ a406-fixed-array-traversal-storage.ts:167:19
-    %6: Data(I32) = Binary(Add)(%2, %5) @ a406-fixed-array-traversal-storage.ts:167:15
-    %7: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%0, %6) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 167, col: 5 } }, Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 167, col: 5 } }] @ a406-fixed-array-traversal-storage.ts:167:5
-    -> Return { value: None, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 166, col: 13 } }
-fn f23 "<lambda a406-fixed-array-traversal-storage.ts:172:16>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a406-fixed-array-traversal-storage.ts:172:16
+    StoreLocal(LocalId(0))(%1) @ a406-fixed-array-traversal-storage.ts:167:13
+    CollectionPoll() @ a406-fixed-array-traversal-storage.ts:167:13
+    %3: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:168:19
+    %4: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%3, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:168:19
+    %5: Data(I32) = LoadAddress(%4) @ a406-fixed-array-traversal-storage.ts:168:19
+    %6: Data(I32) = Binary(Add)(%2, %5) @ a406-fixed-array-traversal-storage.ts:168:15
+    %7: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%0, %6) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 168, col: 5 } }, Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 168, col: 5 } }] @ a406-fixed-array-traversal-storage.ts:168:5
+    -> Return { value: None, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 167, col: 13 } }
+fn f23 "<lambda a406-fixed-array-traversal-storage.ts:174:16>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a406-fixed-array-traversal-storage.ts:174:16
   can-raise
-  param %0 "b": Data(FixedArray(I32, 2)) kind=Capture storage=Some(LocalId(0)) @ a406-fixed-array-traversal-storage.ts:172:16
-  local l0 "b": Data(FixedArray(I32, 2)) mutable=true @ a406-fixed-array-traversal-storage.ts:172:16
-  value %0: Data(FixedArray(I32, 2)) name=Some("b")
+  param %0 "after": Data(FixedArray(I32, 2)) kind=Capture storage=Some(LocalId(0)) @ a406-fixed-array-traversal-storage.ts:174:16
+  local l0 "after": Data(FixedArray(I32, 2)) mutable=true @ a406-fixed-array-traversal-storage.ts:174:16
+  value %0: Data(FixedArray(I32, 2)) name=Some("after")
   value %1: Data(I32) name=None
   value %2: Data(I32) name=None
   value %3: Data(I32) name=None
@@ -53857,50 +53857,50 @@ fn f23 "<lambda a406-fixed-array-traversal-storage.ts:172:16>" kind=Lambda expor
   value %32: Data(I32) name=None
   value %33: Data(I32) name=None
   b0 Some("entry"):
-    StoreLocal(LocalId(0))(%0) @ a406-fixed-array-traversal-storage.ts:172:16
-    CollectionPoll() @ a406-fixed-array-traversal-storage.ts:172:16
+    StoreLocal(LocalId(0))(%0) @ a406-fixed-array-traversal-storage.ts:174:16
+    CollectionPoll() @ a406-fixed-array-traversal-storage.ts:174:16
     -> Branch(BlockTarget { block: BlockId(1), arguments: [Constant(Constant { ty: I32, kind: Integer(0) }), Constant(Constant { ty: I32, kind: Integer(0) }), Constant(Constant { ty: I32, kind: Integer(2) })], ownership: [false, false, false] })
   b1(%1: Data(I32), %2: Data(I32), %3: Data(I32)) Some("for-of.cond"):
-    %8: Data(Bool) = Binary(Lt)(%2, %3) @ a406-fixed-array-traversal-storage.ts:174:5
+    %8: Data(Bool) = Binary(Lt)(%2, %3) @ a406-fixed-array-traversal-storage.ts:176:5
     -> ConditionalBranch { condition: Value(ValueId(8)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(1))], ownership: [false] } }
   b2 Some("for-of.body"):
-    %9: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:174:5
-    %10: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%9, %2) @ a406-fixed-array-traversal-storage.ts:174:5
-    %11: Data(I32) = LoadAddress(%10) @ a406-fixed-array-traversal-storage.ts:174:5
-    %12: Data(I32) = Binary(Mul)(%1, Integer(10):I32) @ a406-fixed-array-traversal-storage.ts:175:15
-    %13: Data(I32) = Binary(Add)(%12, %11) @ a406-fixed-array-traversal-storage.ts:175:15
+    %9: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:176:5
+    %10: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%9, %2) @ a406-fixed-array-traversal-storage.ts:176:5
+    %11: Data(I32) = LoadAddress(%10) @ a406-fixed-array-traversal-storage.ts:176:5
+    %12: Data(I32) = Binary(Mul)(%1, Integer(10):I32) @ a406-fixed-array-traversal-storage.ts:177:15
+    %13: Data(I32) = Binary(Add)(%12, %11) @ a406-fixed-array-traversal-storage.ts:177:15
     -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(13)), Value(ValueId(2)), Value(ValueId(3))], ownership: [false, false, false] })
   b3(%4: Data(I32), %5: Data(I32), %6: Data(I32)) Some("for-of.step"):
-    %14: Data(I32) = Binary(Add)(%5, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:174:5
+    %14: Data(I32) = Binary(Add)(%5, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:176:5
     -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(4)), Value(ValueId(14)), Value(ValueId(6))], ownership: [false, false, false] })
   b4(%7: Data(I32)) Some("for-of.exit"):
-    %15: Data(Func(FuncType { params: [I32, I32], ret: I32 })) = MakeClosure(FunctionId(24))() @ a406-fixed-array-traversal-storage.ts:177:21
+    %15: Data(Func(FuncType { params: [I32, I32], ret: I32 })) = MakeClosure(FunctionId(24))() @ a406-fixed-array-traversal-storage.ts:179:25
     -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(7)), Value(ValueId(15)), Constant(Constant { ty: I32, kind: Integer(0) }), Constant(Constant { ty: I32, kind: Integer(2) }), Value(ValueId(7))], ownership: [false, false, false, false, false] })
   b5(%16: Data(I32), %17: Data(Func(FuncType { params: [I32, I32], ret: I32 })), %18: Data(I32), %19: Data(I32), %20: Data(I32)) Some("array-callback.cond"):
-    %28: Data(Bool) = Binary(Lt)(%18, %19) @ a406-fixed-array-traversal-storage.ts:177:12
+    %28: Data(Bool) = Binary(Lt)(%18, %19) @ a406-fixed-array-traversal-storage.ts:179:12
     -> ConditionalBranch { condition: Value(ValueId(28)), then_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(8), arguments: [Value(ValueId(16)), Value(ValueId(20))], ownership: [false, false] } }
   b6 Some("array-callback.body"):
-    %29: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:177:12
-    %30: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%29, %18) @ a406-fixed-array-traversal-storage.ts:177:12
-    %31: Data(I32) = LoadAddress(%30) @ a406-fixed-array-traversal-storage.ts:177:12
-    %32: Data(I32) = Call(CallTarget { kind: StaticClosure(FunctionId(24)), parameter_types: [Data(Func(FuncType { params: [I32, I32], ret: I32 })), Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%17, %20, %31) traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 177, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 177, col: 12 } }] @ a406-fixed-array-traversal-storage.ts:177:12
+    %29: Address(AddressType { pointee: FixedArray(I32, 2), array_base: None }) = AddressOfLocal(LocalId(0))() @ a406-fixed-array-traversal-storage.ts:179:12
+    %30: Address(AddressType { pointee: I32, array_base: None }) = AddressOfIndex { checked: false }(%29, %18) @ a406-fixed-array-traversal-storage.ts:179:12
+    %31: Data(I32) = LoadAddress(%30) @ a406-fixed-array-traversal-storage.ts:179:12
+    %32: Data(I32) = Call(CallTarget { kind: StaticClosure(FunctionId(24)), parameter_types: [Data(Func(FuncType { params: [I32, I32], ret: I32 })), Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%17, %20, %31) traps=[Trap { kind: Call, pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 12 } }] @ a406-fixed-array-traversal-storage.ts:179:12
     -> Branch(BlockTarget { block: BlockId(7), arguments: [Value(ValueId(16)), Value(ValueId(17)), Value(ValueId(18)), Value(ValueId(19)), Value(ValueId(32))], ownership: [false, false, false, false, false] })
   b7(%21: Data(I32), %22: Data(Func(FuncType { params: [I32, I32], ret: I32 })), %23: Data(I32), %24: Data(I32), %25: Data(I32)) Some("array-callback.step"):
-    %33: Data(I32) = Binary(Add)(%23, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:177:12
+    %33: Data(I32) = Binary(Add)(%23, Integer(1):I32) @ a406-fixed-array-traversal-storage.ts:179:12
     -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(21)), Value(ValueId(22)), Value(ValueId(33)), Value(ValueId(24)), Value(ValueId(25))], ownership: [false, false, false, false, false] })
   b8(%26: Data(I32), %27: Data(I32)) Some("array-callback.exit"):
-    -> Return { value: Some(Value(ValueId(27))), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 177, col: 5 } }
-fn f24 "<lambda a406-fixed-array-traversal-storage.ts:177:21>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a406-fixed-array-traversal-storage.ts:177:21
-  param %0 "acc": Data(I32) kind=Explicit storage=None @ a406-fixed-array-traversal-storage.ts:177:21
-  param %1 "x": Data(I32) kind=Explicit storage=None @ a406-fixed-array-traversal-storage.ts:177:21
+    -> Return { value: Some(Value(ValueId(27))), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 5 } }
+fn f24 "<lambda a406-fixed-array-traversal-storage.ts:179:25>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a406-fixed-array-traversal-storage.ts:179:25
+  param %0 "acc": Data(I32) kind=Explicit storage=None @ a406-fixed-array-traversal-storage.ts:179:25
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a406-fixed-array-traversal-storage.ts:179:25
   value %0: Data(I32) name=Some("acc")
   value %1: Data(I32) name=Some("x")
   value %2: Data(I32) name=None
   value %3: Data(I32) name=None
   b0 Some("entry"):
-    %2: Data(I32) = Binary(Mul)(%0, Integer(10):I32) @ a406-fixed-array-traversal-storage.ts:177:48
-    %3: Data(I32) = Binary(Add)(%2, %1) @ a406-fixed-array-traversal-storage.ts:177:48
-    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 177, col: 48 } }
+    %2: Data(I32) = Binary(Mul)(%0, Integer(10):I32) @ a406-fixed-array-traversal-storage.ts:179:52
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a406-fixed-array-traversal-storage.ts:179:52
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a406-fixed-array-traversal-storage.ts", line: 179, col: 52 } }
 ===== a407-fixed-array-traversal-suspension =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

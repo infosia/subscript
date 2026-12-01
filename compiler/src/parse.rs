@@ -140,6 +140,9 @@ pub(crate) struct ParsedProgram<'a> {
     /// The assignment fact of each parameter and `let` binding, by the
     /// position of its name (compiler.md §371 rule 1).
     pub assignments: std::sync::Arc<std::collections::HashMap<Pos, assignment::BindingAssignment>>,
+    /// The path candidates of each binding and of each instance member
+    /// (compiler.md §375 rule 9).
+    pub paths: std::sync::Arc<assignment::PathCandidates>,
 }
 
 #[derive(Clone)]
@@ -223,6 +226,7 @@ impl Clone for ParsedProgram<'_> {
             source_map: self.source_map.clone(),
             syntax_errors: self.syntax_errors.clone(),
             assignments: self.assignments.clone(),
+            paths: self.paths.clone(),
         }
     }
 }
@@ -378,9 +382,11 @@ pub(crate) fn parse_program<'a>(
         source_map: Vec::new(),
         syntax_errors: Vec::new(),
         assignments: Default::default(),
+        paths: Default::default(),
     };
     let mut diagnostics = Vec::new();
     let mut assignments = std::collections::HashMap::new();
+    let mut paths = assignment::PathCandidates::default();
     let mut base = 1u32;
     for source in sources {
         let Some(next_base) = u32::try_from(source.source.len())
@@ -432,6 +438,7 @@ pub(crate) fn parse_program<'a>(
                 &map,
                 source.dts,
                 &mut assignments,
+                &mut paths,
             ));
             let mut values = value::Values::new(allocator);
             values.visit_program(&mut module);
@@ -471,6 +478,7 @@ pub(crate) fn parse_program<'a>(
         base = next_base;
     }
     program.assignments = std::sync::Arc::new(assignments);
+    program.paths = std::sync::Arc::new(paths);
     if diagnostics.is_empty() {
         Ok(program)
     } else {

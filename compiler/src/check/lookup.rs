@@ -371,19 +371,31 @@ impl<'p> Checker<'p> {
                     .rev()
                     .take(crossed)
                     .any(|frame| frame.deferred);
+            // compiler.md §375 rule 7: a lambda that is not a staying lambda
+            // and captures a value type binding with a path store has a site
+            // of its own.
+            let path_stored = matches!(local.assignment, BindingAssignment::PathStored(..));
             if async_capture && !by_value {
-                self.reject_subset(
-                    if loop_update {
-                        RejectionSite::LoopVariableUpdateCapture
-                    } else {
-                        RejectionSite::AsyncArrowCapture
-                    },
-                    format!(
-                        "async arrow captures `{name}`, {}; copy it into a `const` first, or use a class with a field",
-                        assigned_binding_text(&local.assignment)
-                    ),
-                    pos.clone(),
-                );
+                if path_stored {
+                    self.reject_subset(
+                        RejectionSite::ValueTypePathStoreCapture,
+                        path_store_capture_message("async arrow", name, &local.assignment),
+                        pos.clone(),
+                    );
+                } else {
+                    self.reject_subset(
+                        if loop_update {
+                            RejectionSite::LoopVariableUpdateCapture
+                        } else {
+                            RejectionSite::AsyncArrowCapture
+                        },
+                        format!(
+                            "async arrow captures `{name}`, {}; copy it into a `const` first, or use a class with a field",
+                            assigned_binding_text(&local.assignment)
+                        ),
+                        pos.clone(),
+                    );
+                }
             }
             if !worker_capture && self.is_context_affine_type(&local.ty) {
                 self.reject_subset(RejectionSite::ContextAffineCapture, format!(
@@ -413,6 +425,12 @@ impl<'p> Checker<'p> {
                     ))
                 } else if staying {
                     None
+                } else if path_stored {
+                    Some(path_store_capture_message(
+                        "lambda",
+                        name,
+                        &local.assignment,
+                    ))
                 } else {
                     // compiler.md §374 rule 11: the message names the three
                     // accepted forms.
@@ -427,7 +445,9 @@ impl<'p> Checker<'p> {
                     // compiler.md §374 rule 10a: `tsc` rejects a compound
                     // assignment and an update of a `for…of` variable in a
                     // lambda (TS2454).
-                    let site = if fx.parameter_local(name) {
+                    let site = if path_stored {
+                        RejectionSite::ValueTypePathStoreCapture
+                    } else if fx.parameter_local(name) {
                         RejectionSite::ParameterCapture
                     } else if loop_update {
                         RejectionSite::LoopVariableUpdateCapture
@@ -460,10 +480,11 @@ impl<'p> Checker<'p> {
 impl Local {
     /// True when a lambda captures this binding by value: a `const` local,
     /// or a parameter or a `let` that no assignment names (compiler.md §371
-    /// rule 3). The capture check and the lambda entry both call it
-    /// (compiler.md §372 rule 2).
+    /// rule 3), with no path store (compiler.md §375 rule 5). The capture
+    /// check and the lambda entry both call it (compiler.md §372 rule 2).
     pub(crate) fn captured_by_value(&self) -> bool {
-        !self.mutable || self.assignment == BindingAssignment::Unassigned
+        !matches!(self.assignment, BindingAssignment::PathStored(..))
+            && (!self.mutable || self.assignment == BindingAssignment::Unassigned)
     }
 }
 
@@ -475,10 +496,29 @@ fn assigned_binding_text(assignment: &BindingAssignment) -> String {
             format!("which the function assigns at line {}", at.line)
         }
         BindingAssignment::NoInitializer => "a `let` with no initializer".to_owned(),
+        BindingAssignment::PathStored(at, _) => {
+            format!(
+                "a value type with a store to its storage at line {}",
+                at.line
+            )
+        }
         BindingAssignment::Unknown | BindingAssignment::Unassigned => {
             "which is not a `const` local".to_owned()
         }
     }
+}
+
+/// The S009 message of a capture of a value type binding with a path
+/// store by a lambda that is not a staying lambda (compiler.md §375 rule
+/// 7): the binding, the line of the first store, the copy, and the three
+/// forms that are accepted.
+fn path_store_capture_message(lambda: &str, name: &str, assignment: &BindingAssignment) -> String {
+    format!(
+        "{lambda} captures `{name}`, {}; the capture is a copy; write the lambda directly as the \
+         callback of a built-in such as `forEach`, copy `{name}` into a `const` before the \
+         lambda if the lambda only reads it, or use a reference class",
+        assigned_binding_text(assignment)
+    )
 }
 
 /// The capture of the local `name` by a lambda: its storage type, not a

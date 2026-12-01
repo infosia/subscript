@@ -2,7 +2,7 @@
 //! `const` local, or a parameter or a `let` that no assignment names
 //! (compiler.md §372 rules 1–5).
 //!
-//! Cost (debug): 48 checker calls in the test process; no native build.
+//! Cost (debug): 56 checker calls in the test process; no native build.
 
 use subscript_compiler::{check_program, Diagnostic, RuleCode, SourceFile};
 
@@ -153,4 +153,69 @@ fn one_predicate_decides_the_capture_and_the_fact() {
         kept_forms += usize::from(fact_kept);
     }
     assert_eq!(kept_forms, 3);
+}
+
+/// Reads the capture record of `name` in the HIR of `source`: true when
+/// the lambda captures the binding by reference.
+fn captured_by_reference(source: &str, name: &str) -> bool {
+    let module = check_program(&[SourceFile::new("narrowing.ts", source)])
+        .unwrap_or_else(|errors| panic!("{source}: {errors:?}"));
+    let text = format!("{module:?}");
+    let start = text
+        .find(&format!("Capture {{ name: \"{name}\","))
+        .unwrap_or_else(|| panic!("{source}: no capture of `{name}`"));
+    let rest = &text[start..];
+    let flag = rest.find("by_reference: ").expect("the capture flag");
+    rest[flag + "by_reference: ".len()..].starts_with("true")
+}
+
+// compiler.md §375 rule 9: the one predicate decides the capture of a value
+// type binding too. A `const` lambda is accepted exactly when a staying
+// lambda captures the binding by value, and the capture is by reference
+// exactly when the binding has a path store.
+// Cost (debug): 8 checker calls; no native build.
+#[test]
+fn one_predicate_decides_the_capture_of_a_value_type_binding() {
+    // (name of the form, the declaration, the path store after the lambda)
+    let forms = [
+        (
+            "value class with no path store",
+            "const w = new V();",
+            "",
+            "w.x",
+        ),
+        (
+            "value class with a path store",
+            "const w = new V();",
+            "w.x = 5;",
+            "w.x",
+        ),
+        (
+            "FixedArray with no path store",
+            "let w: FixedArray<i32, 2> = [0, 0];",
+            "",
+            "w[0]",
+        ),
+        (
+            "FixedArray with a path store",
+            "let w: FixedArray<i32, 2> = [0, 0];",
+            "w[0] = 5;",
+            "w[0]",
+        ),
+    ];
+    for (form, declaration, store, read) in forms {
+        let prelude = "@ValueType class V { x: i32 = 0; }\n";
+        let capture = codes(&format!(
+            "{prelude}function f(): i32 {{\n{declaration}\nconst g = (): i32 => {read};\n{store}\nreturn g();\n}}"
+        ));
+        let capture_accepted = !capture.contains(&RuleCode::S009);
+        let by_reference = captured_by_reference(
+            &program(&format!(
+                "{prelude}function f(): i32 {{\n{declaration}\nlet t: i32 = 0;\n[1].forEach((x: i32): void => {{ t += {read}; }});\n{store}\nreturn t;\n}}"
+            )),
+            "w",
+        );
+        assert_eq!(capture_accepted, !by_reference, "{form}: {capture:?}");
+        assert_eq!(by_reference, !store.is_empty(), "{form}");
+    }
 }

@@ -95,6 +95,7 @@ pub(crate) use pipeline::run;
 mod literal_operand;
 #[cfg(test)]
 mod literal_operand_tests;
+mod path_store;
 pub(crate) mod pattern;
 mod signatures;
 mod snapshot;
@@ -611,7 +612,8 @@ pub(crate) struct Local {
     pub caught: bool,
     /// The assignment fact of a parameter or a `let` binding. A lambda
     /// captures an unassigned binding as it captures a `const` local
-    /// (compiler.md §371 rules 1 and 3).
+    /// (compiler.md §371 rules 1 and 3). A binding of a value type with a
+    /// path store has the path store fact (compiler.md §375 rule 9).
     pub assignment: crate::parse::assignment::BindingAssignment,
 }
 
@@ -1644,6 +1646,9 @@ pub(crate) struct Checker<'p> {
     /// The opaque type parameter types of the running opaque check
     /// (compiler.md §135.1 rule 1). Empty outside that check.
     pub opaque_params: HashMap<ClassId, opaque::OpaqueType>,
+    /// The members of value classes that store through `this`, for the
+    /// current class vector (compiler.md §375 rule 4).
+    storing_members: RefCell<path_store::StoringMembers>,
     /// The generic class instances that the running opaque check made at
     /// an opaque type argument (§143 rule 2a).
     pub opaque_instances: HashSet<ClassId>,

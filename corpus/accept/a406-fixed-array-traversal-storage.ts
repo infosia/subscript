@@ -1,5 +1,5 @@
 // corpus: accept/a406-fixed-array-traversal-storage
-// purpose: A traversal reads storage, so a whole assignment to the place gives later steps the new elements, and an element of a dynamic array keeps its index. Each copy that C2 and C5 name stays a copy.
+// purpose: A traversal reads storage, so a whole assignment to the place gives later steps the new elements, and an element of a dynamic array keeps its index. Each copy that C2 names stays a copy.
 // exercises: for-of, fixed-array, forEach, reduceRight, value-class, nested-field, this, parameter, closure-capture, shift
 // questions: compiler.md §220.1 rules 4, 5, 6, 9
 // tsc: accepts
@@ -163,18 +163,20 @@ function generatorCopy(): void {
 function capturedCopy(): void {
   const b: FixedArray<i32, 2> = [1, 2];
   const seen: i32[] = [];
+  const before = b;
   const f = (x: i32): void => {
-    seen.push(x + b[1]);
+    seen.push(x + before[1]);
   };
   b[1] = 9;
   b.forEach(f);
   line("captured", seen);
+  const after = b;
   const walk = (): i32 => {
     let total: i32 = 0;
-    for (const x of b) {
+    for (const x of after) {
       total = total * 10 + x;
     }
-    return b.reduce((acc: i32, x: i32): i32 => acc * 10 + x, total);
+    return after.reduce((acc: i32, x: i32): i32 => acc * 10 + x, total);
   };
   line("captured-walk", [walk()]);
 }

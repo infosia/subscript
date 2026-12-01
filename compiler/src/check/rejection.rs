@@ -337,6 +337,9 @@ rejection_classes! {
         (RuleCode::S009, Diverges(Divergence::MutableLocalCapture))
     }
     Self::LoopVariableUpdateCapture => (RuleCode::S009, TscRejects),
+    Self::ValueTypePathStoreCapture => {
+        (RuleCode::S009, Diverges(Divergence::MutableLocalCapture))
+    }
     Self::ModuleVarDeclaration => (
         RuleCode::S100,
         Diverges(Divergence::ModuleVarDeclarationForm),

@@ -225,6 +225,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::ContextAffineCapture => WitnessEntry::General { files: &["c-lookup-context-capture"], variant: Some(Divergence::ContextAffineCapture), reason: "" },
         RejectionSite::MutableLocalCapture => WitnessEntry::General { files: &["c-capture-mutable"], variant: Some(Divergence::MutableLocalCapture), reason: "" },
         RejectionSite::LoopVariableUpdateCapture => WitnessEntry::General { files: &["s374-LoopVariableUpdateCapture"], variant: None, reason: "" },
+        RejectionSite::ValueTypePathStoreCapture => WitnessEntry::General { files: &["s375-ValueTypePathStoreCapture"], variant: Some(Divergence::MutableLocalCapture), reason: "" },
         RejectionSite::ModuleVarDeclaration => WitnessEntry::General { files: &["module-var-declaration"], variant: Some(Divergence::ModuleVarDeclarationForm), reason: "" },
         RejectionSite::ModuleInitializerMissing => WitnessEntry::General { files: &["module-initializer-missing", "worker-endpoint-module-global"], variant: Some(Divergence::ModuleInitializerMissingForm), reason: "" },
         RejectionSite::FunctionBodyMissing => WitnessEntry::General { files: &["class-member-name-clash", "top-level-name-clash", "class-member-name-clash-witness-2", "class-member-name-clash-witness-3"], variant: Some(Divergence::FunctionBodyMissing), reason: "" },

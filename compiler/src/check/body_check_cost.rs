@@ -8,6 +8,44 @@ use std::collections::BTreeMap;
 thread_local! {
     static CHECKS: Cell<usize> = const { Cell::new(0) };
     static LOOP_CHECKS: RefCell<BTreeMap<u32, usize>> = const { RefCell::new(BTreeMap::new()) };
+    static PATH_CHECKS: Cell<usize> = const { Cell::new(0) };
+}
+
+pub(super) fn record_path() {
+    PATH_CHECKS.with(|checks| checks.set(checks.get() + 1));
+}
+
+/// compiler.md §375 rule 4: the storing member facts come from one
+/// derivation while the class vector does not change, so the path checks
+/// grow with the members plus the bindings, not with their product.
+/// Cost: 3 programs, 0.1 seconds; no engine subprocess.
+#[test]
+fn path_store_checks_are_linear_in_members_and_bindings() {
+    for (members, bindings) in [(50, 50), (50, 100), (100, 50)] {
+        let mut source = String::from("@ValueType class V {\nx: i32 = 0;\n");
+        for index in 0..members - 1 {
+            source.push_str(&format!("m{index}(): void {{ this.m{}(); }}\n", index + 1));
+        }
+        source.push_str(&format!(
+            "m{}(): void {{ this.x += 1; }}\n}}\n",
+            members - 1
+        ));
+        for index in 0..bindings {
+            source.push_str(&format!(
+                "function f{index}(): i32 {{ const w = new V(); w.m0(); return w.x; }}\n"
+            ));
+        }
+        source.push_str("export function main(): void { print(`${f0()}`); }\n");
+        PATH_CHECKS.with(|checks| checks.set(0));
+        crate::check_program(&[crate::SourceFile::new("main.ts", source)])
+            .expect("a chain of storing methods");
+        let checks = PATH_CHECKS.with(Cell::get);
+        println!("s375 {members} members, {bindings} bindings: {checks} path checks");
+        // Each of the two checker runs checks each member path at most
+        // twice, and each binding path one time in each of its two body
+        // checks.
+        assert!(checks <= 4 * (members + bindings), "{checks}");
+    }
 }
 
 pub(super) fn record_loop(span: Span) {

@@ -42,6 +42,11 @@ export function main(): void {
   // the function assigns is S009, "lambda captures `x`, which the function
   // assigns at line N"; corpus/reject/r574-a-const-lambda-that-assigns.ts
   // pins it. A returned callback that captures scale owns its environment.
+  // compiler.md §375: a store to an element of a FixedArray binding, or to a
+  // field of a value class binding, assigns that binding in the same way. A
+  // direct callback stores to its storage; another lambda that captures it is
+  // S009. corpus/accept/a527-store-to-a-fixed-array-binding-from-a-staying-lambda.ts
+  // shows it.
 
   // The three lines print the chain: every element times three, then the
   // members at or above eight, then their sum.

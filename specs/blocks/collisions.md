@@ -62,7 +62,11 @@ C-layout, copy-on-assign, copy-on-pass, copy-on-index. Rules:
   source is the fix. A traversal runs a `reduce` seed before the first
   element check (§220.1 rule 10a).
 
-Accept: `a04`, `a21`, `a406`, `a411`, `a415`. Trap: `t113`. Reject: `r464`, `r07-value-class-extends` (`@ValueType class`
+- A lambda capture is not a copy that a program can read
+  (`compiler.md` §375, C5). An assignment, a pass, an index, and the
+  variable of a `for…of` are the copies.
+
+Accept: `a04`, `a21`, `a406`, `a411`, `a415`, `a528` (§375). Trap: `t113`. Reject: `r464`, `r07-value-class-extends` (`@ValueType class`
 with an `extends` clause; `tsc`-clean).
 
 ### C3. `number` and sized numerics (Q1) — bare `number` rejected
@@ -144,6 +148,14 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
   it. Each other lambda keeps the rule above. The variable of a
   `for…of` and a binding of a counted type are not captured by
   reference.
+  *(Revised 2026-12-01, `compiler.md` §375.)* A binding of a value
+  type (C2) with a store to its storage has an assignment for this
+  rule: a field store, an element store, or a call of a method that
+  stores through `this`. A capture by value of such a binding is a
+  copy that the source does not show. A staying lambda captures the
+  binding by reference; each other lambda is rejected. `tsc` accepts
+  the capture, and `node` sees one object. A copy in a `const`
+  before the lambda is the form.
 - C callbacks (plan §4 pattern 4) therefore take the manual form: a
   non-capturing function plus explicit `userdata`.
 - *(Added 2026-09-27, `compiler.md` §118.)* The checker enforces
@@ -168,8 +180,9 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
 
 Accept: `a13`, `a14`, `a262`, `a345-counted-capture-block`, `a446`,
 `a447-retired-capture-escape-shapes` (§274), `a523` (§371), `a526`
-(§374). Reject:
-`r572` (§371), `r574`, `r575`, `r576` (§374),
+(§374), `a527`, `a528` (§375). Reject:
+`r572` (§371), `r574`, `r575`, `r576` (§374), `r579`, `r580`, `r581`
+(§375),
 `r502-a-capturing-lambda-is-not-a-c-callback`, `r503-c-callback-through-field`, `r504-c-callback-through-return`, `r505-c-callback-through-indirect`, `r506-c-callback-through-array`, `r507-c-callback-through-method` (§274),
 retired:r10-escaping-capture, retired:r240-parameter-stored-in-field,
 retired:r241-parameter-returned,

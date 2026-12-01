@@ -1,5 +1,6 @@
 use super::*;
 use crate::check::rejection::{diagnostic, RejectionSite};
+use crate::parse::assignment::BindingAssignment;
 
 impl<'p> Checker<'p> {
     /// Reserves the names that declarations own in one statement list.
@@ -80,6 +81,17 @@ impl<'p> Checker<'p> {
         // assignment fact of the binding.
         if local.mutable {
             local.assignment = self.prog.assignments.get(&pos).cloned().unwrap_or_default();
+        }
+        // compiler.md §375 rules 5, 9, and 11: a binding of a value type
+        // with a path store and no assignment of its own has the path store
+        // fact. The rule holds for a `const` too.
+        if matches!(
+            local.assignment,
+            BindingAssignment::Unknown | BindingAssignment::Unassigned
+        ) {
+            if let Some(fact) = self.path_store_assignment(&local.ty, &pos) {
+                local.assignment = fact;
+            }
         }
         if !local.mutable {
             if let Some(scope) = fx.scopes.last_mut() {

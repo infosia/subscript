@@ -124,8 +124,11 @@ Why: `tsc` sees a shared object and cannot report this; C2 makes the
 write land in a copy and the effect vanishes. Downstream request R38
 shipped a drag interaction with this shape (compiler.md §81). Recorded
 misses, deliberate: a second write after a read (`b.x = 1; print(b.x);
-b.y = 2;`) stays silent; a write to a captured copy inside a lambda
-stays silent, because the capture is the read.
+b.y = 2;`) stays silent; a write in a staying lambda to a copy
+binding stays silent, because the capture is the read. A lambda
+capture is not a copy binding: a store to a captured value type
+binding goes to its storage, or the capture is rejected
+(`compiler.md` §375).
 
 Position: the assignment. Message names the binding and its origin —
 the parameter, or the copied place.

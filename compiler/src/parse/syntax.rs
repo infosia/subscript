@@ -1,7 +1,7 @@
 //! Early syntax errors remain deferred until the checker succeeds (compiler.md §341 rule 4c).
 use oxc_ast::ast;
 
-use super::assignment::BindingAssignment;
+use super::assignment::{BindingAssignment, PathCandidates};
 use super::{position, SourcePosition};
 use crate::diag::Pos;
 use std::collections::HashMap;
@@ -15,12 +15,14 @@ pub(super) fn ignored(message: &str, dts: bool) -> bool {
 }
 
 /// The early syntax errors of one file. The same semantic model gives the
-/// assignment fact of each binding (compiler.md §371 rule 1).
+/// assignment fact of each binding (compiler.md §371 rule 1) and the path
+/// candidates of the file (compiler.md §375 rule 9).
 pub(super) fn check(
     program: &ast::Program<'_>,
     source: &SourcePosition,
     dts: bool,
     assignments: &mut HashMap<Pos, BindingAssignment>,
+    paths: &mut PathCandidates,
 ) -> Vec<(String, Pos)> {
     let built = oxc_semantic::SemanticBuilder::new()
         .with_check_syntax_error(true)
@@ -28,6 +30,7 @@ pub(super) fn check(
         .build(program);
     if !dts {
         super::assignment::facts(&built.semantic, source, assignments);
+        super::assignment::path_candidates(&built.semantic, source, paths);
     }
     built
         .diagnostics

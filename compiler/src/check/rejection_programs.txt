@@ -10049,6 +10049,11 @@ FILE	E	target/s154/forms/s374-LoopVariableUpdateCapture/main.ts
 export function main(): void { for (let k of [1, 2]) { [10].forEach((x: i32): void => { k += x; }); print(`${k}`); } }
 END FILE
 END PROGRAM
+PROGRAM	s375-ValueTypePathStoreCapture			0
+FILE	E	target/s154/forms/s375-ValueTypePathStoreCapture/main.ts
+@ValueType class V { x: i32 = 0; } export function main(): void { const w = new V(); const read = (): i32 => w.x; w.x = 5; print(`${read()}`); }
+END FILE
+END PROGRAM
 PROGRAM	s312-ParameterCapture.ts			0
 FILE	E	main.ts
 export {};

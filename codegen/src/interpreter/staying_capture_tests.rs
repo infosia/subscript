@@ -4,10 +4,14 @@
 //! the frame slot holds the only reference, a value type with a field
 //! store and a whole store, a method with `this`, recursion, and a
 //! function value that a callback stores in a binding of the function
-//! (§374 rule 14).
+//! (§374 rule 14). A value type binding with a store to its storage is
+//! captured by reference (§375.2 item 6): a generator and an async
+//! function as the function, a `sort` comparator, recursion, and a
+//! collection in a callback while the binding holds a `FixedArray` of a
+//! reference class.
 //!
 //! Cost (debug): one checker call, one interpreter run, one reload
-//! session, and one C build; measured 0.90 s.
+//! session, and one C build; measured 1.33 s.
 
 use super::counted_measurement_tests::outcome_with_output_in_three_tiers;
 
@@ -21,6 +25,10 @@ const PROGRAM: &str = r#"class Box {
 class V2 {
   x: f64 = 0;
   y: f64 = 0;
+}
+@ValueType
+class V3 {
+  x: i32 = 0;
 }
 class Acc {
   total: i32 = 0;
@@ -48,6 +56,38 @@ function churn(): void {
   for (let i: i32 = 0; i < 200; i++) {
     const t = new Box(i);
   }
+}
+function* valueSums(): Generator<i32> {
+  const w = new V3();
+  [1, 2].forEach((x: i32): void => {
+    w.x += x;
+  });
+  yield w.x;
+  [3].forEach((x: i32): void => {
+    w.x += x;
+  });
+  yield w.x;
+}
+async function valueLater(): Promise<i32> {
+  const w = new V3();
+  [1, 2].forEach((x: i32): void => {
+    w.x += x;
+  });
+  await Context.suspend();
+  [3].forEach((x: i32): void => {
+    w.x += x;
+  });
+  return w.x;
+}
+function valueDepth(n: i32): i32 {
+  const w = new V3();
+  [1, 2].forEach((x: i32): void => {
+    w.x += x;
+    if (n > 0) {
+      w.x += valueDepth(n - 1);
+    }
+  });
+  return w.x;
 }
 function depth(n: i32): i32 {
   let acc: i32 = 0;
@@ -139,11 +179,33 @@ export async function main(): Promise<void> {
     p = cb;
   });
   print(`param ${p()}`);
+  for (const s of valueSums()) {
+    print(`value gen ${s}`);
+  }
+  print(`value async ${await valueLater()}`);
+  const order = new V3();
+  const ns: i32[] = [3, 1, 2];
+  ns.sort((a: i32, b: i32): i32 => {
+    order.x++;
+    return a - b;
+  });
+  print(`value sort ${order.x > 0} ${ns.join(",")}`);
+  print(`value depth ${valueDepth(3)}`);
+  const slots: FixedArray<Box, 2> = [new Box(0), new Box(0)];
+  [1, 2].forEach((x: i32): void => {
+    slots[x - 1] = new Box(x * 10);
+    churn();
+    Context.collect();
+    print(`slot ${slots[0].v} ${slots[1].v}`);
+  });
+  churn();
+  Context.collect();
+  print(`slots ${slots[0].v} ${slots[1].v}`);
 }
 "#;
 
 /// The output of `node` for `PROGRAM`, checked by hand.
-const OUTPUT: &[u8] = b"gen 3\ngen 33\nkeep 30 3\nkeep 50 35\nkeep 70 357\nafter 70 357\nsort abc true true\nvalue 6 5\nmethod 3 3 6\ndepth 45\nnumber 700\ninstance 7\nconst 40\nat once 42\nlocal 12\nparam 9\n";
+const OUTPUT: &[u8] = b"gen 3\ngen 33\nkeep 30 3\nkeep 50 35\nkeep 70 357\nafter 70 357\nsort abc true true\nvalue 6 5\nmethod 3 3 6\ndepth 45\nnumber 700\ninstance 7\nconst 40\nat once 42\nlocal 12\nparam 9\nvalue gen 3\nvalue gen 6\nvalue async 6\nvalue sort true 1,2,3\nvalue depth 45\nslot 10 0\nslot 10 20\nslots 10 20\n";
 
 #[test]
 fn a_capture_by_reference_agrees_in_the_three_tiers() {

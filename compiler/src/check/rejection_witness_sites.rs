@@ -160,6 +160,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::ContextAffineCapture,
     RejectionSite::MutableLocalCapture,
     RejectionSite::LoopVariableUpdateCapture,
+    RejectionSite::ValueTypePathStoreCapture,
     RejectionSite::ModuleVarDeclaration,
     RejectionSite::ModuleInitializerMissing,
     RejectionSite::FunctionBodyMissing,

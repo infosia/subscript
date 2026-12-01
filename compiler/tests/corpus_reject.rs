@@ -456,6 +456,21 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S011,
         18,
     ),
+    (
+        "r579-a-const-lambda-that-reads-a-value-class-binding-with-a-later-store.ts",
+        RuleCode::S009,
+        15,
+    ),
+    (
+        "r580-a-const-lambda-that-calls-a-storing-method.ts",
+        RuleCode::S009,
+        20,
+    ),
+    (
+        "r581-a-const-lambda-that-reads-a-fixed-array-slot-with-a-later-store.ts",
+        RuleCode::S009,
+        17,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

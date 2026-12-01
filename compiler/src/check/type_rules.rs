@@ -66,6 +66,12 @@ impl<'p> Checker<'p> {
         matches!(&self.apparent_type(ty), Type::Class(id) if self.classes[id.0].is_value)
     }
 
+    /// True for a type that is inline in its binding: a value class or a
+    /// `FixedArray` (C2).
+    pub(crate) fn is_inline_value_type(&self, ty: &Type) -> bool {
+        self.is_value_class(ty) || matches!(self.apparent_type(ty), Type::FixedArray(..))
+    }
+
     pub(crate) fn is_reference_class(&self, ty: &Type) -> bool {
         self.apparent_type(ty)
             .uses_reference_identity(&self.type_handle_classes)
