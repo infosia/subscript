@@ -212,7 +212,7 @@ Every section, with its status:
 | §168 | A checkpoint with a dispatch budget | active | [`s168-a-checkpoint-with-a-dispatch-budget.md`](compiler/s168-a-checkpoint-with-a-dispatch-budget.md) |
 | §169 | The host reads each async task | active | [`s169-the-host-reads-each-async-task.md`](compiler/s169-the-host-reads-each-async-task.md) |
 | §170 | A task group joins its tasks | active | [`s170-a-task-group-joins-its-tasks.md`](compiler/s170-a-task-group-joins-its-tasks.md) |
-| §171 | An array owns its counted elements | active | [`s171-an-array-owns-its-counted-elements.md`](compiler/s171-an-array-owns-its-counted-elements.md) |
+| §171 | An array owns its counted elements | active; rule 5a amended by §373 | [`s171-an-array-owns-its-counted-elements.md`](compiler/s171-an-array-owns-its-counted-elements.md) |
 | §172 | A reference object releases its counted values | active | [`s172-a-reference-object-releases-its-counted-values.md`](compiler/s172-a-reference-object-releases-its-counted-values.md) |
 | §173 | Each `TscRejects` site is split on its fact | active | [`s173-each-tsc-rejects-site-is-split-on-its-fact.md`](compiler/s173-each-tsc-rejects-site-is-split-on-its-fact.md) |
 | §174 | A zero-length store clears an array | active | [`s174-a-zero-length-store-clears-an-array.md`](compiler/s174-a-zero-length-store-clears-an-array.md) |
@@ -222,7 +222,7 @@ Every section, with its status:
 | §178 | A host operation completes a promise | active | [`s178-a-host-operation-completes-a-promise.md`](compiler/s178-a-host-operation-completes-a-promise.md) |
 | §179 | A boundary value has its C ABI form | active | [`s179-a-boundary-value-has-its-c-abi-form.md`](compiler/s179-a-boundary-value-has-its-c-abi-form.md) |
 | §180 | A `finally` block runs on each exit | active | [`s180-a-finally-block-runs-on-each-exit.md`](compiler/s180-a-finally-block-runs-on-each-exit.md) |
-| §181 | An async arrow owns its captures | active; rule 1 amended by §371 | [`s181-an-async-arrow-owns-its-captures.md`](compiler/s181-an-async-arrow-owns-its-captures.md) |
+| §181 | An async arrow owns its captures | active; rule 1 amended by §371; rule 8 deleted by §373 | [`s181-an-async-arrow-owns-its-captures.md`](compiler/s181-an-async-arrow-owns-its-captures.md) |
 | §182 | A diagnostic shows the form it rejects | active | [`s182-a-diagnostic-shows-the-form-it-rejects.md`](compiler/s182-a-diagnostic-shows-the-form-it-rejects.md) |
 | §183 | A host-facing definition has its declared type | active | [`s183-a-host-facing-definition-has-its-declared-type.md`](compiler/s183-a-host-facing-definition-has-its-declared-type.md) |
 | §184 | A completion returns a string or bytes | active | [`s184-a-completion-returns-a-string-or-bytes.md`](compiler/s184-a-completion-returns-a-string-or-bytes.md) |
@@ -413,3 +413,4 @@ Every section, with its status:
 | §370 | A `const` of an operation on literals is the literal of its value | active | [`s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md`](compiler/s370-a-const-of-an-operation-on-literals-is-the-literal-of-its-value.md) |
 | §371 | A lambda captures a binding that has no assignment | active | [`s371-a-lambda-captures-a-binding-that-has-no-assignment.md`](compiler/s371-a-lambda-captures-a-binding-that-has-no-assignment.md) |
 | §372 | A captured binding keeps its narrowing in the lambda | active | [`s372-a-captured-binding-keeps-its-narrowing-in-the-lambda.md`](compiler/s372-a-captured-binding-keeps-its-narrowing-in-the-lambda.md) |
+| §373 | `map` carries a handle result | active | [`s373-map-carries-a-handle-result.md`](compiler/s373-map-carries-a-handle-result.md) |
