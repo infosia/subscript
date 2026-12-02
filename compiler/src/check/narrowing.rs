@@ -92,6 +92,15 @@ impl Checker<'_> {
 
     pub(super) fn end_shared_narrowing(&self, expression: &hir::Expr, fx: &mut FnCtx) {
         fx.replace_finally_causes_at_facts();
+        // compiler.md §378 rule 2: the source of a store is read before the
+        // store, so its null fact is read before the effects of the store
+        // end the fact of the target.
+        let null_line = match &expression.kind {
+            hir::ExprKind::Assign {
+                op: None, value, ..
+            } => null_value_line(value, expression.pos.line, fx),
+            _ => None,
+        };
         self.apply_operation_effects(expression, fx);
         if fx
             .loop_ended_narrowing
@@ -134,14 +143,45 @@ impl Checker<'_> {
                     fx.ended_shared_narrowing.remove(&key);
                 }
             }
-            // compiler.md §374 rule 16: a store of the `null` literal to a
-            // local gives the null fact; the effects above end the old one.
-            if matches!(value.kind, ExprKind::Null) && matches!(target.kind, ExprKind::Local(..)) {
-                if let Some(key) = path_key(target) {
-                    fx.narrowed.insert_fact(NarrowingFact::null(&key));
+            // compiler.md §378 rule 2: a store of the `null` literal, or of a
+            // place that has the null fact, to a place gives the null fact;
+            // the effects above end the old one.
+            if matches!(
+                target.kind,
+                ExprKind::Local(..) | ExprKind::Field { .. } | ExprKind::Global(..)
+            ) && matches!(
+                self.apparent_type(&target.ty),
+                crate::types::Type::Nullable(_, _)
+            ) {
+                if let (Some(key), Some(line)) = (path_key(target), null_line) {
+                    fx.narrowed.replace_fact(NarrowingFact::null(&key, line));
                 }
             }
         }
+    }
+
+    /// Ends each null fact of a field path, a global, or a static field
+    /// that the body of a lambda that the program calls at once stores to
+    /// (compiler.md §378 rule 6). The fact of a local ends at the capture
+    /// of the lambda.
+    pub(super) fn end_null_facts_after_called_lambda(&self, body: &[hir::Stmt], fx: &mut FnCtx) {
+        if !fx
+            .narrowed
+            .iter()
+            .any(|fact| fact.null_place().is_some_and(|place| !place.is_local()))
+        {
+            return;
+        }
+        let effects = hir::NarrowingEffects::body(
+            body,
+            self.narrowing_classes(),
+            self.narrowing_helpers(),
+            hir::StoreTypes::Checked(&|ty| self.apparent_type(ty)),
+        );
+        fx.narrowed.retain(|fact| {
+            fact.null_place()
+                .is_none_or(|place| place.is_local() || !place.stored_by(&effects))
+        });
     }
 
     /// Applies the effects that the operation of `expression` owns, and adds no fact.
@@ -633,7 +673,9 @@ impl Checker<'_> {
         if !fx.has_narrowing_facts() {
             return;
         }
-        fx.ended_shared_narrowing.retain(|key| !kills(key).1);
+        if fx.ended_shared_narrowing.iter().any(|key| kills(key).1) {
+            fx.ended_shared_narrowing.retain(|key| !kills(key).1);
+        }
         for index in fx.shadowed_narrowing_scopes.iter() {
             let scope = &mut fx.scopes[*index];
             scope.shadowed_narrowing.retain(|key| {
@@ -646,9 +688,25 @@ impl Checker<'_> {
                 }
             });
         }
+        // A write to a shared fact set copies the set, so the scan runs
+        // first and the write runs only for a kill. The null facts are
+        // found by key, not by a scan.
+        let ended_nulls = ended_null_facts(&fx.narrowed, effects);
+        if ended_nulls.is_empty()
+            && !non_null_facts(&fx.narrowed).any(|key| {
+                let (shared_kill, local_kill) = kills(key);
+                shared_kill || local_kill
+            })
+        {
+            return;
+        }
         let mut loop_ended = Vec::new();
         fx.narrowed.retain(|key| {
-            let (shared_kill, local_kill) = kills(key);
+            let (shared_kill, local_kill) = if key.null_place().is_some() {
+                (false, ended_nulls.contains(&key.key))
+            } else {
+                kills(key)
+            };
             if loop_head && key.narrows_type() && (local_kill || shared_kill) {
                 loop_ended.push(key.clone());
             }
@@ -799,6 +857,111 @@ impl<'p> FnCtx<'p> {
         self.ended_shared_narrowing
             .retain(|key| eligible.contains(key) && !self.narrowed.contains(key));
     }
+
+    /// [`Self::finish_narrowing_join`] with a test in place of a set. A
+    /// write to a shared set copies the set, so the write runs only for
+    /// a removal.
+    pub(super) fn finish_narrowing_join_where(&mut self, eligible: impl Fn(&str) -> bool) {
+        let keep = |key: &NarrowingFact| eligible(key) && !self.narrowed.contains(key);
+        if self.ended_shared_narrowing.iter().all(keep) {
+            return;
+        }
+        let narrowed = &self.narrowed;
+        self.ended_shared_narrowing
+            .retain(|key| eligible(key) && !narrowed.contains(key));
+    }
+
+    /// Removes each fact and each note of the path `key` and of each path
+    /// under it. A set is written only if it holds such a key, and the
+    /// test is a lookup by key, not a scan.
+    pub(super) fn end_path_facts(&mut self, key: &str) {
+        use std::ops::Bound;
+        // Each key with the prefix `key.` is in the range from `key.` to
+        // `key/`: `/` follows `.`.
+        let (prefix, end) = (format!("{key}."), format!("{key}/"));
+        let held = |facts: &std::collections::BTreeSet<NarrowingFact>| {
+            facts.contains(key)
+                || facts
+                    .range::<str, _>((
+                        Bound::Included(prefix.as_str()),
+                        Bound::Excluded(end.as_str()),
+                    ))
+                    .next()
+                    .is_some()
+        };
+        let ends = |path: &NarrowingFact| path == key || path.starts_with(&prefix);
+        if held(&self.ended_shared_narrowing) {
+            self.ended_shared_narrowing.retain(|path| !ends(path));
+        }
+        if held(&self.narrowed) {
+            self.narrowed.retain(|path| !ends(path));
+        }
+    }
+
+    /// Removes each fact of `facts` from the flow facts. The set is not
+    /// written when it holds none of them.
+    pub(super) fn remove_facts(&mut self, facts: &[NarrowingFact]) {
+        if facts.iter().any(|fact| self.narrowed.contains(fact)) {
+            self.narrowed.retain(|key| !facts.contains(key));
+        }
+    }
+
+    /// Adds each fact of `facts` to the flow facts. The set is not written
+    /// when `facts` is empty.
+    pub(super) fn add_facts(&mut self, facts: &[NarrowingFact]) {
+        if !facts.is_empty() {
+            self.narrowed.extend_facts(facts.iter().cloned());
+        }
+    }
+
+    /// The facts that hold on each of two paths (compiler.md §162). A fact
+    /// comes from `left`, as `BTreeSet::intersection` gives it. If one set
+    /// holds the other, the result shares that set and copies no fact.
+    pub(super) fn joined_facts(
+        left: &super::NarrowingFacts,
+        right: &super::NarrowingFacts,
+    ) -> super::NarrowingFacts {
+        // One walk over the two sorted sets: `left_in` is true while each
+        // key of `left` is in `right`, and `right_in` while each fact of
+        // `right` is in `left` with the same class and kind.
+        let (mut left_in, mut right_in) = (true, true);
+        let (mut lefts, mut rights) = (left.iter(), right.iter());
+        let (mut fact, mut other) = (lefts.next(), rights.next());
+        while left_in || right_in {
+            match (fact, other) {
+                (None, None) => break,
+                (Some(_), None) => left_in = false,
+                (None, Some(_)) => right_in = false,
+                (Some(next), Some(next_other)) => match next.key.cmp(&next_other.key) {
+                    std::cmp::Ordering::Less => {
+                        left_in = false;
+                        fact = lefts.next();
+                        continue;
+                    }
+                    std::cmp::Ordering::Greater => {
+                        right_in = false;
+                        other = rights.next();
+                        continue;
+                    }
+                    std::cmp::Ordering::Equal => {
+                        right_in &=
+                            next.shared == next_other.shared && next.kind == next_other.kind;
+                        fact = lefts.next();
+                        other = rights.next();
+                        continue;
+                    }
+                },
+            }
+            break;
+        }
+        if left_in {
+            return left.clone();
+        }
+        if right_in {
+            return right.clone();
+        }
+        left.intersection(right).cloned().collect()
+    }
 }
 
 fn path_kills(key: &NarrowingFact, effects: &hir::NarrowingEffects) -> (bool, bool) {
@@ -817,10 +980,11 @@ fn path_kills(key: &NarrowingFact, effects: &hir::NarrowingEffects) -> (bool, bo
                 .contains(&(receiver.clone(), Some(element.clone())));
         return (false, killed);
     }
-    // compiler.md §374 rule 16: each store to the local in the flow of the
-    // function ends its null fact, and a store in a lambda does not.
-    if let Some(local) = key.null_local() {
-        return (false, effects.locals.contains(local));
+    // compiler.md §378 rules 4 and 5: a store to the place or to a prefix
+    // of its path in the flow of the function ends its null fact. A call
+    // and a store in a lambda do not, and C17 does not apply.
+    if let Some(place) = key.null_place() {
+        return (false, place.stored_by(effects));
     }
     let root = super::stmt::root_of(key);
     let global = root.starts_with("[[global]]");
@@ -849,6 +1013,88 @@ fn shared_path_kills(key: &NarrowingFact, effects: &hir::NarrowingEffects) -> bo
             let stored = format!("[[global]]{}", name.full_text());
             key.key == *stored || key.starts_with(&format!("{stored}."))
         })
+}
+
+/// The first key after each key with the prefix
+/// [`NarrowingFact::NULL_KEY_PREFIX`]: `]` is followed by `^`.
+const NULL_KEYS_END: &str = "[[null]^";
+
+/// The facts of `facts` that are not null facts. The null facts have one
+/// key prefix, so they are one range of the sorted set.
+fn non_null_facts(
+    facts: &std::collections::BTreeSet<NarrowingFact>,
+) -> impl Iterator<Item = &NarrowingFact> {
+    use std::ops::Bound;
+    facts
+        .range::<str, _>((
+            Bound::Unbounded,
+            Bound::Excluded(NarrowingFact::NULL_KEY_PREFIX),
+        ))
+        .chain(facts.range::<str, _>((Bound::Included(NULL_KEYS_END), Bound::Unbounded)))
+}
+
+/// The keys of the null facts of `facts` that a store in `effects` ends
+/// (compiler.md §378 rule 4), as [`path_kills`] gives them. Each store is
+/// a lookup by key, so the cost does not grow with the count of facts.
+fn ended_null_facts(
+    facts: &std::collections::BTreeSet<NarrowingFact>,
+    effects: &hir::NarrowingEffects,
+) -> Vec<String> {
+    use std::ops::Bound;
+    let mut ended = Vec::new();
+    for local in &effects.locals {
+        let key = NarrowingFact::null_key(local);
+        if facts
+            .get(key.as_str())
+            .and_then(NarrowingFact::null_place)
+            .is_some_and(|place| place.is_local())
+        {
+            ended.push(key);
+        }
+    }
+    for stored in &effects.stores {
+        let key = NarrowingFact::null_key(stored);
+        if facts
+            .get(key.as_str())
+            .and_then(NarrowingFact::null_place)
+            .is_some_and(|place| !place.is_local())
+        {
+            ended.push(key.clone());
+        }
+        // Each key with the prefix `key.` is in the range from `key.` to
+        // `key/`: `/` follows `.`.
+        let (low, high) = (format!("{key}."), format!("{key}/"));
+        ended.extend(
+            facts
+                .range::<str, _>((
+                    Bound::Included(low.as_str()),
+                    Bound::Excluded(high.as_str()),
+                ))
+                .filter(|fact| fact.null_place().is_some())
+                .map(|fact| fact.key.clone()),
+        );
+    }
+    ended
+}
+
+/// The line of the store of `null` that `value` holds: the `null` literal,
+/// stored at `line`, or a place that has the null fact (compiler.md §378
+/// rule 2).
+fn null_value_line(value: &hir::Expr, line: u32, fx: &FnCtx) -> Option<u32> {
+    if matches!(value.kind, ExprKind::Null) {
+        return Some(line);
+    }
+    null_copy_line(value, fx)
+}
+
+/// The line of the store of `null` of the place `value`, if the place has
+/// the null fact (compiler.md §378 rule 2).
+pub(super) fn null_copy_line(value: &hir::Expr, fx: &FnCtx) -> Option<u32> {
+    let source = path_key(value)?;
+    fx.narrowed
+        .get(NarrowingFact::null_key(&source).as_str())
+        .and_then(NarrowingFact::null_place)
+        .map(|place| place.line)
 }
 
 /// compiler.md §162 rule 3 keeps a whole-local fact through a non-null store.
@@ -1147,6 +1393,65 @@ fn loop_store_diagnostic(path: &str, pos: Pos) -> crate::diag::Diagnostic {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The lookup by key of `ended_null_facts` gives the null facts that
+    /// `path_kills` ends, for each store and each local write; the facts
+    /// that are not null facts are not in its result and are each in
+    /// `non_null_facts`.
+    /// Cost: less than 0.01 seconds; no compiler or engine subprocess.
+    #[test]
+    fn the_null_fact_lookup_agrees_with_path_kills() {
+        let paths = [
+            "x",
+            "xy",
+            "this.a",
+            "this.a.b",
+            "this.ab",
+            "this.a$",
+            "h.a",
+            "[[global]]g",
+            "[[global]]g.f",
+        ];
+        let mut facts: std::collections::BTreeSet<NarrowingFact> = paths
+            .iter()
+            .map(|path| NarrowingFact::null(path, 1))
+            .collect();
+        for path in ["this.a", "x", "[[global]]g", "[[null]", "[[null]^z"] {
+            facts.insert(NarrowingFact {
+                key: path.into(),
+                shared: false,
+                kind: crate::check::narrowing_fact::FactKind::Narrowing,
+            });
+        }
+        let mut ended_any = 0;
+        for name in ["x", "this", "this.a", "this.a.b", "h", "[[global]]g", "y"] {
+            for local in [false, true] {
+                let mut effects = hir::NarrowingEffects::default();
+                if local {
+                    effects.locals.insert(name.into());
+                } else {
+                    effects.stores.insert(name.into());
+                }
+                let mut found = ended_null_facts(&facts, &effects);
+                found.sort();
+                let expected: Vec<String> = facts
+                    .iter()
+                    .filter(|fact| fact.null_place().is_some() && path_kills(fact, &effects).1)
+                    .map(|fact| fact.key.clone())
+                    .collect();
+                assert_eq!(found, expected, "{name} local {local}");
+                ended_any += found.len();
+            }
+        }
+        assert!(ended_any > 0);
+        let others: Vec<_> = non_null_facts(&facts)
+            .map(|fact| fact.key.as_str())
+            .collect();
+        assert_eq!(
+            others,
+            ["[[global]]g", "[[null]", "[[null]^z", "this.a", "x"]
+        );
+    }
 
     /// Cost: less than 0.01 seconds for four HIR bodies; no compiler or engine subprocess.
     #[test]

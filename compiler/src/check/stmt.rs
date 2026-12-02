@@ -628,13 +628,21 @@ impl<'p> Checker<'p> {
                     shared: false,
                 });
             }
-            // compiler.md §374 rule 16: the `null` literal gives the null fact.
-            if matches!(
+            // compiler.md §378 rule 2: the `null` literal, or a place that
+            // has the null fact, gives the null fact to the local.
+            let null_line = if matches!(
                 d.init.as_ref().map(super::expr::unparen_expr),
                 Some(ast::Expression::NullLiteral(_))
-            ) && matches!(self.apparent_type(&ty), Type::Nullable(_, _))
+            ) {
+                Some(pos.line)
+            } else {
+                super::narrowing::null_copy_line(&init, fx)
+            };
+            if let Some(line) =
+                null_line.filter(|_| matches!(self.apparent_type(&ty), Type::Nullable(_, _)))
             {
-                fx.narrowed.insert_fact(super::NarrowingFact::null(&name));
+                fx.narrowed
+                    .replace_fact(super::NarrowingFact::null(&name, line));
             }
             out.push(hir::Stmt::Let {
                 name,
@@ -988,13 +996,12 @@ impl<'p> Checker<'p> {
         let (then_extra, else_extra) = self.narrowing_paths(&cond, fx);
 
         let base = fx.narrowed.clone();
-        let mut note_paths: HashSet<_> = base.union(&fx.ended_shared_narrowing).cloned().collect();
 
         let initial_finally = fx.finally_ended_narrowing.clone();
         let initial_loop_notes = fx.loop_ended_narrowing.clone();
         let initial_notes = fx.ended_shared_narrowing.clone();
-        fx.narrowed.retain(|key| !else_extra.contains(key));
-        fx.narrowed.extend_facts(then_extra.clone());
+        fx.remove_facts(&else_extra);
+        fx.add_facts(&then_extra);
         fx.replace_finally_causes_at_facts();
         let (then_stmts, _) = self.check_branch(&i.consequent, fx);
         let then_term = !super::fallthrough::sequence_can_fall_through(&then_stmts);
@@ -1004,10 +1011,10 @@ impl<'p> Checker<'p> {
         let then_facts = fx.narrowed.clone();
         fx.finally_ended_narrowing = initial_finally;
         fx.loop_ended_narrowing = initial_loop_notes;
-        fx.ended_shared_narrowing = initial_notes;
+        fx.ended_shared_narrowing = initial_notes.clone();
         fx.narrowed = base.clone();
-        fx.narrowed.retain(|key| !then_extra.contains(key));
-        fx.narrowed.extend_facts(else_extra);
+        fx.remove_facts(&then_extra);
+        fx.add_facts(&else_extra);
         fx.replace_finally_causes_at_facts();
         let (els_stmts, _) = match &i.alternate {
             Some(alt) => {
@@ -1020,29 +1027,21 @@ impl<'p> Checker<'p> {
             .as_ref()
             .is_some_and(|body| !super::fallthrough::sequence_can_fall_through(body));
         let else_facts = fx.narrowed.clone();
-        let then_possible: HashSet<_> = then_facts.union(&then_notes).cloned().collect();
-        let else_possible: HashSet<_> = else_facts
-            .union(&fx.ended_shared_narrowing)
-            .cloned()
-            .collect();
-        if then_term {
-            note_paths.extend_facts(else_possible);
-        } else if else_term {
-            note_paths.extend_facts(then_possible);
-        } else {
-            note_paths.extend_facts(then_possible.intersection(&else_possible).cloned());
-        }
+        let else_notes = fx.ended_shared_narrowing.clone();
         if !then_term && !else_term {
             fx.merge_finally_causes(&then_finally, &then_facts);
         }
         fx.narrowed = if then_term {
-            else_facts
+            else_facts.clone()
         } else if else_term {
-            then_facts
+            then_facts.clone()
         } else {
-            then_facts.intersection(&else_facts).cloned().collect()
+            super::FnCtx::joined_facts(&then_facts, &else_facts)
         };
-        fx.ended_shared_narrowing.extend_facts(then_notes);
+        if !then_notes.is_empty() {
+            fx.ended_shared_narrowing
+                .extend_facts(then_notes.iter().cloned());
+        }
         if !then_term {
             if else_term {
                 fx.finally_ended_narrowing = then_finally.clone();
@@ -1053,7 +1052,20 @@ impl<'p> Checker<'p> {
                 fx.merge_loop_notes(&then_loop_notes);
             }
         }
-        fx.finish_narrowing_join(&note_paths);
+        // A note stays if a path to the join sees its fact or its note.
+        let then_possible = |key: &str| then_facts.contains(key) || then_notes.contains(key);
+        let else_possible = |key: &str| else_facts.contains(key) || else_notes.contains(key);
+        fx.finish_narrowing_join_where(|key| {
+            base.contains(key)
+                || initial_notes.contains(key)
+                || if then_term {
+                    else_possible(key)
+                } else if else_term {
+                    then_possible(key)
+                } else {
+                    then_possible(key) && else_possible(key)
+                }
+        });
         out.push(hir::Stmt::If {
             cond,
             then: then_stmts,
@@ -1177,7 +1189,7 @@ impl<'p> Checker<'p> {
         // compiler.md §374 rule 17: an iteration is a typed use.
         self.mark_typed_use(expression, super::staying::TypedUse::Member);
         let subject = self.check_expr(expression, None, fx);
-        self.clear_typed_use();
+        self.clear_typed_use(expression);
         self.for_of_subject_from(subject)
     }
 
@@ -1265,7 +1277,7 @@ impl<'p> Checker<'p> {
         // compiler.md §374 rule 17: an iteration is a typed use.
         self.mark_typed_use(expression, super::staying::TypedUse::Member);
         let subject = self.check_expr(expression, None, fx);
-        self.clear_typed_use();
+        self.clear_typed_use(expression);
         self.for_of_subject_from(subject)
     }
 

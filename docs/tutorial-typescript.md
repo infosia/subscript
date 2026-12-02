@@ -396,9 +396,14 @@ lazy true
   A null test of a binding holds after a direct callback that only
   reads the binding. A callback that assigns the binding ends the
   test, and a member use after it is `S011` (§377).
-  A `let` that starts as `null` and that a callback assigns is declared
-  `let best = null as Box | null;`: TypeScript reads a plain `= null`
-  as `null` after the callback, and a member use there is `S011`.
+  After a store of a plain `null`, TypeScript reads the place as
+  `null` until the function stores to it again. A call or a callback
+  that fills the place does not change that. The place is a local, a
+  field path such as `this.best` or `h.best`, a module `let`, or a
+  static field. A member use of the place after a null test there is
+  `S011` (§374, §378). Store `null as Box | null` instead:
+  `let best = null as Box | null;`, or
+  `this.best = null as Box | null; this.fill();`.
 - `??=`, `||=`, and `&&=` assign only when the test passes.
   `push`, `Math.max`, and `Math.min` take any number of arguments.
   `${xs}` formats an array as `xs.join(",")`.

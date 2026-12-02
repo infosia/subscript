@@ -2,7 +2,7 @@
 //! creates it captures an assigned binding by reference (compiler.md
 //! §374 rules 1 to 4).
 use oxc_ast::ast;
-use oxc_span::Span;
+use oxc_span::{GetSpan, Span};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -30,9 +30,9 @@ pub(crate) struct StayingLambdas {
     /// Each lambda that a rejected capture of a binding with an
     /// assignment crosses (compiler.md §374 rule 15).
     rejected: HashSet<hir::LambdaId>,
-    /// The kind of use of the next read of a local (compiler.md §374
-    /// rule 17).
-    typed_use: Option<TypedUse>,
+    /// The kind of use of each marked operand, by the span of the operand
+    /// (compiler.md §378 rules 8 and 9).
+    typed_uses: Vec<(Span, TypedUse)>,
 }
 
 impl StayingLambdas {
@@ -43,8 +43,8 @@ impl StayingLambdas {
     }
 }
 
-/// The use of a read of a local, for the class of the rule 17 site
-/// (compiler.md §374 rule 17).
+/// The use of a read of a place, for the class of the null fact site
+/// (compiler.md §374 rule 17, §378 rule 9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TypedUse {
     /// A use that needs the type: a member read, a call, an iteration, or
@@ -180,43 +180,80 @@ impl<'p> Checker<'p> {
         self.staying.rejected.contains(&id)
     }
 
-    /// Marks the next read of a local as a use of the kind `typed_use`
-    /// when `operand` is a name (compiler.md §374 rule 17).
+    /// Marks the read of `operand` as a use of the kind `typed_use` when
+    /// `operand` is a place that the source names: a name or a member
+    /// (compiler.md §378 rule 9). The mark holds until
+    /// [`Self::clear_typed_use`] of the same operand.
     pub(crate) fn mark_typed_use(&mut self, operand: &ast::Expression<'_>, typed_use: TypedUse) {
-        self.staying.typed_use = matches!(
-            super::expr::unparen_expr(operand),
-            ast::Expression::Identifier(_)
-        )
-        .then_some(typed_use);
+        let operand = super::expr::unparen_expr(operand);
+        if matches!(
+            operand,
+            ast::Expression::Identifier(_) | ast::Expression::StaticMemberExpression(_)
+        ) {
+            self.mark_typed_use_at(operand.span(), typed_use);
+        }
     }
 
-    /// Marks the next read of a local, a name that the caller checks next.
-    pub(crate) fn mark_typed_use_name(&mut self, typed_use: TypedUse) {
-        self.staying.typed_use = Some(typed_use);
+    /// Marks the read of the operand at `span` as a use of the kind
+    /// `typed_use`.
+    pub(crate) fn mark_typed_use_at(&mut self, span: Span, typed_use: TypedUse) {
+        self.staying.typed_uses.push((span, typed_use));
     }
 
-    /// Ends a mark that no read took.
-    pub(crate) fn clear_typed_use(&mut self) {
-        self.staying.typed_use = None;
+    /// Ends the mark of `operand`.
+    pub(crate) fn clear_typed_use(&mut self, operand: &ast::Expression<'_>) {
+        self.clear_typed_use_at(super::expr::unparen_expr(operand).span());
     }
 
-    /// Rejects a read of a local that has the null fact and a non-null
-    /// fact together: TypeScript reads the local as `null` there
-    /// (compiler.md §374 rule 17). A use that needs a type is a form that
-    /// `tsc` rejects; each other read is a form that `tsc` accepts. The
-    /// tested receiver of an optional chain needs the null fact alone.
-    pub(crate) fn reject_null_fact_read(&mut self, read: &hir::Expr, fx: &FnCtx<'p>) {
-        let typed_use = self.staying.typed_use.take();
-        let hir::ExprKind::Local(name, _, _) = &read.kind else {
+    /// Ends the mark of the operand at `span`.
+    pub(crate) fn clear_typed_use_at(&mut self, span: Span) {
+        if let Some(index) = self
+            .staying
+            .typed_uses
+            .iter()
+            .rposition(|(marked, _)| *marked == span)
+        {
+            self.staying.typed_uses.remove(index);
+        }
+    }
+
+    /// The kind of use of the read of the operand at `span`, if a caller
+    /// marked it.
+    pub(crate) fn typed_use_at(&self, span: Span) -> Option<TypedUse> {
+        self.staying
+            .typed_uses
+            .iter()
+            .rev()
+            .find(|(marked, _)| *marked == span)
+            .map(|(_, typed_use)| *typed_use)
+    }
+
+    /// Rejects a read of a place that has the null fact and a non-null
+    /// fact together: TypeScript reads the place as `null` there
+    /// (compiler.md §378 rules 8 and 9). Each read position calls this
+    /// check with the kind of its use; a store target is not a read. A
+    /// use that needs a type is a form that `tsc` rejects; each other
+    /// read is a form that `tsc` accepts. The tested receiver of an
+    /// optional chain needs the null fact alone.
+    pub(crate) fn reject_null_fact_read(
+        &mut self,
+        read: &hir::Expr,
+        typed_use: Option<TypedUse>,
+        fx: &FnCtx<'p>,
+    ) {
+        let Some(path) = super::expr::path_key(read) else {
             return;
         };
-        let null = NarrowingFact::null_key(name);
-        if fx.narrowed.get(null.as_str()).is_none() {
+        let Some(place) = fx
+            .narrowed
+            .get(NarrowingFact::null_key(&path).as_str())
+            .and_then(NarrowingFact::null_place)
+        else {
             return;
-        }
+        };
         let non_null = fx
             .narrowed
-            .get(name.as_str())
+            .get(path.as_str())
             .is_some_and(NarrowingFact::narrows_type);
         let site = match typed_use {
             Some(TypedUse::Optional) => RejectionSite::NullFactMemberUse,
@@ -224,14 +261,8 @@ impl<'p> Checker<'p> {
             _ if non_null => RejectionSite::NullFactRead,
             _ => return,
         };
-        self.reject_subset(
-            site,
-            format!(
-                "TypeScript reads `{name}` as `null` here, and a store in a callback does \
-                 not change that; declare `{name}` with `null as T | null`"
-            ),
-            read.pos.clone(),
-        );
+        let message = null_fact_message(&place_name(read), place.line);
+        self.reject_subset(site, message, read.pos.clone());
     }
 
     /// True when each of the `crossed` innermost frames is a staying
@@ -244,6 +275,26 @@ impl<'p> Checker<'p> {
                     .lambda_id
                     .is_some_and(|id| self.staying.lambdas.contains(&id))
         })
+    }
+}
+
+/// The message of a read of a place that TypeScript reads as `null`
+/// (compiler.md §378 rule 9).
+fn null_fact_message(place: &str, line: u32) -> String {
+    format!(
+        "TypeScript reads `{place}` as `null` here, after the store of `null` at line {line}, \
+         and a call or a callback does not change that; write `null as T | null` in that store"
+    )
+}
+
+/// The source spelling of a place that has a path key.
+fn place_name(place: &hir::Expr) -> String {
+    match &place.kind {
+        hir::ExprKind::Local(name, _, _) => name.clone(),
+        hir::ExprKind::Global(symbol, _) => symbol.source_name(),
+        hir::ExprKind::This => "this".to_string(),
+        hir::ExprKind::Field { obj, name } => format!("{}.{name}", place_name(obj)),
+        _ => String::new(),
     }
 }
 

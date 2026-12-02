@@ -83,7 +83,8 @@ conversions do not exist; mixed-type arithmetic without `as` is rejected.
 boundary-opaque `object | null` (C7 boundary forms), traps (C6 model) on
 `null` or on class mismatch, in both tiers.
 `null as T | null` is the `null` of a nullable reference type, with
-no null fact (C7, `compiler.md` §374 rule 18).
+no null fact (C7, `compiler.md` §374 rule 18), in a declaration
+and in a store to each place of §378 rule 1.
 `i64`/`u64` values are exact 64-bit at runtime in both tiers. An integer
 literal reads from its spelling at the target's width, so the full `i64`
 and `u64` ranges have surface spellings (R26 evidence; `compiler.md`
@@ -273,10 +274,14 @@ binding, and the lambda starts after the statement that holds the
 last assignment (§376 rule 9; `a529`, `r584`). In each other case
 the body starts without the fact (`r577`). After a staying lambda,
 a fact of a binding ends only if the lambda holds a write of the
-binding (§377; `a530`). A local has the null fact after a
-store of the `null` literal; `tsc` does not see a store in a
-callback, so a read of a local with the null fact and a non-null
-fact together is rejected (§374 rules 16 and 17; `r578`). A whole local keeps its entry fact if
+binding (§377; `a530`). A place has the null fact after a
+store of the `null` literal: a local, a field path, a module
+global, and a static field. A copy of such a place has it too.
+`tsc` does not see a store in a callback or in a call, and a call
+does not end the null fact, so a read of a place with the null fact
+and a non-null fact together is rejected (§374 rules 16 and 17,
+§378; `r578`, `r586`, `r587`, `r588`, `r589`; the form of the
+store is in `a531`). A whole local keeps its entry fact if
 each loop back edge holds it (§315; `a462`, `a463`, `r520`).
 Jump edges carry finalizer stores through nested tries (§315 rule 1a;
 `r521`, `r522`). A finalizer ends jump facts but never establishes them.

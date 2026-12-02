@@ -551,9 +551,15 @@ impl<'p> Checker<'p> {
             .filter(|fact| {
                 // compiler.md §322 rule 1: only a non-async immediate callee keeps the static field fact.
                 let immutable_global = !fact.shared && fact.starts_with("[[global]]");
-                fact.narrows_type()
-                    && (called_at_once && !a.r#async && immutable_global
-                        || !fact.contains('.') && (immutable_global || keeps_fact(fx, &fact.key)))
+                // compiler.md §378 rules 6 and 7: a lambda that the program
+                // calls at once starts with each null fact; each other
+                // function body starts with none.
+                let in_flow = called_at_once && !a.r#async;
+                in_flow && fact.null_place().is_some()
+                    || fact.narrows_type()
+                        && (in_flow && immutable_global
+                            || !fact.contains('.')
+                                && (immutable_global || keeps_fact(fx, &fact.key)))
             })
             .cloned()
             .collect();
@@ -761,6 +767,9 @@ impl<'p> Checker<'p> {
         let adoptions = std::mem::replace(&mut fx.adoptions, saved_adoptions);
         let body = self.adoption_epilogue(body, adoptions, &pos);
         fx.narrowed = saved_narrowed;
+        if called_at_once {
+            self.end_null_facts_after_called_lambda(&body, fx);
+        }
         fx.finally_ended_narrowing = saved_finally;
         fx.ended_shared_narrowing = saved_notes;
         fx.loop_break_facts = saved_loops;
@@ -821,10 +830,10 @@ impl<'p> Checker<'p> {
                 .cloned()
                 .collect();
             fx.narrowed.retain(|fact| !ends(fact));
-            // compiler.md §374 rule 16: a lambda that the program calls at
-            // once is in the flow of the function, so its store ends the
-            // null fact.
-            if called_at_once {
+            // compiler.md §378 rule 6: a lambda that the program calls at
+            // once is in the flow of the function, so the null fact of a
+            // local ends if the lambda holds a write of the local.
+            if called_at_once && capture.writes {
                 fx.narrowed
                     .remove(NarrowingFact::null_key(&capture.name).as_str());
             }

@@ -491,6 +491,26 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S009,
         25,
     ),
+    (
+        "r586-a-field-read-after-a-null-store-and-a-fill.ts",
+        RuleCode::S011,
+        23,
+    ),
+    (
+        "r587-a-global-read-after-a-null-store-and-a-fill.ts",
+        RuleCode::S011,
+        22,
+    ),
+    (
+        "r588-a-copy-of-a-field-after-a-null-store.ts",
+        RuleCode::S011,
+        23,
+    ),
+    (
+        "r589-a-read-in-a-lambda-called-at-once-keeps-the-null-fact.ts",
+        RuleCode::S011,
+        22,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

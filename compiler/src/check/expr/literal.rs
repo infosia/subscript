@@ -668,7 +668,8 @@ impl<'p> Checker<'p> {
                 pos,
             };
             self.apply_narrowing(&mut expr, fx);
-            self.reject_null_fact_read(&expr, fx);
+            let typed_use = self.typed_use_at(id.span);
+            self.reject_null_fact_read(&expr, typed_use, fx);
             return expr;
         }
         if matches!(
@@ -727,6 +728,9 @@ impl<'p> Checker<'p> {
                     pos,
                 };
                 self.apply_narrowing(&mut expr, fx);
+                // compiler.md §378 rule 8: a read of a global.
+                let typed_use = self.typed_use_at(id.span);
+                self.reject_null_fact_read(&expr, typed_use, fx);
                 expr
             }
             Some(ScopeItem::Func(f)) => {

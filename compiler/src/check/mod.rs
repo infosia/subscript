@@ -1378,16 +1378,17 @@ impl<'p> FnCtx<'p> {
             scope.pending.remove(name);
             scope.insert_local(name.to_string(), local, rejected);
             let prefix = format!("{name}.");
-            // compiler.md §374 rule 16: the null fact belongs to the binding.
-            let null = NarrowingFact::null_key(name);
-            scope.shadowed_narrowing.extend_facts(
-                self.narrowed
-                    .iter()
-                    .filter(|key| *key == name || **key == null || key.starts_with(&prefix))
-                    .cloned(),
-            );
-            self.narrowed
-                .retain(|key| key != name && *key != null && !key.starts_with(&prefix));
+            // compiler.md §378 rule 1: the null fact of a place belongs to
+            // the binding at the root of the place.
+            let hidden = |key: &NarrowingFact| {
+                key.key == name
+                    || key.starts_with(&prefix)
+                    || key.null_place().is_some_and(|place| place.rooted_at(name))
+            };
+            scope
+                .shadowed_narrowing
+                .extend_facts(self.narrowed.iter().filter(|key| hidden(key)).cloned());
+            self.narrowed.retain(|key| !hidden(key));
             scope.shadowed_ended_shared.extend_facts(
                 self.ended_shared_narrowing
                     .iter()

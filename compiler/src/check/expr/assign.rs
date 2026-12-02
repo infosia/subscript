@@ -479,11 +479,7 @@ impl<'p> Checker<'p> {
             }
         }
         if let Some(key) = path_key(&target) {
-            let prefix = format!("{key}.");
-            fx.ended_shared_narrowing
-                .retain(|path| path != &key && !path.starts_with(&prefix));
-            fx.narrowed
-                .retain(|path| path != &key && !path.starts_with(&prefix));
+            fx.end_path_facts(&key);
         }
         let assigned = hir::Expr {
             pending_work: None,

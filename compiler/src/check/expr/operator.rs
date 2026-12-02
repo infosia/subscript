@@ -602,7 +602,7 @@ impl<'p> Checker<'p> {
             self.mark_typed_use(root, crate::check::staying::TypedUse::Optional);
         }
         let mut current = self.check_expr(root, None, fx);
-        self.clear_typed_use();
+        self.clear_typed_use(root);
         let mut tests = Vec::new();
         let mut ends_in_call = false;
         let mut index = 0;

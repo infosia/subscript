@@ -90,9 +90,9 @@ impl<'p> Checker<'p> {
                 return call;
             }
             if fx.owns_local_name(&name) {
-                checker.mark_typed_use_name(crate::check::staying::TypedUse::Member);
+                checker.mark_typed_use_at(id.span, crate::check::staying::TypedUse::Member);
                 let callee = checker.check_ident(id, None, fx);
-                checker.clear_typed_use();
+                checker.clear_typed_use_at(id.span);
                 return checker.check_indirect_call(callee, c, fx, pos);
             }
             let item = checker.scope_item(&name, &ident_pos, fx);
@@ -153,7 +153,10 @@ impl<'p> Checker<'p> {
                     }
                 }
                 Some(ScopeItem::Global(_)) => {
+                    // compiler.md §378 rule 8: a callee is a typed use.
+                    checker.mark_typed_use_at(id.span, crate::check::staying::TypedUse::Member);
                     let callee = checker.check_ident(id, None, fx);
+                    checker.clear_typed_use_at(id.span);
                     checker.check_indirect_call(callee, c, fx, pos)
                 }
                 Some(ScopeItem::Class(_)) | Some(ScopeItem::GenericClass(_)) => {
@@ -1023,6 +1026,8 @@ impl<'p> Checker<'p> {
             if matches!(self.apparent_type(&handled.ty), Type::Error) {
                 return handled;
             }
+            // compiler.md §378 rule 8: a static field callee is a typed use.
+            self.reject_null_fact_read(&handled, Some(crate::check::staying::TypedUse::Member), fx);
             return self.check_indirect_call(handled, c, fx, pos);
         }
         let recv = self.check_receiver(m.object, fx);
@@ -1490,6 +1495,12 @@ impl<'p> Checker<'p> {
                 }) {
                     let mut field = checker.member_on(recv, &name, prop_pos, None, fx);
                     checker.apply_narrowing(&mut field, fx);
+                    // compiler.md §378 rule 8: a callee is a typed use.
+                    checker.reject_null_fact_read(
+                        &field,
+                        Some(crate::check::staying::TypedUse::Member),
+                        fx,
+                    );
                     return checker.check_indirect_call(field, c, fx, pos);
                 }
                 let generic = checker.class_sigs[id.0].methods.get(&name).is_some_and(|sig| sig.generic);

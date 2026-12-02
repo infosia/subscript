@@ -1,0 +1,10 @@
+field: 11
+replace: 12
+search: 9
+empty search: -1
+initializer: 5
+local field: 21
+global: 41
+static: 31
+global search: 3
+callback: 6

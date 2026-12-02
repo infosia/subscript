@@ -162,11 +162,17 @@ impl<'p> Checker<'p> {
         if let Some(handled) =
             self.check_namespace_member(m.object, &name, prop_pos.clone(), fx, false)
         {
+            // compiler.md §378 rule 8: a read of a static field.
+            let typed_use = self.typed_use_at(m.span);
+            self.reject_null_fact_read(&handled, typed_use, fx);
             return handled;
         }
         let obj = self.check_receiver(m.object, fx);
         let mut expr = self.member_on_context(obj, &name, prop_pos, None, truth_test, fx);
         self.apply_narrowing(&mut expr, fx);
+        // compiler.md §378 rule 8: a member read.
+        let typed_use = self.typed_use_at(m.span);
+        self.reject_null_fact_read(&expr, typed_use, fx);
         let narrowed = path_key(&expr).is_some_and(|key| {
             fx.narrowed
                 .get(&key)

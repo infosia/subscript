@@ -371,11 +371,12 @@ fn rule_10_bindings_that_are_not_captured_by_reference() {
 enum Outcome {
     /// Accepted here and by `tsc`.
     Accepted,
-    /// Rejected here, with the class of a form that `tsc` rejects.
+    /// Rejected here, with the class of a form that `tsc` rejects at the
+    /// use that `tsc` rejects. A read before that use that `tsc` accepts
+    /// has the other class: in `r06-copy` the copy and the test of the copy
+    /// (compiler.md §378 rule 2).
     TscRejectsClass,
-    /// Rejected here, with the class of a form that `tsc` accepts. `r06-copy`
-    /// is rejected by `tsc` at the later member read of the copy, not at
-    /// the copy.
+    /// Rejected here, with the class of a form that `tsc` accepts.
     TscAcceptsClass,
 }
 
@@ -392,7 +393,7 @@ const NULL_FACT_ROWS: &[(&str, &str, Outcome)] = &[
     ("r03-call", "function f(xs: i32[]): i32 { let g: (() => i32) | null = null; xs.forEach((v: i32): void => { g = (): i32 => 5; }); if (g !== null) { return g(); } return 0; }", Outcome::TscRejectsClass),
     ("r04-for-of", "function f(xs: i32[]): i32 { let b: i32[] | null = null; xs.forEach((v: i32): void => { b = [v]; }); let t: i32 = 0; if (b !== null) { for (const q of b) { t += q; } } return t; }", Outcome::TscRejectsClass),
     ("r05-index-store", "function f(xs: i32[]): void { let b: i32[] | null = null; xs.forEach((v: i32): void => { b = [v]; }); if (b !== null) { b[0] = 3; } }", Outcome::TscRejectsClass),
-    ("r06-copy", "function f(xs: i32[]): i32 { let a: A | null = null; xs.forEach((v: i32): void => { a = new A(); }); if (a !== null) { const b: A | null = a; if (b !== null) { return b.x; } } return 0; }", Outcome::TscAcceptsClass),
+    ("r06-copy", "function f(xs: i32[]): i32 { let a: A | null = null; xs.forEach((v: i32): void => { a = new A(); }); if (a !== null) { const b: A | null = a; if (b !== null) { return b.x; } } return 0; }", Outcome::TscRejectsClass),
     ("r07-return", "function f(xs: i32[]): A | null { let a: A | null = null; xs.forEach((v: i32): void => { a = new A(); }); if (a !== null) { return a; } return null; }", Outcome::TscAcceptsClass),
     ("r08-argument", "function f(xs: i32[]): i32 { let a: A | null = null; xs.forEach((v: i32): void => { a = new A(); }); if (a !== null) { return use(a); } return 0; }", Outcome::TscAcceptsClass),
     ("r09-index-read", "function f(xs: i32[]): i32 { let b: i32[] | null = null; xs.forEach((v: i32): void => { b = [v]; }); if (b !== null) { return b[0]; } return 0; }", Outcome::TscAcceptsClass),
@@ -434,14 +435,17 @@ fn rules_16_and_17_follow_tsc_for_each_null_fact_row() {
         match outcome {
             Outcome::Accepted => assert!(found.is_empty(), "{name}: {found:?}"),
             Outcome::TscRejectsClass | Outcome::TscAcceptsClass => {
-                let class =
-                    (*outcome == Outcome::TscAcceptsClass).then_some(Divergence::NullFactRead);
+                let accepts_class = Some(Divergence::NullFactRead);
+                let class_holds = match outcome {
+                    Outcome::TscRejectsClass => found.iter().any(|d| d.divergence.is_none()),
+                    _ => !found.is_empty() && found.iter().all(|d| d.divergence == accepts_class),
+                };
                 assert!(
-                    !found.is_empty()
+                    class_holds
                         && found.iter().all(|d| d.code == RuleCode::S011
                             && d.message.contains("TypeScript reads")
                             && d.message.contains("null as T | null")
-                            && d.divergence == class),
+                            && (d.divergence.is_none() || d.divergence == accepts_class)),
                     "{name}: {found:?}"
                 );
             }

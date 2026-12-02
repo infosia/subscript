@@ -181,3 +181,85 @@ The prototype is reverted.
 - A copy in the branch and a member read of the copy: `if (a !==
   null) { const r = a; return r.x; }`. The copy is rejected with
   the class of a form that `tsc` accepts; `tsc` rejects `r.x`.
+
+### 378.5 Phase Review
+
+Form.
+
+- The null fact is a fact of a place (`FactKind::Null`, with the
+  line of the store; `NullPlace` in
+  `compiler/src/check/narrowing_fact.rs`). A local ends at a write
+  of the local; each other place ends at a store to its path or to
+  a prefix.
+- The narrowing flow makes the fact at a store and at a
+  declaration, and reads the fact of the source before the store
+  ends the fact of the target (`compiler/src/check/narrowing.rs`).
+- One function holds rule 8 and the message
+  (`reject_null_fact_read`, `compiler/src/check/staying.rs`). The
+  read of a local, of a global, of a field, of a static field, and
+  each callee call it. A store target does not go through a read
+  position.
+- The mark that selects the class of the diagnostic has the span of
+  its operand as its key.
+- The flow finds the null facts that a statement ends by key, and
+  writes the fact set only if a fact changes. The join of an `if`
+  walks the two sets one time.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `r586` to `r589` at the contract pin | Accepted |
+| `r586` to `r589` after | S011 with the message of rule 9; `tsc` 5.9.2 gives TS2339 for each |
+| `a531` | 10 lines, correct by hand; accepted at the pin and after; `tsc` accepts |
+| `tsc` 5.9.2 on the 104 rows of the test file | Equal to the recorded column for each |
+| Rows that the checker accepts and `tsc` rejects | The four forms of §378.4 only |
+| The review: about 110 usual programs that `tsc` accepts (a reset of a state, a cache, a list, a tree, a pool, a search loop, `try`, `switch`) | Each program that the pin accepts is accepted, with the exception of the reads of §378.4, the fourth item |
+| The review: 28 programs with a local, against the pin | 5 changed, each by rule 2 or rule 6, and `tsc` rejects each |
+| The form of the message in 7 rejected programs | With `null as A \| null` in the store, the checker and `tsc` accept each |
+| `check` of each file of the corpus and the examples, against the pin | Differences: `r586` to `r589`; `r578` has the new message |
+| The LIR text snapshot and each golden | Not moved |
+| `check` of the largest corpus entry, debug, mean of 20 | 12.1 ms at the pin, 12.1 ms after |
+| `check` of one method with N stores of null and N tests, debug | N = 250: 0.07 s at the pin, 0.63 s with the first form, 0.12 s after. N = 1,000: 0.37 s, 8.99 s, 1.03 s |
+| `check` of one method with 1,000 stores of a value and 1,000 tests | 12.07 s at the pin, 9.85 s after |
+| `compiler/tests/null_fact_of_a_place.rs` | 12 tests, 107 checker calls, 0.08 s |
+
+Phase Review (a subagent with no context): no CRITICAL, 1 MAJOR, 5
+MINOR. The review ran about 235 programs through the checker, the
+pin, and `tsc`.
+
+- MAJOR, by the text of the contract: acceptance item 5 stated that
+  §374.6 item 4 closes, and the plain copy keeps the class of a
+  form that `tsc` accepts. The program is rejected with each class.
+  The contract has the correct statement now; the form is in
+  §378.4.
+- MINOR, fixed: `this.a = this.a;` after a store of null lost the
+  fact; two tests compared two columns of a table and did not call
+  the checker; 12 rows had no control.
+- MINOR, fixed in part: the cost of many null facts in one method.
+  The row of the table for N = 1,000 is 2.8 times the pin.
+- MINOR, open: §378.6.
+- The changes after the review have no second review. The corpus
+  comparison and the test file with its `tsc` column are measured
+  again.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full fe1694616a293d93fa009282780669b2ebed8142 dirty:27 debug 4465/0/10 release 4442/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 378.6 Open
+
+1. The items of §378.4. The second and the fifth are realistic.
+2. Each `if` copies the fact set one time for its narrowed branch.
+   A method with 1,000 live facts and 1,000 tests has a cost that
+   is quadratic, as at the pin. A fact set that the branches share
+   removes it.
+3. The message gives `null as T | null` for a declaration with a
+   type annotation too (`let a: A | null = null as A | null;`).
+4. After a lambda that the program calls at once, a store in the
+   body to a path with the root of a lambda parameter ends the fact
+   of an outer place of the same name.

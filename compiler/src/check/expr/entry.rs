@@ -1381,6 +1381,12 @@ impl<'p> Checker<'p> {
                                 fx,
                             );
                             self.apply_narrowing(&mut field, fx);
+                            // compiler.md §378 rule 8: a callee is a typed use.
+                            self.reject_null_fact_read(
+                                &field,
+                                Some(crate::check::staying::TypedUse::Member),
+                                fx,
+                            );
                             field
                         }
                         super::MemberKey::Computed(index) => {

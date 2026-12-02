@@ -16,9 +16,12 @@ pub(crate) struct NarrowingFact {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum FactKind {
     Narrowing,
-    /// The local holds the `null` literal (compiler.md §374 rule 16). The
-    /// key is [`NarrowingFact::null_key`] of the local.
-    Null,
+    /// The place holds the `null` literal (compiler.md §374 rule 16, §378
+    /// rules 1 and 2). The key is [`NarrowingFact::null_key`] of the place,
+    /// and `line` is the line of the store of `null`.
+    Null {
+        line: u32,
+    },
     ElementCheck {
         receiver: String,
         key: String,
@@ -36,7 +39,7 @@ impl NarrowingFact {
             FactKind::ElementCheck { const_bindings, .. } => const_bindings
                 .iter()
                 .any(|(name, identity)| bindings.get(name) == Some(identity)),
-            FactKind::Narrowing | FactKind::Null => false,
+            FactKind::Narrowing | FactKind::Null { .. } => false,
         }
     }
 
@@ -44,25 +47,78 @@ impl NarrowingFact {
         self.kind == FactKind::Narrowing
     }
 
-    /// The key of the null fact of the local `name`.
-    pub(super) fn null_key(name: &str) -> String {
-        format!("[[null]]{name}")
+    /// The prefix of the key of each null fact.
+    pub(super) const NULL_KEY_PREFIX: &str = "[[null]]";
+
+    /// The key of the null fact of the place with the path key `path`.
+    pub(super) fn null_key(path: &str) -> String {
+        format!("{}{path}", Self::NULL_KEY_PREFIX)
     }
 
-    /// The null fact of the local `name` (compiler.md §374 rule 16).
-    pub(super) fn null(name: &str) -> Self {
+    /// The null fact of the place with the path key `path`, from a store
+    /// of `null` at `line` (compiler.md §378 rules 1 and 2).
+    pub(super) fn null(path: &str, line: u32) -> Self {
         Self {
-            key: Self::null_key(name),
+            key: Self::null_key(path),
             shared: false,
-            kind: FactKind::Null,
+            kind: FactKind::Null { line },
         }
     }
 
-    /// The local of a null fact.
-    pub(super) fn null_local(&self) -> Option<&str> {
-        (self.kind == FactKind::Null)
-            .then(|| self.key.strip_prefix("[[null]]"))
-            .flatten()
+    /// The place of a null fact.
+    pub(super) fn null_place(&self) -> Option<NullPlace<'_>> {
+        let FactKind::Null { line } = self.kind else {
+            return None;
+        };
+        let path = self.key.strip_prefix(Self::NULL_KEY_PREFIX)?;
+        Some(NullPlace { path, line })
+    }
+
+    /// True when the two kinds are one class of fact. Two null facts of
+    /// one place can come from stores at two lines.
+    fn same_kind(&self, other: &Self) -> bool {
+        match (&self.kind, &other.kind) {
+            (FactKind::Null { .. }, FactKind::Null { .. }) => true,
+            (left, right) => left == right,
+        }
+    }
+}
+
+/// The place of a null fact (compiler.md §378 rule 1): a local, a field
+/// path, a module global, or a static field. The path is the path key of
+/// the place.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct NullPlace<'a> {
+    pub path: &'a str,
+    /// The line of the store of `null`.
+    pub line: u32,
+}
+
+impl NullPlace<'_> {
+    /// True for a local: the path has no field and no global root.
+    pub(super) fn is_local(&self) -> bool {
+        !self.path.contains('.') && !self.path.starts_with("[[global]]")
+    }
+
+    /// True when the binding `name` is the root of the place.
+    pub(super) fn rooted_at(&self, name: &str) -> bool {
+        self.path
+            .strip_prefix(name)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+    }
+
+    /// True when a store in `effects` ends the fact (compiler.md §378
+    /// rule 4): a store to the local, or a store to the path or to a
+    /// prefix of it. A call, and a store in a lambda, do not end it.
+    pub(super) fn stored_by(&self, effects: &crate::hir::NarrowingEffects) -> bool {
+        if self.is_local() {
+            return effects.locals.contains(self.path);
+        }
+        effects.stores.iter().any(|stored| {
+            self.path
+                .strip_prefix(stored.as_str())
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+        })
     }
 }
 
@@ -126,7 +182,7 @@ pub(super) trait FactSet {
     fn assert_class(&self, fact: &NarrowingFact) {
         if let Some(existing) = self.fact(&fact.key) {
             debug_assert_eq!(existing.shared, fact.shared, "fact class: {}", fact.key);
-            debug_assert_eq!(existing.kind, fact.kind, "fact kind: {}", fact.key);
+            debug_assert!(existing.same_kind(fact), "fact kind: {}", fact.key);
         }
     }
 

@@ -37,9 +37,9 @@ No item is open in this group.
 53. A default value of a parameter that assigns another parameter
     has no effect, in each tier (§376.6 item 2). Contrived; a
     defect that the tiers share.
-50. The null fact for a field and for a module global (§374.6 item
-    2): `tsc` rejects, this checker accepts. The same for a lambda
-    called at once that only reads the binding (§377.5 item 1).
+54. The null fact at the top level of a module, and the class of
+    the diagnostic for a copy in the branch (§378.4). `tsc` rejects
+    the first; small.
 47. No check reports a fresh call result with no holder at a
     raise edge (§373.6 item 1). The walk needs two more facts.
     Medium.
