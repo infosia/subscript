@@ -101,6 +101,25 @@ pub(crate) fn tsc_keeps_fact(assignment: &BindingAssignment, at: u32) -> bool {
     }
 }
 
+/// True when the lambda with the span `lambda` holds a write site of the
+/// binding with the fact `assignment` (compiler.md §377 rules 1 and 7). A
+/// site is in the lambda if the lambda is one of the functions that hold
+/// it, so a write in a nested lambda is in it, and a store expression
+/// that holds the lambda is not. The test is one search of the sorted
+/// function spans of the sites.
+pub(crate) fn holds_write(assignment: &BindingAssignment, lambda: oxc_span::Span) -> bool {
+    match assignment {
+        BindingAssignment::Written(writes) => writes
+            .index
+            .holders
+            .binary_search(&(lambda.start, lambda.end))
+            .is_ok(),
+        BindingAssignment::Unknown
+        | BindingAssignment::Unassigned
+        | BindingAssignment::NoInitializer => false,
+    }
+}
+
 /// The start of the outermost of the `crossed` innermost lambdas: the
 /// point `L` of a capture (compiler.md §376 rule 6).
 pub(crate) fn capture_start(fx: &FnCtx<'_>, crossed: usize) -> u32 {

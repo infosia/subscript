@@ -34,14 +34,12 @@ No item is open in this group.
     that leaves, and a binding of a counted type, large; the
     `matchAll` fusion, which waits for the result type of §103.5
     item 1.
-52. A read after a staying lambda that does not write the binding
-    loses its narrowing fact (§376.6 item 1). `tsc` accepts.
-    Realistic; small.
 53. A default value of a parameter that assigns another parameter
     has no effect, in each tier (§376.6 item 2). Contrived; a
     defect that the tiers share.
 50. The null fact for a field and for a module global (§374.6 item
-    2): `tsc` rejects, this checker accepts.
+    2): `tsc` rejects, this checker accepts. The same for a lambda
+    called at once that only reads the binding (§377.5 item 1).
 47. No check reports a fresh call result with no holder at a
     raise edge (§373.6 item 1). The walk needs two more facts.
     Medium.

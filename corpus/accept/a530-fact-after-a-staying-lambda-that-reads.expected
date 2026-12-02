@@ -1,0 +1,25 @@
+before: in 8
+before: in 9
+before: after 7
+before: null
+after: 3 7
+after: end true
+after: end true
+loop: 1 3 false
+loop: 8
+loop: 2 3 false
+loop: 9
+loop: end true
+loop: end false
+at once: 1 7
+at once: end true
+at once: end false
+nested: 11 false
+nested: 12 false
+nested: 7
+nested: end true
+nested: end false
+map: 2 4 6 7
+reduce: 6 7
+map: end true
+map: end false

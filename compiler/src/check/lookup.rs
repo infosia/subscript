@@ -465,6 +465,9 @@ impl<'p> Checker<'p> {
                             name: name.to_string(),
                             ty: local.ty.clone(),
                             by_reference: !by_value,
+                            // compiler.md §377 rule 7: the lambda exit sets
+                            // the fact from the write sites.
+                            writes: false,
                         });
                     }
                     remaining -= 1;
@@ -495,5 +498,7 @@ pub(crate) fn local_capture(name: &str, local: &Local) -> hir::Capture {
         name: name.to_string(),
         ty: local.ty.clone(),
         by_reference: !local.captured_by_value(),
+        // compiler.md §377 rule 7: the adapter holds no write site.
+        writes: false,
     }
 }

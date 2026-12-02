@@ -65,6 +65,9 @@ pub(crate) struct WriteIndex {
     /// The largest end of the statement of an assignment that `tsc`
     /// reads (compiler.md §376 problem 4).
     pub tsc_end: Option<u32>,
+    /// The start and the end of each function that holds a site, sorted
+    /// and with no copy (compiler.md §377 rule 7).
+    pub holders: Vec<(u32, u32)>,
 }
 
 /// Spans with the first site of each, for a test of the spans that
@@ -147,6 +150,9 @@ impl Writes {
                     case_tests.extend(tests.iter().map(|test| (*test, position)));
                 }
             }
+            index
+                .holders
+                .extend(site.functions.iter().map(|f| (f.span.start, f.span.end)));
             for function in &site.functions {
                 let Some(call) = function.call else {
                     index.unconditional.get_or_insert(position);
@@ -166,6 +172,8 @@ impl Writes {
                 index.tsc_end = index.tsc_end.max(Some(site.tsc_end));
             }
         }
+        index.holders.sort_unstable();
+        index.holders.dedup();
         index.loops = Regions::new(loops);
         index.case_tests = Regions::new(case_tests);
         index.functions = Regions::new(functions);

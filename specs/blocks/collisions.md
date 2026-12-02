@@ -271,7 +271,9 @@ with a write, the body keeps the fact if no write can run after the
 lambda starts and `tsc` keeps the fact: no function assigns the
 binding, and the lambda starts after the statement that holds the
 last assignment (§376 rule 9; `a529`, `r584`). In each other case
-the body starts without the fact (`r577`). A local has the null fact after a
+the body starts without the fact (`r577`). After a staying lambda,
+a fact of a binding ends only if the lambda holds a write of the
+binding (§377; `a530`). A local has the null fact after a
 store of the `null` literal; `tsc` does not see a store in a
 callback, so a read of a local with the null fact and a non-null
 fact together is rejected (§374 rules 16 and 17; `r578`). A whole local keeps its entry fact if

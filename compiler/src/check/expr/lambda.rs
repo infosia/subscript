@@ -792,14 +792,28 @@ impl<'p> Checker<'p> {
             ret = Some(Type::Error);
         }
         self.inferring_result_operand = saved_operand;
-        let captures: Vec<hir::Capture> =
+        let mut captures: Vec<hir::Capture> =
             frame.map(|f| f.captures.into_inner()).unwrap_or_default();
-        // compiler.md §374 rule 8: a fact of a binding that the lambda
-        // captures by reference ends at the lambda. The lambda shares the
-        // binding, so a later read names the shared location (C17).
+        // compiler.md §377 rule 7: the record states that the lambda holds
+        // a write site of the binding. The scopes are those at the lambda,
+        // so the name resolves to the captured binding.
+        for capture in captures.iter_mut().filter(|capture| capture.by_reference) {
+            capture.writes = crate::check::write_position::captured_binding(fx, &capture.name)
+                .is_none_or(|(local, _)| {
+                    crate::check::write_position::holds_write(&local.assignment, a.span)
+                });
+        }
+        // compiler.md §374 rule 8 and §377 rules 1 and 5: a fact of a
+        // binding that the lambda captures by reference ends at the lambda
+        // if the lambda holds a write site of the binding. A fact of a
+        // field path of the binding ends at each such lambda. The lambda
+        // shares the binding, so a later read names the shared location
+        // (C17).
         for capture in captures.iter().filter(|capture| capture.by_reference) {
             let prefix = format!("{}.", capture.name);
-            let ends = |fact: &NarrowingFact| fact.key == capture.name || fact.starts_with(&prefix);
+            let ends = |fact: &NarrowingFact| {
+                capture.writes && fact.key == capture.name || fact.starts_with(&prefix)
+            };
             let ended: Vec<_> = fx
                 .narrowed
                 .iter()

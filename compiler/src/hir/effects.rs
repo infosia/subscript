@@ -27,9 +27,13 @@ pub(crate) struct NarrowingEffects {
     pub(crate) replaced_fields: HashSet<String>,
     pub(crate) globals: HashSet<Symbol>,
     pub(crate) locals: HashSet<String>,
-    /// The bindings that a lambda captures by reference: the lambda can
-    /// store to each one (compiler.md §374 rules 8 and 16).
+    /// The bindings that a lambda captures by reference and holds a write
+    /// site of: the lambda can store to each one (compiler.md §374 rules 8
+    /// and 16, §377 rules 1 and 2).
     pub(crate) reference_stores: HashSet<String>,
+    /// Each binding that a lambda captures by reference. A fact of a field
+    /// path of it ends at the lambda (compiler.md §377 rule 5).
+    pub(crate) reference_captures: HashSet<String>,
     /// Exact receiver stores end element-check facts (§163).
     pub(crate) stores: HashSet<String>,
     /// Indexed stores keep the receiver and the key, including unknown keys.
@@ -55,6 +59,7 @@ impl NarrowingEffects {
         self.globals.extend(other.globals);
         self.locals.extend(other.locals);
         self.reference_stores.extend(other.reference_stores);
+        self.reference_captures.extend(other.reference_captures);
         self.stores.extend(other.stores);
         self.indexed_stores.extend(other.indexed_stores);
         self.nullable_stores.extend(other.nullable_stores);
@@ -69,6 +74,10 @@ impl NarrowingEffects {
         self.nullable_stores
             .iter()
             .any(|stored| path == stored || path.starts_with(&format!("{stored}.")))
+            || self
+                .reference_captures
+                .iter()
+                .any(|captured| path.starts_with(&format!("{captured}.")))
     }
 
     pub(crate) fn body(
@@ -397,13 +406,18 @@ impl Expr {
                 }
                 _ => {}
             },
-            // compiler.md §374 rule 8: the loop summary reads a lambda as a
-            // store of a nullable value to each binding that it captures by
-            // reference.
+            // compiler.md §374 rule 8 and §377 rules 2, 5, and 7: the loop
+            // summary reads a lambda as a store of a nullable value to each
+            // binding that it captures by reference and holds a write site
+            // of. A field path of each binding that it captures by
+            // reference ends.
             ExprKind::Lambda { captures, .. } => {
                 for capture in captures.iter().filter(|capture| capture.by_reference) {
-                    effects.reference_stores.insert(capture.name.clone());
-                    effects.nullable_stores.insert(capture.name.clone());
+                    effects.reference_captures.insert(capture.name.clone());
+                    if capture.writes {
+                        effects.reference_stores.insert(capture.name.clone());
+                        effects.nullable_stores.insert(capture.name.clone());
+                    }
                 }
             }
             ExprKind::New { class, .. } | ExprKind::DescriptorLit { class, .. }

@@ -86,3 +86,61 @@ at another place, so a staying lambda captures `a` by reference
 
 - §374 rule 8: rules 1 and 2.
 - §376.6 item 1, the first form, closes.
+
+### 377.4 Phase Review
+
+Form.
+
+- The capture record of the HIR has the fact (`hir::Capture::writes`).
+  A capture by value has `false`.
+- The index of the write sites holds the span of each function that
+  holds a site (`WriteIndex::holders`,
+  `compiler/src/parse/assignment.rs`). The query is one binary
+  search for the span of the lambda (`write_position::holds_write`).
+  A store expression that holds the lambda is not in the lambda.
+- The lambda exit sets the fact
+  (`compiler/src/check/expr/lambda.rs`). The effects of a lambda
+  give a store only for a capture with the fact
+  (`compiler/src/hir/effects.rs`). A fact of a field path ends at
+  each lambda that captures its root by reference, as before.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a530` at the contract pin | S011 at each of the 7 reads after a lambda |
+| `a530` after | 26 lines, equal to `node` 24.22.1, correct by hand; `tsc` accepts |
+| `r577` | S011, as at the pin |
+| `tsc` 5.9.2 on the 28 programs of the test file | 3 are TS18047, and each is rejected here; no program is accepted here and rejected by `tsc` |
+| `check` of each file of `corpus/accept`, `corpus/reject`, and `examples`, against the pin | Difference: `a530` only |
+| The LIR text snapshot and each other golden | Not moved |
+| `compiler/tests/fact_after_a_staying_lambda.rs` | 7 tests, 30 checker calls, 0.06 s; each accepted row is S011 at the pin |
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR,
+2 MINOR, open (§377.5). The review ran more than 60 programs and
+found no accepted program with a null binding at a read after the
+lambda: a write in a nested lambda at two levels, in a `for`, an
+`if`, a `switch`, and a `try` of the callback, in a default value,
+a shadowed name, the same name in two blocks, each loop form, a
+later argument of the same call, and a condition operand. A fact of
+a module global, of a field of `this`, and of a field path has the
+result of the pin.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 784d1e157dab062f9b6319c753ad3affb8dc3d3b dirty:12 debug 4453/0/10 release 4430/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 377.5 Open
+
+1. *(contrived)* A lambda that the program calls at once and that
+   only reads a binding ends the null fact of the binding (§374
+   rule 16). `let a: A | null = null; ((): void => { print(`${a ===
+   null}`); })(); if (a !== null) { a.x }` is accepted, and `tsc`
+   gives TS2339. Older than this section.
+2. The test that compares the two columns of its table does not
+   run `tsc`. The review ran `tsc` 5.9.2 on each row: the column is
+   correct.

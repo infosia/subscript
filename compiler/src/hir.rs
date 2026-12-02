@@ -502,6 +502,11 @@ pub struct Capture {
     /// The environment holds the address of the frame slot of the binding,
     /// not a copy of its value (compiler.md §374 rule 7).
     pub by_reference: bool,
+    /// The lambda holds a write site of the binding (compiler.md §377 rule
+    /// 7). Each consumer that ends a narrowing fact at the lambda reads it.
+    /// A capture by value is always `false`: a binding with a write site in
+    /// the lambda is not captured by value. The lowering does not read it.
+    pub writes: bool,
 }
 
 /// A checked expression: kind, resolved type, TS position.

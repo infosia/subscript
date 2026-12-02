@@ -393,6 +393,9 @@ lazy true
   value type binding (a value class or a `FixedArray`) is a write of
   the binding: a direct callback reads and stores its storage, and
   another lambda follows the rule above (§375).
+  A null test of a binding holds after a direct callback that only
+  reads the binding. A callback that assigns the binding ends the
+  test, and a member use after it is `S011` (§377).
   A `let` that starts as `null` and that a callback assigns is declared
   `let best = null as Box | null;`: TypeScript reads a plain `= null`
   as `null` after the callback, and a member use there is `S011`.
