@@ -1,0 +1,14 @@
+first true: 7
+first false: -1
+value true: 7
+value false: 7
+early true: 7
+early false: -1
+paren true: 7
+paren false: -1
+globalPlace true: 7
+globalPlace false: -1
+localPlace true: 7
+localPlace false: -1
+lambda true: 7
+lambda false: -1

@@ -112,3 +112,70 @@ mk(); } }` after `this.a = null; this.fill();`.
   function gives its type to the result, so it is not a use with
   no later read.
 - An operand of a conditional in a return.
+
+### 383.5 Phase Review
+
+Form.
+
+- The mark of a typed use has a kind for the whole operand of a
+  `return` (`TypedUse::Return`). `check_return` and the expression
+  body of a lambda set it for the span of the operand.
+- The one function of §378 rule 8 accepts that kind if the function
+  declares its result type and the place fits it. The fit is the
+  first step of the return check (`place_value`), not a second
+  rule. A lambda reads its own result type; an async function reads
+  the inner type.
+- The witness and the example of the site `NullFactRead` show an
+  argument.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a535` at the contract pin | S011 at each of the 7 returns |
+| `a535` after | 14 lines, equal to `node` 24.22.1 and in the development and the ship tier; correct by hand; `tsc` accepts |
+| `r593` | S011 first, then S100, at the pin and after; `tsc` accepts. The entry is a guard of rule 2 |
+| `tsc` 5.9.2 on the 42 changed and new rows of the tests | Equal to the recorded column |
+| The review: a call, a store, an `await` between the test and the return | The result of the pin |
+| The review: `try { return this.a; } finally { this.a = null; }`, a loop, an async function, a getter, a generic method, each place kind | Accepted; the output is that of `node` in each tier |
+| The review: `?? o`, a conditional, an array literal, a comparison, an argument, a cast, a member read in a return | Rejected, as at the pin |
+| `check` of 1,309 files of the corpus and the examples, against the pin | Differences: `a535`, and the witness text in `r593` |
+| The LIR text snapshot and each golden | Not moved |
+| `compiler/tests/null_fact_of_a_place.rs` | 146 checker calls, 0.15 s |
+
+The rounds ran on codex. Two rounds stopped at a fault of the
+contract: an acceptance form that no program reaches (a lambda with
+an expression body has no fact of a field), and a diagnostic with
+no divergence for a program that `tsc` accepts (the first form of
+rule 2).
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR,
+3 MINOR, fixed.
+
+- An expression body of a lambda with no declared result type was
+  accepted: the result type was the error type, and each value fits
+  it. `const r = (() => a)(); r.x` is TS2339 in `tsc`. Rule 1 has
+  the condition of a declared result type.
+- The cost lines of the test file; one sentence of the tutorial.
+- The change after the review is one condition with its rows. It
+  has no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 88f1c68db67973e0242bb5eaa85a52c4b91ca704 dirty:14 debug 4489/0/10 release 4466/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 383.6 Open
+
+1. The items of §383.4.
+2. Forms that `tsc` accepts and that stay rejected, older than this
+   section: a return after a call between the test and the return
+   with a non-null result type (C17), `return this.a!;`, and a
+   return in a `void` function.
+3. An async lambda called at once with no declared result type and
+   a body that reads a place with the null fact is accepted, and
+   `tsc` gives TS2339. Older than this section (§379.4, the second
+   item).

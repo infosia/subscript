@@ -668,6 +668,8 @@ impl<'p> Checker<'p> {
                         return out;
                     }
                     let diagnostics = self.diags.len();
+                    // compiler.md §383 rule 1: the whole body is a return operand.
+                    self.mark_typed_use(e, crate::check::staying::TypedUse::Return);
                     let mut checked = match &ret {
                         Some(ret) => self.check_expr_as(e, Some(ret), result_kind, fx),
                         None => {
@@ -678,6 +680,7 @@ impl<'p> Checker<'p> {
                             checked
                         }
                     };
+                    self.clear_typed_use(e);
                     // compiler.md §238 rule 1: a body of type `void` gives
                     // the result `void`.
                     if ret.is_none() && self.apparent_type(&checked.ty) == Type::Void {

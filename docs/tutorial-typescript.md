@@ -405,7 +405,9 @@ lazy true
   or a callback that fills the place does not change that. The place
   is a local, a field path such as `this.best` or `h.best`, a module
   `let`, or a static field. A member use of the place after a null
-  test there is `S011` (§374, §378). Store `null as Box | null` instead:
+  test there is `S011` (§374, §378). A direct return of the place is
+  accepted if its narrowed type fits the declared result type (§383).
+  The function must declare its result type. Store `null as Box | null` instead:
   `let best = null as Box | null;`, or
   `this.best = null as Box | null; this.fill();`.
   At the top level of a module, a store or a declaration with a value

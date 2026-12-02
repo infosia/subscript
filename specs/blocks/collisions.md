@@ -281,7 +281,8 @@ global, and a static field. A copy of such a place has it too.
 does not end the null fact, so a read of a place with the null fact
 and a non-null fact together is rejected (§374 rules 16 and 17,
 §378; `r578`, `r586`, `r587`, `r588`, `r589`; the form of the
-store is in `a531`). The rule holds for the statements at the
+store is in `a531`). A return of the place is accepted if the
+narrowed type fits the result type (§383; `a535`, `r593`). The rule holds for the statements at the
 top level of a module too (§379; `r590`, `a532`). A whole local keeps its entry fact if
 each loop back edge holds it (§315; `a462`, `a463`, `r520`).
 Jump edges carry finalizer stores through nested tries (§315 rule 1a;

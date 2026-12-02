@@ -54,6 +54,8 @@ pub(crate) enum TypedUse {
     Optional,
     /// A use that `tsc` accepts on `never`: an index read.
     Untyped,
+    /// The whole return operand (compiler.md §383 rule 1).
+    Return,
 }
 
 /// The kind of receiver of a callback built-in (compiler.md §374 rule 2).
@@ -255,7 +257,15 @@ impl<'p> Checker<'p> {
             .narrowed
             .get(path.as_str())
             .is_some_and(NarrowingFact::narrows_type);
+        // compiler.md §383 rules 1 and 2: require a declared result
+        // type, then use the return assignability check.
+        let return_fits = matches!(typed_use, Some(TypedUse::Return))
+            && fx.frames.last().is_some_and(|frame| {
+                self.apparent_type(&frame.ret) != Type::Error
+                    && self.place_value(&mut read.clone(), &frame.ret, fx)
+            });
         let site = match typed_use {
+            Some(TypedUse::Return) if return_fits => return,
             Some(TypedUse::Optional) => RejectionSite::NullFactMemberUse,
             Some(TypedUse::Member) if non_null => RejectionSite::NullFactMemberUse,
             _ if non_null => RejectionSite::NullFactRead,

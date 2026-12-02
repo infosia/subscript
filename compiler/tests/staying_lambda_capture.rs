@@ -394,7 +394,7 @@ const NULL_FACT_ROWS: &[(&str, &str, Outcome)] = &[
     ("r04-for-of", "function f(xs: i32[]): i32 { let b: i32[] | null = null; xs.forEach((v: i32): void => { b = [v]; }); let t: i32 = 0; if (b !== null) { for (const q of b) { t += q; } } return t; }", Outcome::TscRejectsClass),
     ("r05-index-store", "function f(xs: i32[]): void { let b: i32[] | null = null; xs.forEach((v: i32): void => { b = [v]; }); if (b !== null) { b[0] = 3; } }", Outcome::TscRejectsClass),
     ("r06-copy", "function f(xs: i32[]): i32 { let a: A | null = null; xs.forEach((v: i32): void => { a = new A(); }); if (a !== null) { const b: A | null = a; if (b !== null) { return b.x; } } return 0; }", Outcome::TscRejectsClass),
-    ("r07-return", "function f(xs: i32[]): A | null { let a: A | null = null; xs.forEach((v: i32): void => { a = new A(); }); if (a !== null) { return a; } return null; }", Outcome::TscAcceptsClass),
+    ("r07-return", "function f(xs: i32[]): A | null { let a: A | null = null; xs.forEach((v: i32): void => { a = new A(); }); if (a !== null) { return a; } return null; }", Outcome::Accepted),
     ("r08-argument", "function f(xs: i32[]): i32 { let a: A | null = null; xs.forEach((v: i32): void => { a = new A(); }); if (a !== null) { return use(a); } return 0; }", Outcome::TscAcceptsClass),
     ("r09-index-read", "function f(xs: i32[]): i32 { let b: i32[] | null = null; xs.forEach((v: i32): void => { b = [v]; }); if (b !== null) { return b[0]; } return 0; }", Outcome::TscAcceptsClass),
     ("r10-spread", "function f(xs: i32[]): i32 { let b: i32[] | null = null; xs.forEach((v: i32): void => { b = [v]; }); if (b !== null) { const c: i32[] = [...b]; return c.length; } return 0; }", Outcome::TscAcceptsClass),

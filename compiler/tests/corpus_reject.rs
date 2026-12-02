@@ -526,6 +526,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S100,
         19,
     ),
+    (
+        "r593-a-return-of-a-field-with-the-wrong-result-type.ts",
+        RuleCode::S011,
+        23,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

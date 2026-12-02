@@ -705,7 +705,10 @@ impl<'p> Checker<'p> {
                         .map_or(crate::check::expr::ContextKind::Contextual, |frame| {
                             frame.result_kind
                         });
+                    // compiler.md §383 rules 1 and 2: keep the narrowed result type.
+                    self.mark_typed_use(arg, super::staying::TypedUse::Return);
                     let checked = self.check_expr_as(arg, Some(&context), kind, fx);
+                    self.clear_typed_use(arg);
                     let Some(mut checked) =
                         self.adopt_returned_handle(checked, &ret, fx, &pos, out)
                     else {

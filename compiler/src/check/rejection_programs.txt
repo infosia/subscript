@@ -10031,7 +10031,7 @@ END FILE
 END PROGRAM
 PROGRAM	s374-NullFactRead			0
 FILE	E	target/s154/forms/s374-NullFactRead/main.ts
-class A { x: i32 = 1; } function f(): A | null { let a: A | null = null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { return a; } return null; } export function main(): void { f(); }
+class A { x: i32 = 1; } function use(a: A): void {} function f(): A | null { let a: A | null = null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { use(a); } return null; } export function main(): void { f(); }
 END FILE
 END PROGRAM
 PROGRAM	s374-NullFactMemberUse	TS2339		0

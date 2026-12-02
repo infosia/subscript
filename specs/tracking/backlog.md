@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§382 on 2026-12-02. It
+those of §371–§383 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -21,11 +21,10 @@ No item is open in this group.
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
 57. A read that `tsc` accepts is rejected where a place has the
-    null fact and a non-null fact together: `this.a = null;
-    this.fill(); if (this.a !== null) { return this.a; }` (§378.4,
-    §374.6 item 3). The message gives the form `null as T | null`.
-    Realistic. A list of the uses that `tsc` rejects was not
-    complete (§374.5); medium.
+    null fact and a non-null fact together: a comparison, an
+    argument, and an operand of a conditional (§383.4, §378.4). A
+    return is accepted (§383). An argument of a generic function
+    gives its type to the result. Medium.
 55. Forms of the null fact that the checker accepts and `tsc`
     rejects: an initializer of a global with no type annotation
     and a lambda that reads a place with the fact (§379.4); a
@@ -170,6 +169,7 @@ tier alone ranks below groups 2 to 5a.
   1, 2.
 - Getter calls: §381.6 items 2, 3, §381.4 (an optional call).
 - Initializer order cost: §382.6 items 2–4.
+- Return of a place with the two facts: §383.6 items 2, 3.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.
