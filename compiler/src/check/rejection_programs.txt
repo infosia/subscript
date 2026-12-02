@@ -10054,6 +10054,16 @@ FILE	E	target/s154/forms/s375-ValueTypePathStoreCapture/main.ts
 @ValueType class V { x: i32 = 0; } export function main(): void { const w = new V(); const read = (): i32 => w.x; w.x = 5; print(`${read()}`); }
 END FILE
 END PROGRAM
+PROGRAM	s381-GetterCall	TS6234		0
+FILE	E	target/s154/forms/s381-GetterCall/main.ts
+class H { get g(): i32 { return 4; } } export function main(): void { const h = new H(); h.g(); }
+END FILE
+END PROGRAM
+PROGRAM	s381-StaticGetterCall	TS6234		0
+FILE	E	target/s154/forms/s381-StaticGetterCall/main.ts
+class H { static get g(): i32 { return 4; } } export function main(): void { H.g(); }
+END FILE
+END PROGRAM
 PROGRAM	s312-ParameterCapture.ts			0
 FILE	E	main.ts
 export {};

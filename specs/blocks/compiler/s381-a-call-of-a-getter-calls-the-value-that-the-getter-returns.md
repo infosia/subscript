@@ -101,3 +101,58 @@ development tier and the ship tier agree at each row.
 - A call of a getter through an interface constraint (`function
   f<T extends I>(t: T) { t.g(); }` with `get g(): () => void` in
   `I`). It is S018 today, and `tsc` accepts.
+
+### 381.5 Phase Review
+
+Form.
+
+- A call of an instance getter is an indirect call of the getter
+  read: `Call { callee: Callee::Value(read), args }`, where the
+  read is the call of the getter method with no argument that a
+  member read gives. The lowering of an indirect call gives the
+  order of rule 1. No lowering changed.
+- The class arm of the call dispatch sends an accessor to
+  `check_getter_call` before the field and the method table
+  (`compiler/src/check/expr/getter_call.rs`). A static accessor has
+  the check of rule 3 and keeps its path.
+- Site this section adds: `GetterCall` (S100, a form that `tsc`
+  rejects). A static getter of a type that is not a function type
+  had the text of a call of a nullable value before.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a534` at the contract pin | 11 diagnostics, each S100 |
+| The first two rows at the contract pin | Accepted; `calls=0` for each; `node` gives 1 and 2 |
+| `a534` after | 11 lines, equal in the three tiers and in `node` 24.22.1; correct by hand. The lines show the order: `GAAC` (the getter, two arguments, the call) and `MGAC` (the receiver one time, before the getter) |
+| `r592` | Accepted at the pin; S100 at 19:5 after; `tsc` 5.9.2 gives TS6234 |
+| `tsc` 5.9.2 on each program of the test file | No program is accepted here and rejected by `tsc` |
+| The review: about 40 programs in the development tier, the ship tier, and `node` | Equal output for each accepted program: the order and the count of the evaluations, each receiver form, a value class getter that stores, a lambda with a capture as the value with a collection in the arguments, an async function, a generator, an exception in the getter and in the value, `using` |
+| `check` of 1,307 files of the corpus and the examples, against the pin | Differences: `a534` and `r592` only |
+| The LIR text snapshot and each golden | Not moved |
+| `compiler/tests/getter_call.rs` | 9 tests |
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR,
+3 MINOR, open (§381.6).
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 4b6956eb65fc4fdfc97ac5b400b707735bb88798 dirty:19 debug 4486/0/10 release 4463/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 381.6 Open
+
+1. *(realistic)* A call of a getter of a nullable function type
+   after a null test is S100, with the class of a form that `tsc`
+   rejects. `tsc` accepts it. A read of a getter has no narrowing,
+   at the pin too.
+2. The fix text of §221 for a getter call on an element of a
+   dynamic array shows the read `t.g;` with no call.
+3. No unit test holds a call of a storing getter in a `const`
+   lambda (`const f = (): i32 => w.g(1);`). The review measured
+   S009.
+4. The items of §381.4.

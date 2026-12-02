@@ -873,6 +873,10 @@ impl<'p> Checker<'p> {
             return Some(self.err_expr(pos));
         }
         if self.class_sigs[class.0].has_static_accessor(name) {
+            // compiler.md §381 rules 3 and 5.
+            if self.reject_static_getter_call(class, name, call, fx, member_pos) {
+                return Some(self.err_expr(pos));
+            }
             return None;
         }
         // §82.4 rule 2: a static generic method instantiates at the call.
@@ -1488,6 +1492,10 @@ impl<'p> Checker<'p> {
                 }
             },
             Type::Class(id) => {
+                // compiler.md §381 rule 1: a getter call calls the value of the getter.
+                if checker.class_sigs[id.0].has_accessor(&name) {
+                    return checker.check_getter_call(id, recv, &name, c, fx, (pos, prop_pos));
+                }
                 if checker.classes[id.0].fields.iter().any(|field| {
                     field.name == name
                         && (checker.apparent_type(&field.ty) == Type::Error

@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§380 on 2026-12-02. It
+those of §371–§381 on 2026-12-02. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -45,9 +45,12 @@ No item is open in this group.
 58. `this` of a `@ValueType` method in a staying lambda is S100
     (§375.4, C24 row 15). The address form of §374 can carry it.
     `tsc` accepts. Small to medium.
-46. A default lambda that captures `this` (§371.6 item 3), and a
-    call of a getter that returns a function value (§371.6 item
-    4). `tsc` accepts each.
+46. A default lambda that captures `this` is S009 (§371.6 item
+    3). `tsc` accepts.
+61. A getter read has no narrowing: a call or a copy of a getter
+    of a nullable function type after a null test is S100 (§381.6
+    item 1). A call of a getter through an interface constraint is
+    S018 (§381.4). `tsc` accepts each. Small to medium.
 48. A handle array that a function returns, and an array literal
     of handles, are S013 where the program does not await them; a
     local array is accepted (§373.6 item 2). `tsc` accepts each.
@@ -164,6 +167,7 @@ tier alone ranks below groups 2 to 5a.
   element, a copy with no type annotation, a callback in a lambda
   called at once), §378.6 items 3, 4, §379.6 item 1, §380.6 items
   1, 2.
+- Getter calls: §381.6 items 2, 3, §381.4 (an optional call).
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

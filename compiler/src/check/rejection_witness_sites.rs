@@ -945,6 +945,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::UndefinedValue,
     RejectionSite::LocalAggregateFrameLimit,
     RejectionSite::NullableCall,
+    RejectionSite::GetterCall,
     RejectionSite::NullableCallShared,
     RejectionSite::IndexedMemberChecked,
     RejectionSite::IndexedMemberUnchecked,

@@ -1020,6 +1020,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::UndefinedValue => WitnessEntry::General { files: &["a-s114"], variant: Some(Divergence::GeneralUnionAndUndefined), reason: "" },
         RejectionSite::LocalAggregateFrameLimit => WitnessEntry::General { files: &["c-corpus-r67-frame-local-boundary-too-large", "c-corpus-r69-closure-environment-layout-too-large"], variant: Some(Divergence::AggregateLayoutLimit), reason: "" },
         RejectionSite::NullableCall => WitnessEntry::General { files: &["c-corpus-r249-unnarrowed-nullable-field-call", "old-r249-unnarrowed-nullable-field-call", "flow-call-null-0", "flow-call-null-1", "flow-call-null-2", "flow-call-null-3", "noncallable-0", "noncallable-1", "noncallable-2", "noncallable-3"], variant: None, reason: "" },
+        RejectionSite::GetterCall => WitnessEntry::General { files: &["s381-GetterCall", "s381-StaticGetterCall"], variant: None, reason: "" },
         RejectionSite::NullableCallShared => WitnessEntry::General { files: &["new-shared-nullable-call"], variant: Some(Divergence::SharedLocationNarrowing), reason: "" },
         RejectionSite::IndexedMemberChecked => WitnessEntry::General { files: &["s163-IndexedMemberChecked", "s163-switch-receiver-checked"], variant: Some(Divergence::IndexedReadNullCheck), reason: "" },
         RejectionSite::IndexedMemberUnchecked => WitnessEntry::General { files: &["s163-IndexedMemberUnchecked", "s163-switch-receiver-unchecked"], variant: None, reason: "" },

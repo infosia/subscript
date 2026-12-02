@@ -13,6 +13,7 @@ mod construction;
 mod container_new;
 mod entry;
 mod function_list;
+mod getter_call;
 pub(crate) use entry::ContextKind;
 pub(super) mod lambda;
 pub(super) mod literal;

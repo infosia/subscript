@@ -279,7 +279,8 @@ gate full 842213b99dd4bce49cf8620b29c864b67a36fb19 dirty:62 debug 4388/0/10 rele
    text states that the default runs outside the frame of the
    method. With rule 5a the lambda owns its environment, so the
    reason needs a new check.
-4. A getter that returns a function value cannot be called
-   (`h.g()` is S100). The pin has the same result. `tsc` accepts
-   it.
+4. *(Closed by §381, 2026-12-02.)* A call of a getter that
+   returns a function value did not call the value. This item
+   stated that `h.g()` is S100; that was the result of a call with
+   a typed result only (§381 problem 4).
 5. The items of §371.4.

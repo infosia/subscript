@@ -188,7 +188,10 @@ every construction. Static fields and static methods live on the class.
 Accessors are sugar for methods: `get name()` becomes a method that a
 read calls, and `set name(v)` becomes a method that a statement write
 calls. A value class declares read accessors; only a reference class
-declares an instance write accessor.
+declares an instance write accessor. A call `x.name(a)` of a getter
+reads the getter, then evaluates `a`, then calls the function that the
+getter returns. If the getter type is not a function type, the call
+fails with `S100` (§381).
 
 Two more members are available. A class declares an index signature
 (`[index: u32]: T`, with `readonly` for read-only access). A method on

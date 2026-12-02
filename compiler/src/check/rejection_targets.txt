@@ -44,6 +44,8 @@ NullFactMemberUse	s374-NullFactMemberUse	S011	TypeScript reads `a` as `null` her
 NullFactRead	s374-NullFactRead	S011	TypeScript reads `a` as `null` here, after the store of `null` at line 1, and a call or a callback does not change that; write `null as T | null` in that store
 LocalReadUnassignedInLambda	s374-LocalReadUnassignedInLambda	S100	local `x` is read before assignment; assign `x` on every path before this read, or give it an initializer
 LoopVariableUpdateCapture	s374-LoopVariableUpdateCapture	S009	lambda captures `k`, the variable of a `for…of`, which the function assigns at line 1; a lambda captures a `for…of` variable only by value; copy `k` into a `const`, or declare a `let` before the loop
+GetterCall	s381-GetterCall	S100	`g` is a getter of type `i32`, not a method; read it with no call: `.g`, not `.g()`
+GetterCall	s381-StaticGetterCall	S100	`g` is a getter of type `i32`, not a method; read it with no call: `.g`, not `.g()`
 ValueTypePathStoreCapture	s375-ValueTypePathStoreCapture	S009	lambda captures `w`, a value type with a store to its storage at line 1; the capture is a copy; write the lambda directly as the callback of a built-in such as `forEach`, copy `w` into a `const` before the lambda if the lambda only reads it, or use a reference class
 ModuleVarDeclaration	module-var-declaration	S100	`var` is not in the language; use `let` or `const`
 ModuleInitializerMissing	module-initializer-missing	S100	module-level variables require an initializer

@@ -135,6 +135,7 @@ pub(crate) enum RejectionSite {
     DescriptorRequiredMemberMissing,
 
     NullableCall,
+    GetterCall,
     NullableCallLoopHead,
     NullableCallFinallyJump,
     NullableCallShared,

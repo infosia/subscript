@@ -233,6 +233,7 @@ rejection_classes! {
     Self::GenericConstraintMismatch => (RuleCode::S100, TscRejects),
     Self::NamespaceMemberMissing => (RuleCode::S016, TscRejects),
     Self::NullableCall => (RuleCode::S100, TscRejects),
+    Self::GetterCall => (RuleCode::S100, TscRejects),
     Self::NullableCallShared => (
         RuleCode::S100,
         Diverges(Divergence::SharedLocationNarrowing),

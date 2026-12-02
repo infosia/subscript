@@ -1360,6 +1360,23 @@ impl<'p> Checker<'p> {
                         return self.await_call_handle(handle, fx, pos);
                     }
                 }
+                // compiler.md §381 rule 1: an awaited getter call awaits the
+                // handle of the value that the getter returns.
+                if let (Type::Class(class), super::MemberKey::Ident(name)) =
+                    (&receiver_type, &member.prop)
+                {
+                    if self.class_sigs[class.0].has_accessor(name.name.as_ref()) {
+                        let handle = self.check_getter_call(
+                            *class,
+                            receiver,
+                            name.name.as_ref(),
+                            call,
+                            fx,
+                            (self.pos(call.span), self.pos(name.span)),
+                        );
+                        return self.await_getter_call(handle, fx, pos);
+                    }
+                }
                 let field = match (&receiver_type, &member.prop) {
                     (Type::Class(class), super::MemberKey::Ident(name)) => self.classes[class.0]
                         .fields

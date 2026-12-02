@@ -521,6 +521,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S011,
         24,
     ),
+    (
+        "r592-a-call-of-a-getter-that-is-not-a-function.ts",
+        RuleCode::S100,
+        19,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

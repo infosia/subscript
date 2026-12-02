@@ -1,0 +1,11 @@
+local calls=1
+this calls=2
+op=5 log=GC
+result=7
+counted=10,20 reads=2
+order sum=9 log=GAAC
+offset=205
+made=3 log=MGAC
+static calls=3
+read calls=4
+field calls=5
