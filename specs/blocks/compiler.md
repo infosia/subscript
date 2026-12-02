@@ -421,3 +421,4 @@ Every section, with its status:
 | §378 | The null fact holds for a field path and a global | active | [`s378-the-null-fact-holds-for-a-field-path-and-a-global.md`](compiler/s378-the-null-fact-holds-for-a-field-path-and-a-global.md) |
 | §379 | The null fact holds at the top level of a module | active | [`s379-the-null-fact-holds-at-the-top-level-of-a-module.md`](compiler/s379-the-null-fact-holds-at-the-top-level-of-a-module.md) |
 | §380 | A non-null fact holds from one top-level statement to the next | active | [`s380-a-non-null-fact-holds-from-one-top-level-statement-to-the-next.md`](compiler/s380-a-non-null-fact-holds-from-one-top-level-statement-to-the-next.md) |
+| §381 | A call of a getter calls the value that the getter returns | active | [`s381-a-call-of-a-getter-calls-the-value-that-the-getter-returns.md`](compiler/s381-a-call-of-a-getter-calls-the-value-that-the-getter-returns.md) |
