@@ -122,10 +122,25 @@ No open item.
 
 ## 5a. The collector and the memory surface
 
-37. Pauses with no budget: the large blocks at the end of a sweep
-    (§357.5 item 2), the marks of §348 inside the end (§356.5 item
-    4), and an operation root of the size of the data (§356.5 item
-    5). Medium each.
+37. Pauses with no budget at the end of a cycle. Measured at
+    `cba5670b` (2026-12-03; release build, arm64, median of three;
+    a sweep step of 250,000 small slots is 0.18 ms):
+    - dead large blocks (§357.5 item 2): 0.04 ms for 1,000, 0.38 ms
+      for 10,000, 5.3 ms for 100,000 blocks of 4 KiB; 0.87 ms for
+      10,000 blocks of 64 KiB. The release of each block is most of
+      the time;
+    - completed tasks with a holder (§356.5 item 4): 1.5 ms for
+      10,000, 17.6 ms for 100,000;
+    - an operation root (§356.5 item 5): 1.2 ms for 100,000
+      elements, 12.8 ms for 1,000,000.
+    A prototype released the large blocks in the sweep steps with an
+    ordered table: the end pause for dead blocks went to 0.004 ms,
+    and the longest pause and the cycle time grew (9.1 ms and
+    16.7 ms for 100,000 blocks). Open design questions: the table
+    of the large blocks (stable slots with a position), the unit of
+    the quota (blocks or bytes), the fields of the record, and one
+    budget or three for the three parts. On hold for an owner
+    decision. Medium each.
 38. The conservative scan keeps an object alive if an integer equals
     its address (§342.5 item 1). Exact reference layouts are large.
 39. A cycle of unfinished tasks is not reclaimed (§348.5 item 4).
