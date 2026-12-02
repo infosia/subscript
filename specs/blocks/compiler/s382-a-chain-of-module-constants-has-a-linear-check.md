@@ -83,3 +83,56 @@ the last constant.
 
 - The cost of the solver for a module with many indirect calls.
 - The cost of a chain of `bind` mirror constants (§364, §365).
+
+### 382.5 Phase Review
+
+Form.
+
+- `ModuleRouteScan::resolve` calls the solver of the value flow only
+  if the route has an indirect call
+  (`compiler/src/check/init_effects.rs`). The loop over the indirect
+  calls is the only reader of the solved flow, and it runs under
+  the same condition.
+- The scan records the made values and their order; the solver does
+  not. Each change of the solver is an insert in a set, so one
+  solve over the sources of that moment gives the result of the
+  solves that did not run.
+
+Measured (the debug CLI, median of three runs; the review).
+
+| Program | The pin | After |
+|---|---|---|
+| The cause: the source visits of the solver for a chain of 100 and of 200 constants | 14,850 and 59,700 | 0 and 0 |
+| The chain of 250 | 0.350 s | 0.033 s |
+| The chain of 500 | 1.330 s | 0.060 s; the control is 0.037 s |
+| The chain of 1,000 | 5.194 s | 0.115 s; the control is 0.070 s |
+| The chain of 500 with one indirect call at its end | 1.349 s | 0.068 s |
+| A chain where each tenth constant calls a function value, 250, 500, and 1,000 | 0.414 s, 1.577 s, 6.251 s | 0.073 s, 0.215 s, 0.741 s |
+| `check` of 17 programs with a function value in an initializer, 10 corpus entries of the initializer order, and 4 programs of two modules | | Equal output |
+| The same 27 programs with a chain of 50 constants at each statement boundary (296 files) | | Equal output |
+| `check` of 1,307 files of the corpus and the examples | | Equal output and exit status |
+| The count test with the change removed | Fails: 14,850 and 59,700 | |
+
+The round ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, no MAJOR, 3 MINOR, open (§382.6).
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 68a3b944c2538131a2b405bd097f413fafa5412b dirty:3 debug 4488/0/10 release 4465/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 382.6 Open
+
+1. A chain with many indirect calls is not linear: each tenth
+   constant with a call of a function value takes 0.741 s for
+   1,000 constants, and a double length takes about 3 times the
+   time (§382.4).
+2. The test of rule 3 does not fail if no solve runs: its callee is
+   a `const` that holds a lambda, and that needs no solve. Three
+   older tests of `init_effects` fail in that case.
+3. The count test makes its own scan with no summaries. It does not
+   run the driver of the check.
+4. The test file has a second `cfg(test)` in a module that has one.

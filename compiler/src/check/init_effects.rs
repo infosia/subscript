@@ -1073,7 +1073,10 @@ impl ModuleRouteScan {
                     }
                 }
             }
-            self.flow.solve(summaries);
+            // compiler.md §382 rule 2: keep pending flow until a route needs indirect targets.
+            if !indirect.is_empty() {
+                self.flow.solve(summaries);
+            }
             for (sources, parent) in &indirect {
                 let values = self.flow.values(sources);
                 // compiler.md §332 rule 4: each source is limited to M(k), in made order.
@@ -1891,3 +1894,6 @@ export function main(): void { print(banner); }
         );
     }
 }
+
+#[cfg(test)]
+mod chain_cost;

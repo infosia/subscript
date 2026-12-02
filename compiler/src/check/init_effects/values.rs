@@ -238,6 +238,8 @@ impl ModuleEffectScanner<'_> {
 pub(super) struct ModuleValueFlow {
     pub(super) globals: HashMap<hir::Symbol, ModuleValues>,
     dirty: bool,
+    #[cfg(test)]
+    pub(super) source_visits: usize,
     registered: HashSet<ModuleFunction>,
     parameters: HashMap<Parameter, HashSet<ModuleFunction>>,
     escaping_parameters: HashSet<Parameter>,
@@ -456,6 +458,15 @@ impl ModuleValueFlow {
             return;
         }
         loop {
+            #[cfg(test)]
+            {
+                self.source_visits += self.escapes.len()
+                    + self.escape_calls.len()
+                    + self.defaults.len()
+                    + self.calls.len()
+                    + self.parameter_counts.len()
+                    + self.call_sources.len();
+            }
             let mut changed = false;
             for sources in self.escapes.clone() {
                 changed |= self.escape(&sources);

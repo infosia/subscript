@@ -214,7 +214,7 @@ gate full 922c0c1d88d984ac60120d4889d60b447ff62617 dirty:20 debug 4365/0/10 rele
 2. *(contrived)* No check compares the type of the tree of a module
    `const` with the type of its declaration. The review found no
    program where they differ.
-3. The check of a chain of module constants is quadratic in its
+3. *(Closed by §382, 2026-12-02.)* The check of a chain of module constants is quadratic in its
    length: 1,000 constants take 4.7 s to 11.7 s, at the pin and
    after, also with a type annotation on each. The section does not
    change it.

@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§381 on 2026-12-02. It
+those of §371–§382 on 2026-12-02. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -95,8 +95,9 @@ No open item.
 26. Extra retain and release pairs, 19–21 ns per call (§255.4 items
     1–3, §256.4 item 1, §314.4 item 1).
 27. Checker cost 1.04–1.06 of the pin (§160.4 items 1, 2).
-44. The check of a chain of module constants is quadratic in its
-    length: 1,000 constants take 4.7 s to 11.7 s (§370.6 item 3).
+44. The check of the initializer order is not linear for a module
+    with many indirect calls: a chain of 1,000 constants where each
+    tenth calls a function value takes 0.74 s (§382.6 item 1).
 60. Each `if` copies the fact set one time. One method with 1,000
     live null facts and 1,000 tests takes 1.03 s, 2.8 times the
     time before §378 (§378.6 item 2). A fact set that the branches
@@ -168,6 +169,7 @@ tier alone ranks below groups 2 to 5a.
   called at once), §378.6 items 3, 4, §379.6 item 1, §380.6 items
   1, 2.
 - Getter calls: §381.6 items 2, 3, §381.4 (an optional call).
+- Initializer order cost: §382.6 items 2–4.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.
