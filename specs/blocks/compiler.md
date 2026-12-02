@@ -424,3 +424,4 @@ Every section, with its status:
 | §381 | A call of a getter calls the value that the getter returns | active | [`s381-a-call-of-a-getter-calls-the-value-that-the-getter-returns.md`](compiler/s381-a-call-of-a-getter-calls-the-value-that-the-getter-returns.md) |
 | §382 | A chain of module constants has a linear check | active | [`s382-a-chain-of-module-constants-has-a-linear-check.md`](compiler/s382-a-chain-of-module-constants-has-a-linear-check.md) |
 | §383 | A return of a place with the two facts is accepted | active | [`s383-a-return-of-a-place-with-the-two-facts-is-accepted.md`](compiler/s383-a-return-of-a-place-with-the-two-facts-is-accepted.md) |
+| §384 | A lambda body starts with the null fact of a stable local | active | [`s384-a-lambda-body-starts-with-the-null-fact-of-a-stable-local.md`](compiler/s384-a-lambda-body-starts-with-the-null-fact-of-a-stable-local.md) |
