@@ -4,7 +4,7 @@
 //! tiers are not in this file. Each row runs the checker one time, and
 //! the same call checks the row against its `tsc` result (rule 11).
 //!
-//! Cost (debug): 107 checker calls in the test process, measured 0.08 s;
+//! Cost (debug): 108 checker calls in the test process, measured 0.08 s;
 //! no native build.
 
 use subscript_compiler::{check_program, divergence::Divergence, Diagnostic, RuleCode, SourceFile};
@@ -126,6 +126,20 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
     (
         "r1-two-levels-control",
         r#"function f(p: P): i32 { p.h.a = mk(); fill(p.h); if (p.h.a !== null) { return p.h.a.x; } return 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    // A module global at the top level of a module (compiler.md §379
+    // rule 1).
+    (
+        "r1-global-at-the-top-level",
+        r#"let gt: A | null = null; function fl(): void { gt = mk(); } gt = null; fl(); if (gt !== null) { print(`${gt.x}`); }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "r1-global-at-the-top-level-control",
+        r#"let gt: A | null = null; function fl(): void { gt = mk(); } gt = mk(); fl(); if (gt !== null) { print(`${gt.x}`); }"#,
         None,
         Here::Accepted,
     ),
@@ -665,12 +679,6 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         Here::Read,
     ),
     (
-        "res-module-top-level",
-        r#"let gt: A | null = null; function fl(): void { gt = mk(); } gt = null; fl(); if (gt !== null) { print(`${gt.x}`); }"#,
-        Some("TS2339"),
-        Here::Accepted,
-    ),
-    (
         "res-copy-then-a-value",
         r#"class K { a: A | null = mk(); m(): i32 { this.a = null; let r = this.a; r = mk(); if (r !== null) { return r.x; } return 0; } }"#,
         // `tsc` reads the type of `r` as `null`: TS2322 at the store, and
@@ -779,11 +787,12 @@ fn rows_with_prefix(prefix: &str, count: usize) {
 }
 
 // Rule 1: each place kind (a local, a field of `this`, of a local, of a
-// parameter, a module global, a static field) and a path of two levels.
-// Cost (debug): 14 checker calls; no native build.
+// parameter, a module global in a function and at the top level, a static
+// field) and a path of two levels.
+// Cost (debug): 16 checker calls; no native build.
 #[test]
 fn rule_1_each_place_kind_has_the_null_fact() {
-    rows_with_prefix("r1-", 14);
+    rows_with_prefix("r1-", 16);
 }
 
 // Rule 2: a copy from a local, from a field, and from the place itself,
@@ -889,8 +898,8 @@ fn rule_10_null_as_gives_no_fact_for_each_place_kind() {
 
 // §378.4: each residual form keeps the result that the section states, so
 // a later change shows here.
-// Cost (debug): 8 checker calls; no native build.
+// Cost (debug): 7 checker calls; no native build.
 #[test]
 fn the_residual_forms_keep_their_result() {
-    rows_with_prefix("res-", 8);
+    rows_with_prefix("res-", 7);
 }

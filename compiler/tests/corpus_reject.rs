@@ -511,6 +511,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S011,
         22,
     ),
+    (
+        "r590-a-global-read-after-a-null-declaration-at-the-top-level.ts",
+        RuleCode::S011,
+        20,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

@@ -37,9 +37,12 @@ No item is open in this group.
 53. A default value of a parameter that assigns another parameter
     has no effect, in each tier (§376.6 item 2). Contrived; a
     defect that the tiers share.
-54. The null fact at the top level of a module, and the class of
-    the diagnostic for a copy in the branch (§378.4). `tsc` rejects
-    the first; small.
+55. The null fact in the forms that §379.4 and §378.4 list: an
+    initializer of a global with no type annotation, a lambda that
+    reads a place with the fact, and the class of the diagnostic
+    for a copy in the branch. `tsc` rejects the first two; small.
+56. A non-null fact does not go from one top-level statement to the
+    next (§379.4). `tsc` accepts; small.
 47. No check reports a fresh call result with no holder at a
     raise edge (§373.6 item 1). The walk needs two more facts.
     Medium.

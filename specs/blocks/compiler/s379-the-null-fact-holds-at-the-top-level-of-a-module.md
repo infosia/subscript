@@ -79,3 +79,59 @@ level of a module.
 - A non-null fact does not go from one top-level statement to the
   next: `gt = new A(); print(`${gt.x}`);` at the top level is S011,
   and `tsc` accepts. Older than this section.
+
+### 379.5 Phase Review
+
+Form.
+
+- The cause: each statement and each global declaration at the top
+  level had a check context of its own, so no fact went from one to
+  the next.
+- The check of the top-level statements of a file holds the null
+  facts of the places with a global root: a global, a static field,
+  and a field path of a module `const`
+  (`compiler/src/check/bodies.rs`). Each statement starts with them
+  and gives its own back. A function declaration and a class
+  declaration do not read them and do not change them.
+- A declaration of a global reads the fact of its source, applies
+  the stores of its initializer, and gives the fact
+  (`Checker::declare_top_level_global`,
+  `compiler/src/check/narrowing.rs`).
+- A global has one key form at the top level and in a function
+  (`global_path_key`).
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `r590` at the contract pin | Accepted |
+| `r590` after | S011 at line 20 with the message of §378 rule 9; `tsc` 5.9.2 gives TS2339 |
+| `a532` | 4 lines, correct by hand; accepted at the pin and after; `tsc` accepts |
+| `tsc` 5.9.2 on the 28 rows of the tests | Equal to the recorded column; no row is accepted here and rejected by `tsc` |
+| The review: 136 programs of one, two, and three modules | No program that `tsc` and the pin accept is rejected, with the exception of the reads of §378.4, the fourth item |
+| A global declared with null and read in a function, a method, a field initializer, a default value, a callback, a generator, or an async function | Accepted, as at the pin |
+| A fact from another module | None |
+| `check` of 1,303 files of the corpus and the examples, against the pin | Difference: `r590` only |
+| The LIR text snapshot and each golden | Not moved |
+| `check` of the largest corpus entry, debug, mean of 20 | 13.0 ms at the pin, 13.1 ms after |
+| `compiler/tests/null_fact_at_the_top_level.rs` | 5 tests, 27 checker calls, 0.05 s |
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR,
+5 MINOR. One is fixed: a doc line above the wrong item. Three are
+the items of §379.4. One is open (§379.6).
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 59064131ae18a14e3f74b3a338a5fa2cf9181a69 dirty:12 debug 4470/0/10 release 4447/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 379.6 Open
+
+1. *(contrived)* A top-level statement that is rejected with S100
+   does not give its store to the flow, and a later read can give a
+   second diagnostic.
+2. The items of §379.4. The first and the second are forms that the
+   checker accepts and `tsc` rejects.

@@ -184,6 +184,39 @@ impl Checker<'_> {
         });
     }
 
+    /// The declaration of the module global with the path key `key` and
+    /// the initializer `init` at the top level of a module (compiler.md
+    /// §379 rule 2): a store in `init` ends a fact, and the `null` literal
+    /// (`literal_null`), or a place that has the null fact, gives the fact
+    /// of the global at `line`.
+    pub(super) fn declare_top_level_global(
+        &self,
+        key: &str,
+        nullable: bool,
+        (literal_null, line): (bool, u32),
+        init: &hir::Expr,
+        fx: &mut FnCtx,
+    ) {
+        let null_line = if literal_null {
+            Some(line)
+        } else {
+            null_copy_line(init, fx)
+        };
+        if fx.has_narrowing_facts() {
+            self.apply_narrowing_effects(
+                &init.narrowing_effects(
+                    self.narrowing_classes(),
+                    self.narrowing_helpers(),
+                    hir::StoreTypes::Checked(&|ty| self.apparent_type(ty)),
+                ),
+                fx,
+            );
+        }
+        if let Some(line) = null_line.filter(|_| nullable) {
+            fx.narrowed.replace_fact(NarrowingFact::null(key, line));
+        }
+    }
+
     /// Applies the effects that the operation of `expression` owns, and adds no fact.
     pub(super) fn apply_operation_effects(&self, expression: &hir::Expr, fx: &mut FnCtx) {
         if fx.has_narrowing_facts() {
@@ -1018,6 +1051,26 @@ fn shared_path_kills(key: &NarrowingFact, effects: &hir::NarrowingEffects) -> bo
 /// The first key after each key with the prefix
 /// [`NarrowingFact::NULL_KEY_PREFIX`]: `]` is followed by `^`.
 const NULL_KEYS_END: &str = "[[null]^";
+
+/// The null facts of `fx` that the top level of a module carries to its
+/// next statement (compiler.md §379 rule 1): the facts of a module global
+/// and of a path with a global root. A local of a top-level statement
+/// leaves scope at the end of the statement, and a function body starts
+/// with no fact (rule 3).
+pub(super) fn top_level_null_facts(fx: &FnCtx) -> Vec<NarrowingFact> {
+    use std::ops::Bound;
+    fx.narrowed
+        .range::<str, _>((
+            Bound::Included(NarrowingFact::NULL_KEY_PREFIX),
+            Bound::Excluded(NULL_KEYS_END),
+        ))
+        .filter(|fact| {
+            fact.null_place()
+                .is_some_and(|place| place.path.starts_with(super::expr::GLOBAL_KEY_PREFIX))
+        })
+        .cloned()
+        .collect()
+}
 
 /// The facts of `facts` that are not null facts. The null facts have one
 /// key prefix, so they are one range of the sorted set.

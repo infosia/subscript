@@ -6,14 +6,18 @@ impl<'p> Checker<'p> {
 
     pub(super) fn check_bodies(&mut self, file: usize) {
         let module = &self.prog.files[file].module;
+        // compiler.md §379 rule 1: the statements at the top level are one
+        // flow for the null fact. Each statement has its own context, so
+        // the null facts of the module globals pass from one to the next.
+        let mut nulls = Vec::new();
         for item in &module.body {
             match item {
                 ast::Statement::ExportDeclaration(export) => {
-                    self.check_body_decl(&export.declaration, true)
+                    self.check_body_decl(&export.declaration, true, &mut nulls)
                 }
                 item if item.as_declaration().is_some() => {
                     if let Some(declaration) = item.as_declaration() {
-                        self.check_body_decl(declaration, false);
+                        self.check_body_decl(declaration, false, &mut nulls);
                     }
                 }
                 item if !item.is_module_declaration() => {
@@ -25,8 +29,10 @@ impl<'p> Checker<'p> {
                         Evaluation::AtOnce,
                         self.diags.clone(),
                     );
+                    fx.narrowed.extend_facts(std::mem::take(&mut nulls));
                     let mut out = Vec::new();
                     self.check_stmt(s, &mut fx, &mut out);
+                    nulls = narrowing::top_level_null_facts(&fx);
                     let out = if has_dispose_binding(&out) {
                         using_scope::structure(out, &mut self.next_using_switch_id)
                     } else {
@@ -138,7 +144,15 @@ impl<'p> Checker<'p> {
         }
     }
 
-    fn check_body_decl(&mut self, decl: &ast::Declaration, exported: bool) {
+    /// Checks a declaration at the top level of a module. `nulls` holds
+    /// the null facts of the top-level flow (compiler.md §379 rules 1 and
+    /// 2); only the declaration of a module global reads or changes them.
+    fn check_body_decl(
+        &mut self,
+        decl: &ast::Declaration,
+        exported: bool,
+        nulls: &mut Vec<NarrowingFact>,
+    ) {
         match decl {
             ast::Declaration::FunctionDeclaration(f) if f.type_parameters.is_none() => {
                 let name = self.declaration_symbol(self.cur_file, f.declaration_name().as_ref());
@@ -184,6 +198,7 @@ impl<'p> Checker<'p> {
                         Evaluation::AtOnce,
                         self.diags.clone(),
                     );
+                    fx.narrowed.extend_facts(std::mem::take(nulls));
                     let cached = self.finish_initializer(&mut sig.initializer);
                     let init = if let Some(value) = cached {
                         value
@@ -220,6 +235,18 @@ impl<'p> Checker<'p> {
                             }
                         }
                     };
+                    let literal_null = matches!(
+                        d.init.as_ref().map(super::expr::unparen_expr),
+                        Some(ast::Expression::NullLiteral(_))
+                    );
+                    self.declare_top_level_global(
+                        &super::expr::global_path_key(&name),
+                        matches!(self.apparent_type(sig.ty()), Type::Nullable(_, _)),
+                        (literal_null, self.pos(v.span).line),
+                        &init,
+                        &mut fx,
+                    );
+                    *nulls = narrowing::top_level_null_facts(&fx);
                     self.globals.push(hir::Global {
                         symbol: hir::Symbol::from_full_text(name.clone()),
                         name: source_name(&name),

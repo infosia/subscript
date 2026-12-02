@@ -397,11 +397,12 @@ lazy true
   reads the binding. A callback that assigns the binding ends the
   test, and a member use after it is `S011` (§377).
   After a store of a plain `null`, TypeScript reads the place as
-  `null` until the function stores to it again. A call or a callback
-  that fills the place does not change that. The place is a local, a
-  field path such as `this.best` or `h.best`, a module `let`, or a
-  static field. A member use of the place after a null test there is
-  `S011` (§374, §378). Store `null as Box | null` instead:
+  `null` until the function stores to it again. The rule holds in the
+  same way for the statements at the top level of a module (§379). A call
+  or a callback that fills the place does not change that. The place
+  is a local, a field path such as `this.best` or `h.best`, a module
+  `let`, or a static field. A member use of the place after a null
+  test there is `S011` (§374, §378). Store `null as Box | null` instead:
   `let best = null as Box | null;`, or
   `this.best = null as Box | null; this.fill();`.
 - `??=`, `||=`, and `&&=` assign only when the test passes.

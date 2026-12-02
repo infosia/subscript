@@ -186,11 +186,20 @@ impl Place {
     }
 }
 
+/// The prefix of the path key of a module global and of a static field.
+pub(crate) const GLOBAL_KEY_PREFIX: &str = "[[global]]";
+
+/// The path key of the module global or static field with the symbol text
+/// `full_text`.
+pub(crate) fn global_path_key(full_text: &str) -> String {
+    format!("{GLOBAL_KEY_PREFIX}{full_text}")
+}
+
 /// Path key for type-narrowing and element-check facts (§163).
 pub(crate) fn path_key(e: &hir::Expr) -> Option<String> {
     match &e.kind {
         ExprKind::Local(n, _, _) => Some(n.clone()),
-        ExprKind::Global(n, _) => Some(format!("[[global]]{}", n.full_text())),
+        ExprKind::Global(n, _) => Some(global_path_key(n.full_text())),
         ExprKind::This => Some("this".to_string()),
         ExprKind::Field { obj, name } => path_key(obj)
             .filter(|p| !p.contains(".[[element:"))
