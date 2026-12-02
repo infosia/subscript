@@ -422,3 +422,4 @@ Every section, with its status:
 | §379 | The null fact holds at the top level of a module | active | [`s379-the-null-fact-holds-at-the-top-level-of-a-module.md`](compiler/s379-the-null-fact-holds-at-the-top-level-of-a-module.md) |
 | §380 | A non-null fact holds from one top-level statement to the next | active | [`s380-a-non-null-fact-holds-from-one-top-level-statement-to-the-next.md`](compiler/s380-a-non-null-fact-holds-from-one-top-level-statement-to-the-next.md) |
 | §381 | A call of a getter calls the value that the getter returns | active | [`s381-a-call-of-a-getter-calls-the-value-that-the-getter-returns.md`](compiler/s381-a-call-of-a-getter-calls-the-value-that-the-getter-returns.md) |
+| §382 | A chain of module constants has a linear check | active | [`s382-a-chain-of-module-constants-has-a-linear-check.md`](compiler/s382-a-chain-of-module-constants-has-a-linear-check.md) |
