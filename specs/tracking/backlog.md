@@ -33,9 +33,22 @@ No item is open in this group.
     null (§384.6 item 4). The diagnostic of a copy in the branch
     has the class of a form that `tsc` accepts (§378.4). Small
     each.
-59. A static initializer, and an initializer of a global with no
-    type annotation, have no fact of the top-level flow: a read of
-    `gt.x` there is S011 (§380.4). `tsc` accepts. Small.
+59. An initializer of a global with no type annotation has no fact
+    of the top-level flow: `gt = new A(); const v = gt.x;` is S011
+    (§380.4), and `const v = gt !== null ? gt.x : 0;` after a null
+    declaration is accepted where `tsc` gives TS2339 (§379.4).
+    Realistic. A measurement round at `a418256f` (2026-12-03) built
+    two prototypes: a second check in source order, and an early
+    inference through the operand types with no narrowing. Each
+    made the member reads agree with `tsc`. Each kept the early
+    type of the global (`const p = gt;` stays `A | null`, `tsc` has
+    `A`) and gave each diagnostic of an initializer two times (14
+    tests fail). The form needs one final type for each consumer
+    and one owner for the diagnostics and the deferred work of an
+    initializer. Open design question: compute the top-level flow
+    before the consumers of the type, or check each consumer again
+    after a type changes. On hold for an owner decision. A static
+    initializer has the same result in `tsc` (TS18047); it stays.
 16. The capture forms that §371, §374, and §376 do not have: a
     lambda that is not a staying lambda and has a write that can
     run after it starts. A lambda in a `const` that its function
