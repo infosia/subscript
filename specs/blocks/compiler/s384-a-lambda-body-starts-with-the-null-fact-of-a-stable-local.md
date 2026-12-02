@@ -80,3 +80,58 @@ body. The lambda body is `v !== null ? v.x : 0`.
 - A module global and a field in a lambda. `tsc` keeps the fact of
   a global that no code assigns after the lambda; the checker has
   no record of the writes of a global.
+
+### 384.5 Phase Review
+
+Form.
+
+- The entry filter of a lambda keeps a null fact of a local if
+  `Local::keeps_fact_at` holds for the binding that the name has at
+  the lambda (`compiler/src/check/expr/lambda.rs`). The filter runs
+  before the parameters of the lambda are declared, so the name is
+  the outer binding; a parameter or a declaration of the lambda
+  with that name hides the fact.
+- A null fact of a place that is not a local goes only into a
+  lambda that the program calls at once, as before.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `r594` and `r595` at the contract pin | Accepted |
+| `r594` and `r595` after | S011 with the message of §378 rule 9; `tsc` 5.9.2 gives TS2339 |
+| `tsc` 5.9.2 on the 34 new rows of the test file | Equal to the recorded column |
+| The review: 117 programs with a nullable local and a lambda, against the pin and `tsc` | No program that `tsc` and the pin accept is rejected at a member use. Each new rejection at a member use is TS2339 in `tsc` |
+| A callback that writes the local (a search for a best value), a value stored in a branch, a `switch`, a `try`, or a loop before the lambda, a shadowed name, a default of null | Accepted, as at the pin |
+| A lambda called at once | The result of the pin |
+| `check` of 1,311 files of the corpus and the examples, against the pin | Differences: `r594` and `r595` only |
+| The LIR text snapshot and each golden | Not moved |
+| `compiler/tests/null_fact_of_a_place.rs` | 13 tests, 182 checker calls, 0.14 s |
+
+The round ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, no MAJOR, 3 MINOR, open (§384.6).
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full efd9f81973163d503e5430c30132496caccc132c dirty:8 debug 4490/0/10 release 4467/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 384.6 Open
+
+1. *(contrived)* An argument, a comparison, and a copy of the local
+   in the lambda are S011, and `tsc` accepts each (§378 rule 8).
+   The branch that holds the read cannot run.
+2. *(contrived)* A program with `v ||= new A();` is S100 and has a
+   second S011 in the lambda.
+3. Texts: the purpose line of `r595` is that of `r594`; one line of
+   the tutorial has no line break; two rows of the test have two
+   spaces; the controls of the two return rows have the shape of a
+   member read.
+4. Forms that the checker accepts and `tsc` rejects, older than
+   this section: a lambda after a loop whose body stores only null,
+   and a null that comes from a test (`if (v !== null) { return; }`
+   and then a lambda). The same holds with no lambda.
+5. The item of §384.4.

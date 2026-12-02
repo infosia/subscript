@@ -531,6 +531,16 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S011,
         23,
     ),
+    (
+        "r594-a-lambda-keeps-the-null-fact-of-a-stable-local.ts",
+        RuleCode::S011,
+        12,
+    ),
+    (
+        "r595-a-callback-keeps-the-null-fact-of-a-stable-local.ts",
+        RuleCode::S011,
+        14,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

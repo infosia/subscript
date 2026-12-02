@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§383 by 2026-12-03. It
+those of §371–§384 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -27,10 +27,12 @@ No item is open in this group.
     gives its type to the result. Medium.
 55. Forms of the null fact that the checker accepts and `tsc`
     rejects: an initializer of a global with no type annotation
-    and a lambda that reads a place with the fact (§379.4); a
-    store of null in a lambda called at once (§378.4). The
-    diagnostic of a copy in the branch has the class of a form
-    that `tsc` accepts (§378.4, §374.6 item 4). Small each.
+    (§379.4); a lambda that reads a global or a field with the fact
+    (§384.4); a store of null in a lambda called at once (§378.4);
+    a null that comes from a test or from a loop that stores only
+    null (§384.6 item 4). The diagnostic of a copy in the branch
+    has the class of a form that `tsc` accepts (§378.4). Small
+    each.
 59. A static initializer, and an initializer of a global with no
     type annotation, have no fact of the top-level flow: a read of
     `gt.x` there is S011 (§380.4). `tsc` accepts. Small.
@@ -170,6 +172,7 @@ tier alone ranks below groups 2 to 5a.
 - Getter calls: §381.6 items 2, 3, §381.4 (an optional call).
 - Initializer order cost: §382.6 items 2–4.
 - Return of a place with the two facts: §383.6 items 2, 3.
+- The null fact in a lambda: §384.6 items 1–3.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

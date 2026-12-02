@@ -551,11 +551,11 @@ impl<'p> Checker<'p> {
             .filter(|fact| {
                 // compiler.md §322 rule 1: only a non-async immediate callee keeps the static field fact.
                 let immutable_global = !fact.shared && fact.starts_with("[[global]]");
-                // compiler.md §378 rules 6 and 7: a lambda that the program
-                // calls at once starts with each null fact; each other
-                // function body starts with none.
+                // compiler.md §384 rules 1 to 3: a stable local keeps its
+                // null fact; an immediate callee keeps each null fact.
                 let in_flow = called_at_once && !a.r#async;
-                in_flow && fact.null_place().is_some()
+                fact.null_place()
+                    .is_some_and(|place| in_flow || place.is_local() && keeps_fact(fx, place.path))
                     || fact.narrows_type()
                         && (in_flow && immutable_global
                             || !fact.contains('.')
