@@ -183,6 +183,12 @@ that can run later is `S009`. If that lambda only reads the binding,
 copy it into a `const` before the lambda. Otherwise, use a reference
 class (§375, §376).
 
+In a value class method or getter, a direct built-in callback or a lambda
+called at once uses the receiver address. It can read and store through
+`this`. Each intervening lambda must stay in its call. Constructors,
+async methods, generator methods, and parameter defaults keep their
+rejection (§385).
+
 The class body carries more than fields. Field initializers run on
 every construction. Static fields and static methods live on the class.
 Accessors are sugar for methods: `get name()` becomes a method that a

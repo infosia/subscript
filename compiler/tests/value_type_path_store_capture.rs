@@ -6,7 +6,7 @@
 //! Cost (debug): 135 checker calls in the test process; no native build.
 
 use subscript_compiler::hir::ArrFn;
-use subscript_compiler::{check_program, divergence::Divergence, Diagnostic, RuleCode, SourceFile};
+use subscript_compiler::{check_program, Diagnostic, RuleCode, SourceFile};
 
 const PRELUDE: &str = "@ValueType class V {\n\
 x: i32 = 0;\n\
@@ -370,20 +370,12 @@ fn rule_12_a_copy_in_a_const_is_captured() {
     );
 }
 
-// Rule 13: `this` of a value class method in a staying lambda stays
-// rejected. The control is the same method in a reference class.
+// compiler.md §385 rule 1: both class kinds permit the staying callback.
 // Cost (debug): 2 checker calls; no native build.
 #[test]
 fn rule_13_this_of_a_value_class_method_in_a_staying_lambda() {
-    let class = "CLASS class S {\nx: i32 = 0;\nadd(xs: i32[]): void { xs.forEach((x: i32): void => { this.x += x; }); }\n}\nexport function main(): void { const s = new S(); s.add([1, 2]); print(`${s.x}`); }";
-    let found = diagnostics(&class.replace("CLASS", "@ValueType"));
-    assert!(
-        !found.is_empty()
-            && found
-                .iter()
-                .all(|d| d.divergence == Some(Divergence::ThisInValueTypeArrow)),
-        "{found:?}"
-    );
+    let class = "CLASS class S { x: i32 = 0; add(xs: i32[]): void { xs.forEach((x: i32): void => { this.x += x; }); } }";
+    check(&class.replace("CLASS", "@ValueType")).expect("a value class");
     check(&class.replace("CLASS ", "")).expect("a reference class");
 }
 

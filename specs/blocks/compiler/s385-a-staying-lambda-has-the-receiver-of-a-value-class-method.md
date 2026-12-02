@@ -118,3 +118,70 @@ each row.
   value class.
 - A lambda that is not a staying lambda (a shared cell,
   `backlog.md` item 16).
+
+### 385.5 Phase Review
+
+Form.
+
+- The capture record of `this` states the capture by reference
+  (`hir::Capture::by_reference`) if each crossed lambda is a
+  staying lambda and the member is a method or a getter of a value
+  class (`compiler/src/check/expr/entry.rs`,
+  `compiler/src/check/lookup.rs`).
+- The maker of the lambda gives its receiver address to the
+  environment, with no `AddressOfLocal`; a nested staying lambda
+  gives the address that it has. In the lambda the receiver is that
+  parameter (`codegen/src/lir/binding.rs`). The emitted C has a
+  typed pointer in the environment and no `restrict`.
+- The parse record had each store through `this` in an arrow for
+  its method, and the analysis of §221 had the callbacks of a
+  method. Rules 3 and 4 needed no change.
+- An async method and a generator method of a value class are
+  rejected at their declaration, so the two conditions of rule 5
+  for them have no program.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a536` at the contract pin | S100 at each of the 10 uses of `this` in a lambda |
+| The first four rows in the interpreter, the development tier, the ship tier, and `node` | `6`, `15 6`, `26`, `27 26` in each |
+| `a536` after | 10 lines, equal in the three tiers, correct by hand. `node` with a shim differs at one line, a copy by an assignment (C2) |
+| `r596`, `r597` | S100 at the pin and after, with the new message; `tsc` 5.9.2 accepts each |
+| `tsc` 5.9.2 on the 32 programs of the test file | Accepts each |
+| The review: 30 accepted programs in the three tiers and `node` | Equal in the tiers and correct by hand. A difference from `node` is a copy with a form, and the same program with no lambda has it |
+| A receiver in an element of a dynamic array with a callback that replaces the array and collects; a receiver in an object with no other reference, with a collection | Correct values |
+| A callback that pushes to the array of the receiver, through a function, a parameter, a method, or a getter | Rejected (§221) |
+| A method or a getter with a store in its staying lambda, called from a `const` lambda of the caller: 13 forms | S009 (§375) |
+| A loop of the method that reads `this.n` before and after the callback, in the C build with `-O2` | Correct |
+| The emitted C of the 409 accept entries that emit with no header | Equal to the pin |
+| `check` of 1,314 files of the corpus and the examples, against the pin | Differences: `a536`; the message text in `r355`, `r596`, and `r597` |
+| The three-tier test | One C build, 2.43 s |
+| The LIR text snapshot and each other golden | Not moved |
+
+The rounds ran on codex. The first round stopped at the maker of
+the lambda: the receiver has no frame slot. Rule 7 states the path
+now.
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR,
+3 MINOR, open (§385.6).
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 7c07d58691327af4c7438d30dc9dae33fd2350d0 dirty:18 debug 4495/0/10 release 4472/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 385.6 Open
+
+1. The test rows of rule 5 for an async method and a generator
+   method cannot fail: another site rejects the declaration first.
+   The test asserts a rejection and not the site.
+2. One control of the test adds a second method that is rejected;
+   it does not change the lambda of the row.
+3. The row of §375 rule 13 in
+   `compiler/tests/value_type_path_store_capture.rs` has no
+   rejected control.
+4. The items of §385.4.

@@ -733,10 +733,15 @@ impl<'p> Checker<'p> {
                 return self.err_expr(pos);
             }
             if let Some(Type::Class(id)) = this_ty.as_ref().map(|ty| self.apparent_type(ty)) {
-                if self.classes[id.0].is_value {
+                if self.classes[id.0].is_value
+                    && !(self.crosses_only_staying_lambdas(fx, fx.frames.len() - 1)
+                        && fx.frames.first().is_some_and(|frame| {
+                            !frame.is_async && !frame.is_generator && !frame.rejects_return_operand
+                        }))
+                {
                     self.reject_subset(
                         RejectionSite::ThisInValueTypeArrow,
-                        "a lambda cannot capture a ValueType receiver; the capture is a copy",
+                        "a lambda cannot capture a ValueType receiver; the capture is a copy; use a lambda written directly as the callback of a built-in such as `forEach`",
                         pos.clone(),
                     );
                     *early_return = true;
@@ -748,11 +753,12 @@ impl<'p> Checker<'p> {
                     *early_return = true;
                     return hir::Expr {
                         pending_work: None,
-                        kind: ExprKind::Local(
-                            "this".to_string(),
-                            local.ty.clone(),
-                            local.annotated,
-                        ),
+                        kind: if matches!(self.apparent_type(&local.ty), Type::Class(id) if self.classes[id.0].is_value)
+                        {
+                            ExprKind::This
+                        } else {
+                            ExprKind::Local("this".to_string(), local.ty.clone(), local.annotated)
+                        },
                         ty: local.ty,
                         pos,
                     };

@@ -189,9 +189,9 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
 
 Accept: `a13`, `a14`, `a262`, `a345-counted-capture-block`, `a446`,
 `a447-retired-capture-escape-shapes` (§274), `a523` (§371), `a526`
-(§374), `a527`, `a528` (§375), `a529` (§376). Reject:
+(§374), `a527`, `a528` (§375), `a529` (§376), `a536` (§385). Reject:
 `r572` (§371), `r574`, `r575`, `r576` (§374), `r579`, `r580`, `r581`
-(§375), `r582`, `r583`, `r585` (§376),
+(§375), `r582`, `r583`, `r585` (§376), `r596`, `r597` (§385),
 `r502-a-capturing-lambda-is-not-a-c-callback`, `r503-c-callback-through-field`, `r504-c-callback-through-return`, `r505-c-callback-through-indirect`, `r506-c-callback-through-array`, `r507-c-callback-through-method` (§274),
 retired:r10-escaping-capture, retired:r240-parameter-stored-in-field,
 retired:r241-parameter-returned,
@@ -897,7 +897,7 @@ it as a candidate to accept.
 | 12 | A method read as a value; an assignment to a method or a static method (`compiler.md` §209) | The value loses its receiver. A bound value captures the receiver, and C5 forbids the escape of a capturing value. A method is a C function with no slot, so an assignment cannot replace it. | `(x) => o.m(x)`; a field of a function type |
 | 13 | A generator function, a static generator method, a static method of a generic class, an ambient function, or a foreign function read as a value | No first-class value is decided for a direct call target. | a lambda that calls it |
 | 14 | A class or an enum as a run-time object: `new (expr)()`, a constructor type, an enum value as an object, an enum member such as `toString` | A class lowers to a C layout, and an enum lowers to integer constants. Neither has a run-time object. | a direct `new C()`; the enum member |
-| 15 | `this` in a lambda in a `@ValueType` method; `this` in a static method; a `function` expression | A `@ValueType` receiver captured by a lambda is a copy (C2), so a write does not reach it. A static method has no instance; it names its class (`ClassName.member`), and an arrow in it follows the same rule (`compiler.md` §173 rule 5, `r393`). A `function` expression binds its own `this`. A lambda in a reference-class method captures `this` (`compiler.md` §157). | a reference class, or a parameter; an arrow |
+| 15 | `this` in a lambda in a `@ValueType` method; `this` in a static method; a `function` expression | A `@ValueType` receiver captured by a lambda is a copy (C2), so a write does not reach it. A staying lambda in a method or a getter has the address of the receiver and is accepted (`compiler.md` §385; `a536`, `r596`, `r597`). A static method has no instance; it names its class (`ClassName.member`), and an arrow in it follows the same rule (`compiler.md` §173 rule 5, `r393`). A `function` expression binds its own `this`. A lambda in a reference-class method captures `this` (`compiler.md` §157). | a reference class, or a parameter; an arrow |
 | 16 | `yield*`; a generator `return()` call; a generator return value; a write to a step result | A generator gives values of one yield type through `next()`, and its finished result carries a zero (C8). For `yield*`, no lowering is decided. | `for (const x of xs) yield x;` |
 | 17 | A type annotation that is not a declared or builtin type: a type literal, a literal type, `keyof`, `typeof`, an indexed, mapped, or conditional type, a type predicate, the `this` type, `readonly T[]`, `never`, `unknown`, a qualified name other than a namespace import (§148), an intersection, a constructor type, a rest parameter or a pattern in a function type | An annotation names a declared or builtin type. Types are nominal (C1). | the declared type |
 | 18 | `typeof`, `void`, unary `+`, `in`, `**`, `**=`, a comma expression, a tagged template, a class expression, `import.meta`, `new.target`, `<T>x`, `x as const`, an instantiation expression, `x!` | No lowering is decided, except: `in` reads dynamic properties (C10); `void` gives `undefined` (C7); unary `+` converts (Q25). | `Math.pow`; an explicit comparison; a null check |

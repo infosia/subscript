@@ -15,7 +15,7 @@
 //! collection between the capture and the call, and recursion.
 //!
 //! Cost (debug): one checker call, one interpreter run, one reload
-//! session, and one C build; measured 1.62 s to 1.63 s in three runs.
+//! session, and one C build; measured 2.43 s.
 
 use super::counted_measurement_tests::outcome_with_output_in_three_tiers;
 
@@ -146,7 +146,33 @@ function countDown(n: i32): i32 {
   const g = (): i32 => (n > 0 ? countDown(n - 1) : 0) + r;
   return g();
 }
+@ValueType
+class Receiver385 {
+  n: i32 = 0;
+  add(xs: i32[]): void { xs.forEach((x: i32): void => { this.n += x; }); }
+  sum(xs: i32[]): i32 { return xs.reduce((a: i32, x: i32): i32 => a + x + this.n, 0); }
+  bump(): void { this.n += 10; }
+  bumps(): void { [1, 2].forEach((x: i32): void => { this.bump(); }); }
+  read(): i32 { return ((): i32 => this.n + 1)(); }
+  collected(): void { [2].forEach((x: i32): void => { this.n += x; churn(); Context.collect(); }); }
+  throws(): void { [3].forEach((x: i32): void => { this.n += x; throw new Error("receiver"); }); }
+  recurse(n: i32): void { [1].forEach((x: i32): void => { this.n += x; if (n > 0) { this.recurse(n - 1); } }); }
+  nested(): void { [1].forEach((x: i32): void => { [2].forEach((y: i32): void => { this.n += y; }); }); }
+}
 export async function main(): Promise<void> {
+  const receiver385 = new Receiver385();
+  receiver385.add([1, 2, 3]);
+  print(`${receiver385.n}`);
+  print(`${receiver385.sum([1, 2])} ${receiver385.n}`);
+  receiver385.bumps();
+  print(`${receiver385.n}`);
+  print(`${receiver385.read()} ${receiver385.n}`);
+
+  receiver385.collected();
+  try { receiver385.throws(); } catch (e) { print(`caught ${receiver385.n}`); }
+  receiver385.recurse(2);
+  receiver385.nested();
+  print(`receiver ${receiver385.n}`);
   for (const s of sums([1, 2])) {
     print(`gen ${s}`);
   }
@@ -269,7 +295,7 @@ export async function main(): Promise<void> {
 "#;
 
 /// The output of `node` for `PROGRAM`, checked by hand.
-const OUTPUT: &[u8] = b"gen 3\ngen 33\nkeep 30 3\nkeep 50 35\nkeep 70 357\nafter 70 357\nsort abc true true\nvalue 6 5\nmethod 3 3 6\ndepth 45\nnumber 700\ninstance 7\nconst 40\nat once 42\nlocal 12\nparam 9\nvalue gen 3\nvalue gen 6\nvalue async 6\nvalue sort true 1,2,3\nvalue depth 45\nslot 10 0\nslot 10 20\nslots 10 20\nvalue field 5 20\nvalue body 0 7 14\nhandle 2 5\ncollect 8\ncount down 10\n";
+const OUTPUT: &[u8] = b"6\n15 6\n26\n27 26\ncaught 31\nreceiver 36\ngen 3\ngen 33\nkeep 30 3\nkeep 50 35\nkeep 70 357\nafter 70 357\nsort abc true true\nvalue 6 5\nmethod 3 3 6\ndepth 45\nnumber 700\ninstance 7\nconst 40\nat once 42\nlocal 12\nparam 9\nvalue gen 3\nvalue gen 6\nvalue async 6\nvalue sort true 1,2,3\nvalue depth 45\nslot 10 0\nslot 10 20\nslots 10 20\nvalue field 5 20\nvalue body 0 7 14\nhandle 2 5\ncollect 8\ncount down 10\n";
 
 #[test]
 fn a_capture_by_reference_agrees_in_the_three_tiers() {

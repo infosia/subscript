@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§384 by 2026-12-03. It
+those of §371–§385 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -56,9 +56,6 @@ No item is open in this group.
     that leaves, an async arrow, and a binding of a counted type
     need a shared cell; large. The `matchAll` fusion waits for the
     result type of §103.5 item 1.
-58. `this` of a `@ValueType` method in a staying lambda is S100
-    (§375.4, C24 row 15). The address form of §374 can carry it.
-    `tsc` accepts. Small to medium.
 46. A default lambda that captures `this` is S009 (§371.6 item
     3). `tsc` accepts.
 61. A getter read has no narrowing: a call or a copy of a getter
@@ -186,6 +183,9 @@ tier alone ranks below groups 2 to 5a.
 - Initializer order cost: §382.6 items 2–4.
 - Return of a place with the two facts: §383.6 items 2, 3.
 - The null fact in a lambda: §384.6 items 1–3.
+- The receiver of a value class in a staying lambda: §385.6 items
+  1–3, §385.4 (a constructor, an async method, a generator
+  method).
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

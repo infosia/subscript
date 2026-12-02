@@ -110,7 +110,8 @@ The prototype is reverted.
     a pass, an index, and the variable of a `for…of`. `const c = w;`
     before a lambda is a copy, and the lambda captures `c`.
 13. **`this` of a `@ValueType` method in a lambda stays rejected**
-    (C24 row 15).
+    (C24 row 15). *(Amended by §385, 2026-12-03: a staying lambda
+    in a method or a getter has the receiver.)*
 14. **No lowering changes.** The capture record and the address
     form of §374 rule 7 carry the capture.
 15. **The three tiers agree.**

@@ -121,6 +121,76 @@ mod tests {
         crate::lir::lower_module(&module).expect("the staying lambda lowers")
     }
 
+    // compiler.md §385 rule 7. Cost: one check, one lowering, four verifier runs.
+    #[test]
+    fn receiver_addresses_cannot_leave_the_method() {
+        let hir = check_program(&[SourceFile::new(
+            "receiver.ts",
+            "@ValueType class V { n:i32=0; f():void { [1].forEach((x:i32):void=>{this.n+=x;}); } }",
+        )])
+        .expect("receiver checks");
+        let module = crate::lir::lower_module(&hir).expect("receiver lowers");
+        crate::lir::verify_module(&module).expect("control");
+        let maker = module
+            .functions
+            .iter()
+            .find(|f| {
+                f.parameters.iter().any(|p| {
+                    p.kind == l::ParameterKind::Receiver
+                        && matches!(f.values[p.value.0 as usize].ty, l::ValueType::Address(_))
+                })
+            })
+            .expect("method receiver");
+        let receiver = maker
+            .parameters
+            .iter()
+            .find(|p| p.kind == l::ParameterKind::Receiver)
+            .expect("receiver");
+        assert!(matches!(
+            maker.values[receiver.value.0 as usize].ty,
+            l::ValueType::Address(_)
+        ));
+        assert!(maker
+            .blocks
+            .iter()
+            .flat_map(|b| &b.instructions)
+            .any(|i| matches!(i.kind, l::InstructionKind::MakeClosure(_))
+                && i.operands.contains(&l::Operand::Value(receiver.value))));
+        assert!(!maker
+            .blocks
+            .iter()
+            .flat_map(|b| &b.instructions)
+            .any(|i| matches!(i.kind, l::InstructionKind::AddressOfLocal(_))));
+        for kind in 0..3 {
+            let mut bad = module.clone();
+            let lambda = bad
+                .functions
+                .iter_mut()
+                .find(|f| {
+                    f.parameters
+                        .iter()
+                        .any(|p| p.kind == l::ParameterKind::Capture && p.source_name == "this")
+                })
+                .expect("receiver capture");
+            match kind {
+                0 => lambda.is_async = true,
+                1 => lambda.is_generator = true,
+                _ => {
+                    let mut owned = lambda.parameters[0].clone();
+                    owned.kind = l::ParameterKind::OwnedEnvironment;
+                    lambda.parameters.push(owned);
+                }
+            }
+            let errors = crate::lir::verify_module(&bad).expect_err("address cannot leave");
+            assert!(
+                errors
+                    .iter()
+                    .any(|e| e.message.contains("holds the address")),
+                "{errors:?}"
+            );
+        }
+    }
+
     // Cost (debug): one checker call, one lowering, and two verifier runs.
     #[test]
     fn an_async_lambda_with_a_reference_capture_is_a_finding() {

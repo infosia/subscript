@@ -366,8 +366,12 @@ impl<'p> Checker<'p> {
             let lambda_start = write_position::capture_start(fx, crossed);
             let staying = self.crosses_only_staying_lambdas(fx, crossed);
             let stability = write_position::stability(&local.assignment, lambda_start);
-            let by_value = local.captured_by_value()
-                || (!staying && stability.as_ref().is_some_and(|s| s.later.is_none()));
+            let receiver_address = name == "this"
+                && staying
+                && matches!(self.apparent_type(&local.ty), Type::Class(id) if self.classes[id.0].is_value);
+            let by_value = !receiver_address
+                && (local.captured_by_value()
+                    || (!staying && stability.as_ref().is_some_and(|s| s.later.is_none())));
             let later = stability.as_ref().and_then(|stability| stability.later);
             // compiler.md §374 rule 10a: `tsc` rejects a compound assignment
             // and an update of a `for…of` variable in a lambda that runs

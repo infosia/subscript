@@ -541,6 +541,16 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S011,
         14,
     ),
+    (
+        "r596-a-value-class-method-returns-a-lambda.ts",
+        RuleCode::S100,
+        9,
+    ),
+    (
+        "r597-a-const-lambda-stores-through-a-value-class-receiver.ts",
+        RuleCode::S100,
+        9,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[
