@@ -419,3 +419,4 @@ Every section, with its status:
 | §376 | A lambda captures a binding that has no write after it | active | [`s376-a-lambda-captures-a-binding-that-has-no-write-after-it.md`](compiler/s376-a-lambda-captures-a-binding-that-has-no-write-after-it.md) |
 | §377 | A staying lambda that does not write a binding keeps its fact | active | [`s377-a-staying-lambda-that-does-not-write-a-binding-keeps-its-fact.md`](compiler/s377-a-staying-lambda-that-does-not-write-a-binding-keeps-its-fact.md) |
 | §378 | The null fact holds for a field path and a global | active | [`s378-the-null-fact-holds-for-a-field-path-and-a-global.md`](compiler/s378-the-null-fact-holds-for-a-field-path-and-a-global.md) |
+| §379 | The null fact holds at the top level of a module | active | [`s379-the-null-fact-holds-at-the-top-level-of-a-module.md`](compiler/s379-the-null-fact-holds-at-the-top-level-of-a-module.md) |
