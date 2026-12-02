@@ -173,13 +173,15 @@ count=5 doubled=10 made=1
 ```
 
 `b` is a copy of `a`, so the write to `b.x` leaves `a.x` at 3.
-A pass, an index, and the variable of a `for…of` copy too. A lambda
-does not copy a value type binding that the function stores into (a
-field, an element, or a method that stores through `this`). A direct
-callback of a built-in uses the storage of the binding. Another lambda
-that captures it is `S009`. If that lambda only reads the binding, copy
-it into a `const` before the lambda. Otherwise, use a reference class
-(§375).
+A pass, an index, and the variable of a `for…of` copy too. A store
+to a field or an element of a value type binding, or a method that
+stores through `this`, is a write of the binding. A direct callback of
+a built-in uses the storage of the binding. Another lambda copies the
+binding, so it can capture it only if no write can run after the lambda
+starts. A write after the lambda, in the same loop, or in a function
+that can run later is `S009`. If that lambda only reads the binding,
+copy it into a `const` before the lambda. Otherwise, use a reference
+class (§375, §376).
 
 The class body carries more than fields. Field initializers run on
 every construction. Static fields and static methods live on the class.
@@ -380,13 +382,17 @@ lazy true
   `sort`, or another callback method of an array, a `Map`, or a
   `Set`, can read and assign a `let` or a parameter of its function:
   `xs.forEach((x: i32): void => { sum += x; })`. A lambda that the
-  code calls at once can do the same. In each other lambda, a capture
-  of a binding that the function assigns is `S009`: copy the value into
-  a `const`, or keep it in a class field. The variable of a `for…of`
-  and an async handle stay `S009` in each lambda (§374). A store to a
-  field or an element of a value type binding (a value class or a
-  `FixedArray`) assigns the binding: a direct callback reads and stores
-  its storage, and another lambda that captures it is `S009` (§375).
+  code calls at once can do the same. Each other lambda captures a
+  binding by value, so the binding must have no write that can run
+  after the lambda starts. A write after the lambda, a write in the
+  same loop, or a write in a function that can run later is `S009`:
+  copy the value into a `const`, or keep it in a class field (§376).
+  `let x: i32 = 0; if (c) { x = 1; } const g = (): i32 => x;` is
+  accepted. The variable of a `for…of` and an async handle are never
+  shared with a lambda (§374). A store to a field or an element of a
+  value type binding (a value class or a `FixedArray`) is a write of
+  the binding: a direct callback reads and stores its storage, and
+  another lambda follows the rule above (§375).
   A `let` that starts as `null` and that a callback assigns is declared
   `let best = null as Box | null;`: TypeScript reads a plain `= null`
   as `null` after the callback, and a member use there is `S011`.
@@ -908,12 +914,12 @@ A `map` callback can return a handle. The result is an array of
 handles, so `await Promise.all(xs.map(work))` awaits one call of `work`
 for each element (§373).
 A named async function is a value. An async arrow can capture a `const`
-local of an enclosing function, and a parameter or a `let` that the
-function never assigns. The arrow can then be stored, returned, and
-called later (§181, §371). A capture of a binding that the function
-assigns, or of `this`, is rejected with `S009`: copy the value into a
-`const` first. A store to a field or an element of a value type
-binding assigns the binding (§375).
+local of an enclosing function, and a parameter or a `let` that has no
+write after the arrow starts. The arrow can then be stored, returned,
+and called later (§181, §371, §376). A capture of a binding with a
+write that can run after the arrow starts, or of `this`, is rejected
+with `S009`: copy the value into a `const` first. A store to a field or
+an element of a value type binding is a write of the binding (§375).
 
 The returned object holds the arrow after `makeJob` returns:
 
@@ -1032,7 +1038,7 @@ form.
 
 `then`, `catch`, and `finally` on a handle create a new handle (§186).
 A callback lambda can capture a `const`, and a parameter or a `let`
-that the function never assigns (§371). A callback parameter has the
+that has no write after the callback starts (§371, §376). A callback parameter has the
 value type of the handle, or `Error` in a rejection callback; another
 parameter type is rejected. A `catch` callback returns the
 value type of its handle; another result type is rejected with `S013`.
@@ -1829,7 +1835,7 @@ pinned corpus example, is in
 | S006 | `extends` on a value class |
 | S007 | Bare `number` |
 | S008 | A numeric literal that does not fit its context |
-| S009 | A capturing lambda that a local outside the block of a counted capture receives; an async arrow, or a lambda that is not the direct callback of a built-in or called at once, that captures a binding that the function assigns; a lambda that captures an assigned `for…of` variable or an assigned handle; a lambda that is not the direct callback of a built-in or called at once and captures a value type binding with a store to its storage; an async arrow that captures `this`; a `TaskGroup` outside one `const` local |
+| S009 | A capturing lambda that a local outside the block of a counted capture receives; an async arrow, or a lambda that is not the direct callback of a built-in or called at once, that captures a binding with a write that can run after the lambda starts (a write after the lambda, in the same loop, or in a function that can run later), a value type binding with a store to its storage included; a direct callback or a lambda called at once that captures an assigned `for…of` variable or an assigned handle; an async arrow that captures `this`; a `TaskGroup` outside one `const` local |
 | S010 | An exception form outside the decided surface: a `throw` of a value outside the `Error` family, `catch (e: any)` |
 | S011 | Unions beyond `Ref \| null`, and unnarrowed access |
 | S012 | `undefined` outside a function result, `return undefined;`, and an absence comparison |
@@ -1935,9 +1941,9 @@ all 2 betaalpha
 Every handle needs one `await` (S013), so collect the handles in an
 array or a `TaskGroup` and await them.
 A synchronous `then` or `catch` callback can capture a `const` local,
-and a parameter or a `let` that the function never assigns (§186,
-§371). A capture of a binding that the function assigns, or of `this`,
-is S009.
+and a parameter or a `let` that has no write after the callback starts
+(§186, §371, §376). A capture of a binding with a write that can run
+after the callback starts, or of `this`, is S009.
 A capturing callback allocates an environment that waits for a
 collection, and each handle is counted
 ([Memory: write no release code](#memory-write-no-release-code-and-the-host-controls-each-pause)).

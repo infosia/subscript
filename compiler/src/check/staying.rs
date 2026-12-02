@@ -3,12 +3,15 @@
 //! §374 rules 1 to 4).
 use oxc_ast::ast;
 use oxc_span::Span;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 use super::rejection::RejectionSite;
+use super::write_position::AssumedStaying;
 use super::{Checker, FnCtx, NarrowingFact};
 use crate::ambient::{arr_method, map_method, set_method};
 use crate::hir;
+use crate::parse::assignment::WriteIndex;
 use crate::Type;
 
 /// The lambdas that stay in their function (compiler.md §374 rule 1).
@@ -19,12 +22,25 @@ pub(crate) struct StayingLambdas {
     callbacks: HashSet<Span>,
     /// Each sync lambda in a staying position.
     lambdas: HashSet<hir::LambdaId>,
+    /// The span of each sync lambda in a staying position.
+    spans: HashSet<Span>,
+    /// Each capture by value that read a lambda as a staying lambda from
+    /// the parse record (compiler.md §376 rule 12).
+    assumed: Vec<AssumedStaying>,
     /// Each lambda that a rejected capture of a binding with an
     /// assignment crosses (compiler.md §374 rule 15).
     rejected: HashSet<hir::LambdaId>,
     /// The kind of use of the next read of a local (compiler.md §374
     /// rule 17).
     typed_use: Option<TypedUse>,
+}
+
+impl StayingLambdas {
+    /// Records a capture that read a lambda as a staying lambda
+    /// (compiler.md §376 rule 12).
+    pub(crate) fn assume(&mut self, assumption: AssumedStaying) {
+        self.assumed.push(assumption);
+    }
 }
 
 /// The use of a read of a local, for the class of the rule 17 site
@@ -105,6 +121,46 @@ impl<'p> Checker<'p> {
     ) {
         if !arrow.r#async && (called_at_once || self.staying.callbacks.contains(&arrow.span)) {
             self.staying.lambdas.insert(id);
+            self.staying.spans.insert(arrow.span);
+        }
+    }
+
+    /// Rejects each capture that read a lambda as a staying lambda when the
+    /// check did not establish that lambda as one (compiler.md §376 rule
+    /// 12). The check of each body is complete here, so the result does
+    /// not depend on the order of the bodies.
+    ///
+    /// The first lambda that is not established is found one time for
+    /// each set of writes, not for each capture, so the cost is linear in
+    /// the captures plus the lambdas.
+    pub(crate) fn report_unestablished_staying_lambdas(&mut self) {
+        let assumed = std::mem::take(&mut self.staying.assumed);
+        // Each assumption holds its `Arc`, so no address in the map is
+        // reused while the map lives.
+        let mut first_unestablished: HashMap<*const WriteIndex, Option<usize>> = HashMap::new();
+        let mut reported = HashSet::new();
+        for assumption in &assumed {
+            let index = &assumption.writes.index;
+            let site = *first_unestablished
+                .entry(Arc::as_ptr(index))
+                .or_insert_with(|| {
+                    index
+                        .staying
+                        .iter()
+                        .find(|(lambda, _)| {
+                            #[cfg(test)]
+                            super::body_check_cost::record_assumed_region();
+                            !self.staying.spans.contains(lambda)
+                        })
+                        .map(|(_, site)| *site)
+                });
+            let Some(site) = site else {
+                continue;
+            };
+            let (rejection, message) = assumption.rejection(site);
+            if reported.insert((assumption.pos.clone(), message.clone())) {
+                self.reject_subset(rejection, message, assumption.pos.clone());
+            }
         }
     }
 

@@ -156,6 +156,14 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
   binding by reference; each other lambda is rejected. `tsc` accepts
   the capture, and `node` sees one object. A copy in a `const`
   before the lambda is the form.
+  *(Revised 2026-12-02, `compiler.md` §376.)* The rule reads the
+  position of the lambda. A lambda captures by value a binding that
+  has no write after the lambda starts: an assignment or a store of
+  §375. A write after the lambda, a write in a loop that holds the
+  lambda and not the declaration, and a write in a function that can
+  run later are such writes, and the capture stays rejected. A
+  binding in the head of a `for` is a binding of each turn. A `let`
+  with no initializer must have a value on each path to the lambda.
 - C callbacks (plan §4 pattern 4) therefore take the manual form: a
   non-capturing function plus explicit `userdata`.
 - *(Added 2026-09-27, `compiler.md` §118.)* The checker enforces
@@ -180,9 +188,9 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
 
 Accept: `a13`, `a14`, `a262`, `a345-counted-capture-block`, `a446`,
 `a447-retired-capture-escape-shapes` (§274), `a523` (§371), `a526`
-(§374), `a527`, `a528` (§375). Reject:
+(§374), `a527`, `a528` (§375), `a529` (§376). Reject:
 `r572` (§371), `r574`, `r575`, `r576` (§374), `r579`, `r580`, `r581`
-(§375),
+(§375), `r582`, `r583`, `r585` (§376),
 `r502-a-capturing-lambda-is-not-a-c-callback`, `r503-c-callback-through-field`, `r504-c-callback-through-return`, `r505-c-callback-through-indirect`, `r506-c-callback-through-array`, `r507-c-callback-through-method` (§274),
 retired:r10-escaping-capture, retired:r240-parameter-stored-in-field,
 retired:r241-parameter-returned,
@@ -258,9 +266,12 @@ check, a non-null initializer, and a non-null assignment narrow a
 location; C17 ends the narrowing of a shared location (`compiler.md`
 §159). A negation, a loop head and exit, and a lambda follow the
 narrowing flow (`compiler.md` §162). A lambda body keeps the fact of
-each binding that it captures by value (§372; `a524`, `r573`). A
-binding that a lambda captures by reference loses its facts at the
-lambda (§374 rule 8; `r577`). A local has the null fact after a
+each binding that has no write (§372; `a524`, `r573`). For a binding
+with a write, the body keeps the fact if no write can run after the
+lambda starts and `tsc` keeps the fact: no function assigns the
+binding, and the lambda starts after the statement that holds the
+last assignment (§376 rule 9; `a529`, `r584`). In each other case
+the body starts without the fact (`r577`). A local has the null fact after a
 store of the `null` literal; `tsc` does not see a store in a
 callback, so a read of a local with the null fact and a non-null
 fact together is rejected (§374 rules 16 and 17; `r578`). A whole local keeps its entry fact if
@@ -894,7 +905,7 @@ it as a candidate to accept.
 | 33 | A call through a function value with fewer arguments than parameters, where `tsc` gives the value optional parameters (`const h = (a: i32, b: i32 = 5): i32 => a + b; h(1)`) | A function type has no optional parameter (C7), so a call through a function value passes every parameter. A default belongs to a declaration (`compiler.md` §164). | every argument; a direct call of the declaration |
 | 34 | A use of the `void[]` value of `await Promise.all(jobs)` with `jobs: Promise<void>[]` | The language has no `void[]` value (`compiler.md` §166 rule 2). | an `await` statement of the aggregate |
 | 35 | `Promise.all(jobs)` where the result type `T` holds a count: an async handle, or an array of async handles | The aggregate stores each result by a byte copy; a counted result needs the §70.3 store path (`compiler.md` §166 rule 12). | await each input, and build the array |
-| 36 | An async arrow that captures a `let` or a parameter with an assignment, a `var`, or `this` | An async arrow owns `const` captures in a reference environment (`compiler.md` §181), and captures of a binding with no assignment (§371). A binding with an assignment needs a shared cell. `this` stays rejected. Rejects: `r379`, `r398`. Controls: `a336`, `a353`. | copy the value into a `const`; use a class field |
+| 36 | An async arrow that captures a `let` or a parameter with a write that can run after the arrow, a `var`, or `this` | An async arrow owns `const` captures in a reference environment (`compiler.md` §181), and captures of a binding that has no write after the arrow starts (§371, §376; `a529`). A write that can run after the arrow needs a shared cell. `this` stays rejected. Rejects: `r379`, `r398`. Controls: `a336`, `a353`. | copy the value into a `const`; use a class field |
 | 37 | A `TaskGroup` outside one `const` local or a synchronous parameter: a field, an array element, a global, a result, a `let`, an async parameter, a generator body, a type argument, a literal, an assignment, a return, a capture | A group checks its tasks when its one holder ends. A count does not reach every last holder, and a field holder ends only at an explicit collection (`compiler.md` §170 rules 2 and 15; `r384`–`r386`). | a `const` local and `join()` in the same scope; a synchronous helper with a `TaskGroup` parameter |
 | 38 | `Generator<T>` in a mirror parameter, result, or held type | The C ABI has no generator or frame registration function (`compiler.md` §314 rule 2a). Reject: `r519`. | no equivalent |
 

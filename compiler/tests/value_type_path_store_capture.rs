@@ -3,7 +3,7 @@
 //! has a control of the same shape that gives the other result. A test
 //! that pins "accepted" reads the checker result only.
 //!
-//! Cost (debug): 130 checker calls in the test process; no native build.
+//! Cost (debug): 135 checker calls in the test process; no native build.
 
 use subscript_compiler::hir::ArrFn;
 use subscript_compiler::{check_program, divergence::Divergence, Diagnostic, RuleCode, SourceFile};
@@ -195,16 +195,22 @@ fn rule_5_each_binding_kind_and_each_position() {
         "{found:?}"
     );
     check(&format!("{PRELUDE}{}", parameter.replace("STORE", ""))).expect("no store");
-    // Each position of the store: before the lambda, in it, and in a
-    // second lambda that stays.
+    // Each position of the store: in the lambda, and in a second lambda
+    // that stays, after it.
     for body in [
-        "const w = new V();\nSTORE\nconst g = (): i32 => w.x;\nprint(`${g()}`);",
         "const w = new V();\nconst g = (): i32 => { STORE return w.x; };\nprint(`${g()}`);",
         "const w = new V();\nconst g = (): i32 => w.x;\nxs.forEach((x: i32): void => { STORE });\nprint(`${g()}`);",
     ] {
         path_store_rejected(&body.replace("STORE", "w.x += 5;"));
         accepted(&body.replace("STORE", ""));
     }
+    // compiler.md §376 rule 6: a store before the lambda cannot run after
+    // it, so the lambda captures by value. The control has a second store
+    // after the lambda.
+    let before =
+        "const w = new V();\nw.x += 5;\nconst g = (): i32 => w.x;\nSTORE\nprint(`${g()}`);";
+    accepted(&before.replace("STORE", ""));
+    path_store_rejected(&before.replace("STORE", "w.x += 1;"));
 }
 
 // Rule 6: a staying lambda captures a binding with a path store by
@@ -250,21 +256,22 @@ fn rule_6_a_staying_lambda_captures_by_reference() {
 }
 
 // Rules 7 and 8: each lambda that is not a staying lambda and captures a
-// binding with a path store is S009 at the site of rule 7, and the message
-// has the line of the first store and the three accepted forms. The same
-// lambda with no store is accepted (rule 8).
-// Cost (debug): 8 checker calls; no native build.
+// binding with a path store after it is S009 at the site of rule 7, and
+// the message has the line of the store and the three accepted forms. The
+// same lambda with no store is accepted (rule 8), and the same lambda
+// with the store before it is accepted (compiler.md §376 rule 6).
+// Cost (debug): 12 checker calls; no native build.
 #[test]
 fn rules_7_and_8_each_lambda_that_does_not_stay() {
     let forms = [
         // A `const` lambda.
         "export function main(): void {\nconst w = new V();\nconst g = (): i32 => w.x;\nSTORE\nprint(`${g()}`);\n}",
         // A lambda that the function returns.
-        "function make(): () => i32 {\nconst w = new V();\nSTORE\nreturn (): i32 => w.x;\n}\nexport function main(): void { print(`${make()()}`); }",
+        "function make(): () => i32 {\nconst w = new V();\nconst g = (): i32 => w.x;\nSTORE\nreturn g;\n}\nexport function main(): void { print(`${make()()}`); }",
         // An argument of a user function.
-        "export function main(): void {\nconst w = new V();\nSTORE\nrun((): void => { print(`${w.x}`); });\n}",
+        "export function main(): void {\nconst w = new V();\nrun((): void => { print(`${w.x}`); });\nSTORE\n}",
         // An async arrow.
-        "export async function main(): Promise<void> {\nconst w = new V();\nSTORE\nconst g = async (): Promise<i32> => w.x;\nprint(`${await g()}`);\n}",
+        "export async function main(): Promise<void> {\nconst w = new V();\nconst g = async (): Promise<i32> => w.x;\nSTORE\nprint(`${await g()}`);\n}",
     ];
     for form in forms {
         let source = format!("{PRELUDE}{}", form.replace("STORE", "w.x = 5;"));
@@ -289,6 +296,11 @@ fn rules_7_and_8_each_lambda_that_does_not_stay() {
         );
         // Rule 8: the same lambda with no store.
         check(&format!("{PRELUDE}{}", form.replace("STORE", ""))).expect("no store");
+        // compiler.md §376 rule 6: the store before the lambda.
+        let before = form
+            .replace("\nSTORE", "")
+            .replace("const w = new V();", "const w = new V();\nw.x = 5;");
+        check(&format!("{PRELUDE}{before}")).expect("a store before the lambda");
     }
 }
 
@@ -315,14 +327,19 @@ fn rule_10_a_for_of_variable_with_a_path_store() {
     );
 }
 
-// Rule 11: a binding with a whole assignment and a path store has the fact
-// and the message of the whole assignment. The control has the path store
-// only.
-// Cost (debug): 2 checker calls; no native build.
+// Rule 11, as compiler.md §376 rule 13 changes it: a binding with a whole
+// assignment and a path store has the sites of the two, and the message is
+// that of the first write after the lambda. The control has the whole
+// assignment first.
+// Cost (debug): 3 checker calls; no native build.
 #[test]
-fn rule_11_a_whole_assignment_keeps_its_rule() {
-    let body = "let w = new V();\nconst g = (): i32 => w.x;\nw.x = 5;\nWHOLE\nprint(`${g()}`);";
-    let found = diagnostics(&program(&body.replace("WHOLE", "w = new V();")));
+fn rule_11_the_message_is_that_of_the_first_write_after_the_lambda() {
+    let body = "let w = new V();\nconst g = (): i32 => w.x;\nFIRST\nSECOND\nprint(`${g()}`);";
+    let found = diagnostics(&program(
+        &body
+            .replace("FIRST", "w = new V();")
+            .replace("SECOND", "w.x = 5;"),
+    ));
     assert_eq!(found.len(), 1, "{found:?}");
     assert!(
         found[0]
@@ -331,7 +348,12 @@ fn rule_11_a_whole_assignment_keeps_its_rule() {
             && !found[0].message.contains(PATH_STORE_TEXT),
         "{found:?}"
     );
-    path_store_rejected(&body.replace("WHOLE", ""));
+    path_store_rejected(
+        &body
+            .replace("FIRST", "w.x = 5;")
+            .replace("SECOND", "w = new V();"),
+    );
+    path_store_rejected(&body.replace("FIRST", "w.x = 5;").replace("SECOND", ""));
 }
 
 // Rule 12: a copy in a `const` before the lambda stays a copy, and the

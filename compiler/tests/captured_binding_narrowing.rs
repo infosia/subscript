@@ -1,8 +1,9 @@
 //! A lambda body keeps each fact of a binding that it captures by value: a
 //! `const` local, or a parameter or a `let` that no assignment names
-//! (compiler.md §372 rules 1–5).
+//! (compiler.md §372 rules 1–5), or a binding that is stable at the lambda
+//! where `tsc` keeps the fact (compiler.md §376 rules 9 and 10).
 //!
-//! Cost (debug): 56 checker calls in the test process; no native build.
+//! Cost (debug): 62 checker calls in the test process; no native build.
 
 use subscript_compiler::{check_program, Diagnostic, RuleCode, SourceFile};
 
@@ -116,25 +117,78 @@ fn a_fact_of_a_field_path_of_a_captured_parameter_is_not_kept() {
     );
 }
 
-// Cost (debug): 12 checker calls; no native build.
+// compiler.md §376 rule 10: two predicates. The capture check reads that
+// the binding is stable at the lambda; the lambda entry reads that the
+// lambda keeps the fact, and a kept fact implies a stable binding. A write
+// before the lambda in a staying lambda leaves the binding stable, and
+// `tsc` does not keep the fact (TS18047).
+// Cost (debug): 18 checker calls; no native build.
 #[test]
-fn one_predicate_decides_the_capture_and_the_fact() {
-    // (name of the form, the declaration, the assignment after the lambda)
+fn a_kept_fact_implies_a_stable_binding() {
+    // (name of the form, the parameters, the declaration and the writes
+    // before the lambda, the write after the lambda, the binding is
+    // stable, the lambda keeps the fact)
     let forms = [
-        ("unassigned parameter", "a: A | null", "", ""),
-        ("assigned parameter", "a: A | null", "", "a = new A();"),
-        ("unassigned let", "p: A | null", "let a = p;", ""),
-        ("assigned let", "p: A | null", "let a = p;", "a = new A();"),
+        ("unassigned parameter", "a: A | null", "", "", true, true),
+        (
+            "parameter assigned after",
+            "a: A | null",
+            "",
+            "a = new A();",
+            false,
+            false,
+        ),
+        (
+            "parameter assigned before",
+            "a: A | null",
+            "a = mk();",
+            "",
+            true,
+            true,
+        ),
+        (
+            "unassigned let",
+            "p: A | null",
+            "let a = p;",
+            "",
+            true,
+            true,
+        ),
+        (
+            "let assigned after",
+            "p: A | null",
+            "let a = p;",
+            "a = new A();",
+            false,
+            false,
+        ),
         (
             "let with no initializer",
             "p: A | null",
             "let a: A | null;\na = p;",
             "a = new A();",
+            false,
+            false,
         ),
-        ("const", "p: A | null", "const a = p;", ""),
+        (
+            "let assigned before in a loop",
+            "p: A | null",
+            "let a = p;\nfor (const v of [1]) { a = mk(); }",
+            "",
+            true,
+            true,
+        ),
+        (
+            "let assigned before in a staying lambda",
+            "p: A | null",
+            "let a = p;\n[1].forEach((v: i32): void => { a = mk(); });",
+            "",
+            true,
+            false,
+        ),
+        ("const", "p: A | null", "const a = p;", "", true, true),
     ];
-    let mut kept_forms = 0;
-    for (form, parameters, declaration, assignment) in forms {
+    for (form, parameters, declaration, assignment, stable, kept) in forms {
         // The capture alone: the lambda reads the binding with no fact.
         let capture = codes(&format!(
             "function f({parameters}): boolean {{\n{declaration}\nconst g = (): boolean => a !== null;\n{assignment}\nreturn g();\n}}"
@@ -145,14 +199,13 @@ fn one_predicate_decides_the_capture_and_the_fact() {
             "function f({parameters}): i32 {{\n{declaration}\nif (a === null) {{ return 0; }}\nconst g = (): i32 => a.x;\n{assignment}\nreturn g();\n}}"
         ));
         let fact_kept = !fact.contains(&RuleCode::S011);
-        assert_eq!(
-            capture_accepted, fact_kept,
+        assert!(
+            !fact_kept || capture_accepted,
             "{form}: capture {capture:?}, fact {fact:?}"
         );
-        assert_eq!(fact_kept, assignment.is_empty(), "{form}: {fact:?}");
-        kept_forms += usize::from(fact_kept);
+        assert_eq!(capture_accepted, stable, "{form}: {capture:?}");
+        assert_eq!(fact_kept, kept, "{form}: {fact:?}");
     }
-    assert_eq!(kept_forms, 3);
 }
 
 /// Reads the capture record of `name` in the HIR of `source`: true when

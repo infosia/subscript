@@ -70,7 +70,7 @@ pub(crate) fn diagnostic(site: RejectionSite, message: impl Into<String>, pos: P
         RejectionSite::TaskGroupGeneratorBody => {
             diagnostic.rule = Some("A generator body cannot use a TaskGroup because a dropped iterator has no scope exit.");
         }
-        RejectionSite::AsyncArrowCapture => diagnostic.rule = Some("An async arrow owns its captures by value. Copy a binding that the function assigns into a const, or use a class field."),
+        RejectionSite::AsyncArrowCapture => diagnostic.rule = Some("An async arrow owns its captures by value. If a write of a binding can run after the arrow starts, copy the binding into a const or use a class field."),
         RejectionSite::AwaitIndirectCall => diagnostic.note = Some("Call the synchronous function without await, or await a function that returns an async handle."),
         _ => {}
     }

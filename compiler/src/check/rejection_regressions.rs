@@ -113,20 +113,22 @@ fn nullable_flow_does_not_cross_a_conditional_write_or_function_boundary() {
         "function f(a:A|null,flag:boolean):void {while(flag){a=new A();} a.x;}",
         "function f(a:A|null,flag:boolean):void {for(;flag;){a=new A();} a.x;}",
         "function f(a:A|null):void {const values:i32[]=[1]; for(const n of values){a=new A();} a.x;}",
-        "function f(a:A|null):void {a=new A(); const cb:()=>i32=():i32=>a.x;}",
+        "function f(a:A|null):void {if(a===null){return;} const cb:()=>i32=():i32=>a.x; a=new A();}",
         "function f(a:A|null):void {try{a=new A();}catch(e){} a.x;}",
         "function f(a:A|null):void {try{}catch(e){a=new A();} a.x;}",
     ] {
         let source = format!("{prefix}{body}");
         let diagnostics = check_program(&[SourceFile::entry("main.ts", source)]).expect_err("nullable read");
         let nullable = diagnostics.iter().find(|d| d.code.as_str()=="S011").unwrap();
-        // compiler.md §374 rule 15: `tsc` keeps the fact in a lambda written
-        // after the last assignment, so that read has the shared site.
-        let expected = body
-            .contains("const cb")
-            .then_some(crate::divergence::Divergence::SharedLocationNarrowing);
-        assert_eq!(nullable.divergence, expected, "{body}: {diagnostics:?}");
+        // compiler.md §376 problem 4: `tsc` does not keep the fact in a
+        // lambda written before an assignment (TS18047).
+        assert_eq!(nullable.divergence, None, "{body}: {diagnostics:?}");
     }
+    // compiler.md §376 rule 9: a lambda written after the last assignment
+    // keeps the fact, as `tsc` does.
+    let accepted =
+        format!("{prefix}function f(a:A|null):void {{a=new A(); const cb:()=>i32=():i32=>a.x;}}");
+    assert!(check_program(&[SourceFile::entry("main.ts", accepted)]).is_ok());
 }
 
 #[test]

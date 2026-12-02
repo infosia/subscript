@@ -471,6 +471,26 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S009,
         17,
     ),
+    (
+        "r582-a-lambda-in-the-loop-of-a-write.ts",
+        RuleCode::S009,
+        13,
+    ),
+    (
+        "r583-a-capture-of-a-binding-that-one-path-assigns.ts",
+        RuleCode::S100,
+        13,
+    ),
+    (
+        "r584-a-member-read-in-a-lambda-in-the-block-of-the-write.ts",
+        RuleCode::S011,
+        19,
+    ),
+    (
+        "r585-a-lambda-in-the-right-side-of-an-assignment-of-its-binding.ts",
+        RuleCode::S009,
+        25,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

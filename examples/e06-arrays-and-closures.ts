@@ -38,14 +38,17 @@ export function main(): void {
   // compiler.md §374: a callback written directly in a call of map,
   // forEach, or another callback method can also assign a let of this
   // function; corpus/accept/a526-assignment-from-a-staying-lambda.ts shows it.
-  // Rejected alternative: a lambda in a const that captures a binding that
-  // the function assigns is S009, "lambda captures `x`, which the function
-  // assigns at line N"; corpus/reject/r574-a-const-lambda-that-assigns.ts
-  // pins it. A returned callback that captures scale owns its environment.
-  // compiler.md §375: a store to an element of a FixedArray binding, or to a
-  // field of a value class binding, assigns that binding in the same way. A
-  // direct callback stores to its storage; another lambda that captures it is
-  // S009. corpus/accept/a527-store-to-a-fixed-array-binding-from-a-staying-lambda.ts
+  // compiler.md §376: a lambda in a const copies each binding that it
+  // captures, so a binding with writes before the lambda and none after it is
+  // accepted; corpus/accept/a529-capture-after-the-last-write.ts shows it.
+  // Rejected alternative: a write that can run after that lambda starts is
+  // S009, "lambda captures `x`, which the function assigns at line N";
+  // corpus/reject/r574-a-const-lambda-that-assigns.ts pins a write in the
+  // lambda itself. A returned callback that captures scale owns its
+  // environment. compiler.md §375: a store to an element of a FixedArray
+  // binding, or to a field of a value class binding, is a write of that
+  // binding in the same way. A direct callback stores to its storage.
+  // corpus/accept/a527-store-to-a-fixed-array-binding-from-a-staying-lambda.ts
   // shows it.
 
   // The three lines print the chain: every element times three, then the

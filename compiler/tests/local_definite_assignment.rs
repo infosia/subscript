@@ -361,12 +361,19 @@ fn all_function_owners_check_their_local_reads() {
     }
 }
 
+// compiler.md §376 rules 6 and 8: a lambda after the last assignment
+// captures by value; an assignment after the lambda keeps the C5
+// rejection. Cost: four checker calls.
 #[test]
-fn an_assigned_let_keeps_the_c5_capture_rejection() {
+fn an_assigned_let_keeps_the_c5_capture_rejection_for_a_later_assignment() {
     for declaration in ["let x:i32; x=1;", "let x:i32=1; x=2;"] {
         let source = format!("export function main():void {{ {declaration} const read=():i32=>x; print(`${{read()}}`); }}");
-        let diagnostics = check_program(&[SourceFile::entry("main.ts", source)]).unwrap_err();
-        assert_eq!(diagnostics.len(), 1);
+        check_program(&[SourceFile::entry("main.ts", source)]).unwrap();
+        let later = format!(
+            "export function main():void {{ {declaration} const read=():i32=>x; x=3; print(`${{read()}}`); }}"
+        );
+        let diagnostics = check_program(&[SourceFile::entry("main.ts", later)]).unwrap_err();
+        assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
         assert_eq!(
             diagnostics[0].divergence,
             Some(subscript_compiler::divergence::Divergence::MutableLocalCapture)

@@ -661,6 +661,6 @@ pub(super) const THISINPARAMETERDEFAULTARROW: DivergenceEntry = DivergenceEntry 
 pub(super) const ASYNC_ARROW_CAPTURE: DivergenceEntry = DivergenceEntry {
     ts: "function f(): void { let n: i32 = 1; const job = async (): Promise<i32> => n; n = 2; }",
     subscript: "function f(): void { let n: i32 = 1; const copy = n; const job = async (): Promise<i32> => copy; n = 2; }\nexport function main(): void {}",
-    why: "An async arrow owns its captures by value. A binding that the function assigns needs an explicit const copy or a class field.",
+    why: "An async arrow owns its captures by value. A write that can run after the arrow starts needs a const copy or a class field.",
     collision: "C24",
 };

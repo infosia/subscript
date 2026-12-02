@@ -9,6 +9,90 @@ thread_local! {
     static CHECKS: Cell<usize> = const { Cell::new(0) };
     static LOOP_CHECKS: RefCell<BTreeMap<u32, usize>> = const { RefCell::new(BTreeMap::new()) };
     static PATH_CHECKS: Cell<usize> = const { Cell::new(0) };
+    static WRITE_SITE_CHECKS: Cell<usize> = const { Cell::new(0) };
+    static ASSUMED_REGION_CHECKS: Cell<usize> = const { Cell::new(0) };
+}
+
+pub(super) fn record_assumed_region() {
+    ASSUMED_REGION_CHECKS.with(|checks| checks.set(checks.get() + 1));
+}
+
+pub(super) fn record_write_site() {
+    WRITE_SITE_CHECKS.with(|checks| checks.set(checks.get() + 1));
+}
+
+/// compiler.md §376.2 item 11: the stability test of a capture reads each
+/// distinct region of the writes one time, not each write, so its count
+/// does not grow with the writes. Each program has one binding with
+/// `writes` writes, half of them in two loops, and 20 captures after them.
+/// Cost: 2 programs, 0.2 seconds; no engine subprocess.
+#[test]
+fn the_stability_test_does_not_grow_with_the_writes() {
+    let mut counts = Vec::new();
+    for writes in [1000, 2000] {
+        let mut source = String::from("export function main(): void {\nlet x: i32 = 0;\n");
+        for loop_index in 0..2 {
+            source.push_str(&format!(
+                "for (let i{loop_index}: i32 = 0; i{loop_index} < 2; i{loop_index}++) {{\n"
+            ));
+            for _ in 0..writes / 4 {
+                source.push_str("x += 1;\n");
+            }
+            source.push_str("}\n");
+        }
+        for _ in 0..writes / 2 {
+            source.push_str("x += 1;\n");
+        }
+        for index in 0..20 {
+            source.push_str(&format!(
+                "const g{index} = (): i32 => x + {index};\nprint(`${{g{index}()}}`);\n"
+            ));
+        }
+        source.push_str("}\n");
+        WRITE_SITE_CHECKS.with(|checks| checks.set(0));
+        crate::check_program(&[crate::SourceFile::new("main.ts", source)])
+            .expect("captures after the last write");
+        let checks = WRITE_SITE_CHECKS.with(Cell::get);
+        println!("s376 {writes} writes, 20 captures: {checks} region checks");
+        counts.push(checks);
+    }
+    assert_eq!(counts[0], counts[1], "{counts:?}");
+    // Two regions for each capture in each of the two checker runs.
+    assert!(counts[0] <= 2 * 2 * 20, "{counts:?}");
+}
+
+/// compiler.md §376.2 item 11: a write in each of `writes` staying
+/// callbacks and `writes` captures after them. The stability test searches
+/// the function regions, and the check of the staying lambdas reads each
+/// region one time for each set of writes, so the count grows with the
+/// writes plus the captures, not with their product.
+/// Cost: 2 programs, 0.2 seconds; no engine subprocess.
+#[test]
+fn the_staying_regions_do_not_grow_with_the_writes_times_the_captures() {
+    let mut counts = Vec::new();
+    for writes in [100, 200] {
+        let mut source = String::from(
+            "let kept: Array<() => i32> = [];\n\
+             function keep(f: () => i32): i32 { kept.push(f); return 1; }\n\
+             export function main(): void {\nconst xs: i32[] = [1, 2];\nlet n: i32 = 0;\n",
+        );
+        for _ in 0..writes {
+            source.push_str("xs.forEach((x: i32): void => { n += x; });\n");
+        }
+        for _ in 0..writes {
+            source.push_str("keep((): i32 => n);\n");
+        }
+        source.push_str("}\n");
+        WRITE_SITE_CHECKS.with(|checks| checks.set(0));
+        ASSUMED_REGION_CHECKS.with(|checks| checks.set(0));
+        crate::check_program(&[crate::SourceFile::new("main.ts", source)])
+            .expect("captures after the last write in a staying callback");
+        let checks = WRITE_SITE_CHECKS.with(Cell::get) + ASSUMED_REGION_CHECKS.with(Cell::get);
+        println!("s376 {writes} staying writes, {writes} captures: {checks} region checks");
+        counts.push(checks);
+    }
+    // A linear count doubles; a count of the product grows four times.
+    assert!(counts[1] <= 2 * counts[0] + 16, "{counts:?}");
 }
 
 pub(super) fn record_path() {

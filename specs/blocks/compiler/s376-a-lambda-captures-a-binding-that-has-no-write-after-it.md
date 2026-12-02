@@ -240,3 +240,100 @@ The prototype is reverted.
 - A write that can run after the lambda (a shared cell,
   `backlog.md` item 16).
 - A local function that reads a binding with an assignment (S100).
+
+### 376.5 Phase Review
+
+Form.
+
+- The assignment fact of a binding with a write is a list of write
+  sites (`BindingAssignment::Written`,
+  `compiler/src/parse/assignment.rs`). A site has the start of the
+  write for a message, the end of the storing expression for the
+  rule, its loops, its functions with the call span of a direct
+  callee or argument, the `case` tests of its `switch` statements,
+  and the statement end that `tsc` reads. The head of a `for` that
+  declares the binding is a loop of each site.
+- An index of the list holds each distinct region with its first
+  site. A query at a point is a binary search and a walk up the
+  regions that hold the point; it reads no site.
+- Two predicates (`compiler/src/check/write_position.rs`):
+  `stability` gives the first write that can run after a point, and
+  `Local::keeps_fact_at` adds the two conditions of `tsc`.
+- A capture decision records each lambda that it read as a staying
+  lambda. One check when the check of the program ends reports a
+  recorded lambda that is not one (`compiler/src/check/staying.rs`).
+- The path stores of §375 are sites of the same list.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a529` at the contract pin | 24 diagnostics: 21 S009; S011 and S100 in the staying lambda that reads a narrowed field |
+| `a529` after | Equal output in the three tiers and in `node` 24.22.1; 19 lines, correct by hand; `tsc` accepts |
+| `r582` to `r585`: `tsc` 5.9.2 | accepts, accepts, TS18047, accepts |
+| The seven rows of the problem table | Accepted; the output is that of `node` |
+| The emitted C of the 403 accept entries that emit C | Equal to the pin for each |
+| `check` of each file of `corpus/accept`, `corpus/reject`, and `examples`, against the pin | Differences: `a529`, `r583`, `r584` only |
+| Narrowing against `tsc`: 21 programs of the measurement, 48 of the first review, 28 of the second | Equal for each |
+| The three-tier test | One program, one C build, 1.33 s before and 1.63 s after; equal to `node` |
+| The 15 tests that stated the old rule | Each has the new rule and a row that stays rejected |
+| The LIR text snapshot | Moved: the block of `a529` is new; each other block is equal |
+| `check` of the largest corpus entry, debug, mean of 20 | 12.0 ms at the pin, 12.0 ms after (median) |
+| `check` of one binding with 2,000 writes and 2,000 captures | 404 ms; the same program with a `const` copy is 405 ms after and 401 ms at the pin |
+| `check` of 1,000 staying callbacks that write and 1,000 captures | 1.46 s with the first form; 0.36 s after; the control is 0.33 s |
+| `compiler/tests/capture_after_the_last_write.rs` | 16 tests, 94 checker calls, 0.09 s |
+
+Phase Review, two rounds (each a subagent with no context).
+
+- First: no CRITICAL, 1 MAJOR, 4 MINOR.
+  - MAJOR, fixed. The position of a write was the start of its
+    target. `sub = subscribe((): void => { … sub … });` was
+    accepted: the tiers gave the copy, and `node` gives the stored
+    value. The same held for a compound assignment, `??=`, a path
+    store, and an argument of a method that stores through `this`.
+    Rule 2 states the end of the storing expression.
+  - MINOR, fixed: a lambda in the update of a `for` with a write of
+    the head binding in the condition (rule 3); the cost of writes
+    in staying callbacks; one rule line of a diagnostic.
+  - MINOR, open: §376.6 item 1.
+- Second: no CRITICAL, no MAJOR, 2 MINOR.
+  - MINOR, fixed. A write in a `default` body and a lambda in a
+    later `case` test: the test runs first. Rule 4 has the
+    condition.
+  - MINOR, open: §376.6 item 2. Older than this section.
+  - The review found no other program with a write after the
+    lambda in about 85 forms, and no form that this checker
+    accepts and `tsc` rejects.
+- The change after the second review is one condition with its
+  test. It has no third review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 3d07219744a45022370b68bfb3b5f23b45a33d41 dirty:40 debug 4446/0/10 release 4423/0/10 skips 2/0 clippy 4/10/13 goldens-moved 1 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 376.6 Open
+
+1. Forms that `tsc` accepts and this checker rejects:
+   - *(realistic)* a read after a staying lambda that reads a
+     binding and does not write it: the fact ends at the lambda
+     (§374 rule 8). `a = mk(); if (a !== null) { xs.forEach((x:
+     i32): void => { print(`${a.x}`); }); print(`${a.x}`); }`.
+   - a `let` with no initializer that a lambda called at once
+     assigns, then a capture (§374.4);
+   - a lambda in the init of a `for` (rule 3).
+2. *(contrived)* A default value of a parameter that assigns
+   another parameter has no effect: `function d(n: i32, m: i32 = (n
+   = 7)): i32 { return n; }` gives 1 in each tier, and `node` gives
+   7. Older than this section.
+3. Rule 4 for a `case` test rejects more than the minimum: a write
+   in the discriminant or in an earlier clause counts too.
+4. A capture reports the first lambda of rule 12 that is not a
+   staying lambda, not each one.
+5. The staying span record of the checker only grows. A check that
+   a rollback removes can leave a span. No program that reaches
+   this was found.
+6. The items of §376.4.

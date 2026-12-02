@@ -48,12 +48,15 @@ fn each_assignment_form_names_the_binding() {
     }
 }
 
-// Cost (debug): 8 checker calls; no native build.
+// Cost (debug): 9 checker calls; no native build.
 #[test]
 fn an_assignment_at_each_place_of_the_function_names_the_binding() {
+    // compiler.md §376 rule 6: an assignment before the lambda cannot run
+    // after it, so the lambda captures by value.
+    unassigned("function f(k: i32): i32 {\nlet n: i32 = 1;\nn = 3;\nconst read = (): i32 => n;\nreturn read();\n}\nexport function main(): void {}");
     for (body, line) in [
-        // Before the lambda.
-        ("n = 3;\nconst read = (): i32 => n;\nreturn read();", 3),
+        // Before the lambda and after it: the message names the write after it.
+        ("n = 3;\nconst read = (): i32 => n;\nn = 4;\nreturn read();", 5),
         // After the lambda.
         ("const read = (): i32 => n;\nn = 3;\nreturn read();", 4),
         // In a loop that follows the lambda.
@@ -77,6 +80,7 @@ fn an_assignment_at_each_place_of_the_function_names_the_binding() {
             "{source}: {diagnostics:?}"
         );
         let control = body
+            .replace("n = 4;", "")
             .replace("n = 3;", "")
             .replace("{ n = x; }", "{ print(`${x}`); }")
             .replace("k = 4;", "print(`${k}`);");
@@ -86,14 +90,17 @@ fn an_assignment_at_each_place_of_the_function_names_the_binding() {
     }
 }
 
-// Cost (debug): 2 checker calls; no native build.
+// Cost (debug): 3 checker calls; no native build.
 #[test]
 fn a_let_with_no_initializer_is_not_unassigned() {
     assigned(
-        "function f(): i32 {\nlet x: i32;\nx = 4;\nconst read = (): i32 => x;\nreturn read();\n}\nexport function main(): void {}",
+        "function f(): i32 {\nlet x: i32;\nx = 4;\nconst read = (): i32 => x;\nx = 5;\nreturn read();\n}\nexport function main(): void {}",
         "x",
-        3,
+        5,
     );
+    // compiler.md §376 rules 6 and 11: an assignment on each path before
+    // the lambda gives the capture by value a value.
+    unassigned("function f(): i32 {\nlet x: i32;\nx = 4;\nconst read = (): i32 => x;\nreturn read();\n}\nexport function main(): void {}");
     unassigned("function f(): i32 {\nlet x: i32 = 4;\nconst read = (): i32 => x;\nreturn read();\n}\nexport function main(): void {}");
 }
 
@@ -106,12 +113,21 @@ fn the_fact_is_by_binding_in_each_direction() {
     // The binding that hides is assigned; the hidden binding is not.
     let hiding = "function f(): i32 {\nlet n: i32 = 1;\n{\nlet n: i32 = 30;\nn += 1;\nprint(`${n}`);\n}\nconst read = (): i32 => n;\nreturn read();\n}\nexport function main(): void {}";
     unassigned(hiding);
-    // Controls: the assignment names the captured binding.
-    assigned(&hidden.replace("const read", "n = 31;\nconst read"), "n", 6);
-    assigned(&hiding.replace("const read", "n = 5;\nconst read"), "n", 8);
+    // Controls: the assignment names the captured binding, after the
+    // lambda (compiler.md §376 rule 8).
+    assigned(
+        &hidden.replace("return read();", "n = 31;\nreturn read();"),
+        "n",
+        7,
+    );
+    assigned(
+        &hiding.replace("return read();", "n = 5;\nreturn read();"),
+        "n",
+        9,
+    );
 }
 
-// Cost (debug): 5 checker calls; no native build.
+// Cost (debug): 6 checker calls; no native build.
 #[test]
 fn a_for_of_binding_and_a_catch_binding_follow_rule_one() {
     let for_of = "function f(xs: i32[]): i32 {\nlet t: i32 = 0;\nfor (let x of xs) {\nconst read = (): i32 => x;\nt += read();\n}\nreturn t;\n}\nexport function main(): void {}";
@@ -121,11 +137,15 @@ fn a_for_of_binding_and_a_catch_binding_follow_rule_one() {
         "x",
         6,
     );
-    // The counter of a `for` statement has an assignment in its update.
+    // The counter of a `for` statement is declared in the loop, so its
+    // update cannot run after a lambda of the body (compiler.md §376 rule
+    // 3). An assignment in the body after the lambda can.
+    let counter = "function f(): i32 {\nlet t: i32 = 0;\nfor (let i: i32 = 0; i < 3; i++) {\nconst read = (): i32 => i;\nt += read();\n}\nreturn t;\n}\nexport function main(): void {}";
+    unassigned(counter);
     assigned(
-        "function f(): i32 {\nlet t: i32 = 0;\nfor (let i: i32 = 0; i < 3; i++) {\nconst read = (): i32 => i;\nt += read();\n}\nreturn t;\n}\nexport function main(): void {}",
+        &counter.replace("t += read();", "t += read();\ni += 0;"),
         "i",
-        3,
+        6,
     );
     // A catch binding has no assignment form: an assignment is S100.
     let catch = "function f(): string {\ntry { throw new Error(\"a\"); } catch (e) {\nif (e instanceof Error) {\nconst read = (): string => e.message;\nreturn read();\n}\n}\nreturn \"\";\n}\nexport function main(): void {}";
@@ -143,27 +163,33 @@ fn a_for_of_binding_and_a_catch_binding_follow_rule_one() {
     );
 }
 
-// Cost (debug): 4 checker calls; no native build.
+// compiler.md §376 rules 6 and 8: an assignment before the lambda cannot
+// run after it; an assignment after the lambda is S009. Two assignments
+// after the lambda in each order give the same diagnostic, with the line
+// of the first.
+// Cost (debug): 6 checker calls; no native build.
 #[test]
-fn the_diagnostic_does_not_depend_on_source_order() {
+fn the_diagnostic_depends_on_the_order_of_the_write_and_the_lambda() {
     for capture in [
         "const read = (): i32 => n;",
         "const read = async (): Promise<i32> => n;",
     ] {
-        let before = format!(
+        unassigned(&format!(
             "function f(n: i32): void {{\nn = 2;\n{capture}\n}}\nexport function main(): void {{}}"
+        ));
+        let first = assigned(
+            &format!("function f(n: i32): void {{\n{capture}\nn = 2;\nn += 1;\n}}\nexport function main(): void {{}}"),
+            "n",
+            3,
         );
-        let after = format!(
-            "function f(n: i32): void {{\n{capture}\nn = 2;\n}}\nexport function main(): void {{}}"
+        let second = assigned(
+            &format!("function f(n: i32): void {{\n{capture}\nn += 1;\nn = 2;\n}}\nexport function main(): void {{}}"),
+            "n",
+            3,
         );
-        let first = assigned(&before, "n", 2);
-        let second = assigned(&after, "n", 3);
         assert_eq!(first.code, second.code);
         assert_eq!(first.divergence, second.divergence);
-        assert_eq!(
-            first.message.replace("line 2", "line N"),
-            second.message.replace("line 3", "line N")
-        );
+        assert_eq!(first.message, second.message);
     }
 }
 

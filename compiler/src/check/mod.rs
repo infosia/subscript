@@ -102,6 +102,7 @@ mod snapshot;
 mod source_alias;
 mod staying;
 mod string_operand;
+mod write_position;
 use snapshot::Shared;
 mod async_return;
 mod stmt;
@@ -612,8 +613,9 @@ pub(crate) struct Local {
     pub caught: bool,
     /// The assignment fact of a parameter or a `let` binding. A lambda
     /// captures an unassigned binding as it captures a `const` local
-    /// (compiler.md §371 rules 1 and 3). A binding of a value type with a
-    /// path store has the path store fact (compiler.md §375 rule 9).
+    /// (compiler.md §371 rules 1 and 3). The fact holds each write site,
+    /// with each path store of a value type binding (compiler.md §376
+    /// rules 2 and 13).
     pub assignment: crate::parse::assignment::BindingAssignment,
 }
 
@@ -968,6 +970,8 @@ pub(crate) struct Frame {
     /// (compiler.md §241 rule 2).
     pub deferred: bool,
     pub lambda_id: Option<hir::LambdaId>,
+    /// The start offset of a lambda (compiler.md §376 rule 6).
+    pub start: u32,
     pub captures: Shared<Vec<hir::Capture>>,
     pub this_ty: Option<Type>,
     pub missing_this_site: Option<RejectionSite>,
@@ -1245,6 +1249,7 @@ impl<'p> FnCtx<'p> {
                 void_split: None,
                 deferred: evaluation == Evaluation::Deferred,
                 lambda_id: None,
+                start: 0,
                 captures: Vec::new().into(),
                 this_ty: this_ty.clone(),
                 missing_this_site: None,

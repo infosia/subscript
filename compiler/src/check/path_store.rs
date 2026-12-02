@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::Checker;
 use crate::diag::Pos;
-use crate::parse::assignment::{BindingAssignment, PathCandidate, PathEnd, PathStep};
+use crate::parse::assignment::{PathCandidate, PathEnd, PathStep, WriteSite};
 use crate::types::{ClassId, Type};
 
 /// One member of a value class: the class and the member name.
@@ -22,19 +22,17 @@ pub(super) struct StoringMembers {
 }
 
 impl Checker<'_> {
-    /// The path store fact of a binding of type `ty` whose name is at
-    /// `binding`: the first and the last path store, if the type is a
-    /// value type and the binding has a path store (compiler.md §375 rules
-    /// 1 to 3, 5, and 9).
-    pub(crate) fn path_store_assignment(
-        &self,
-        ty: &Type,
-        binding: &Pos,
-    ) -> Option<BindingAssignment> {
+    /// The path store sites of a binding of type `ty` whose name is at
+    /// `binding`, in source order: empty if the type is not a value type
+    /// or the binding has no path store (compiler.md §375 rules 1 to 3, 5,
+    /// and 9; §376 rule 13).
+    pub(crate) fn path_store_sites(&self, ty: &Type, binding: &Pos) -> Vec<WriteSite> {
         if !self.is_inline_value_type(ty) {
-            return None;
+            return Vec::new();
         }
-        let paths = self.prog.paths.bindings.get(binding)?;
+        let Some(paths) = self.prog.paths.bindings.get(binding) else {
+            return Vec::new();
+        };
         // The facts of a member come from the class vector and the path
         // candidates only, so they stay valid while the class vector does
         // not change. An opaque check gives a type parameter a constraint
@@ -54,13 +52,11 @@ impl Checker<'_> {
         };
         let mut storing =
             |class: ClassId, member: &str| self.member_stores(members, (class, member.to_owned()));
-        let mut stores = paths
+        paths
             .iter()
             .filter(|path| self.path_stores(ty, path, &mut storing))
-            .map(|path| path.at.clone());
-        let first = stores.next()?;
-        let last = stores.last().unwrap_or_else(|| first.clone());
-        Some(BindingAssignment::PathStored(first, last))
+            .filter_map(|path| path.site.clone())
+            .collect()
     }
 
     /// True when `path` from a root of type `root` stores to the storage of

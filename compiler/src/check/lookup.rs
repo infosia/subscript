@@ -1,3 +1,4 @@
+use super::write_position;
 use super::*;
 use crate::check::rejection::RejectionSite;
 use crate::parse::assignment::BindingAssignment;
@@ -358,7 +359,16 @@ impl<'p> Checker<'p> {
                     .rev()
                     .take(crossed)
                     .any(|frame| frame.is_lambda && frame.is_async);
-            let by_value = local.captured_by_value();
+            // compiler.md §376 rules 6 and 7: a lambda that is not a staying
+            // lambda captures a binding that is stable at its start by
+            // value; a staying lambda captures a binding with a write by
+            // reference.
+            let lambda_start = write_position::capture_start(fx, crossed);
+            let staying = self.crosses_only_staying_lambdas(fx, crossed);
+            let stability = write_position::stability(&local.assignment, lambda_start);
+            let by_value = local.captured_by_value()
+                || (!staying && stability.as_ref().is_some_and(|s| s.later.is_none()));
+            let later = stability.as_ref().and_then(|stability| stability.later);
             // compiler.md §374 rule 10a: `tsc` rejects a compound assignment
             // and an update of a `for…of` variable in a lambda that runs
             // later (TS2454); it reads a lambda called at once inline.
@@ -371,31 +381,22 @@ impl<'p> Checker<'p> {
                     .rev()
                     .take(crossed)
                     .any(|frame| frame.deferred);
-            // compiler.md §375 rule 7: a lambda that is not a staying lambda
-            // and captures a value type binding with a path store has a site
-            // of its own.
-            let path_stored = matches!(local.assignment, BindingAssignment::PathStored(..));
-            if async_capture && !by_value {
-                if path_stored {
-                    self.reject_subset(
-                        RejectionSite::ValueTypePathStoreCapture,
-                        path_store_capture_message("async arrow", name, &local.assignment),
-                        pos.clone(),
-                    );
-                } else {
-                    self.reject_subset(
-                        if loop_update {
-                            RejectionSite::LoopVariableUpdateCapture
-                        } else {
-                            RejectionSite::AsyncArrowCapture
-                        },
-                        format!(
-                            "async arrow captures `{name}`, {}; copy it into a `const` first, or use a class with a field",
-                            assigned_binding_text(&local.assignment)
-                        ),
-                        pos.clone(),
-                    );
+            let form = write_position::CaptureForm {
+                name,
+                async_capture,
+                parameter: fx.parameter_local(name),
+                loop_update,
+            };
+            if by_value && !worker_capture {
+                if let Some(stability) = &stability {
+                    // compiler.md §376 rule 12.
+                    self.note_assumed_staying(stability, &form, pos);
                 }
+            }
+            if async_capture && !by_value {
+                let (site, message) =
+                    write_position::capture_rejection(&form, &local.assignment, later);
+                self.reject_subset(site, message, pos.clone());
             }
             if !worker_capture && self.is_context_affine_type(&local.ty) {
                 self.reject_subset(RejectionSite::ContextAffineCapture, format!(
@@ -406,54 +407,47 @@ impl<'p> Checker<'p> {
                 // compiler.md §374 rules 3, 4, 10, and 10a: a capture by
                 // reference crosses only staying lambdas, and it is not a
                 // `for…of` variable or a binding of a counted type.
-                let staying = self.crosses_only_staying_lambdas(fx, crossed);
                 let loop_variable = local.assignment.is_loop_variable();
                 let counted = self.apparent_type(&local.ty).counted_type().is_some();
-                let message = if loop_variable {
-                    Some(format!(
-                        "lambda captures `{name}`, the variable of a `for…of`, {}; a lambda \
-                         captures a `for…of` variable only by value; copy `{name}` into a \
-                         `const`, or declare a `let` before the loop",
-                        assigned_binding_text(&local.assignment)
+                let text = write_position::written_binding_text(&local.assignment, later);
+                let rejection = if loop_variable {
+                    Some((
+                        if form.parameter {
+                            RejectionSite::ParameterCapture
+                        } else if loop_update {
+                            RejectionSite::LoopVariableUpdateCapture
+                        } else {
+                            RejectionSite::MutableLocalCapture
+                        },
+                        format!(
+                            "lambda captures `{name}`, the variable of a `for…of`, {text}; a \
+                             lambda captures a `for…of` variable only by value; copy `{name}` \
+                             into a `const`, or declare a `let` before the loop"
+                        ),
                     ))
                 } else if counted {
-                    Some(format!(
-                        "lambda captures `{name}`, {}; a lambda captures a binding of a \
-                         counted type (an async handle, a generator, or an array of them) only \
-                         by value; copy `{name}` into a `const`",
-                        assigned_binding_text(&local.assignment)
+                    Some((
+                        if form.parameter {
+                            RejectionSite::ParameterCapture
+                        } else {
+                            RejectionSite::MutableLocalCapture
+                        },
+                        format!(
+                            "lambda captures `{name}`, {text}; a lambda captures a binding of a \
+                             counted type (an async handle, a generator, or an array of them) \
+                             only by value; copy `{name}` into a `const`"
+                        ),
                     ))
                 } else if staying {
                     None
-                } else if path_stored {
-                    Some(path_store_capture_message(
-                        "lambda",
-                        name,
-                        &local.assignment,
-                    ))
                 } else {
-                    // compiler.md §374 rule 11: the message names the three
-                    // accepted forms.
-                    Some(format!(
-                        "lambda captures `{name}`, {}; write the lambda directly as the \
-                         callback of a built-in such as `forEach`, copy `{name}` into a \
-                         `const`, or keep the value in a class field",
-                        assigned_binding_text(&local.assignment)
+                    Some(write_position::capture_rejection(
+                        &form,
+                        &local.assignment,
+                        later,
                     ))
                 };
-                if let Some(message) = message {
-                    // compiler.md §374 rule 10a: `tsc` rejects a compound
-                    // assignment and an update of a `for…of` variable in a
-                    // lambda (TS2454).
-                    let site = if path_stored {
-                        RejectionSite::ValueTypePathStoreCapture
-                    } else if fx.parameter_local(name) {
-                        RejectionSite::ParameterCapture
-                    } else if loop_update {
-                        RejectionSite::LoopVariableUpdateCapture
-                    } else {
-                        RejectionSite::MutableLocalCapture
-                    };
+                if let Some((site, message)) = rejection {
                     self.reject_subset(site, message, pos.clone());
                     // compiler.md §374 rule 15: the store of a rejected
                     // capture gives no second diagnostic.
@@ -467,7 +461,11 @@ impl<'p> Checker<'p> {
                 }
                 if frame.is_lambda {
                     if !frame.captures.iter().any(|capture| capture.name == name) {
-                        frame.captures.push(local_capture(name, &local));
+                        frame.captures.push(hir::Capture {
+                            name: name.to_string(),
+                            ty: local.ty.clone(),
+                            by_reference: !by_value,
+                        });
                     }
                     remaining -= 1;
                 }
@@ -478,53 +476,20 @@ impl<'p> Checker<'p> {
 }
 
 impl Local {
-    /// True when a lambda captures this binding by value: a `const` local,
-    /// or a parameter or a `let` that no assignment names (compiler.md §371
-    /// rule 3), with no path store (compiler.md §375 rule 5). The capture
-    /// check and the lambda entry both call it (compiler.md §372 rule 2).
+    /// True when a lambda captures this binding by value at each point: a
+    /// `const` local, or a parameter or a `let` that no write names
+    /// (compiler.md §371 rule 3, §375 rule 5, §376 rule 1).
     pub(crate) fn captured_by_value(&self) -> bool {
-        !matches!(self.assignment, BindingAssignment::PathStored(..))
+        !matches!(self.assignment, BindingAssignment::Written(_))
             && (!self.mutable || self.assignment == BindingAssignment::Unassigned)
     }
 }
 
-/// The text of a captured binding that is not captured by value: the
-/// line of one assignment (compiler.md §371 rule 7).
-fn assigned_binding_text(assignment: &BindingAssignment) -> String {
-    match assignment {
-        BindingAssignment::Assigned(at, _) | BindingAssignment::AssignedLoopVariable(at, _) => {
-            format!("which the function assigns at line {}", at.line)
-        }
-        BindingAssignment::NoInitializer => "a `let` with no initializer".to_owned(),
-        BindingAssignment::PathStored(at, _) => {
-            format!(
-                "a value type with a store to its storage at line {}",
-                at.line
-            )
-        }
-        BindingAssignment::Unknown | BindingAssignment::Unassigned => {
-            "which is not a `const` local".to_owned()
-        }
-    }
-}
-
-/// The S009 message of a capture of a value type binding with a path
-/// store by a lambda that is not a staying lambda (compiler.md §375 rule
-/// 7): the binding, the line of the first store, the copy, and the three
-/// forms that are accepted.
-fn path_store_capture_message(lambda: &str, name: &str, assignment: &BindingAssignment) -> String {
-    format!(
-        "{lambda} captures `{name}`, {}; the capture is a copy; write the lambda directly as the \
-         callback of a built-in such as `forEach`, copy `{name}` into a `const` before the \
-         lambda if the lambda only reads it, or use a reference class",
-        assigned_binding_text(assignment)
-    )
-}
-
-/// The capture of the local `name` by a lambda: its storage type, not a
-/// narrowed type (compiler.md §246 rule 3). A lambda written in the source
-/// and the adapter of §246 rule 1 both take it. A binding that is not
-/// captured by value is captured by reference (compiler.md §374 rule 7).
+/// The capture of the local `name` by the adapter of compiler.md §246 rule
+/// 1: its storage type, not a narrowed type (§246 rule 3). A binding that
+/// is not captured by value at each point is captured by reference. A
+/// lambda written in the source takes the decision of compiler.md §376
+/// rules 6 and 7.
 pub(crate) fn local_capture(name: &str, local: &Local) -> hir::Capture {
     hir::Capture {
         name: name.to_string(),

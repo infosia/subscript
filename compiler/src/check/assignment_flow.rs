@@ -93,7 +93,8 @@ impl Flow<'_, '_> {
             // compiler.md §374 rule 9: the body of a lambda that captures the
             // binding by reference starts from the state at the lambda. Its
             // stores do not reach the state after the call. A lambda that
-            // captures by value owns separate locals (§371 rule 3).
+            // captures by value reads the binding at the lambda (§376 rule
+            // 11).
             hir::ExprKind::Call {
                 callee: hir::Callee::Value(callee),
                 args,
@@ -120,12 +121,15 @@ impl Flow<'_, '_> {
             hir::ExprKind::Lambda { .. } if self.tsc_view => {}
             hir::ExprKind::Lambda { captures, body, .. } => {
                 if let Binding::Local(binding, _) = self.binding {
-                    if state.active
-                        && captures
-                            .iter()
-                            .any(|capture| capture.by_reference && capture.name == binding)
-                    {
-                        let _ = self.body(body, *state);
+                    let capture = captures.iter().find(|capture| capture.name == binding);
+                    match capture {
+                        Some(capture) if state.active && capture.by_reference => {
+                            let _ = self.body(body, *state);
+                        }
+                        Some(_) if state.active => {
+                            self.reads.push((expression.pos.clone(), state.held));
+                        }
+                        _ => {}
                     }
                 }
             }
@@ -476,9 +480,10 @@ impl<'a> LocalStatements<'a> {
                 hir::ExprKind::Local(name, _, _) => {
                     names.insert(name);
                 }
-                // compiler.md §374 rule 9: a capture by reference names the binding.
+                // compiler.md §374 rule 9 and §376 rule 11: a capture names
+                // the binding.
                 hir::ExprKind::Lambda { captures, .. } => {
-                    for capture in captures.iter().filter(|capture| capture.by_reference) {
+                    for capture in captures.iter() {
                         names.insert(&capture.name);
                     }
                     return;

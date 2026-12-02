@@ -55,7 +55,7 @@ fn rejected(body: &str, code: RuleCode) {
 // Rule 1: each staying position is accepted, and the same lambda in a
 // `const` is S009 (the control). Each other position is S009, and its
 // control is the same lambda with a local of its own.
-// Cost (debug): 30 checker calls; no native build.
+// Cost (debug): 31 checker calls; no native build.
 #[test]
 fn rule_1_each_position() {
     // (setup, the call with the lambda at `ARG` or `(CALLEE)`, the lambda)
@@ -126,12 +126,17 @@ fn rule_1_each_position() {
         );
         accepted(&control);
     }
-    // A lambda that the function returns is S009.
-    let returned = "function make(): () => i32 {\nlet n: i32 = 0;\nn = 3;\nreturn (): i32 => n;\n}\nexport function main(): void { print(`${make()()}`); }";
+    // A lambda that the function returns is S009 if an assignment can run
+    // after it (compiler.md §376 rule 8).
+    let returned = "function make(): () => i32 {\nlet n: i32 = 0;\nconst g = (): i32 => n;\nn = 3;\nreturn g;\n}\nexport function main(): void { print(`${make()()}`); }";
     let found = check(&format!("{PRELUDE}{returned}")).expect_err("S009");
     assert!(found.iter().all(|d| d.code == RuleCode::S009), "{found:?}");
     // Control: with no assignment, the lambda captures by value.
     check(&format!("{PRELUDE}{}", returned.replace("n = 3;\n", ""))).expect("by value");
+    // Control: with the assignment before the lambda, the lambda captures
+    // by value (compiler.md §376 rule 6).
+    let before = "function make(): () => i32 {\nlet n: i32 = 0;\nn = 3;\nreturn (): i32 => n;\n}\nexport function main(): void { print(`${make()()}`); }";
+    check(&format!("{PRELUDE}{before}")).expect("by value");
 }
 
 // Rule 1: the S009 message of a binding with an assignment names the three
@@ -182,15 +187,21 @@ fn rule_4_a_leaving_lambda_and_a_staying_lambda_nested() {
 }
 
 // Rule 6: an assignment in a staying lambda is an assignment for each
-// other lambda, in the two source orders.
+// other lambda. In a staying lambda before the other lambda, the
+// assignment cannot run after it (compiler.md §376 rule 4).
 // Cost (debug): 4 checker calls; no native build.
 #[test]
 fn rule_6_an_assignment_in_a_staying_lambda_in_each_order() {
-    for body in [
-        "let n: i32 = 0;\nconst g = (): i32 => n;\nxs.forEach((x: i32): void => { STORE });\nprint(`${g()}`);",
-        "let n: i32 = 0;\nxs.forEach((x: i32): void => { STORE });\nconst g = (): i32 => n;\nprint(`${g()}`);",
+    for (body, assigned) in [
+        ("let n: i32 = 0;\nconst g = (): i32 => n;\nxs.forEach((x: i32): void => { STORE });\nprint(`${g()}`);", false),
+        ("let n: i32 = 0;\nxs.forEach((x: i32): void => { STORE });\nconst g = (): i32 => n;\nprint(`${g()}`);", true),
     ] {
-        rejected(&body.replace("STORE", "n = x;"), RuleCode::S009);
+        let store = body.replace("STORE", "n = x;");
+        if assigned {
+            accepted(&store);
+        } else {
+            rejected(&store, RuleCode::S009);
+        }
         // Control: the staying lambda only reads.
         accepted(&body.replace("STORE", "print(`${n + x}`);"));
     }
@@ -511,20 +522,15 @@ fn rule_15_the_class_of_each_diagnostic_follows_tsc() {
             "{body}"
         );
     }
-    // A member read in the lambda with no fact: `tsc` keeps the fact of a
-    // lambda written after the last assignment; the control assigns in it.
-    for (body, tsc_accepts) in [
-        ("let a: A | null = mk();\na = mk();\nif (a !== null) {\nxs.forEach((v: i32): void => { print(`${a.x}`); });\n}", true),
-        ("let a: A | null = new A();\nif (a !== null) {\nxs.forEach((v: i32): void => { print(`${a.x}`); a = mk(); });\n}", false),
-    ] {
-        let diagnostics = check(&program(body)).expect_err("S011");
-        assert_eq!(diagnostics.len(), 1, "{body}: {diagnostics:?}");
-        assert_eq!(
-            diagnostics[0].divergence,
-            tsc_accepts.then_some(Divergence::SharedLocationNarrowing),
-            "{body}"
-        );
-    }
+    // A member read in the lambda: `tsc` keeps the fact of a lambda written
+    // after the last assignment, and the lambda body keeps it too
+    // (compiler.md §376 rule 9). The control assigns in the lambda: `tsc`
+    // rejects it (TS18047).
+    accepted("let a: A | null = mk();\na = mk();\nif (a !== null) {\nxs.forEach((v: i32): void => { print(`${a.x}`); });\n}");
+    let body = "let a: A | null = new A();\nif (a !== null) {\nxs.forEach((v: i32): void => { print(`${a.x}`); a = mk(); });\n}";
+    let diagnostics = check(&program(body)).expect_err("S011");
+    assert_eq!(diagnostics.len(), 1, "{body}: {diagnostics:?}");
+    assert_eq!(diagnostics[0].divergence, None, "{body}");
     // A capture that is S009 gives no second diagnostic for its store; the
     // initial handle that the program drops keeps its own S013.
     let body = "let last: Promise<i32> = job();\nxs.forEach((x: i32): void => { last = job(); });\nprint(`${await last}`);";

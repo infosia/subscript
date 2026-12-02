@@ -124,15 +124,18 @@ fn only_nullable_same_name_field_stores_end_the_loop_head_fact() {
 }
 
 #[test]
-fn lambdas_keep_only_whole_facts_of_bindings_captured_by_value() {
+fn lambdas_keep_only_whole_facts_of_stable_bindings() {
     // compiler.md §372 rule 1: a `let` with no assignment keeps its facts.
-    for (binding, accepted) in [
-        ("const a = mk();", true),
-        ("let a = mk();", true),
-        ("let a = mk(); a = mk();", false),
+    // compiler.md §376 rule 9: a `let` with no assignment after the lambda
+    // keeps them too; an assignment after the lambda ends them.
+    for (binding, tail, accepted) in [
+        ("const a = mk();", "", true),
+        ("let a = mk();", "", true),
+        ("let a = mk(); a = mk();", "", true),
+        ("let a = mk();", " a = mk();", false),
     ] {
         for body in ["(): i32 => a.x", "(): i32 => { return a.x; }"] {
-            check(&format!("function read(): void {{ {binding} if (a === null) {{ return; }} const g = {body}; }}"), accepted);
+            check(&format!("function read(): void {{ {binding} if (a === null) {{ return; }} const g = {body};{tail} }}"), accepted);
         }
     }
     check(

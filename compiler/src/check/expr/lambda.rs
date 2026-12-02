@@ -526,6 +526,7 @@ impl<'p> Checker<'p> {
             void_split: None,
             deferred: evaluation_of(called_at_once) == crate::check::Evaluation::Deferred,
             lambda_id: Some(id),
+            start: a.span.start,
             captures: Vec::new().into(),
             this_ty: None,
             missing_this_site: fx.frames.last().and_then(|frame| frame.missing_this_site),
@@ -538,7 +539,13 @@ impl<'p> Checker<'p> {
             ..Default::default()
         });
         let saved_narrowed = std::mem::take(&mut fx.narrowed);
-        // compiler.md §372 rule 1: a binding that the lambda captures by value keeps its facts.
+        // compiler.md §376 rules 9 and 10: a binding keeps its facts if it
+        // has no write, or if it is stable at the lambda and `tsc` keeps
+        // the fact.
+        let keeps_fact = |fx: &FnCtx<'p>, key: &str| {
+            crate::check::write_position::captured_binding(fx, key)
+                .is_some_and(|(local, start)| local.keeps_fact_at(start))
+        };
         fx.narrowed = saved_narrowed
             .iter()
             .filter(|fact| {
@@ -546,35 +553,24 @@ impl<'p> Checker<'p> {
                 let immutable_global = !fact.shared && fact.starts_with("[[global]]");
                 fact.narrows_type()
                     && (called_at_once && !a.r#async && immutable_global
-                        || !fact.contains('.')
-                            && (immutable_global
-                                || fx
-                                    .scopes
-                                    .iter()
-                                    .rev()
-                                    .find_map(|scope| scope.vars.get(&fact.key))
-                                    .is_some_and(Local::captured_by_value)))
+                        || !fact.contains('.') && (immutable_global || keeps_fact(fx, &fact.key)))
             })
             .cloned()
             .collect();
         let saved_finally = std::mem::take(&mut fx.finally_ended_narrowing);
         let saved_notes = std::mem::take(&mut fx.ended_shared_narrowing);
-        // compiler.md §374 rule 15: `tsc` keeps the fact of a binding in a
-        // lambda written after the last assignment of the binding, so a
-        // member read of that binding in the body has the shared site.
+        // compiler.md §374 rule 15: where `tsc` keeps the fact of a binding
+        // that the lambda body does not keep, a member read of that binding
+        // in the body has the shared site.
         for fact in saved_narrowed
             .iter()
             .filter(|fact| fact.narrows_type() && !fact.contains('.'))
         {
-            let kept_by_tsc = fx
-                .scopes
-                .iter()
-                .rev()
-                .find_map(|scope| scope.vars.get(&fact.key))
-                .filter(|local| !local.captured_by_value())
-                .and_then(|local| local.assignment.last_assignment())
-                .is_some_and(|last| {
-                    last.file == pos.file && (last.line, last.col) < (pos.line, pos.col)
+            let kept_by_tsc = crate::check::write_position::captured_binding(fx, &fact.key)
+                .is_some_and(|(local, start)| {
+                    !local.assignment.sites().is_empty()
+                        && !local.keeps_fact_at(start)
+                        && crate::check::write_position::tsc_keeps_fact(&local.assignment, start)
                 });
             if kept_by_tsc {
                 fx.ended_shared_narrowing.insert_fact(fact.clone());

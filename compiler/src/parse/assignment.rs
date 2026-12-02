@@ -1,10 +1,12 @@
 //! The assignment fact of each parameter and `let` binding (compiler.md §371 rules 1 and 2),
-//! and the path candidates of each binding (compiler.md §375 rule 9).
+//! the write sites of each binding (compiler.md §376 rule 2), and the path
+//! candidates of each binding (compiler.md §375 rule 9).
 use oxc_ast::ast::{MethodDefinitionKind, PropertyKey, VariableDeclarationKind};
 use oxc_ast::AstKind;
 use oxc_semantic::{NodeId, Semantic, SymbolFlags};
-use oxc_span::GetSpan;
+use oxc_span::{GetSpan, Span};
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use super::{position, SourcePosition};
 use crate::diag::Pos;
@@ -16,20 +18,217 @@ pub(crate) enum BindingAssignment {
     /// parameter, a `let`, or a `catch` binding.
     #[default]
     Unknown,
-    /// No assignment names the binding after its declaration.
+    /// No write names the binding after its declaration.
     Unassigned,
-    /// The positions of the first and the last assignment that name the
-    /// binding (compiler.md §374 rule 15).
-    Assigned(Pos, Pos),
-    /// The variable of a `for…of` with an assignment: the positions of the
-    /// first and the last assignment (compiler.md §374 rule 10).
-    AssignedLoopVariable(Pos, Pos),
-    /// A `let` with no initializer and no assignment.
+    /// A `let` with no initializer and no write.
     NoInitializer,
-    /// A binding of a value type with no assignment of its own and a path
-    /// store: the positions of the first and the last path store
-    /// (compiler.md §375 rules 5 and 9).
-    PathStored(Pos, Pos),
+    /// The binding has at least one write (compiler.md §376 rules 1, 2,
+    /// and 13).
+    Written(Writes),
+}
+
+/// The writes of one binding: each whole assignment and each path store,
+/// in source order (compiler.md §376 rules 2 and 13). The parse stage
+/// records the whole assignments; the checker adds each path store after
+/// it reads the types of the path (compiler.md §375 rules 1 to 3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Writes {
+    /// The write sites, in source order.
+    pub sites: Arc<Vec<WriteSite>>,
+    /// True for the variable of a `for…of` or a `for…in` (compiler.md §374
+    /// rule 10).
+    pub loop_variable: bool,
+    /// The regions of the sites, for a test at a point that does not visit
+    /// each site (compiler.md §376.2 item 11).
+    pub index: Arc<WriteIndex>,
+}
+
+/// The distinct regions of the write sites of one binding. Each region
+/// has the first site that has it, by its index in source order.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct WriteIndex {
+    /// Each loop of a site.
+    pub loops: Regions,
+    /// Each `case` test of a `switch` of a site (compiler.md §376 rule 4).
+    pub case_tests: Regions,
+    /// The first site with a function that cannot be a staying lambda.
+    pub unconditional: Option<usize>,
+    /// Each span of a function that can be a staying lambda, and each span
+    /// of its call.
+    pub functions: Regions,
+    /// Each function that can be a staying lambda (compiler.md §376 rule
+    /// 12).
+    pub staying: Vec<(Span, usize)>,
+    /// True when a function encloses an assignment (compiler.md §376
+    /// problem 4).
+    pub assigned_in_function: bool,
+    /// The largest end of the statement of an assignment that `tsc`
+    /// reads (compiler.md §376 problem 4).
+    pub tsc_end: Option<u32>,
+}
+
+/// Spans with the first site of each, for a test of the spans that
+/// contain a point. The spans come from the syntax tree, so two spans are
+/// disjoint or one holds the other. Each span that contains a point holds
+/// the last span that starts at the point or before it, so the test reads
+/// only that span and its enclosing spans up to the first one that
+/// contains the point.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct Regions {
+    /// Each span, sorted by start; an enclosing span is first.
+    spans: Vec<Span>,
+    /// The index of the nearest span that holds each span.
+    parent: Vec<Option<usize>>,
+    /// The first site of each span and of each span that holds it.
+    first: Vec<usize>,
+}
+
+impl Regions {
+    /// The spans `spans` with their sites.
+    fn new(mut spans: Vec<(Span, usize)>) -> Self {
+        spans.sort_by_key(|(span, _)| (span.start, std::cmp::Reverse(span.end)));
+        let mut regions = Self::default();
+        let mut open: Vec<usize> = Vec::new();
+        for (index, (span, site)) in spans.into_iter().enumerate() {
+            while open.last().is_some_and(|top| {
+                regions
+                    .spans
+                    .get(*top)
+                    .is_none_or(|top| top.end <= span.start)
+            }) {
+                open.pop();
+            }
+            let parent = open.last().copied();
+            let enclosing = parent.and_then(|parent| regions.first.get(parent).copied());
+            regions.spans.push(span);
+            regions.parent.push(parent);
+            regions
+                .first
+                .push(enclosing.map_or(site, |enclosing| enclosing.min(site)));
+            open.push(index);
+        }
+        regions
+    }
+
+    /// The first site of the spans that contain `at`, if a span contains
+    /// it. `visit` is called one time for each span that the test reads.
+    pub(crate) fn first_site_at(&self, at: u32, mut visit: impl FnMut()) -> Option<usize> {
+        let mut index = self
+            .spans
+            .partition_point(|span| span.start <= at)
+            .checked_sub(1)?;
+        loop {
+            visit();
+            if at < self.spans.get(index)?.end {
+                return self.first.get(index).copied();
+            }
+            index = (*self.parent.get(index)?)?;
+        }
+    }
+}
+
+impl Writes {
+    /// The writes `sites` with their regions. The sites must be in source
+    /// order.
+    pub(crate) fn new(sites: Vec<WriteSite>, loop_variable: bool) -> Self {
+        let mut index = WriteIndex::default();
+        let mut seen = std::collections::HashSet::new();
+        let mut loops = Vec::new();
+        let mut case_tests = Vec::new();
+        let mut functions = Vec::new();
+        for (position, site) in sites.iter().enumerate() {
+            for span in &site.loops {
+                if seen.insert((0u8, *span)) {
+                    loops.push((*span, position));
+                }
+            }
+            for (switch, tests) in &site.switches {
+                if seen.insert((3, *switch)) {
+                    case_tests.extend(tests.iter().map(|test| (*test, position)));
+                }
+            }
+            for function in &site.functions {
+                let Some(call) = function.call else {
+                    index.unconditional.get_or_insert(position);
+                    continue;
+                };
+                for span in [function.span, call] {
+                    if seen.insert((1, span)) {
+                        functions.push((span, position));
+                    }
+                }
+                if seen.insert((2, function.span)) {
+                    index.staying.push((function.span, position));
+                }
+            }
+            if site.kind == WriteKind::Assignment {
+                index.assigned_in_function |= !site.functions.is_empty();
+                index.tsc_end = index.tsc_end.max(Some(site.tsc_end));
+            }
+        }
+        index.loops = Regions::new(loops);
+        index.case_tests = Regions::new(case_tests);
+        index.functions = Regions::new(functions);
+        Self {
+            sites: Arc::new(sites),
+            loop_variable,
+            index: Arc::new(index),
+        }
+    }
+}
+
+/// The kind of one write (compiler.md §376 rule 1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum WriteKind {
+    /// An assignment of compiler.md §371 rule 1.
+    Assignment,
+    /// A path store of compiler.md §375 rule 1.
+    PathStore,
+}
+
+/// One write of a binding (compiler.md §376 rule 2). Each offset and span
+/// is absolute: it has the base of its file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct WriteSite {
+    /// The kind of the write.
+    pub kind: WriteKind,
+    /// The position of the start of the write: the line that a message
+    /// names (compiler.md §376 rule 8).
+    pub pos: Pos,
+    /// The offset of the write: the end of the expression that does the
+    /// store (compiler.md §376 rule 2).
+    pub at: u32,
+    /// Each loop that encloses the write and not the declaration, and the
+    /// head of a `for` that declares the binding (compiler.md §376 rule 3).
+    pub loops: Vec<Span>,
+    /// Each `switch` that encloses the write and not the declaration, with
+    /// the span of each `case` test of it (compiler.md §376 rule 4). The
+    /// tests of one `switch` are shared by each site of the file.
+    pub switches: Vec<(Span, Arc<[Span]>)>,
+    /// Each function that encloses the write and not the declaration.
+    pub functions: Vec<FunctionSite>,
+    /// The end of the outermost statement that encloses the write and not
+    /// the declaration, of the kinds that `tsc` reads; the offset of the
+    /// write if no such statement exists (compiler.md §376 problem 4).
+    pub tsc_end: u32,
+}
+
+/// The `case` tests of each `switch` of one file, by the node of the
+/// `switch`, with absolute spans. Each `switch` gives its tests one time,
+/// so the sites of a file hold no copy of them (compiler.md §376 rule 4).
+#[derive(Default)]
+struct SwitchCases(HashMap<NodeId, Arc<[Span]>>);
+
+/// A function that encloses a write and not the declaration of the
+/// binding (compiler.md §376 rule 2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct FunctionSite {
+    /// The span of the function.
+    pub span: Span,
+    /// The span of the call that has the function as its direct callee or
+    /// a direct argument, for a sync arrow. A function with no such call
+    /// cannot be a staying lambda (compiler.md §374 rule 1).
+    pub call: Option<Span>,
 }
 
 /// Records the fact of each parameter, `let`, and `catch` binding of one
@@ -44,6 +243,7 @@ pub(super) fn facts(
 ) {
     let scoping = semantic.scoping();
     let nodes = semantic.nodes();
+    let mut cases = SwitchCases::default();
     for symbol in scoping.symbol_ids() {
         let flags = scoping.symbol_flags(symbol);
         let variable = flags.intersects(
@@ -65,27 +265,33 @@ pub(super) fn facts(
         {
             continue;
         }
-        let writes = || {
-            scoping
-                .get_resolved_references(symbol)
-                .filter(|reference| reference.is_write())
-                .map(|reference| nodes.kind(reference.node_id()).span().start)
-        };
-        let write = writes().min().zip(writes().max());
-        let at = |start: u32| position(source, source.base + start);
-        let fact = match (write, kind) {
-            (Some((first, last)), AstKind::VariableDeclarator(_))
-                if for_in_or_of(semantic, declaration) =>
-            {
-                BindingAssignment::AssignedLoopVariable(at(first), at(last))
-            }
-            (Some((first, last)), _) => BindingAssignment::Assigned(at(first), at(last)),
-            (None, AstKind::VariableDeclarator(declarator))
-                if declarator.init.is_none() && !for_in_or_of(semantic, declaration) =>
+        let mut sites: Vec<WriteSite> = scoping
+            .get_resolved_references(symbol)
+            .filter(|reference| reference.is_write())
+            .map(|reference| {
+                let node = reference.node_id();
+                let end = store_end(semantic, node);
+                write_site(
+                    semantic,
+                    source,
+                    &mut cases,
+                    node,
+                    declaration,
+                    (WriteKind::Assignment, end),
+                )
+            })
+            .collect();
+        sites.sort_by_key(|site| site.at);
+        let loop_variable =
+            matches!(kind, AstKind::VariableDeclarator(_)) && for_in_or_of(semantic, declaration);
+        let fact = match kind {
+            _ if !sites.is_empty() => BindingAssignment::Written(Writes::new(sites, loop_variable)),
+            AstKind::VariableDeclarator(declarator)
+                if declarator.init.is_none() && !loop_variable =>
             {
                 BindingAssignment::NoInitializer
             }
-            (None, _) => BindingAssignment::Unassigned,
+            _ => BindingAssignment::Unassigned,
         };
         let name = scoping.symbol_span(symbol).start;
         out.insert(position(source, source.base + name), fact.clone());
@@ -102,16 +308,189 @@ impl BindingAssignment {
     /// True for the variable of a `for…of` with an assignment
     /// (compiler.md §374 rule 10).
     pub(crate) fn is_loop_variable(&self) -> bool {
-        matches!(self, Self::AssignedLoopVariable(..))
+        matches!(self, Self::Written(writes)
+            if writes.loop_variable
+                && writes.sites.iter().any(|site| site.kind == WriteKind::Assignment))
     }
 
-    /// The position of the last assignment, if the binding has one.
-    pub(crate) fn last_assignment(&self) -> Option<&Pos> {
+    /// The write sites of the binding, in source order; empty for a
+    /// binding with no write (compiler.md §376 rule 2).
+    pub(crate) fn sites(&self) -> &[WriteSite] {
         match self {
-            Self::Assigned(_, last)
-            | Self::AssignedLoopVariable(_, last)
-            | Self::PathStored(_, last) => Some(last),
-            Self::Unknown | Self::Unassigned | Self::NoInitializer => None,
+            Self::Written(writes) => &writes.sites,
+            Self::Unknown | Self::Unassigned | Self::NoInitializer => &[],
+        }
+    }
+
+    /// The fact with the path stores `paths` added to its sites, in source
+    /// order (compiler.md §376 rule 13). A fact with no write and no path
+    /// store does not change.
+    pub(crate) fn with_path_stores(self, paths: Vec<WriteSite>) -> Self {
+        if paths.is_empty() {
+            return self;
+        }
+        let (mut sites, loop_variable) = match self {
+            Self::Written(writes) => (writes.sites.as_ref().clone(), writes.loop_variable),
+            Self::Unknown | Self::Unassigned | Self::NoInitializer => (Vec::new(), false),
+        };
+        sites.extend(paths);
+        sites.sort_by_key(|site| site.at);
+        Self::Written(Writes::new(sites, loop_variable))
+    }
+}
+
+/// The write site of the reference `node` of a binding that `declaration`
+/// declares (compiler.md §376 rule 2). `end` is the offset in the file of
+/// the end of the expression that does the store, and `kind` is the kind
+/// of the write. `cases` holds the `case` tests of each `switch` of the
+/// file.
+fn write_site(
+    semantic: &Semantic<'_>,
+    source: &SourcePosition,
+    cases: &mut SwitchCases,
+    node: NodeId,
+    declaration: NodeId,
+    (kind, end): (WriteKind, u32),
+) -> WriteSite {
+    let nodes = semantic.nodes();
+    let declared = nodes.kind(declaration).span();
+    let absolute = |span: Span| Span::new(source.base + span.start, source.base + span.end);
+    let start = nodes.kind(node).span().start;
+    let mut loops: Vec<Span> = for_head(semantic, declaration)
+        .map(absolute)
+        .into_iter()
+        .collect();
+    let mut functions = Vec::new();
+    let mut switches = Vec::new();
+    let mut tsc_end = end;
+    for ancestor in nodes.ancestor_ids(node) {
+        let ancestor_kind = nodes.kind(ancestor);
+        let span = ancestor_kind.span();
+        // compiler.md §376 rule 3: a loop or a function that encloses the
+        // declaration is not a site of the write; a binding of a `for`
+        // head is declared in that loop.
+        if span.start <= declared.start && declared.end <= span.end {
+            break;
+        }
+        match ancestor_kind {
+            AstKind::ForStatement(_)
+            | AstKind::ForInStatement(_)
+            | AstKind::ForOfStatement(_)
+            | AstKind::WhileStatement(_)
+            | AstKind::DoWhileStatement(_) => loops.push(absolute(span)),
+            // compiler.md §376 rule 4: a `case` test after a `default` runs
+            // before the body of the `default`.
+            AstKind::SwitchStatement(statement) => {
+                let tests = cases.0.entry(ancestor).or_insert_with(|| {
+                    statement
+                        .cases
+                        .iter()
+                        .filter_map(|case| case.test.as_ref())
+                        .map(|test| absolute(test.span()))
+                        .collect()
+                });
+                switches.push((absolute(span), Arc::clone(tests)));
+            }
+            AstKind::ArrowFunctionExpression(arrow) => functions.push(FunctionSite {
+                span: absolute(span),
+                call: (!arrow.r#async)
+                    .then(|| direct_call(semantic, ancestor))
+                    .flatten()
+                    .map(absolute),
+            }),
+            // A class member body runs later than the code around it.
+            AstKind::Function(_)
+            | AstKind::PropertyDefinition(_)
+            | AstKind::AccessorProperty(_)
+            | AstKind::StaticBlock(_) => functions.push(FunctionSite {
+                span: absolute(span),
+                call: None,
+            }),
+            _ => {}
+        }
+        // compiler.md §376 problem 4: the statements whose end `tsc` takes
+        // as the position of an assignment. A bare block is not one.
+        let statement = matches!(
+            ancestor_kind,
+            AstKind::VariableDeclaration(_)
+                | AstKind::ExpressionStatement(_)
+                | AstKind::IfStatement(_)
+                | AstKind::DoWhileStatement(_)
+                | AstKind::WhileStatement(_)
+                | AstKind::ForStatement(_)
+                | AstKind::ForInStatement(_)
+                | AstKind::ForOfStatement(_)
+                | AstKind::SwitchStatement(_)
+                | AstKind::TryStatement(_)
+        ) || matches!(ancestor_kind, AstKind::Class(class) if class.is_declaration());
+        if statement && span.start > declared.start {
+            tsc_end = span.end;
+        }
+    }
+    WriteSite {
+        kind,
+        pos: position(source, source.base + start),
+        at: source.base + end,
+        loops,
+        switches,
+        functions,
+        tsc_end: source.base + tsc_end,
+    }
+}
+
+/// The head of the `for` whose initializer declares the binding
+/// `declaration`: the span from the start of the `for` to the start of its
+/// body. For a lambda in the head, the `for` is a loop of each write
+/// (compiler.md §376 rule 3).
+fn for_head(semantic: &Semantic<'_>, declaration: NodeId) -> Option<Span> {
+    let nodes = semantic.nodes();
+    if !matches!(nodes.kind(declaration), AstKind::VariableDeclarator(_)) {
+        return None;
+    }
+    let list = nodes.parent_id(declaration);
+    let AstKind::ForStatement(statement) = nodes.parent_kind(list) else {
+        return None;
+    };
+    let init = statement.init.as_ref()?.span();
+    (init == nodes.kind(list).span())
+        .then(|| Span::new(statement.span.start, statement.body.span().start))
+}
+
+/// The end of the expression that stores to the target that holds the
+/// node `target`: an assignment expression with its right side, an update
+/// expression, or the right side of the head of a `for…of` or a `for…in`
+/// (compiler.md §376 rule 2). The store runs after each part of that
+/// expression.
+fn store_end(semantic: &Semantic<'_>, target: NodeId) -> u32 {
+    let nodes = semantic.nodes();
+    for ancestor in nodes.ancestor_ids(target) {
+        match nodes.kind(ancestor) {
+            AstKind::AssignmentExpression(expression) => return expression.span.end,
+            AstKind::UpdateExpression(expression) => return expression.span.end,
+            AstKind::ForOfStatement(statement) => return statement.right.span().end,
+            AstKind::ForInStatement(statement) => return statement.right.span().end,
+            AstKind::ArrowFunctionExpression(_) | AstKind::Function(_) => break,
+            _ => {}
+        }
+    }
+    nodes.kind(target).span().end
+}
+
+/// The span of the call that has the node `function` as its direct callee
+/// or a direct argument. Parentheses are not a step (compiler.md §376 rule
+/// 2).
+fn direct_call(semantic: &Semantic<'_>, function: NodeId) -> Option<Span> {
+    let nodes = semantic.nodes();
+    let mut current = function;
+    loop {
+        let parent = nodes.parent_id(current);
+        if parent == current {
+            return None;
+        }
+        match nodes.kind(parent) {
+            AstKind::ParenthesizedExpression(_) => current = parent,
+            AstKind::CallExpression(call) => return Some(call.span),
+            _ => return None,
         }
     }
 }
@@ -158,6 +537,9 @@ pub(crate) struct PathCandidate {
     pub end: PathEnd,
     /// The position of the path.
     pub at: Pos,
+    /// The write site of a path with the root of a binding; `None` for a
+    /// path with the root `this` (compiler.md §376 rule 2).
+    pub site: Option<WriteSite>,
 }
 
 /// The paths with the root `this` in one instance method or read
@@ -194,6 +576,7 @@ pub(super) fn path_candidates(
     let scoping = semantic.scoping();
     let nodes = semantic.nodes();
     let at = |start: u32| position(source, source.base + start);
+    let mut cases = SwitchCases::default();
     for symbol in scoping.symbol_ids() {
         let flags = scoping.symbol_flags(symbol);
         if !flags.intersects(
@@ -203,16 +586,27 @@ pub(super) fn path_candidates(
         ) {
             continue;
         }
+        let declaration = scoping.symbol_declaration(symbol);
         let mut paths: Vec<(u32, PathCandidate)> = scoping
             .get_resolved_references(symbol)
-            .filter_map(|reference| path_from(semantic, reference.node_id(), source))
+            .filter_map(|reference| {
+                let (start, end, mut path) = path_from(semantic, reference.node_id(), source)?;
+                path.site = Some(write_site(
+                    semantic,
+                    source,
+                    &mut cases,
+                    reference.node_id(),
+                    declaration,
+                    (WriteKind::PathStore, end),
+                ));
+                Some((start, path))
+            })
             .collect();
         if paths.is_empty() {
             continue;
         }
         paths.sort_by_key(|(start, _)| *start);
         let paths: Vec<_> = paths.into_iter().map(|(_, path)| path).collect();
-        let declaration = scoping.symbol_declaration(symbol);
         let kind = nodes.kind(declaration);
         if matches!(
             kind,
@@ -230,7 +624,7 @@ pub(super) fn path_candidates(
         let Some((class, name, getter)) = this_member(semantic, node.id()) else {
             continue;
         };
-        let Some((_, path)) = path_from(semantic, node.id(), source) else {
+        let Some((_, _, path)) = path_from(semantic, node.id(), source) else {
             continue;
         };
         let member = out
@@ -249,13 +643,16 @@ pub(super) fn path_candidates(
     }
 }
 
-/// The path that starts at `root` and its start offset: each member and
+/// The path that starts at `root`, its start offset, and the offset of the
+/// end of the expression that stores if the path stores: each member and
 /// index step with the root as its object, and the use of the last one.
+/// The expression is the assignment or the update of a store, the call of
+/// a call, and the member read of a read (compiler.md §376 rule 2).
 fn path_from(
     semantic: &Semantic<'_>,
     root: NodeId,
     source: &SourcePosition,
-) -> Option<(u32, PathCandidate)> {
+) -> Option<(u32, u32, PathCandidate)> {
     let nodes = semantic.nodes();
     let mut current = root;
     let mut steps = Vec::new();
@@ -307,12 +704,19 @@ fn path_from(
     if end == PathEnd::Read && !steps.iter().any(|step| matches!(step, PathStep::Member(_))) {
         return None;
     }
+    let stored_at = match (end, nodes.parent_kind(current)) {
+        (PathEnd::Store, _) => store_end(semantic, current),
+        (PathEnd::Call, AstKind::CallExpression(call)) => call.span.end,
+        (PathEnd::Call | PathEnd::Read, _) => span.end,
+    };
     Some((
         span.start,
+        stored_at,
         PathCandidate {
             steps,
             end,
             at: position(source, source.base + span.start),
+            site: None,
         },
     ))
 }

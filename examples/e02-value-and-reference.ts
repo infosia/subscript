@@ -53,11 +53,11 @@ export function main(): void {
   // reach original.
   const passed: boolean = flipPassed(original);
   print(`passed=${passed},${original.enabled}`);
-  // compiler.md §375: a lambda capture is not a copy that the source shows.
-  // If a callback written directly in a call of forEach stores to original,
-  // the store goes to the storage of original. A lambda in a const that
-  // captures a value class binding with a store to its storage is S009. If
-  // that lambda only reads the binding, copy the binding into a const first.
+  // compiler.md §375 and §376: a lambda capture is not a copy that the
+  // source shows. If a callback written directly in a call of forEach stores
+  // to original, the store goes to the storage of original. A lambda in a
+  // const copies the binding, so a store to its storage that can run after
+  // the lambda starts is S009. A store before the lambda is in the copy.
 
   // Case three: a reference class. reference=false shows one instance behind
   // the name, so the write is visible through it.

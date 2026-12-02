@@ -435,6 +435,7 @@ impl<'p> Checker<'p> {
         }
         let local_start = self.diags.len();
         self.check_local_assignments();
+        self.report_unestablished_staying_lambdas();
         checks.push(local_start..self.diags.len());
         self.opaque_params.clear();
         self.opaque_instances.clear();

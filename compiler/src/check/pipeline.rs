@@ -474,6 +474,7 @@ fn run_with_effects(
     }
     let local_start = ck.diags.len();
     ck.check_local_assignments();
+    ck.report_unestablished_staying_lambdas();
     #[cfg(test)]
     super::rejection_fact_tests::observe_checker(&ck);
     // The opaque merge removes repeated generic reads from concrete bodies (§135 rule 3).

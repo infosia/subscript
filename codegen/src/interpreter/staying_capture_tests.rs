@@ -8,10 +8,14 @@
 //! captured by reference (§375.2 item 6): a generator and an async
 //! function as the function, a `sort` comparator, recursion, and a
 //! collection in a callback while the binding holds a `FixedArray` of a
-//! reference class.
+//! reference class. A lambda that is not a staying lambda captures a
+//! binding with no write after it by value (§376.2 item 4): a value
+//! class with a field store and with a method store, a value class
+//! binding of a loop body, an async handle, a class instance with a
+//! collection between the capture and the call, and recursion.
 //!
 //! Cost (debug): one checker call, one interpreter run, one reload
-//! session, and one C build; measured 1.33 s.
+//! session, and one C build; measured 1.62 s to 1.63 s in three runs.
 
 use super::counted_measurement_tests::outcome_with_output_in_three_tiers;
 
@@ -98,6 +102,49 @@ function depth(n: i32): i32 {
     }
   });
   return acc;
+}
+function valueField(): () => i32 {
+  const w = new V3();
+  w.x = 5;
+  return (): i32 => w.x;
+}
+@ValueType
+class V4 {
+  x: i32 = 0;
+  bump(): void {
+    this.x += 10;
+  }
+}
+function valueMethod(): () => i32 {
+  const w = new V4();
+  w.bump();
+  w.bump();
+  const g = (): i32 => w.x;
+  return g;
+}
+async function job(n: i32): Promise<i32> {
+  await Context.suspend();
+  return n;
+}
+async function handleLater(): Promise<() => Promise<i32>> {
+  let p: Promise<i32> = job(1);
+  await p;
+  p = job(5);
+  return async (): Promise<i32> => await p;
+}
+async function handles(): Promise<string> {
+  let q: Promise<i32> = job(1);
+  await q;
+  q = job(2);
+  const readQ = async (): Promise<i32> => await q;
+  const later = await handleLater();
+  return `${await readQ()} ${await later()}`;
+}
+function countDown(n: i32): i32 {
+  let r: i32 = n;
+  r += 1;
+  const g = (): i32 => (n > 0 ? countDown(n - 1) : 0) + r;
+  return g();
 }
 export async function main(): Promise<void> {
   for (const s of sums([1, 2])) {
@@ -201,11 +248,28 @@ export async function main(): Promise<void> {
   churn();
   Context.collect();
   print(`slots ${slots[0].v} ${slots[1].v}`);
+  print(`value field ${valueField()()} ${valueMethod()()}`);
+  const bodies: (() => i32)[] = [];
+  for (let i: i32 = 0; i < 3; i++) {
+    const w = new V3();
+    w.x = i * 7;
+    bodies.push((): i32 => w.x);
+  }
+  print(`value body ${bodies[0]()} ${bodies[1]()} ${bodies[2]()}`);
+  print(`handle ${await handles()}`);
+  Context.collect();
+  let bx: Box = new Box(1);
+  bx = new Box(8);
+  const readBox = (): i32 => bx.v;
+  churn();
+  Context.collect();
+  print(`collect ${readBox()}`);
+  print(`count down ${countDown(3)}`);
 }
 "#;
 
 /// The output of `node` for `PROGRAM`, checked by hand.
-const OUTPUT: &[u8] = b"gen 3\ngen 33\nkeep 30 3\nkeep 50 35\nkeep 70 357\nafter 70 357\nsort abc true true\nvalue 6 5\nmethod 3 3 6\ndepth 45\nnumber 700\ninstance 7\nconst 40\nat once 42\nlocal 12\nparam 9\nvalue gen 3\nvalue gen 6\nvalue async 6\nvalue sort true 1,2,3\nvalue depth 45\nslot 10 0\nslot 10 20\nslots 10 20\n";
+const OUTPUT: &[u8] = b"gen 3\ngen 33\nkeep 30 3\nkeep 50 35\nkeep 70 357\nafter 70 357\nsort abc true true\nvalue 6 5\nmethod 3 3 6\ndepth 45\nnumber 700\ninstance 7\nconst 40\nat once 42\nlocal 12\nparam 9\nvalue gen 3\nvalue gen 6\nvalue async 6\nvalue sort true 1,2,3\nvalue depth 45\nslot 10 0\nslot 10 20\nslots 10 20\nvalue field 5 20\nvalue body 0 7 14\nhandle 2 5\ncollect 8\ncount down 10\n";
 
 #[test]
 fn a_capture_by_reference_agrees_in_the_three_tiers() {

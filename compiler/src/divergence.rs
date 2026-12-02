@@ -928,7 +928,7 @@ pub enum Divergence {
     AwaitOutsideAsync,
     /// An async static method, generator, value-class method, or generic arrow.
     AsyncFunctionShape,
-    /// An async arrow captures a binding that the function assigns.
+    /// An async arrow captures a binding with a write that can run after it starts.
     AsyncArrowCapture,
     /// An async call whose handle no holder awaits.
     DroppedAsyncHandle,
