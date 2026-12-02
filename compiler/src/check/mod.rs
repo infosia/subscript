@@ -106,6 +106,7 @@ mod write_position;
 use snapshot::Shared;
 mod async_return;
 mod stmt;
+mod top_level_facts;
 mod type_rules;
 mod tyres;
 mod undefined_spelling;

@@ -95,3 +95,64 @@ top level of a module. `tsc` accepts each row.
   read of `gt.x` there is S011, and `tsc` accepts.
 - A fact of a global in a function body after a declaration at the
   top level.
+
+### 380.5 Phase Review
+
+Form.
+
+- The check of the top-level statements of a file holds the facts
+  of the places with a global root: the null facts of §379, the
+  non-null facts, and the notes that a fact of a shared location
+  ended (`TopLevelFacts`, `compiler/src/check/top_level_facts.rs`).
+  A fact keeps its shared flag, so the flow of the next statement
+  ends it as the flow of a function body does.
+- A declaration of a global and a declaration of a local call one
+  function for the fact of a non-null initializer
+  (`initializer_gives_non_null`).
+- A class declaration applies the narrowing effects of each static
+  initializer to the carried facts, with the function that a
+  function body uses. A static block and a static member of a
+  generic class are S100.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a533` at the contract pin | S011 at each of the 6 reads |
+| `a533` after | 7 lines, equal to `node` 24.22.1, correct by hand; `tsc` accepts |
+| `r591` | S011 at line 24, with the reason of C17; `tsc` accepts. The pin gives S011 at the same place with no reason: the entry is a guard, not a Red entry |
+| `tsc` 5.9.2 on the 46 rows of the test file | Equal to the recorded column; no row is accepted here and rejected by `tsc` |
+| Programs with a null global at the read (15 of the round, about 40 of the review): a call, a hoisted function, a static initializer with a call, a `new`, a store, or a getter, a declaration with a call, a getter, a setter, `forEach`, `sort`, a generator, an alias store, a later turn of a loop, `try` | S011 for each |
+| Accepted forms: a `while` that fills, `??=`, a `switch` with a store in each arm, a `const` global after a call | The output of `run` is that of `node` |
+| The null fact programs of §379, and 6 programs with a local | The result of the pin |
+| `check` of each `.ts` file of the corpus and the examples, against the pin | Difference: `a533` only |
+| The LIR text snapshot and each golden | Not moved |
+| `check` of the largest corpus entry, debug, mean of 20 | 12.0 ms at the pin, 12.5 ms after |
+| `compiler/tests/fact_at_the_top_level.rs` | 7 tests, 50 checker calls, 0.05 s |
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR,
+2 MINOR, open (§380.6). The review found no accepted program with
+a null global at the read, and no program that this checker accepts
+and `tsc` rejects.
+
+The first form of §380.4 stated that a fact of a module `const`
+ends at a call. That was not measured and was wrong: a module
+`const` is not a shared location (C17), at the pin too. Rule 3 has
+the correct statement.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 810cfbf92bfa391f071edf3475c3b0d700dc16c9 dirty:13 debug 4477/0/10 release 4454/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 380.6 Open
+
+1. `r591` is not Red at the pin (see the table).
+2. *(contrived)* The reason text of C17 states that TypeScript
+   accepts the program. After a lambda called at once that stores
+   null, `tsc` rejects the read (TS18047). The same text is in a
+   function body. Older than this section.
+3. The items of §380.4.

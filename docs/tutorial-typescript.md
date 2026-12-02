@@ -405,6 +405,11 @@ lazy true
   test there is `S011` (§374, §378). Store `null as Box | null` instead:
   `let best = null as Box | null;`, or
   `this.best = null as Box | null; this.fill();`.
+  At the top level of a module, a store or a declaration with a value
+  that cannot be null makes the place non-null for the statements
+  after it: after `best = new Box();`, a later statement reads `best`
+  with no test. A call, or a store of a value that can be null, ends
+  this (§380).
 - `??=`, `||=`, and `&&=` assign only when the test passes.
   `push`, `Math.max`, and `Math.min` take any number of arguments.
   `${xs}` formats an array as `xs.join(",")`.

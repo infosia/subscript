@@ -184,19 +184,21 @@ impl Checker<'_> {
         });
     }
 
-    /// The declaration of the module global with the path key `key` and
-    /// the initializer `init` at the top level of a module (compiler.md
-    /// §379 rule 2): a store in `init` ends a fact, and the `null` literal
-    /// (`literal_null`), or a place that has the null fact, gives the fact
-    /// of the global at `line`.
+    /// The declaration of the module global with the path key `key`, the
+    /// declared type `declared`, and the initializer `init` at the top level
+    /// of a module (compiler.md §379 rule 2, §380 rule 2): a store or a call
+    /// in `init` ends a fact. The `null` literal (`literal_null`), or a
+    /// place that has the null fact, gives the null fact of the global at
+    /// `line`. A value that cannot be null gives the non-null fact, as for
+    /// a local; the fact is shared when the global is a `let` (`shared`).
     pub(super) fn declare_top_level_global(
         &self,
-        key: &str,
-        nullable: bool,
+        (key, declared, shared): (&str, &Type, bool),
         (literal_null, line): (bool, u32),
         init: &hir::Expr,
         fx: &mut FnCtx,
     ) {
+        let nullable = matches!(self.apparent_type(declared), Type::Nullable(_, _));
         let null_line = if literal_null {
             Some(line)
         } else {
@@ -211,6 +213,14 @@ impl Checker<'_> {
                 ),
                 fx,
             );
+        }
+        if self.initializer_gives_non_null(declared, init) {
+            fx.narrowed.replace_fact(NarrowingFact {
+                kind: crate::check::narrowing_fact::FactKind::Narrowing,
+                key: key.to_string(),
+                shared,
+            });
+            fx.ended_shared_narrowing.remove(key);
         }
         if let Some(line) = null_line.filter(|_| nullable) {
             fx.narrowed.replace_fact(NarrowingFact::null(key, line));
@@ -675,13 +685,13 @@ impl Checker<'_> {
         analysis
     }
 
-    fn narrowing_helpers(&self) -> &std::collections::HashSet<hir::Symbol> {
+    pub(super) fn narrowing_helpers(&self) -> &std::collections::HashSet<hir::Symbol> {
         self.narrowing_analysis
             .as_ref()
             .map_or(&self.narrowing_helper_symbols, |analysis| &analysis.helpers)
     }
 
-    fn narrowing_classes(&self) -> &[hir::ClassDef] {
+    pub(super) fn narrowing_classes(&self) -> &[hir::ClassDef] {
         self.narrowing_analysis
             .as_ref()
             .map_or(&self.classes, |analysis| &analysis.classes)
@@ -1051,26 +1061,6 @@ fn shared_path_kills(key: &NarrowingFact, effects: &hir::NarrowingEffects) -> bo
 /// The first key after each key with the prefix
 /// [`NarrowingFact::NULL_KEY_PREFIX`]: `]` is followed by `^`.
 const NULL_KEYS_END: &str = "[[null]^";
-
-/// The null facts of `fx` that the top level of a module carries to its
-/// next statement (compiler.md §379 rule 1): the facts of a module global
-/// and of a path with a global root. A local of a top-level statement
-/// leaves scope at the end of the statement, and a function body starts
-/// with no fact (rule 3).
-pub(super) fn top_level_null_facts(fx: &FnCtx) -> Vec<NarrowingFact> {
-    use std::ops::Bound;
-    fx.narrowed
-        .range::<str, _>((
-            Bound::Included(NarrowingFact::NULL_KEY_PREFIX),
-            Bound::Excluded(NULL_KEYS_END),
-        ))
-        .filter(|fact| {
-            fact.null_place()
-                .is_some_and(|place| place.path.starts_with(super::expr::GLOBAL_KEY_PREFIX))
-        })
-        .cloned()
-        .collect()
-}
 
 /// The facts of `facts` that are not null facts. The null facts have one
 /// key prefix, so they are one range of the sorted set.

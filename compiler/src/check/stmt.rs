@@ -615,13 +615,7 @@ impl<'p> Checker<'p> {
                     scope.const_keys.insert(name.clone(), identity);
                 }
             }
-            if !matches!(init.kind, hir::ExprKind::Unassigned)
-                && matches!(self.apparent_type(&ty), Type::Nullable(_, _))
-                && !matches!(
-                    self.apparent_type(&init.ty),
-                    Type::Nullable(_, _) | Type::Null | Type::Error
-                )
-            {
+            if self.initializer_gives_non_null(&ty, &init) {
                 fx.narrowed.insert_fact(super::NarrowingFact {
                     kind: crate::check::narrowing_fact::FactKind::Narrowing,
                     key: name.clone(),

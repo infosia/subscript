@@ -1,7 +1,8 @@
 # Backlog: open items in priority order
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
-Open lists of §342–§361 came in at `a1677fed` (2026-11-30). It
+Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
+those of §371–§380 on 2026-12-02. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -19,43 +20,56 @@ No item is open in this group.
 
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
+57. A read that `tsc` accepts is rejected where a place has the
+    null fact and a non-null fact together: `this.a = null;
+    this.fill(); if (this.a !== null) { return this.a; }` (§378.4,
+    §374.6 item 3). The message gives the form `null as T | null`.
+    Realistic. A list of the uses that `tsc` rejects was not
+    complete (§374.5); medium.
+55. Forms of the null fact that the checker accepts and `tsc`
+    rejects: an initializer of a global with no type annotation
+    and a lambda that reads a place with the fact (§379.4); a
+    store of null in a lambda called at once (§378.4). The
+    diagnostic of a copy in the branch has the class of a form
+    that `tsc` accepts (§378.4, §374.6 item 4). Small each.
+59. A static initializer, and an initializer of a global with no
+    type annotation, have no fact of the top-level flow: a read of
+    `gt.x` there is S011 (§380.4). `tsc` accepts. Small.
+16. The capture forms that §371, §374, and §376 do not have: a
+    lambda that is not a staying lambda and has a write that can
+    run after it starts. A lambda in a `const` that its function
+    calls needs a check of where the value goes; medium. A lambda
+    that leaves, an async arrow, and a binding of a counted type
+    need a shared cell; large. The `matchAll` fusion waits for the
+    result type of §103.5 item 1.
+58. `this` of a `@ValueType` method in a staying lambda is S100
+    (§375.4, C24 row 15). The address form of §374 can carry it.
+    `tsc` accepts. Small to medium.
+46. A default lambda that captures `this` (§371.6 item 3), and a
+    call of a getter that returns a function value (§371.6 item
+    4). `tsc` accepts each.
+48. A handle array that a function returns, and an array literal
+    of handles, are S013 where the program does not await them; a
+    local array is accepted (§373.6 item 2). `tsc` accepts each.
 13. A generic class instance read inside another generic body has the
     plain type, and a conditional join takes its first branch's type,
     so a null test of a narrowed interface result is S100 there
     (§335.5 items 1, 2). A class instance type would need the type
     arguments of each use site. Medium to large.
+47. No check reports a fresh call result with no holder at a
+    raise edge (§373.6 item 1). The walk needs two more facts.
+    Medium.
 15. C24 rows with no decided lowering (§154.4 items 4–13): `x!`,
     `**`, labels, string `<`/`>`, `yield*`, type-parameter defaults,
     local class or enum, generic aliases, `typeof`, and others. Each
     needs a design decision.
-16. The capture forms that §371 and §374 do not have: a lambda in a
-    `const` that its function calls (it needs a check of where the
-    value goes), medium; a shared cell for an async arrow, a lambda
-    that leaves, and a binding of a counted type, large; the
-    `matchAll` fusion, which waits for the result type of §103.5
-    item 1.
-53. A default value of a parameter that assigns another parameter
-    has no effect, in each tier (§376.6 item 2). Contrived; a
-    defect that the tiers share.
-55. The null fact in the forms that §379.4 and §378.4 list: an
-    initializer of a global with no type annotation, a lambda that
-    reads a place with the fact, and the class of the diagnostic
-    for a copy in the branch. `tsc` rejects the first two; small.
-56. A non-null fact does not go from one top-level statement to the
-    next (§379.4). `tsc` accepts; small.
-47. No check reports a fresh call result with no holder at a
-    raise edge (§373.6 item 1). The walk needs two more facts.
-    Medium.
-48. A handle array that a function returns, and an array literal
-    of handles, are S013 where the program does not await them; a
-    local array is accepted (§373.6 item 2). `tsc` accepts each.
-46. A default lambda that captures `this` (§371.6 item 3), and a
-    call of a getter that returns a function value (§371.6 item
-    4). `tsc` accepts each.
 18. `Promise.reject`, `Promise.any`, and `Promise.allSettled` stay
     rejected (§366.4). Each needs a form that the language does not
     have: a value that a handle throws, an aggregate error, a record
     with a status. Design.
+53. A default value of a parameter that assigns another parameter
+    has no effect, in each tier (§376.6 item 2). Contrived; a
+    defect that the tiers share.
 
 ## 3. Gate and test infrastructure
 
@@ -80,6 +94,10 @@ No open item.
 27. Checker cost 1.04–1.06 of the pin (§160.4 items 1, 2).
 44. The check of a chain of module constants is quadratic in its
     length: 1,000 constants take 4.7 s to 11.7 s (§370.6 item 3).
+60. Each `if` copies the fact set one time. One method with 1,000
+    live null facts and 1,000 tests takes 1.03 s, 2.8 times the
+    time before §378 (§378.6 item 2). A fact set that the branches
+    share removes it. Contrived size.
 28. The a22 x86-64 ship ratio at 2.18; §323.4 item 1; §269.4 item 1;
     §169.4 item 9; §325.5 items 2, 4; §326.5 item 1 (code size grows
     with the length of a fixed array of rebuilt structs); §327.5 item 1.
@@ -134,6 +152,18 @@ tier alone ranks below groups 2 to 5a.
   meanings of `subscript_rt_ctx_live_bytes` stay), §348.5 items 2, 3, §349.6 items 1, 2, 5, §350.6 items
   2, 4, §351.4 items 1, 3, 5, 6, §352.4 items 2, 3, §353.6 items
   3–5, §356.5 items 8, 9, §358.6 items 1, 2.
+- Capture (§371–§377): §371.6 item 1, §372.6 item 1, §373.4,
+  §373.6 items 3–5, §374.4 (`Map.groupBy`, a lambda in
+  parentheses, an assignment of a `for…of` variable, a store in a
+  lambda called at once as a definite assignment, a fact of an
+  argument), §374.6 items 5, 6, §375.6 item 2, §376.4 (a lambda in
+  a staying lambda that assigns, a lambda in an argument of the
+  call with the write), §376.6 item 1 (the second and the third
+  form), §376.6 items 3–5, §377.5 item 2.
+- The null fact and the top level (§378–§380): §378.4 (`??=`, an
+  element, a copy with no type annotation, a callback in a lambda
+  called at once), §378.6 items 3, 4, §379.6 item 1, §380.6 items
+  1, 2.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

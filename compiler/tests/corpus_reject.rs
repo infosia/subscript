@@ -516,6 +516,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S011,
         20,
     ),
+    (
+        "r591-a-global-read-after-a-call-at-the-top-level.ts",
+        RuleCode::S011,
+        24,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[
