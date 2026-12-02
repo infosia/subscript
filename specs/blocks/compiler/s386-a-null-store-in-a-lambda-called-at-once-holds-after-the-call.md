@@ -112,3 +112,67 @@ same read of the named place.
   declares the name of its root: the exit gives no fact.
 - A fact that the call makes in an operand of `&&`, for a later
   operand of the same chain.
+
+### 386.5 Phase Review
+
+Form.
+
+- Each lambda frame has a record of the null facts at its normal
+  exits (`NullExits`, `compiler/src/check/null_exits.rs`). Each
+  `return` and the end of the body give their facts to it, and the
+  record holds the facts that each exit has. A place with a root
+  that the lambda declares is not in the record.
+- The frame counts the `try` statements with a `finally` that hold
+  the current point. A `return` at a count above zero stops the
+  record: the lambda gives no fact. A nested lambda has a count of
+  its own.
+- After a sync lambda called at once, the caller ends the facts
+  that the body stores to, and then takes the facts of the record
+  (`compiler/src/check/expr/lambda.rs`).
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `r598` and `r599` at the contract pin | Accepted |
+| `r598` and `r599` after | S011 with the line of the store in the body; `tsc` 5.9.2 gives TS2339 |
+| `tsc` 5.9.2 on the 49 rows of the test file | Equal to the recorded column |
+| Rows that the checker accepts and `tsc` rejects | Two, each in §386.4: a store in a `finally` after a `return`, and a body that ends with a `throw` |
+| Rows that changed from accepted to rejected | Two: a callback in a lambda called at once that writes the local (the residual row of §378.4), and one row of the §374 test. `tsc` gives TS2339 for each |
+| The review: about 150 programs against the pin and `tsc` | No usual program that `tsc` and the pin accept is rejected |
+| The join against `tsc`: an `if` with one arm and with two, a `switch` with and with no default, a loop with zero turns, a `return` before and after the store, a `throw`, a `try` with a `catch`, eight forms of a shadowed name | Equal for each |
+| `check` of 1,316 files of the corpus and the examples, against the pin | Differences: `r598` and `r599` only |
+| The LIR text snapshot and each golden | Not moved |
+| `compiler/tests/null_fact_of_a_place.rs` | 15 tests, 232 checker calls, 0.19 s |
+
+The rounds ran on codex. Two rounds stopped: the flow has no edge
+for a `return` through a finalizer (rule 1 has the exception now),
+and a row of an existing test changed to the result of `tsc`.
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR,
+6 MINOR, open (§386.6).
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full de1bc4c59f5e1351412dd86b5e6c02b18126fd1c dirty:12 debug 4497/0/10 release 4474/0/10 skips 2/0 clippy 4/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 386.6 Open
+
+1. *(contrived)* A store of null in a default value of a parameter
+   of the lambda gives a fact. A call of a function value passes
+   each argument, so the default does not run. `tsc` accepts the
+   read.
+2. A store in an operand of `??`, of an optional call, and of
+   `&&=`, `||=`, and `??=` gives a fact with no join, also with no
+   lambda. `tsc` accepts the read. Older than this section; the
+   lambda called at once reaches it now.
+3. A body with two stores of null has the line of the first in the
+   message.
+4. The controls of the accepted rows of the test are forms with
+   `null as`; the rejected form of the same shape is in another
+   row.
+5. The items of §386.4.

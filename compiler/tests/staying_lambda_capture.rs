@@ -209,7 +209,7 @@ fn rule_6_an_assignment_in_a_staying_lambda_in_each_order() {
 
 // Rule 8: the narrowing rows. Each rejected row has a control of the same
 // shape with a null test where the read is.
-// Cost (debug): 16 checker calls; no native build.
+// Cost (debug): 17 checker calls; no native build.
 #[test]
 fn rule_8_narrowing_of_a_binding_captured_by_reference() {
     let rows = [
@@ -235,7 +235,13 @@ fn rule_8_narrowing_of_a_binding_captured_by_reference() {
                 "print(`${s.length}`);",
                 "if (s !== null) { print(`${s.length}`); }",
             );
-        accepted(&control);
+        if row.contains("((): void =>") {
+            // compiler.md §386 rule 1; tsc 5.9.2 gives TS2339 for the plain null store.
+            rejected(&control, RuleCode::S011);
+            accepted(&control.replace("a = null;", "a = null as A | null;"));
+        } else {
+            accepted(&control);
+        }
     }
     // A field path: a store to the binding ends the fact of `a.next`.
     let path = "let a: N = new N();\na.next = new N();\nif (a.next !== null) {\nxs.forEach((x: i32): void => { STORE });\nprint(`${a.next.v}`);\n}";

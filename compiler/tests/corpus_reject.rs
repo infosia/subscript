@@ -551,6 +551,16 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S100,
         9,
     ),
+    (
+        "r598-a-null-store-in-a-lambda-called-at-once.ts",
+        RuleCode::S011,
+        13,
+    ),
+    (
+        "r599-a-null-store-in-a-lambda-called-at-once-with-a-return.ts",
+        RuleCode::S011,
+        13,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

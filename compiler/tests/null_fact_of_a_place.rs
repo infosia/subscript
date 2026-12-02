@@ -4,7 +4,7 @@
 //! tiers are not in this file. Each row runs the checker one time, and
 //! the same call checks the row against its `tsc` result (rule 11).
 //!
-//! Cost (debug): 182 checker calls in the test process; measured 0.14 s;
+//! Cost (debug): 232 checker calls in the test process; measured 0.19 s;
 //! no native build.
 
 use subscript_compiler::{check_program, divergence::Divergence, Diagnostic, RuleCode, SourceFile};
@@ -42,8 +42,284 @@ enum Here {
 /// the declarations after the prelude, the `tsc` result, the result
 /// here). A row with a name that ends in `-control` is the control of
 /// the row before it. A row with a name that starts with `res-` is a
-/// form of §378.4.
+/// form of §378.4 or §386.4.
 const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
+    (
+        "s386-field",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { h.a = null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-field-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { h.a = null as A | null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-global",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { g = null; })(); return g !== null ? g.x : 0; }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-global-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { g = null as A | null; })(); return g !== null ? g.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-local",
+        r#"function f(h: H, c: boolean): i32 { let a: A | null = mk(); ((): void => { a = null; })(); return a !== null ? a.x : 0; }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-local-control",
+        r#"function f(h: H, c: boolean): i32 { let a: A | null = mk(); ((): void => { a = null as A | null; })(); return a !== null ? a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-return",
+        r#"function f(h: H, c: boolean): i32 {  const r: i32 = ((): i32 => { h.a = null; return 1; })(); return h.a !== null ? h.a.x : 0; }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-return-control",
+        r#"function f(h: H, c: boolean): i32 {  const r: i32 = ((): i32 => { h.a = null as A | null; return 1; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-nested",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { ((): void => { h.a = null; })(); })(); return h.a !== null ? h.a.x : 0; }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-nested-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { ((): void => { h.a = null as A | null; })(); })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-one-arm",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { if (c) { h.a = null; } })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-one-arm-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { if (c) { h.a = null as A | null; } })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-early",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { if (c) { return; } h.a = null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-early-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { if (c) { return; } h.a = null as A | null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-overwrite",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { h.a = null; h.a = mk(); })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-overwrite-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { h.a = null as A | null; h.a = mk(); })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-catch",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { try { h.a = null; } catch (e) {} })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-catch-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { try { h.a = null as A | null; } catch (e) {} })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-parameter",
+        r#"function f(h: H, c: boolean): i32 {  ((p: H): void => { p.a = null; })(h); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-parameter-control",
+        r#"function f(h: H, c: boolean): i32 {  ((p: H): void => { p.a = null as A | null; })(h); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-callback",
+        r#"function f(h: H, c: boolean): i32 {  const xs: i32[] = [1]; xs.forEach((x: i32): void => { h.a = null; }); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-callback-control",
+        r#"function f(h: H, c: boolean): i32 {  const xs: i32[] = [1]; xs.forEach((x: i32): void => { h.a = null as A | null; }); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-async",
+        r#"async function f(h: H): Promise<i32> { await (async (): Promise<void> => { h.a = null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-async-control",
+        r#"async function f(h: H): Promise<i32> { await (async (): Promise<void> => { h.a = null as A | null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-static",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { S.s = null; })(); return S.s !== null ? S.s.x : 0; }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-static-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { S.s = null as A | null; })(); return S.s !== null ? S.s.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-own-local",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { const h = new H(); h.a = null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-own-local-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { const h = new H(); h.a = null as A | null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-two-returns-one",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { if (c) { return; } h.a = null; return; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-two-returns-one-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { if (c) { return; } h.a = null as A | null; return; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-two-returns-both",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { if (c) { h.a = null; return; } h.a = null; return; })(); return h.a !== null ? h.a.x : 0; }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-two-returns-both-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { if (c) { h.a = null as A | null; return; } h.a = null as A | null; return; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-value-then-null",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { h.a = new A(); h.a = null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-value-then-null-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { h.a = new A(); h.a = null as A | null; })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-catch-return",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { try { h.a = null; return; } catch { h.a = null; return; } })(); return h.a !== null ? h.a.x : 0; }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-catch-return-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { try { h.a = null as A | null; return; } catch { h.a = null as A | null; return; } })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-finally-return",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { try { h.a = null; return; } finally { h.a = new A(); } })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-finally-return-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { try { h.a = null as A | null; return; } finally { h.a = new A(); } })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "res-s386-finally-null",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { try { return; } finally { h.a = null; } })(); return h.a !== null ? h.a.x : 0; }"#,
+        Some("TS2339"),
+        Here::Accepted,
+    ),
+    (
+        "s386-finally-null-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { try { return; } finally { h.a = null as A | null; } })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "res-s386-throw",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { h.a = null; throw new Error("stop"); })(); return h.a !== null ? h.a.x : 0; }"#,
+        Some("TS18047"),
+        Here::Accepted,
+    ),
+    (
+        "s386-throw-control",
+        r#"function f(h: H, c: boolean): i32 {  ((): void => { h.a = null as A | null; if (c) { throw new Error("stop"); } })(); return h.a !== null ? h.a.x : 0; }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-this",
+        r#"class C { a: A | null = mk(); f(): i32 { ((): void => { this.a = null; })(); return this.a !== null ? this.a.x : 0; } }"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-this-control",
+        r#"class C { a: A | null = mk(); f(): i32 { ((): void => { this.a = null as A | null; })(); return this.a !== null ? this.a.x : 0; } }"#,
+        None,
+        Here::Accepted,
+    ),
+    (
+        "s386-top",
+        r#"const h = new H(); ((): void => { h.a = null; })(); const r: i32 = h.a !== null ? h.a.x : 0;"#,
+        Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-top-control",
+        r#"const h = new H(); ((): void => { h.a = null as A | null; })(); const r: i32 = h.a !== null ? h.a.x : 0;"#,
+        None,
+        Here::Accepted,
+    ),
     // compiler.md §384 rules 1 to 5; tsc 5.9.2 measured for each row.
     (
         "s384-let",
@@ -1077,10 +1353,10 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
     ),
     // §378.4: each form stays as the section states it.
     (
-        "res-lambda-stores-null",
+        "s386-lambda-stores-null",
         r#"function f(h: H): i32 { ((): void => { h.a = null; })(); if (h.a !== null) { return h.a.x; } return 0; }"#,
         Some("TS2339"),
-        Here::Accepted,
+        Here::Member,
     ),
     (
         "res-nullish-null",
@@ -1115,9 +1391,15 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         Here::Accepted,
     ),
     (
-        "res-nested-callback",
+        "s386-nested-callback",
         r#"function f(xs: A[]): i32 { let a: A | null = null; ((): void => { xs.forEach((x: A): void => { a = x; }); })(); if (a !== null) { return a.x; } return 0; }"#,
         Some("TS2339"),
+        Here::Member,
+    ),
+    (
+        "s386-nested-callback-control",
+        r#"function f(xs: A[]): i32 { let a: A | null = null; ((): void => { xs.forEach((x: A): void => { a = x; }); a = xs[0]; })(); if (a !== null) { return a.x; } return 0; }"#,
+        None,
         Here::Accepted,
     ),
     (
@@ -1222,7 +1504,7 @@ fn rows_with_prefix(prefix: &str, count: usize) {
 // Rule 1: each place kind (a local, a field of `this`, of a local, of a
 // parameter, a module global in a function and at the top level, a static
 // field) and a path of two levels.
-// Cost (debug): 16 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 16 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_1_each_place_kind_has_the_null_fact() {
     rows_with_prefix("r1-", 16);
@@ -1231,14 +1513,14 @@ fn rule_1_each_place_kind_has_the_null_fact() {
 // Rule 2: a copy from a local, from a field, and from the place itself,
 // and a declaration give the fact; `null as`, a conditional value, and
 // `??=` of a value do not.
-// Cost (debug): 14 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 14 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_2_a_store_of_null_or_of_a_place_with_the_fact_gives_it() {
     rows_with_prefix("r2-", 14);
 }
 
 // Rule 3: the fact holds at a join if it holds on each path.
-// Cost (debug): 4 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 4 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_3_the_fact_follows_the_narrowing_flow() {
     rows_with_prefix("r3-", 4);
@@ -1246,7 +1528,7 @@ fn rule_3_the_fact_follows_the_narrowing_flow() {
 
 // Rule 4: a store to the place or to a prefix ends the fact, also in the
 // loop summary.
-// Cost (debug): 10 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 10 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_4_a_store_to_the_place_or_a_prefix_ends_the_fact() {
     rows_with_prefix("r4-", 10);
@@ -1254,21 +1536,21 @@ fn rule_4_a_store_to_the_place_or_a_prefix_ends_the_fact() {
 
 // Rule 5: a call, `await`, `yield`, an alias store, and a callback store
 // do not end the fact.
-// Cost (debug): 12 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 12 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_5_a_call_does_not_end_the_fact() {
     rows_with_prefix("r5-", 12);
 }
 
 // Rule 6: a lambda that the program calls at once is in the flow.
-// Cost (debug): 6 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 6 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_6_a_lambda_called_at_once_is_in_the_flow() {
     rows_with_prefix("r6-", 6);
 }
 
 // Rule 7: each other function body starts with no null fact.
-// Cost (debug): 6 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 6 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_7_each_other_function_body_starts_with_no_null_fact() {
     rows_with_prefix("r7-", 6);
@@ -1276,7 +1558,7 @@ fn rule_7_each_other_function_body_starts_with_no_null_fact() {
 
 // Rule 8: each read position; a store target is not a read; the uses that
 // `tsc` accepts have the class of a form that `tsc` accepts.
-// Cost (debug): 24 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 24 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_8_each_read_position_holds_the_rule() {
     rows_with_prefix("r8-", 24);
@@ -1285,7 +1567,7 @@ fn rule_8_each_read_position_holds_the_rule() {
 // Rule 9: the message names the place, the line of the store, the call
 // or callback, and the form; one row of each class. The position is the
 // last name of the place at the read.
-// Cost (debug): 3 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 3 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_9_the_message_names_the_place_and_the_store() {
     let line = PRELUDE.lines().count() as u32 + 1;
@@ -1323,7 +1605,7 @@ fn rule_9_the_message_names_the_place_and_the_store() {
 // Rule 10: `null as T | null` in a store to each place kind gives no fact.
 // The control of each row is the row of rule 1 with the plain `null`;
 // `rule_1_each_place_kind_has_the_null_fact` runs the checker on it.
-// Cost (debug): 6 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 6 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn rule_10_null_as_gives_no_fact_for_each_place_kind() {
     rows_with_prefix("r10-", 6);
@@ -1331,13 +1613,13 @@ fn rule_10_null_as_gives_no_fact_for_each_place_kind() {
 
 // §378.4: each residual form keeps the result that the section states, so
 // a later change shows here.
-// Cost (debug): 12 checker calls; file measured 0.14 s; no native build.
+// Cost (debug): 12 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn the_residual_forms_keep_their_result() {
     rows_with_prefix("res-", 12);
 }
 
-// compiler.md §383 rules 1 to 5. Cost: 33 checker calls; file measured 0.14 s; no native build.
+// compiler.md §383 rules 1 to 5. Cost: 33 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn direct_return_uses_the_narrowed_type() {
     rows_with_prefix("s383-", 32);
@@ -1348,7 +1630,7 @@ fn direct_return_uses_the_narrowed_type() {
     );
 }
 
-// compiler.md §384 rules 1 to 5. Cost: 36 checker calls; file measured 0.14 s; no native build.
+// compiler.md §384 rules 1 to 5. Cost: 36 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn stable_local_null_facts_enter_lambdas() {
     rows_with_prefix("s384-", 34);
@@ -1365,4 +1647,26 @@ fn stable_local_null_facts_enter_lambdas() {
         assert_eq!((found[0].pos.line, found[0].pos.col), (line, column));
         assert_eq!(found[0].divergence, None);
     }
+}
+
+// compiler.md §386 rules 1 to 8: normal exits and caller-visible places.
+// Cost: 49 checker calls; no native build.
+#[test]
+fn immediate_lambda_exit_null_facts() {
+    rows_with_prefix("s386-", 47);
+    rows_with_prefix("res-s386-", 2);
+}
+
+// compiler.md §386 rule 3: the fact keeps the line of the store in the body.
+// Cost: one checker call; no native build.
+#[test]
+fn immediate_lambda_fact_keeps_the_store_line() {
+    let declarations = "function f(h: H): i32 {\n  ((): void => {\n    h.a = null;\n  })();\n  return h.a !== null ? h.a.x : 0;\n}";
+    let found = diagnostics(declarations);
+    assert_eq!(found.len(), 1);
+    let store_line = PRELUDE.lines().count() + 3;
+    assert_eq!(found[0].message, format!(
+        "TypeScript reads `h.a` as `null` here, after the store of `null` at line {store_line}, and a call or a callback does not change that; write `null as T | null` in that store"
+    ));
+    assert_eq!(found[0].pos.line, PRELUDE.lines().count() as u32 + 5);
 }

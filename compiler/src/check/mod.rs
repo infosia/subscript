@@ -85,6 +85,7 @@ mod narrowing;
 mod narrowing_fact;
 #[cfg(test)]
 mod non_null_stores;
+mod null_exits;
 #[cfg(test)]
 mod static_readonly_tests;
 mod transaction;
@@ -946,6 +947,7 @@ pub(crate) enum Evaluation {
 /// One function (or lambda) frame.
 #[derive(Debug, Clone)]
 pub(crate) struct Frame {
+    null_exits: null_exits::NullExits,
     pub ret: Type,
     /// The kind of the context that gives `ret` (compiler.md §249 rule 1).
     pub result_kind: crate::check::expr::ContextKind,
@@ -1237,6 +1239,7 @@ impl<'p> FnCtx<'p> {
             descriptor_numeric_operand: false,
             arithmetic_write: false,
             frames: vec![Frame {
+                null_exits: Default::default(),
                 ret,
                 result_kind: crate::check::expr::ContextKind::Contextual,
                 is_generator,

@@ -108,6 +108,12 @@ impl<'p> Checker<'p> {
             .iter()
             .map(|scope| scope.rejected_local_names.clone())
             .collect();
+        let finalizer = matches!(s, ast::Statement::TryStatement(t) if t.finalizer.is_some());
+        if finalizer {
+            if let Some(frame) = fx.frames.last_mut() {
+                frame.null_exits.finalizer_depth += 1;
+            }
+        }
         let start = out.len();
         let (_terminates, prefix) = fx.with_synthetic_owner(
             super::SyntheticOwnerKind::Statement(self.pos(s.span())),
@@ -204,6 +210,7 @@ impl<'p> Checker<'p> {
                 }
                 ast::Statement::ReturnStatement(r) => {
                     self.check_return(r, fx, out);
+                    fx.collect_null_exit();
                     true
                 }
                 ast::Statement::IfStatement(i) => self.check_if(i, fx, out),
@@ -317,6 +324,11 @@ impl<'p> Checker<'p> {
                 }
             },
         );
+        if finalizer {
+            if let Some(frame) = fx.frames.last_mut() {
+                frame.null_exits.finalizer_depth -= 1;
+            }
+        }
         self.rejected_local_names = saved_rejected_names;
         out.splice(start..start, prefix);
         if out[start..]

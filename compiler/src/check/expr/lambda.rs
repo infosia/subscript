@@ -513,6 +513,10 @@ impl<'p> Checker<'p> {
         let called_at_once = std::mem::take(&mut self.lambda_called_at_once);
         self.note_staying_lambda(a, called_at_once, id);
         let frame = Frame {
+            null_exits: crate::check::null_exits::NullExits::new(
+                called_at_once && !a.r#async,
+                fx.scopes.len(),
+            ),
             ret: ret.clone().unwrap_or(Type::Error),
             result_kind,
             is_generator: false,
@@ -769,6 +773,10 @@ impl<'p> Checker<'p> {
         };
         let adoptions = std::mem::replace(&mut fx.adoptions, saved_adoptions);
         let body = self.adoption_epilogue(body, adoptions, &pos);
+        if crate::check::fallthrough::sequence_can_fall_through(&body) {
+            fx.collect_null_exit();
+        }
+        let made_null_facts = fx.frames.last().and_then(|frame| frame.null_exits.facts());
         fx.narrowed = saved_narrowed;
         if called_at_once {
             self.end_null_facts_after_called_lambda(&body, fx);
@@ -843,6 +851,10 @@ impl<'p> Checker<'p> {
             for fact in ended.into_iter().filter(|fact| fact.narrows_type()) {
                 fx.ended_shared_narrowing.insert_fact(fact);
             }
+        }
+        // compiler.md §386 rules 1 and 4: made facts follow ended facts.
+        if let Some(facts) = made_null_facts {
+            fx.narrowed.extend_facts(facts);
         }
         if !self.has_rejected_capture(id) {
             self.report_unhandled_async_origins(fx, origin_start);

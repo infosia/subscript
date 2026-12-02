@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§385 by 2026-12-03. It
+those of §371–§386 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -26,13 +26,16 @@ No item is open in this group.
     return is accepted (§383). An argument of a generic function
     gives its type to the result. Medium.
 55. Forms of the null fact that the checker accepts and `tsc`
-    rejects: an initializer of a global with no type annotation
-    (§379.4); a lambda that reads a global or a field with the fact
-    (§384.4); a store of null in a lambda called at once (§378.4);
-    a null that comes from a test or from a loop that stores only
-    null (§384.6 item 4). The diagnostic of a copy in the branch
-    has the class of a form that `tsc` accepts (§378.4). Small
-    each.
+    rejects: a lambda that reads a global or a field with the fact
+    (§384.4); a `return` through a finalizer and an expression
+    body in a lambda called at once (§386.4); a null that comes
+    from a test or from a loop that stores only null (§384.6 item
+    4). The diagnostic of a copy in the branch has the class of a
+    form that `tsc` accepts (§378.4). Small each.
+62. A store in an operand of `??`, of an optional call, and of
+    `&&=`, `||=`, and `??=` gives a null fact with no join:
+    `mk() ?? (h.a = null)` and then a test and a member read is
+    S011 (§386.6 item 2). `tsc` accepts. Small.
 59. An initializer of a global with no type annotation has no fact
     of the top-level flow: `gt = new A(); const v = gt.x;` is S011
     (§380.4), and `const v = gt !== null ? gt.x : 0;` after a null
@@ -183,6 +186,7 @@ tier alone ranks below groups 2 to 5a.
 - Initializer order cost: §382.6 items 2–4.
 - Return of a place with the two facts: §383.6 items 2, 3.
 - The null fact in a lambda: §384.6 items 1–3.
+- A null store in a lambda called at once: §386.6 items 1, 3, 4.
 - The receiver of a value class in a staying lambda: §385.6 items
   1–3, §385.4 (a constructor, an async method, a generator
   method).

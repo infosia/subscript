@@ -414,6 +414,7 @@ lazy true
   test there is `S011` (§374, §378). A direct return of the place is
   accepted if its narrowed type fits the declared result type (§383).
   A lambda keeps this fact for a captured local under the same conditions as a non-null fact (§384).
+  A sync lambda called at once gives the caller each null fact that holds at every normal exit (§386).
   The function must declare its result type. Store `null as Box | null` instead:
   `let best = null as Box | null;`, or
   `this.best = null as Box | null; this.fill();`.
