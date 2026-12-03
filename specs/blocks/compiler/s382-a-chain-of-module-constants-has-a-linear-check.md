@@ -126,13 +126,13 @@ gate full 68a3b944c2538131a2b405bd097f413fafa5412b dirty:3 debug 4488/0/10 relea
 
 ### 382.6 Open
 
-1. A chain with many indirect calls is not linear: each tenth
+1. *(Closed by §400, 2026-12-04.)* A chain with many indirect calls is not linear: each tenth
    constant with a call of a function value takes 0.741 s for
    1,000 constants, and a double length takes about 3 times the
    time (§382.4).
 2. The test of rule 3 does not fail if no solve runs: its callee is
    a `const` that holds a lambda, and that needs no solve. Three
    older tests of `init_effects` fail in that case.
-3. The count test makes its own scan with no summaries. It does not
+3. *(Closed by §400, 2026-12-04.)* The count test makes its own scan with no summaries. It does not
    run the driver of the check.
 4. The test file has a second `cfg(test)` in a module that has one.

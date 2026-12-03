@@ -238,6 +238,7 @@ impl ModuleEffectScanner<'_> {
 pub(super) struct ModuleValueFlow {
     pub(super) globals: HashMap<hir::Symbol, ModuleValues>,
     dirty: bool,
+    work: Work,
     #[cfg(test)]
     pub(super) source_visits: usize,
     registered: HashSet<ModuleFunction>,
@@ -249,7 +250,6 @@ pub(super) struct ModuleValueFlow {
     calls: Vec<(ModuleValues, Vec<ModuleValues>)>,
     escapes: Vec<ModuleValues>,
     escape_calls: Vec<(ModuleValues, Vec<ModuleValues>)>,
-    parameter_counts: HashMap<ModuleFunction, usize>,
     call_sources: Vec<ModuleCallSource>,
     preloaded_sources: bool,
     non_known_calls: HashMap<ModuleFunction, HashSet<usize>>,
@@ -290,8 +290,8 @@ impl ModuleValueFlow {
         }
         self.dirty = true;
         self.assignments(summary);
-        self.parameter_counts
-            .insert(unit.clone(), summary.parameters.len());
+        self.work
+            .push(Job::Parameters(unit.clone(), summary.parameters.len()));
         for (index, default) in summary.parameters.iter().enumerate() {
             if !default.0.is_empty() {
                 self.defaults.push(((unit.clone(), index), default.clone()));
@@ -301,11 +301,16 @@ impl ModuleValueFlow {
     }
 
     fn assignments(&mut self, summary: &ModuleEffects) {
-        self.assigned_parameters
-            .extend(summary.assigned_parameters.iter().cloned());
-        // compiler.md §332 rule 2: the parameter's write also makes its incoming values escape.
-        self.escaping_parameters
-            .extend(summary.assigned_parameters.iter().cloned());
+        for parameter in &summary.assigned_parameters {
+            if self.assigned_parameters.insert(parameter.clone()) {
+                self.work.notify(Key::Assigned(parameter.clone()));
+            }
+            // compiler.md §332 rule 2: a parameter write also makes its incoming values escape.
+            // compiler.md §400 rule 1: notify the sources that read its escape state.
+            if self.escaping_parameters.insert(parameter.clone()) {
+                self.work.notify(Key::Escaping(parameter.clone()));
+            }
+        }
     }
 
     pub(super) fn add(&mut self, summary: &ModuleEffects) {
@@ -327,28 +332,25 @@ impl ModuleValueFlow {
     }
 
     pub(super) fn non_known_call_count(&self, unit: &ModuleFunction) -> usize {
+        self.work.observe(Key::NonKnown(unit.clone()));
         self.non_known_calls.get(unit).map_or(0, HashSet::len)
     }
 
     // compiler.md §332 rule 3: a parameter list is complete only with no non-known callers.
-    fn count_non_known_calls(&mut self) -> bool {
+    fn count_non_known_calls(&mut self, index: usize) -> bool {
         let mut changed = false;
-        // Site zero represents an escape. Other sites index the call sources.
-        for unit in &self.escaped {
-            changed |= self
-                .non_known_calls
-                .entry(unit.clone())
-                .or_default()
-                .insert(0);
-        }
-        for (index, source) in self.call_sources.iter().enumerate() {
-            let targets = match source {
+        let Some(source) = self.call_sources.get(index).cloned() else {
+            return false;
+        };
+        {
+            let targets = match &source {
                 ModuleCallSource::Expression(values) => {
                     if self
                         .expand(values, &mut HashSet::new())
                         .iter()
                         .any(|source| matches!(source, ModuleValueSource::Escaped))
                     {
+                        self.work.observe(Key::Escaped);
                         self.escaped.clone()
                     } else {
                         HashSet::new()
@@ -357,11 +359,15 @@ impl ModuleValueFlow {
                 ModuleCallSource::Unspecified(values) => self.values(values),
             };
             for unit in targets {
-                changed |= self
+                let added = self
                     .non_known_calls
-                    .entry(unit)
+                    .entry(unit.clone())
                     .or_default()
                     .insert(index + 1);
+                if added {
+                    self.work.notify(Key::NonKnown(unit));
+                }
+                changed |= added;
             }
         }
         changed
@@ -384,6 +390,7 @@ impl ModuleValueFlow {
                     seen.remove(name);
                 }
             } else if let ModuleValueSource::Parameter(unit, index) = source {
+                self.work.observe(Key::Assigned((unit.clone(), *index)));
                 if self.assigned_parameters.contains(&(unit.clone(), *index)) {
                     result.push(ModuleValueSource::Escaped);
                 } else {
@@ -408,11 +415,13 @@ impl ModuleValueFlow {
                     result.insert(unit.clone());
                 }
                 ModuleValueSource::Parameter(unit, index) => {
+                    self.work.observe(Key::Parameter((unit.clone(), *index)));
                     if let Some(values) = self.parameters.get(&(unit.clone(), *index)) {
                         result.extend(values.iter().cloned());
                     }
                 }
                 ModuleValueSource::Escaped | ModuleValueSource::Global(_) => {
+                    self.work.observe(Key::Escaped);
                     result.extend(self.escaped.iter().cloned())
                 }
             }
@@ -424,12 +433,16 @@ impl ModuleValueFlow {
         let mut changed = false;
         for source in self.expand(sources, &mut HashSet::new()) {
             match source {
-                ModuleValueSource::Made(unit) => changed |= self.escaped.insert(unit),
+                ModuleValueSource::Made(unit) => changed |= self.escape_unit(unit),
                 ModuleValueSource::Parameter(unit, index) => {
-                    changed |= self.escaping_parameters.insert((unit.clone(), index));
-                    if let Some(values) = self.parameters.get(&(unit, index)) {
+                    if self.escaping_parameters.insert((unit.clone(), index)) {
+                        changed = true;
+                        self.work.notify(Key::Escaping((unit.clone(), index)));
+                    }
+                    self.work.observe(Key::Parameter((unit.clone(), index)));
+                    if let Some(values) = self.parameters.get(&(unit, index)).cloned() {
                         for value in values {
-                            changed |= self.escaped.insert(value.clone());
+                            changed |= self.escape_unit(value);
                         }
                     }
                 }
@@ -446,6 +459,10 @@ impl ModuleValueFlow {
         for value in values {
             changed |= target_values.insert(value);
         }
+        if changed {
+            self.work.notify(Key::Parameter(target.clone()));
+        }
+        self.work.observe(Key::Escaping(target.clone()));
         if self.escaping_parameters.contains(&target) {
             changed |= self.escape(sources);
         }
@@ -457,76 +474,193 @@ impl ModuleValueFlow {
         if !self.dirty {
             return;
         }
-        loop {
+        self.schedule_new();
+        while let Some(id) = self.work.queue.pop_front() {
+            self.work.queued.remove(&id);
+            self.work.reads.borrow_mut().clear();
             #[cfg(test)]
             {
-                self.source_visits += self.escapes.len()
-                    + self.escape_calls.len()
-                    + self.defaults.len()
-                    + self.calls.len()
-                    + self.parameter_counts.len()
-                    + self.call_sources.len();
+                self.source_visits += 1;
+                super::chain_cost::visit();
             }
             let mut changed = false;
-            for sources in self.escapes.clone() {
-                changed |= self.escape(&sources);
-            }
-            for (callee, args) in self.escape_calls.clone() {
-                let sources = self.expand(&callee, &mut HashSet::new());
-                let unknown = sources
-                    .iter()
-                    .any(|source| matches!(source, ModuleValueSource::Escaped));
-                let targets = self.source_values(&sources);
-                for (index, arg) in args.iter().enumerate() {
-                    if unknown
-                        || targets
-                            .iter()
-                            .any(|unit| self.escaping_parameters.contains(&(unit.clone(), index)))
-                    {
-                        changed |= self.escape(arg);
-                    }
+            let Some(job) = self.work.jobs.get(id).cloned() else {
+                continue;
+            };
+            match job {
+                Job::Escape(index) => {
+                    let Some(sources) = self.escapes.get(index).cloned() else {
+                        continue;
+                    };
+                    changed |= self.escape(&sources);
                 }
-            }
-            for (target, sources) in self.defaults.clone() {
-                changed |= self.transfer(target, &sources);
-            }
-            for (callee, args) in self.calls.clone() {
-                let mut sources = self.expand(&callee, &mut HashSet::new());
-                // compiler.md §332 rule 2: an unknown branch makes its arguments escape.
-                if sources
-                    .iter()
-                    .any(|source| matches!(source, ModuleValueSource::Escaped))
-                {
-                    for arg in &args {
-                        changed |= self.escape(arg);
-                    }
-                }
-                sources.retain(|source| !matches!(source, ModuleValueSource::Escaped));
-                for unit in self.source_values(&sources) {
-                    if let Some(summary) = summaries.get(&unit) {
-                        changed |= !self.registered.contains(&unit);
-                        self.register(&unit, summary);
-                        for (index, arg) in args.iter().enumerate() {
-                            changed |= self.transfer((unit.clone(), index), arg);
-                        }
-                    } else {
-                        for arg in &args {
+                Job::EscapeCall(index) => {
+                    let Some((callee, args)) = self.escape_calls.get(index).cloned() else {
+                        continue;
+                    };
+                    let sources = self.expand(&callee, &mut HashSet::new());
+                    let unknown = sources
+                        .iter()
+                        .any(|source| matches!(source, ModuleValueSource::Escaped));
+                    let targets = self.source_values(&sources);
+                    for (index, arg) in args.iter().enumerate() {
+                        if unknown
+                            || targets.iter().any(|unit| {
+                                self.work.observe(Key::Escaping((unit.clone(), index)));
+                                self.escaping_parameters.contains(&(unit.clone(), index))
+                            })
+                        {
                             changed |= self.escape(arg);
                         }
                     }
                 }
-            }
-            for (unit, count) in self.parameter_counts.clone() {
-                if self.non_known_call_count(&unit) != 0 {
-                    for index in 0..count {
-                        changed |= self.transfer((unit.clone(), index), &ModuleValues::unknown());
+                Job::Default(index) => {
+                    let Some((target, sources)) = self.defaults.get(index).cloned() else {
+                        continue;
+                    };
+                    changed |= self.transfer(target, &sources);
+                }
+                Job::Call(index) => {
+                    let Some((callee, args)) = self.calls.get(index).cloned() else {
+                        continue;
+                    };
+                    let mut sources = self.expand(&callee, &mut HashSet::new());
+                    // compiler.md §332 rule 2: an unknown branch makes its arguments escape.
+                    if sources
+                        .iter()
+                        .any(|source| matches!(source, ModuleValueSource::Escaped))
+                    {
+                        for arg in &args {
+                            changed |= self.escape(arg);
+                        }
+                    }
+                    sources.retain(|source| !matches!(source, ModuleValueSource::Escaped));
+                    for unit in self.source_values(&sources) {
+                        if let Some(summary) = summaries.get(&unit) {
+                            changed |= !self.registered.contains(&unit);
+                            self.register(&unit, summary);
+                            for (index, arg) in args.iter().enumerate() {
+                                changed |= self.transfer((unit.clone(), index), arg);
+                            }
+                        } else {
+                            for arg in &args {
+                                changed |= self.escape(arg);
+                            }
+                        }
                     }
                 }
+                Job::Parameters(unit, count) => {
+                    if self.non_known_call_count(&unit) != 0 {
+                        for index in 0..count {
+                            changed |=
+                                self.transfer((unit.clone(), index), &ModuleValues::unknown());
+                        }
+                    }
+                }
+                Job::CallSource(index) => {
+                    changed |= self.count_non_known_calls(index);
+                }
             }
-            changed |= self.count_non_known_calls();
-            if !changed {
-                self.dirty = false;
-                break;
+            for key in self.work.reads.take() {
+                self.work.watchers.entry(key).or_default().insert(id);
+            }
+            if changed {
+                self.work.enqueue(id);
+            }
+            self.schedule_new();
+        }
+        self.dirty = false;
+    }
+
+    fn escape_unit(&mut self, unit: ModuleFunction) -> bool {
+        if !self.escaped.insert(unit.clone()) {
+            return false;
+        }
+        // compiler.md §400 rule 1: keep the escape dependency explicit.
+        // The driver preloads all escape sites, so its escape closure precedes later routes.
+        self.work.notify(Key::Escaped);
+        if self
+            .non_known_calls
+            .entry(unit.clone())
+            .or_default()
+            .insert(0)
+        {
+            self.work.notify(Key::NonKnown(unit));
+        }
+        true
+    }
+
+    fn schedule_new(&mut self) {
+        let lengths = [
+            self.escapes.len(),
+            self.escape_calls.len(),
+            self.defaults.len(),
+            self.calls.len(),
+            self.call_sources.len(),
+        ];
+        for (kind, length) in lengths.into_iter().enumerate() {
+            for index in self.work.lengths[kind]..length {
+                self.work.push(match kind {
+                    0 => Job::Escape(index),
+                    1 => Job::EscapeCall(index),
+                    2 => Job::Default(index),
+                    3 => Job::Call(index),
+                    _ => Job::CallSource(index),
+                });
+            }
+            self.work.lengths[kind] = length;
+        }
+    }
+}
+
+// compiler.md §400 rules 1 and 2: each source records the flow facts that it reads.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+enum Key {
+    Assigned(Parameter),
+    Parameter(Parameter),
+    Escaping(Parameter),
+    Escaped,
+    NonKnown(ModuleFunction),
+}
+
+#[derive(Clone)]
+enum Job {
+    Escape(usize),
+    EscapeCall(usize),
+    Default(usize),
+    Call(usize),
+    CallSource(usize),
+    Parameters(ModuleFunction, usize),
+}
+
+#[derive(Default)]
+struct Work {
+    jobs: Vec<Job>,
+    queue: std::collections::VecDeque<usize>,
+    queued: HashSet<usize>,
+    lengths: [usize; 5],
+    reads: std::cell::RefCell<HashSet<Key>>,
+    watchers: HashMap<Key, HashSet<usize>>,
+}
+
+impl Work {
+    fn observe(&self, key: Key) {
+        self.reads.borrow_mut().insert(key);
+    }
+    fn push(&mut self, job: Job) {
+        let id = self.jobs.len();
+        self.jobs.push(job);
+        self.enqueue(id);
+    }
+    fn enqueue(&mut self, id: usize) {
+        if self.queued.insert(id) {
+            self.queue.push_back(id);
+        }
+    }
+    fn notify(&mut self, key: Key) {
+        if let Some(ids) = self.watchers.get(&key).cloned() {
+            for id in ids {
+                self.enqueue(id);
             }
         }
     }
