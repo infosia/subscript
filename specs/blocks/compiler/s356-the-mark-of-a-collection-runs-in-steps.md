@@ -397,5 +397,5 @@ golden moved.
    (S100).
 9. In a debug build, an end that finds a defect of the array tails
    (an internal error) is counted and does not end the cycle.
-10. `ReloadSession` has no function that sets the budget: it has none
+10. *(Closed by §391, 2026-12-03.)* `ReloadSession` has no function that sets the budget: it has none
     that sets the mode.

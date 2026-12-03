@@ -90,3 +90,63 @@ Problem, read at `120fe6af`.
 ### 391.3 Sections this one amends
 
 - §356.5 item 10 closes.
+
+### 391.4 Phase Review
+
+Form.
+
+- `ReloadSession` has `set_collection`, `set_collection_step`,
+  `collect`, and `collect_step` (`codegen/src/reload.rs`), each with
+  `#[must_use]`. Each calls the method of the Context and stores the
+  mode, the minimum headroom, and the step budget that the Context
+  has after an accepted call.
+- Each Context that the session builds goes through one constructor,
+  which applies the stored settings before the initializer. A reload
+  after an initializer trap uses it.
+- `collect` returns the trap of §342 rule 13 through the trap check of
+  a host call.
+- The Context of the development tier has no step form, so
+  `collect_step` runs one whole automatic collection and returns 0.
+
+Measured. The tests are in `codegen/src/reload/collection_tests.rs`:
+6 tests, 0.08 s for the first 4.
+
+| Test | Control |
+|---|---|
+| Mode `Off`: `live_bytes` grows; `collect()` frees the drops | A program whose global holds nothing: the exact count of live allocations after `collect()` differs |
+| The globals and a host root survive `collect()` and `collect_step` | A host root set to 0 is freed |
+| `Off` to `Automatic` after the build: the calls collect | The session that stays in `Off` does not |
+| A refused call (script depth not 0, a budget of 0) | The stored settings and the Context do not change |
+| Rule 2 and rule 3 | The configured values, where no call changed them |
+| Rule 1a: a failed task that nobody awaits; `collect()` returns the trap; `collect_step` returns 0 and a `collect()` after it returns the trap | The task that the program awaits: `Ok` |
+
+The rounds ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, 1 MAJOR, 3 MINOR, each fixed.
+
+- MAJOR, fixed (rule 1a). `collect()` returned `()`, and the next
+  host call cleared the trap of a failed task that nobody awaits. In
+  mode `Off` no exit reports such a failure, so the failure was lost.
+- MINOR, fixed: the documentation of `new_configured` named the
+  configured settings for a rebuild; the test that the globals
+  survive could not fail (it compared bytes only); no `#[must_use]`.
+- The first text of rule 1a asked `collect_step` for the trap too.
+  The coding agent stopped: a step records the failure and does not
+  trap, in each tier (§342 rule 12). The rule was narrowed to
+  `collect`.
+- The changes after the review have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full eb52c4a74bdb52b776f04c07837bb17bab5f4b73 dirty:2 debug 4527/0/10 release 4504/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 391.5 Open
+
+1. In mode `Off`, a host that runs only `collect_step` never gets the
+   trap of a failed task that nobody awaits. A step records the
+   failure (§342 rule 12), and no exit in mode `Off` runs the
+   detection. The ship tier has the same result, and the C ABI
+   example of `collect_step` is such a host (backlog item 64).

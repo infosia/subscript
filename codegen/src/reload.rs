@@ -632,9 +632,8 @@ pub struct ReloadSession {
     runner_error: Option<subscript_compiler::Diagnostic>,
     native_libraries: Vec<NativeLibrary>,
     check_options: subscript_compiler::CheckOptions,
-    // compiler.md §342 rule 17: the configured mode and minimum headroom.
-    // Each Context that the session builds gets them.
-    collection: Option<(subscript_runtime::context::CollectionMode, usize)>,
+    // compiler.md §391 rule 3: the current mode, minimum headroom, and step budget.
+    collection: (subscript_runtime::context::CollectionMode, usize, usize),
 }
 
 /// One compiled generation: the module plus what the driver needs from
@@ -931,7 +930,7 @@ impl ReloadSession {
     /// `collection`. The collection mode applies before the initializer
     /// (`compiler.md` §342 rule 17). A reload keeps the Context, so it keeps
     /// the mode. A reload after an initializer trap builds a new Context
-    /// with the configured mode and minimum headroom.
+    /// with the current mode, minimum headroom, and step budget (§391 rule 3).
     pub fn new_configured(
         files: &[SourceFile],
         config: crate::RunConfig<'_>,
@@ -957,6 +956,14 @@ impl ReloadSession {
     fn build_configured(
         files: &[SourceFile],
         config: crate::RunConfig<'_>,
+    ) -> Result<(Self, Option<TrapReport>), RunError> {
+        Self::build_with_collection_step(files, config, None)
+    }
+
+    fn build_with_collection_step(
+        files: &[SourceFile],
+        config: crate::RunConfig<'_>,
+        step_budget: Option<usize>,
     ) -> Result<(Self, Option<TrapReport>), RunError> {
         if config.pre_init_hook.is_some()
             || config.pre_entry_hook.is_some()
@@ -984,8 +991,14 @@ impl ReloadSession {
             }
         };
 
+        let ctx = Context::new();
+        let collection = (
+            ctx.collection_mode(),
+            ctx.collection_min_headroom(),
+            ctx.collection_step_budget(),
+        );
         let mut session = ReloadSession {
-            ctx: Context::new(),
+            ctx,
             initializer_trap: None,
             output_prefix: Vec::new(),
             file_provider: config.file_provider,
@@ -999,7 +1012,7 @@ impl ReloadSession {
             runner_error: hirm.runner_main().err(),
             native_libraries: libraries.to_vec(),
             check_options,
-            collection: config.collection,
+            collection,
         };
         // SAFETY: with_file_provider requires host state and callbacks to outlive this session (section 263).
         unsafe {
@@ -1016,9 +1029,17 @@ impl ReloadSession {
         if let Some((mode, min_headroom_bytes)) = config.collection {
             // A new Context has script depth zero, so the change applies
             // (`compiler.md` §342 rule 17).
-            if !session.ctx.set_collection(mode, min_headroom_bytes) {
+            if !session.set_collection(mode, min_headroom_bytes) {
                 return Err(RunError::Internal(internal(
                     "the Context refused the collection mode",
+                )));
+            }
+        }
+        // compiler.md §391 rule 3: apply the budget before the initializer.
+        if let Some(budget) = step_budget {
+            if !session.set_collection_step(budget) {
+                return Err(RunError::Internal(internal(
+                    "the Context refused the collection step budget",
                 )));
             }
         }
@@ -1172,6 +1193,53 @@ impl ReloadSession {
     #[must_use]
     pub fn live_bytes(&self) -> usize {
         self.ctx.live_bytes()
+    }
+
+    /// Sets the mode and minimum headroom (`compiler.md` §391 rule 1).
+    /// Returns false without a change if the Context refuses the call.
+    #[must_use]
+    pub fn set_collection(
+        &mut self,
+        mode: subscript_runtime::context::CollectionMode,
+        min_headroom_bytes: usize,
+    ) -> bool {
+        if !self.ctx.set_collection(mode, min_headroom_bytes) {
+            return false;
+        }
+        self.collection.0 = self.ctx.collection_mode();
+        self.collection.1 = self.ctx.collection_min_headroom();
+        true
+    }
+
+    /// Sets the step budget in words (`compiler.md` §391 rule 1).
+    /// Returns false without a change if the Context refuses the call.
+    #[must_use]
+    pub fn set_collection_step(&mut self, budget_words: usize) -> bool {
+        if !self.ctx.set_collection_step(budget_words) {
+            return false;
+        }
+        self.collection.2 = self.ctx.collection_step_budget();
+        true
+    }
+
+    /// Runs an explicit collection (`compiler.md` §391 rules 1 and 5).
+    ///
+    /// # Errors
+    /// Returns the collection trap (rule 1a).
+    #[must_use = "the host must read the collection trap"]
+    pub fn collect(&mut self) -> Result<(), RunError> {
+        self.ctx.collect();
+        self.check_trap()
+    }
+
+    /// Runs a host collection pause and returns the Context result (`compiler.md` §391 rule 1).
+    /// The development Context runs one whole collection and returns 0 (rule 4).
+    /// Returns -1 if the Context refuses the call.
+    ///
+    /// Records an unobserved task failure without a trap (rule 1a).
+    #[must_use]
+    pub fn collect_step(&mut self, budget_words: usize) -> i32 {
+        self.ctx.collect_step(budget_words)
     }
 
     /// The statistics of the collections of the session's Context: the
@@ -1343,15 +1411,16 @@ impl ReloadSession {
                 .iter()
                 .map(String::as_str)
                 .collect();
-            let (mut replacement, _) = Self::build_configured(
+            let (mut replacement, _) = Self::build_with_collection_step(
                 files,
                 crate::RunConfig {
                     enabled_modules: &modules,
                     native_libraries: &self.native_libraries,
                     file_provider: self.file_provider,
-                    collection: self.collection,
+                    collection: Some((self.collection.0, self.collection.1)),
                     ..crate::RunConfig::default()
                 },
+                Some(self.collection.2),
             )
             .map_err(|error| match error {
                 RunError::Rejected(diagnostics) => ReloadError::Rejected(diagnostics),
@@ -1586,3 +1655,6 @@ mod inspection_tests;
 
 #[cfg(test)]
 mod scratch_exit_tests;
+
+#[cfg(test)]
+mod collection_tests;
