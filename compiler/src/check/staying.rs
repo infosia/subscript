@@ -20,6 +20,8 @@ pub(crate) struct StayingLambdas {
     /// The span of each arrow written directly as the callback argument
     /// of a callback built-in.
     callbacks: HashSet<Span>,
+    /// Typed named callback positions (compiler.md §399 rule 1).
+    named_callbacks: HashSet<Span>,
     /// Captures that depend on direct argument lambdas (compiler.md §387 rule 11).
     called_assumed: Vec<(HashSet<Span>, RejectionSite, String, crate::diag::Pos)>,
     /// Each sync lambda in a staying position.
@@ -96,8 +98,8 @@ pub(crate) fn callback_builtin(receiver: CallbackReceiver, name: &str) -> bool {
 }
 
 impl<'p> Checker<'p> {
-    /// Records the callback argument of a callback built-in when the
-    /// source writes an arrow there directly (compiler.md §374 rule 1).
+    /// Records a literal callback (compiler.md §374 rule 1) or a named
+    /// callback (compiler.md §399 rule 1) of a callback built-in.
     /// The callback is the first argument of each callback built-in.
     pub(crate) fn note_staying_callback(
         &mut self,
@@ -113,6 +115,13 @@ impl<'p> Checker<'p> {
         };
         if !callback_builtin(receiver, name) {
             return;
+        }
+        if let Some(ast::Expression::Identifier(name)) = call
+            .arguments
+            .first()
+            .and_then(ast::Argument::as_expression)
+        {
+            self.staying.named_callbacks.insert(name.span);
         }
         if let Some(ast::Expression::ArrowFunctionExpression(arrow)) = call
             .arguments
@@ -151,7 +160,9 @@ impl<'p> Checker<'p> {
     /// the captures plus the lambdas.
     pub(crate) fn report_unestablished_staying_lambdas(&mut self) {
         for (spans, site, message, pos) in std::mem::take(&mut self.staying.called_assumed) {
-            if spans.iter().any(|span| !self.staying.spans.contains(span)) {
+            if spans.iter().any(|span| {
+                !self.staying.spans.contains(span) && !self.staying.named_callbacks.contains(span)
+            }) {
                 self.reject_subset(site, message, pos);
             }
         }
@@ -326,6 +337,7 @@ impl<'p> Checker<'p> {
             }
             if let Some(candidate) = record.candidates.get(&span) {
                 assumptions.extend(candidate.assumptions.iter().copied());
+                assumptions.extend(candidate.callbacks.iter().copied());
                 for (_, dependencies) in &candidate.calls {
                     pending.extend(dependencies.iter().copied());
                 }

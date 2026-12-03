@@ -73,3 +73,48 @@ accepts each row.
 ### 399.3 Sections this one amends
 
 - §387 rule 2; §374 rule 2 (a named callback).
+
+### 399.4 Phase Review
+
+Form.
+
+- The parse record of a called lambda carries each bare first
+  argument of a member call as a candidate callback
+  (`compiler/src/parse/called_lambda.rs`). The checker establishes a
+  candidate only for a receiver of an array, a `FixedArray`, a `Map`,
+  or a `Set`, and a callback built-in name (`note_staying_callback`,
+  `compiler/src/check/staying.rs`); each other candidate makes a
+  capture by reference S009.
+- The call summaries of §387 carry the writes; the lowering of a
+  called lambda gives the function value and its environment. No LIR
+  record changes.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a545` at the contract pin | S009 at each of 7 uses |
+| `a545` now: interpreter, development tier, ship tier, `node` | Equal, 8 lines, each checked by hand |
+| `r623` (a copy), `r624` (a user method `forEach`) | S009 at the pin and now; `tsc` accepts each |
+| `compiler/tests/called_lambda_to_a_built_in.rs` | 12 rows, each with a control; `tsc` accepts each |
+| The review: 13 accepted forms (an `await` between uses in a coroutine frame, a generator, generic arrays, `FixedArray`, `Map` and `Set`, counted captures with collections) | Each tier equal to `node` or to a hand check |
+| 1,349 `.ts` files under `corpus/` and `examples/` against the pin | Only `a545` differs |
+
+The rounds ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, no MAJOR, 3 MINOR, each fixed: a test of three tiers that
+ran the development and ship tiers again with no reason (core principle
+15; it runs the interpreter only now, 0.04 s); no test of the loop
+summary of rule 2; a class that `r623` did not use, and a doc comment
+that did not cite §374 rule 1. The fixes have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 38db5d3f1d2213e369121d4b471956f8ace29a6e dirty:11 debug 4557/0/10 release 4534/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 399.5 Open
+
+No item.

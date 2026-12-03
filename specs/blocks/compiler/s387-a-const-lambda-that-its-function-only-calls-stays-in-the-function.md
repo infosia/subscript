@@ -61,6 +61,9 @@ The prototype is reverted.
    argument (also of a callback built-in), a value of a store, a
    `return`, a copy, a member read, a template, and a callee in a
    lambda that is not a staying lambda and not a called lambda.
+   *(Amended by §399.)* The name as the callback argument of a
+   callback built-in is a call at the position of the built-in
+   call.
 3. **A called lambda is a staying lambda for §374 rules 3, 4, 7,
    10, and 14, and for §375 and §385**: it captures a binding by
    reference where rule 4 of this section selects that, and a

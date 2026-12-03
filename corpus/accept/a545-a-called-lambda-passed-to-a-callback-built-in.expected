@@ -1,0 +1,8 @@
+forEach 6
+map 12 2,4,6
+filter 15 2,3
+some true 17
+find 2 19
+reduce 6 25
+sort 1,2 3
+loop 15

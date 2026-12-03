@@ -77,3 +77,33 @@ const OUTPUT: &[u8] = b"t1\nt2\n3\ngroups 10\ncalled receiver 2\ncalled field 2\
 fn called_lambdas_agree_in_three_tiers() {
     outcome_with_output_in_three_tiers("called-lambda", PROGRAM, 0, false, Some(OUTPUT));
 }
+
+// compiler.md §399 rule 5. Cost: one interpreter run; measured 0.04 s.
+#[test]
+fn named_callback_writer_matches_golden() {
+    use super::Interpreter;
+    use subscript_compiler::{check_program, SourceFile};
+    let files = [SourceFile::new(
+        "named-callback-writers.ts",
+        include_str!(
+            "../../../corpus/accept/a545-a-called-lambda-passed-to-a-callback-built-in.ts"
+        ),
+    )];
+    let hir = check_program(&files).expect("checked source");
+    let module = crate::lir::lower_module(&hir).expect("verified LIR");
+    let mut interpreter = Interpreter::new(&module).expect("interpreter");
+    interpreter
+        .script_call(|interpreter| {
+            if let Some(initializer) = module.initializer {
+                interpreter.call_function(initializer, Vec::new())?;
+            }
+            interpreter.call_function(module.entry.expect("entry"), Vec::new())
+        })
+        .expect("main");
+    assert_eq!(
+        interpreter.context.take_stdout(),
+        include_bytes!(
+            "../../../corpus/accept/a545-a-called-lambda-passed-to-a-callback-built-in.expected"
+        )
+    );
+}

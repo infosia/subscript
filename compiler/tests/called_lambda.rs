@@ -68,7 +68,7 @@ const ROWS: &[(&str, &str, bool, bool)] = &[
     ("immediate_nested_reader", "function keep(cb:()=>void):()=>void{return cb;} function f():void { let n:i32=0; const g=():void=>{print(`${n}`);}; (():void=>{g();})(); }", true, true),
     ("leaving_nested_writer", "function keep(cb:()=>void):()=>void{return cb;} function f():void { let n:i32=0; const g=():void=>{n++;}; const h=():void=>{g();}; keep(h); }", false, true),
     ("leaving_nested_reader", "function keep(cb:()=>void):()=>void{return cb;} function f():void { let n:i32=0; const g=():void=>{print(`${n}`);}; const h=():void=>{g();}; keep(h); }", true, true),
-    ("builtin_named_writer", "function keep(cb:()=>void):()=>void{return cb;} function f():void { let n:i32=0; const g=():void=>{n++;}; [1].forEach(g); }", false, true),
+    ("builtin_named_writer", "function keep(cb:()=>void):()=>void{return cb;} function f():void { let n:i32=0; const g=():void=>{n++;}; [1].forEach(g); }", true, true),
     ("builtin_named_reader", "function keep(cb:()=>void):()=>void{return cb;} function f():void { let n:i32=0; const g=():void=>{print(`${n}`);}; [1].forEach(g); }", true, true),
 ];
 

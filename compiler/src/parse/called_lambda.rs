@@ -39,7 +39,9 @@ pub(crate) struct Candidate {
     pub calls: Vec<(Span, Vec<Span>)>,
     /// Direct argument lambdas that the checker must establish (rule 11).
     pub assumptions: HashSet<Span>,
-    /// True when every reference is a direct call in an allowed region.
+    /// Candidate callback argument positions (compiler.md §399 rule 1).
+    pub callbacks: HashSet<Span>,
+    /// True when each reference is a call or candidate callback in an allowed region.
     pub direct_only: bool,
 }
 
@@ -81,6 +83,7 @@ pub(super) fn record(
             continue;
         };
         let mut candidate = Candidate {
+            callbacks: HashSet::new(),
             uses: HashMap::new(),
             calls: Vec::new(),
             assumptions: HashSet::new(),
@@ -109,7 +112,19 @@ pub(super) fn record(
                 candidate.direct_only = false;
                 continue;
             };
-            if call.optional || call.callee.span() != nodes.kind(operand).span() {
+            let callback = operand == node
+                && call
+                    .arguments
+                    .first()
+                    .is_some_and(|arg| arg.span() == nodes.kind(node).span())
+                && matches!(
+                    call.callee,
+                    oxc_ast::ast::Expression::StaticMemberExpression(_)
+                );
+            if callback {
+                candidate.callbacks.insert(reference_span);
+            }
+            if call.optional || (!callback && call.callee.span() != nodes.kind(operand).span()) {
                 candidate.direct_only = false;
                 continue;
             }
