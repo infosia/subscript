@@ -440,3 +440,4 @@ Every section, with its status:
 | §397 | An expression body and a `finally` give their null exit | active | [`s397-an-expression-body-and-a-finally-give-their-null-exit.md`](compiler/s397-an-expression-body-and-a-finally-give-their-null-exit.md) |
 | §398 | A cursor that `tsc` types as `null` | active | [`s398-a-cursor-that-tsc-types-as-null.md`](compiler/s398-a-cursor-that-tsc-types-as-null.md) |
 | §399 | A called lambda passed to a callback built-in | active | [`s399-a-called-lambda-passed-to-a-callback-built-in.md`](compiler/s399-a-called-lambda-passed-to-a-callback-built-in.md) |
+| §400 | Indirect calls in a chain of module constants have a linear check | active | [`s400-indirect-calls-in-a-chain-of-module-constants-have-a-linear-check.md`](compiler/s400-indirect-calls-in-a-chain-of-module-constants-have-a-linear-check.md) |
