@@ -433,3 +433,4 @@ Every section, with its status:
 | §390 | A default lambda captures `this` of a reference class | active | [`s390-a-default-lambda-captures-this-of-a-reference-class.md`](compiler/s390-a-default-lambda-captures-this-of-a-reference-class.md) |
 | §391 | A development session sets and runs its collection | active | [`s391-a-development-session-sets-and-runs-its-collection.md`](compiler/s391-a-development-session-sets-and-runs-its-collection.md) |
 | §392 | A collection step reports a failed task at its end | active | [`s392-a-collection-step-reports-a-failed-task-at-its-end.md`](compiler/s392-a-collection-step-reports-a-failed-task-at-its-end.md) |
+| §393 | A swap adds a new instance that the compiler makes | active | [`s393-a-swap-adds-a-new-instance-that-the-compiler-makes.md`](compiler/s393-a-swap-adds-a-new-instance-that-the-compiler-makes.md) |
