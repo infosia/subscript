@@ -500,3 +500,40 @@ fn a_late_mark_keeps_its_objects_after_the_release_plan() {
         }
     }
 }
+
+/// compiler.md §392 rules 1 to 3: only the completed step reports a failure.
+#[test]
+fn completed_step_reports_recorded_failure() {
+    for mode in [CollectionMode::Off, CollectionMode::Automatic] {
+        for earlier in [false, true] {
+            let mut ctx = Context::new_releasing();
+            assert!(ctx.set_collection(mode, 0));
+            let task = frame(&mut ctx);
+            let error = holder(&mut ctx, task);
+            // SAFETY: the error is a live object in this Context.
+            unsafe { ctx.raise_exception(error as *mut u8, "Error: cycle".into(), 47) };
+            ctx.async_complete_exception(task);
+            if earlier {
+                assert!(ctx.set_collection_step(0));
+                ctx.collect_automatic();
+                assert_eq!(ctx.recorded_failure_count(), 1);
+            }
+            let mut pending = 0;
+            loop {
+                let result = ctx.collect_step(1);
+                if result == 0 {
+                    break;
+                }
+                assert_eq!(result, 1);
+                assert!(!ctx.trapped());
+                pending += 1;
+                assert!(pending < 1000);
+            }
+            assert!(pending > 0);
+            let trap = ctx.trap_record().expect("completed step reports");
+            assert_eq!(trap.kind, TrapKind::UncaughtException);
+            assert_eq!((trap.message.as_str(), trap.pos_id), ("Error: cycle", 47));
+            assert_eq!(ctx.recorded_failure_count(), 0);
+        }
+    }
+}

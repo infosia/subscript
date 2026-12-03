@@ -172,7 +172,9 @@ Problem, measured at `b1d35082` in the ship tier (G14, G15):
     list empty runs the end (rule 6a). It returns 1 if a cycle is in progress after the
     call, 0 if the call ended the cycle, and -1 for a script depth
     that is not zero or a budget of 0. A host of the host-timed level
-    calls it at each frame until it returns 0.
+    calls it at each frame until it returns 0. *(Amended by §392.)*
+    The call that returns 0 reports each recorded failure, as
+    `subscript_rt_ctx_collect` does.
 19. **Mode 3 is the step stress mode, for tests.** Each poll and each
     outermost exit runs one step with the budget that the host set. A
     new cycle starts when one ends. Each end runs the check of rule

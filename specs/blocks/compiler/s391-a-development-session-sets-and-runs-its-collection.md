@@ -31,7 +31,9 @@ Problem, read at `120fe6af`.
    - `set_collection(mode, min_headroom_bytes) -> bool`;
    - `set_collection_step(budget_words) -> bool`;
    - `collect() -> Result<(), RunError>`;
-   - `collect_step(budget_words) -> i32`.
+   - `collect_step(budget_words) -> Result<i32, RunError>`
+     *(amended by §392: the call that returns 0 returns the trap
+     of §392 rule 1; each call returns only a trap that it set)*.
 
    Each one calls the method of the Context of the session. A value
    that the Context refuses gives the result of the Context (false or
@@ -145,7 +147,7 @@ gate full eb52c4a74bdb52b776f04c07837bb17bab5f4b73 dirty:2 debug 4527/0/10 relea
 
 ### 391.5 Open
 
-1. In mode `Off`, a host that runs only `collect_step` never gets the
+1. *(Closed by §392, 2026-12-03.)* In mode `Off`, a host that runs only `collect_step` never gets the
    trap of a failed task that nobody awaits. A step records the
    failure (§342 rule 12), and no exit in mode `Off` runs the
    detection. The ship tier has the same result, and the C ABI

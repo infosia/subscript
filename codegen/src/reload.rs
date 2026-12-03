@@ -1228,6 +1228,7 @@ impl ReloadSession {
     /// Returns the collection trap (rule 1a).
     #[must_use = "the host must read the collection trap"]
     pub fn collect(&mut self) -> Result<(), RunError> {
+        self.ctx.clear_trap();
         self.ctx.collect();
         self.check_trap()
     }
@@ -1236,10 +1237,14 @@ impl ReloadSession {
     /// The development Context runs one whole collection and returns 0 (rule 4).
     /// Returns -1 if the Context refuses the call.
     ///
-    /// Records an unobserved task failure without a trap (rule 1a).
-    #[must_use]
-    pub fn collect_step(&mut self, budget_words: usize) -> i32 {
-        self.ctx.collect_step(budget_words)
+    /// # Errors
+    /// Returns the trap of the completed collection (`compiler.md` §392 rules 1 and 4).
+    #[must_use = "the host must read the collection trap"]
+    pub fn collect_step(&mut self, budget_words: usize) -> Result<i32, RunError> {
+        self.ctx.clear_trap();
+        let result = self.ctx.collect_step(budget_words);
+        self.check_trap()?;
+        Ok(result)
     }
 
     /// The statistics of the collections of the session's Context: the

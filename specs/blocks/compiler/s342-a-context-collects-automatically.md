@@ -177,7 +177,9 @@ Problem, measured at `ca3fc9ed`:
     reports one failure: the lowest task id (§177) of the recorded
     failures and of the failures that it finds itself, at the position
     of a failure that it finds itself. The other records are dropped,
-    as a trap that is set drops a later trap.
+    as a trap that is set drops a later trap. *(Amended by §392.)* A
+    call of `subscript_rt_ctx_collect_step` that returns 0 reports
+    in the same way.
 14. **A detection collection runs at the outermost exit, on a schedule
     of exit counts.** The Context holds an interval, initially 1, and a
     countdown, initially 1. At each outermost exit with no trap:

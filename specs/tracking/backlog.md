@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§391 by 2026-12-03. It
+those of §371–§392 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -171,12 +171,6 @@ tier alone ranks below groups 2 to 5a.
 
 17. Development tier: the first use of a new generic instance refuses
     the hot-reload swap (§119.4 item 2). Medium.
-64. In mode `Off`, a host that runs only `collect_step` never gets
-    the trap of a failed task that nobody awaits: a step is an
-    automatic collection and records the failure, and only `collect`
-    or a detection at an exit in another mode reports it (§391.5
-    item 1). Both tiers. The C ABI example of `collect_step` is such
-    a host.
 43. An edit that adds the first `Promise.resolve` of a value type
     refuses the hot-reload swap (§366.6 item 1). Small to medium.
 36. The dev tier and the interpreter have no mark and no sweep in

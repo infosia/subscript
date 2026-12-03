@@ -239,7 +239,8 @@ impl Context {
     /// 0, or a mode other than 0 and 1.
     ///
     /// A Context with no step form runs one whole collection and returns 0
-    /// (rules 20b and 21).
+    /// (rules 20b and 21). The completed call reports recorded task failures
+    /// (`compiler.md` §392 rule 1). Calls that return 1 report nothing (rule 2).
     pub fn collect_step(&mut self, budget_words: usize) -> i32 {
         if self.script_depth != 0
             || budget_words == 0
@@ -252,9 +253,15 @@ impl Context {
         }
         if !self.has_step_form() {
             self.run_whole_collection(CollectionKind::Automatic);
+            self.report_recorded_failure();
             return 0;
         }
-        i32::from(self.run_cycle_pause(budget_words))
+        let pending = self.run_cycle_pause(budget_words);
+        if !pending {
+            // compiler.md §392 rule 1: the completed step reports all records.
+            self.report_recorded_failure();
+        }
+        i32::from(pending)
     }
 
     /// The barrier of `compiler.md` §356 rule 10: after a store of the word

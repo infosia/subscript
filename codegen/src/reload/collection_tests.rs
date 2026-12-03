@@ -61,14 +61,14 @@ fn host_collection_releases_garbage_and_keeps_generation_roots() {
         assert!(session.live_bytes() > first);
         assert!(first > base);
         let dirty = session.live_bytes();
-        assert_eq!(session.collect_step(0), -1);
+        assert_eq!(session.collect_step(0).expect("refused step"), -1);
         assert_eq!(session.live_bytes(), dirty);
         // A retained generation keeps its global roots after a swap.
         session
             .reload(&files(&format!("\n{SOURCE}")))
             .expect("reload");
         if step {
-            assert_eq!(session.collect_step(1), 0);
+            assert_eq!(session.collect_step(1).expect("completed step"), 0);
         } else {
             session.collect().expect("collection");
         }
@@ -121,7 +121,7 @@ fn settings_survive_reload_and_refused_calls() {
     session.ctx.enter_script();
     assert!(!session.set_collection_step(99));
     assert!(!session.set_collection(CollectionMode::Off, 99));
-    assert_eq!(session.collect_step(1), -1);
+    assert_eq!(session.collect_step(1).expect("refused step"), -1);
     assert_eq!(session.collection, settings);
     assert_eq!(session.ctx.collection_step_budget(), 17);
     session.ctx.exit_script();
@@ -202,7 +202,7 @@ fn empty_globals_hold_no_allocations() {
     assert_eq!(session.live_allocations(), 0);
 }
 
-// compiler.md §391 rule 1a: an awaited failure is the control.
+// compiler.md §392 rules 1, 3, 4: an awaited failure is the control.
 // Cost: four small JIT builds, four async runs, and six collections.
 #[test]
 fn host_collection_returns_unobserved_task_traps() {
@@ -228,11 +228,11 @@ export async function main(): Promise<void> {{
             )
             .expect("session");
             session.run_main().expect("async run");
-            if step {
-                assert_eq!(session.collect_step(1), 0);
-                session.check_trap().expect("step records without a trap");
-            }
-            let result = session.collect();
+            let result = if step {
+                session.collect_step(1).map(|value| assert_eq!(value, 0))
+            } else {
+                session.collect()
+            };
             if observed {
                 result.expect("observed failure");
             } else {
@@ -241,7 +241,39 @@ export async function main(): Promise<void> {{
                 };
                 assert_eq!(trap.rule, TrapKind::UncaughtException);
                 assert_eq!(trap.message, "Error: lost");
+                assert_eq!((trap.pos.line, trap.pos.col), (3, 40));
+                assert_eq!(session.collect_step(1).expect("next step"), 0);
             }
+        }
+    }
+}
+
+// compiler.md §392 rule 4a: each collection clears the earlier host trap.
+// Cost: one small JIT build and three export calls.
+#[test]
+fn host_collections_clear_earlier_host_traps() {
+    let mut session = ReloadSession::new_configured(
+        &files("export function fail(): void { throw new Error(\"host\"); }"),
+        crate::RunConfig {
+            collection: Some((CollectionMode::Off, 128)),
+            ..crate::RunConfig::default()
+        },
+    )
+    .expect("session");
+    for operation in 0..3 {
+        assert!(matches!(
+            session.call_export("fail"),
+            Err(RunError::Trap(_))
+        ));
+        match operation {
+            0 => session.collect().expect("collection after host trap"),
+            1 => assert_eq!(
+                session
+                    .collect_step(0)
+                    .expect("refused step after host trap"),
+                -1
+            ),
+            _ => assert_eq!(session.collect_step(1).expect("step after host trap"), 0),
         }
     }
 }

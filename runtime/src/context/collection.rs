@@ -705,7 +705,7 @@ impl Context {
     /// `compiler.md` §342 rules 13 and 15: reports the recorded failure with
     /// the lowest task id as an `UncaughtException` trap at the throw
     /// position, and drops each record.
-    fn report_recorded_failure(&mut self) {
+    pub(super) fn report_recorded_failure(&mut self) {
         let recorded = std::mem::take(&mut self.collection.recorded);
         if let Some(failure) = recorded.into_iter().min_by_key(|failure| failure.task_id) {
             self.trap(

@@ -80,3 +80,51 @@ Problem, read at `bb48bdb0`.
 - §391 rules 1 and 1a: `collect_step` returns `Result<i32, RunError>`
   and its trap; `collect` follows rule 4a.
 - §391.5 item 1 closes.
+
+### 392.4 Phase Review
+
+Form.
+
+- `collect_step` of the Context (`runtime/src/context/mark_cycle.rs`)
+  calls the report of §342 rule 13 when it returns 0: after a whole
+  collection in a Context with no step form, and when
+  `run_cycle_pause` completes the sweep in a Context with the step
+  form. A call that returns 1 or -1 reports nothing.
+- `ReloadSession::collect` and `ReloadSession::collect_step`
+  (`codegen/src/reload.rs`) clear the trap record before the
+  collection and return the trap that the call set (rule 4a).
+- The C ABI text and its example are generated from the doc comment
+  of `runtime/src/ffi.rs`.
+
+Measured.
+
+| Test | Red at the contract pin | Control |
+|---|---|---|
+| Runtime, step form: a failure recorded in a cycle; the calls that return 1 do not trap; the call that returns 0 traps at the throw position; a failure of an earlier automatic collection is included; modes `Off` and `Automatic` | No trap | The awaited task |
+| Ship tier (`codegen/tests/collection_step_failure.rs`, one C build, 0.58 s): mode `Off`, a budget of 1, the trap at the call that returns 0, with the line and the column of the throw | No trap | The awaited task; each call that returns 1 sets no trap |
+| Development tier (`ReloadSession`): `collect_step` returns the trap | `Ok(0)` | The awaited task |
+| Rule 4a: a host call that traps, then `collect`, `collect_step(0)`, `collect_step(1)`; a second step after a trap | Each returned the earlier trap | — |
+
+The rounds ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, 1 MAJOR, 2 MINOR.
+
+- MAJOR, fixed (rule 4a). The session returned the trap of an earlier
+  host call from each later `collect` and `collect_step`, also from
+  a call that returned -1, until a script call cleared it.
+- MINOR, fixed: the ship test compared only a nonzero position.
+- MINOR, open: item 1 of §392.5.
+- The fix of rule 4a has no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full a73a6e619e7a81b6fc1eb68a4d7a7b6d629b0f0b dirty:8 debug 4530/0/10 release 4507/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 392.5 Open
+
+1. If a trap is set when a step completes, the report drops each
+   record and keeps the first trap, so the new failure is not seen.
+   `collect` does the same (§342 rule 13). Contrived.

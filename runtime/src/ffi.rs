@@ -1177,11 +1177,21 @@ pub unsafe extern "C" fn subscript_rt_ctx_set_collection_step(
 /// collection and returns 0. Returns -1, with no work, while a script call
 /// is live, for a budget of 0, or in mode 2 or mode 3.
 ///
+/// The call that returns 0 reports the recorded failure with the lowest task
+/// id as an UncaughtException trap at the throw position, and drops each record
+/// (compiler.md §392 rule 1). A call that returns 1 reports nothing (rule 2).
+///
 /// ```c
 /// int32_t cycle = 0;
 /// // At the end of each frame, outside the script bracket:
 /// if (cycle == 1 || frame % 60 == 0) {
 ///     cycle = subscript_rt_ctx_collect_step(ctx, 50000);
+///     if (cycle == 0 && subscript_rt_ctx_trap_kind(ctx) != 0) {
+///         uint64_t message_len = 0;
+///         const uint8_t* message = subscript_rt_ctx_trap_message(ctx, &message_len);
+///         uint32_t position = subscript_rt_ctx_trap_pos_id(ctx);
+///         // Report the message and position to the host error handler.
+///     }
 /// }
 /// ```
 ///
