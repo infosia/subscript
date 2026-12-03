@@ -671,6 +671,8 @@ impl<'p> Checker<'p> {
                             fx,
                             &mut out,
                         );
+                        // compiler.md §397 rule 1: the expression ends at this exit.
+                        fx.collect_null_exit();
                         return out;
                     }
                     let diagnostics = self.diags.len();
@@ -731,6 +733,8 @@ impl<'p> Checker<'p> {
                         let origins = self.expr_async_origins(&checked, fx);
                         fx.handle_return_async_origins(&origins);
                     }
+                    // compiler.md §397 rule 1: the expression ends at this exit.
+                    fx.collect_null_exit();
                     let value_pos = checked.pos.clone();
                     vec![hir::Stmt::Return {
                         value: Some(checked),

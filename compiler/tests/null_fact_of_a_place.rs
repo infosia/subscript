@@ -276,7 +276,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "res-s386-finally-null",
         r#"function f(h: H, c: boolean): i32 {  ((): void => { try { return; } finally { h.a = null; } })(); return h.a !== null ? h.a.x : 0; }"#,
         Some("TS2339"),
-        Here::Accepted,
+        Here::Member,
     ),
     (
         "s386-finally-null-control",

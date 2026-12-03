@@ -27,17 +27,23 @@ use super::{Checker, FnCtx, Local};
 struct FinalizerJumpMark {
     loops: Vec<(usize, usize)>,
     switches: Vec<usize>,
+    returns: usize,
 }
 
 enum FinalizerJumpTarget {
     Break(usize),
     Continue(usize),
     Switch(usize),
+    Return,
 }
 
 impl FinalizerJumpMark {
     fn new(fx: &FnCtx<'_>) -> Self {
         Self {
+            returns: fx
+                .frames
+                .last()
+                .map_or(0, |frame| frame.null_exits.returns.len()),
             loops: fx
                 .loop_break_facts
                 .iter()
@@ -72,6 +78,15 @@ impl FinalizerJumpMark {
                     .1
                     .drain(start..)
                     .map(|edge| (FinalizerJumpTarget::Switch(index), edge)),
+            );
+        }
+        if let Some(frame) = fx.frames.last_mut() {
+            pending.extend(
+                frame
+                    .null_exits
+                    .returns
+                    .drain(self.returns..)
+                    .map(|edge| (FinalizerJumpTarget::Return, edge)),
             );
         }
         pending
@@ -631,6 +646,10 @@ impl<'p> Checker<'p> {
         }
         let incoming = fx.narrowed.clone();
         let notes = fx.ended_shared_narrowing.clone();
+        // compiler.md §397 rule 2: this finalizer does not run itself again.
+        if let Some(frame) = fx.frames.last_mut() {
+            frame.null_exits.finalizer_depth -= 1;
+        }
         let (body, terminates) = self.check_block(&block.body, fx);
         if !terminates && !pending.is_empty() {
             let mut edge_facts = incoming;
@@ -640,6 +659,11 @@ impl<'p> Checker<'p> {
             }
             let effects = self.body_narrowing_effects(&body, fx, &edge_facts, &notes);
             for (target, edge) in pending {
+                if matches!(target, FinalizerJumpTarget::Return) {
+                    // compiler.md §397 rule 2a: use the checked finalizer exit.
+                    fx.collect_null_exit();
+                    continue;
+                }
                 let mut edge_fx = fx.clone();
                 let before = edge.facts.clone();
                 let prior_causes = edge.finally_ended.clone();
@@ -693,8 +717,12 @@ impl<'p> Checker<'p> {
                     FinalizerJumpTarget::Break(index) => fx.loop_break_facts[index].1.push(edge),
                     FinalizerJumpTarget::Continue(index) => fx.loop_break_facts[index].2.push(edge),
                     FinalizerJumpTarget::Switch(index) => fx.switch_break_facts[index].1.push(edge),
+                    FinalizerJumpTarget::Return => {}
                 }
             }
+        }
+        if let Some(frame) = fx.frames.last_mut() {
+            frame.null_exits.finalizer_depth += 1;
         }
         body
     }

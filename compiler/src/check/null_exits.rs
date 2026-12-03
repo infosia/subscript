@@ -7,7 +7,7 @@ pub(super) struct NullExits {
     enabled: bool,
     scope_start: usize,
     pub(super) finalizer_depth: usize,
-    blocked: bool,
+    pub(super) returns: Vec<super::LoopEdge>,
     exits: Option<BTreeSet<NarrowingFact>>,
 }
 
@@ -21,9 +21,7 @@ impl NullExits {
     }
 
     pub(super) fn facts(&self) -> Option<BTreeSet<NarrowingFact>> {
-        (self.enabled && !self.blocked)
-            .then(|| self.exits.clone())
-            .flatten()
+        self.enabled.then(|| self.exits.clone()).flatten()
     }
 }
 
@@ -33,13 +31,6 @@ impl FnCtx<'_> {
             return;
         };
         let exits = &mut frame.null_exits;
-        if !exits.enabled {
-            return;
-        }
-        // compiler.md §386 rule 1: a return through a finalizer gives no fact.
-        if exits.finalizer_depth != 0 {
-            exits.blocked = true;
-        }
         if !self.flow_reachable {
             return;
         }
@@ -55,6 +46,18 @@ impl FnCtx<'_> {
             })
             .cloned()
             .collect();
+        // compiler.md §397 rule 2a: hold returns until their finalizers finish.
+        if exits.finalizer_depth != 0 {
+            exits.returns.push(super::LoopEdge {
+                facts: self.narrowed.clone(),
+                notes: self.ended_shared_narrowing.clone(),
+                finally_ended: self.finally_ended_narrowing.clone(),
+            });
+            return;
+        }
+        if !exits.enabled {
+            return;
+        }
         match &mut exits.exits {
             Some(joined) => joined.retain(|fact| facts.contains(fact)),
             None => exits.exits = Some(facts),

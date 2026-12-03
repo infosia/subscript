@@ -70,3 +70,61 @@ Each statement comes before `if (h.a !== null) { return h.a.x; }`.
 ### 397.3 Sections this one amends
 
 - §386 rule 1 and §386.4 items 3 and 4.
+
+### 397.4 Phase Review
+
+Form.
+
+- The end of an expression body is a normal exit of §386 rule 1,
+  through the collector of an explicit return, also for a `void`
+  result (`compiler/src/check/expr/lambda.rs`).
+- A `return` in a `try` with a `finally` is held as an edge until its
+  finalizers end (`compiler/src/check/exception.rs`). The finalizer is
+  checked one time with the join of its entry edges. The exit of the
+  `return` is the facts at the end of the outermost finalizer
+  (`compiler/src/check/null_exits.rs`).
+- No lowering changes.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `r613`–`r616` at the contract pin | Accepted; `tsc` TS2339 each |
+| `r613`–`r616` now | S011 at the read |
+| `a543` now: interpreter, development tier, ship tier, `node` | Equal, 3 lines, each checked by hand |
+| `compiler/tests/null_exit_of_an_expression_body.rs` | 18 programs, each negative case with its code and line, each rule-3 case with a control that gives S011 |
+| The review: about 90 programs with a `try`, a `finally`, and a `return` outside a lambda called at once | The diagnostics of the pin, byte for byte |
+| The review: lambdas called at once | 20 forms changed from accepted to S011, each TS2339 in `tsc`; none changed to accepted |
+| 1,339 `.ts` files under `corpus/` and `examples/` against the pin | Only `r613`–`r616` differ |
+
+The rounds ran on codex. The first round stopped: the form had no
+return edge through a finalizer, and rule 2a was added.
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR, 3
+MINOR.
+
+- MINOR, fixed: an expression body with a `void` result gave no exit;
+  the rule-3 tests could not fail (the store and the read were on two
+  places) and had no firing control; the negative tests did not assert
+  the code.
+- MINOR, open: items 1 and 2 of §397.5.
+- The fixes have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 1fd8ceeb1694f4f4aa6a2e7b93b36453957d5381 dirty:13 debug 4552/0/10 release 4529/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 397.5 Open
+
+1. A store of `null` in the body of a `try` with a `finally` gives no
+   null fact after the statement, and the read after it is accepted;
+   `tsc` gives TS2339. A `return` in that body after the store gives
+   no fact either. Older than this section (backlog item 66).
+2. A lambda called at once in a default value of a parameter, with an
+   expression body that stores `null` to a global, gives a fact to the
+   body of the function: a read there is S011, and `tsc` accepts it.
+   The block body had the same result at the pin.

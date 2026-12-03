@@ -49,7 +49,9 @@ same read of the named place.
    of the body is in a `try` statement that has a `finally`, the
    body gives no fact: the flow has no edge for a `return` through
    a finalizer, and a store in the `finally` can end or make the
-   fact after the `return`.
+   fact after the `return`. *(Amended by §397.)* The end of an
+   expression body is a normal exit, and a `return` through a
+   `finally` has the facts at the end of the finalizer.
 2. **The rule holds for each place of §378 rule 1 that the caller
    can name**: a local of an enclosing function, a field path with
    such a root or with the root `this`, a module global, and a
@@ -102,11 +104,11 @@ same read of the named place.
   rejects it.
 - A body that ends with a `throw`: `tsc` reads the code after the
   call in its own way (TS18047 in one measured program).
-- A `return` in a `try` with a `finally` (rule 1): `try { return; }
+- *(Closed by §397, 2026-12-03.)* A `return` in a `try` with a `finally` (rule 1): `try { return; }
   finally { h.a = null; }` in the body is accepted, and `tsc` gives
   TS2339. The flow needs an edge for a `return` through a
   finalizer.
-- A lambda with an expression body (`((): A | null => (h.a =
+- *(Closed by §397, 2026-12-03.)* A lambda with an expression body (`((): A | null => (h.a =
   null))();`): the body gives no fact, and `tsc` gives TS2339.
 - A fact of an outer place at an exit where a block of the lambda
   declares the name of its root: the exit gives no fact.

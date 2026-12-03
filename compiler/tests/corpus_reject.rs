@@ -592,6 +592,10 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S100,
         8,
     ),
+    ("r613-null-exit.ts", RuleCode::S011, 11),
+    ("r614-null-exit.ts", RuleCode::S011, 11),
+    ("r615-null-exit.ts", RuleCode::S011, 11),
+    ("r616-null-exit.ts", RuleCode::S011, 11),
     ("r610-a-generic-call-of-a-never-read.ts", RuleCode::S011, 13),
     (
         "r604-a-value-receiver-in-a-default-lambda.ts",

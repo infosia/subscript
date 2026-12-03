@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§396 by 2026-12-03. It
+those of §371–§397 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -18,6 +18,17 @@ implementation commit of that section.
 
 No item is open in this group.
 
+## 1a. Programs that the checker accepts and `tsc` rejects
+
+66. A store of `null` in the body of a `try` with a `finally` gives no
+    null fact after the statement: `try { h.a = null; } finally { … }`
+    and then `h.a !== null ? h.a.x : 0` is accepted, and `tsc` gives
+    TS2339. The entry of the finalizer is the facts before the `try`
+    with the store effects of its body, and they add no null fact
+    (`compiler/src/check/exception.rs`). With a `catch` and no
+    `finally` the read is S011. Older than §397 (§397.5 item 1).
+    Realistic. Small to medium.
+
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
 57. A read that `tsc` accepts is rejected where a place has the
@@ -26,8 +37,7 @@ No item is open in this group.
     argument of a generic parameter (§395.6). Small each.
 55. Forms of the null fact that the checker accepts and `tsc`
     rejects: a lambda that reads a global or a field with the fact
-    (§384.4); a `return` through a finalizer and an expression
-    body in a lambda called at once (§386.4); a null that comes
+    (§384.4); a null that comes
     from a test or from a loop that stores only null (§384.6 item
     4); a copy `let cur = head` of a nullable local that a called
     lambda or a callback builds, then a loop over it (§387.6 item 1,
