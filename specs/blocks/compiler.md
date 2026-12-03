@@ -432,3 +432,4 @@ Every section, with its status:
 | §389 | A fresh counted call result is counted to each exit | active | [`s389-a-fresh-counted-call-result-is-counted-to-each-exit.md`](compiler/s389-a-fresh-counted-call-result-is-counted-to-each-exit.md) |
 | §390 | A default lambda captures `this` of a reference class | active | [`s390-a-default-lambda-captures-this-of-a-reference-class.md`](compiler/s390-a-default-lambda-captures-this-of-a-reference-class.md) |
 | §391 | A development session sets and runs its collection | active | [`s391-a-development-session-sets-and-runs-its-collection.md`](compiler/s391-a-development-session-sets-and-runs-its-collection.md) |
+| §392 | A collection step reports a failed task at its end | active | [`s392-a-collection-step-reports-a-failed-task-at-its-end.md`](compiler/s392-a-collection-step-reports-a-failed-task-at-its-end.md) |
