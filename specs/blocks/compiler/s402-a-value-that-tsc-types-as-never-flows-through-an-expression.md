@@ -1,0 +1,105 @@
+<!-- §402 of the compiler contract. The index is `specs/blocks/compiler.md` §0. -->
+
+## 402. A value that `tsc` types as `never` flows through an expression
+
+*(Added 2026-12-04.)* Origin: `specs/tracking/backlog.md` item 57
+(§395.6).
+
+Problem, measured at `1c35cbc6` with `tsc` 5.9.2. The prelude is
+`class A { x: i32 = 7; }`, `class H { a: A | null = null; }`,
+`function fill(h: H): void { h.a = new A(); }`, and
+`function id<T>(v: T): T { return v; }`. Each form is in
+`h.a = null; fill(h); if (h.a !== null) { … }`, where `tsc` types `h.a`
+as `never` (§395).
+
+| Form | This checker | `tsc` |
+|---|---|---|
+| `return c ? h.a : o;` (result `A`) | S011 | accepts |
+| `const v = c ? h.a : o; return v.x;` | S011 | accepts |
+| `return (c ? h.a : o).x;` | S011 | accepts |
+| `return h.a ?? o;` | S011 | accepts |
+| `const xs: A[] = [o]; xs[0] = h.a; return xs[0].x;` | S011 | accepts |
+| `const v: A = id(h.a); return v.x;` | S011 | accepts |
+| `return id(h.a).x;` | S011 | TS2339 |
+| `return (h.a ?? o).x;` | S011 | TS2339 |
+| `const v = c ? h.a : h.a; return v.x;` | S011 | TS2339 |
+| `const v = c ? h.a : null; if (v !== null) { return v.x; }` | S011 | TS2339 |
+| `const xs: (A \| null)[] = [o]; xs[0] = h.a; const y = xs[0]; if (y !== null) { return y.x; }` | S011 | TS2339 |
+| `let v: A \| null = o; v = h.a; if (v !== null) { return v.x; }` | S011 | TS2339 |
+
+1. **`tsc` gives an expression the type `never` where each value that
+   it can have is `never`**: a conditional whose arms are each
+   `never`, a generic call that infers its type parameter from a
+   `never` argument only. A union with `never` drops it: `c ? h.a : o`
+   has the type of `o`. A `??` keeps the type of its left operand where
+   that type cannot be null, so `h.a ?? o` is `never`.
+2. **A store of a `never` value narrows the target to `never`** if the
+   declared type of the target is a union (`A | null`); a target of a
+   type that is not a union (`A`, an element of `A[]`) is not narrowed.
+3. **§395 accepts a read of such a place only where it meets a
+   declared type**, so each row above is S011. The first six rows
+   are forms that `tsc` accepts.
+
+### 402.1 Rules
+
+1. **The checker marks an expression `never`** if it is a read of a
+   place with the facts of §378 rule 8; a conditional `c ? x : y` whose
+   two arms are `never`; a `??` whose left operand is `never` (`tsc`
+   keeps the type of a left operand that cannot be null, so
+   `h.a ?? o` is `never` whatever `o` is); or a call of a generic function whose
+   declared result type is a type parameter `T` (no other type around
+   it) that the call infers from `never` arguments only. A read of
+   such a place as an argument of a generic call whose result type is
+   another type (`i32`, `T[]`, `T | null`) stays S011 (§395 rule 2): the
+   checker has no type `never` to put in `T[]`, and `tsc` rejects
+   `wrap(h.a)[0].x` (TS2339) and `(c ? count(h.a) : o).x`. The residual
+   errs toward rejection (rule 5).
+2. **An arm that is `never` adds no fact to the result** of `?:`, and
+   its read is not S011 there. **The type of the result is the
+   ordinary join of the types of the operands** in this checker (each
+   rule of the join holds): at run time the operand holds a value of
+   its own type, not `never`. So `c ? h.a : o` with `o: A` has the type
+   `A`; with `o: B` it stays rejected (no common type), although `tsc`
+   accepts it and `node` reads a field that the `A` value does not have.
+   **A `?:` whose other arm is `null` stays S011** at the read (rule 5):
+   `c ? h.a : null` is `null` for `tsc`, and the result would need the
+   null fact. A `??` whose right operand is `never` and whose left
+   operand can be null has the type of the join.
+3. **A `never` expression is accepted where it meets a declared type**
+   (§395 rule 1, which this rule extends to the expressions of rule 1),
+   and a member read, a call, or an element read of it stays S011.
+4. **A store of a `never` value to a target whose declared type is not
+   a union** (a field or an element of type `A`) is accepted and gives
+   no fact. **A store of it to a field or a binding whose declared type
+   is a union** gives the target the facts of §378 rule 8, and a member
+   read of the target stays S011. **A store of it to an element whose
+   declared type is a union stays S011** (§395 rule 1b): an element with
+   an index that can change is not a place of §378, so it cannot keep
+   the fact.
+5. **A form that this section does not name stays S011.** The residual
+   errs toward rejection; it is not a defect of this section.
+
+### 402.2 Acceptance
+
+1. **Red first.** At the contract pin the accept entry of item 2 gets
+   S011.
+2. **An accept entry**, `corpus/accept/a547-a-never-value-in-an-expression.ts`,
+   `js-comparable: yes`: the first six rows, run; the golden checked
+   by hand and against `node`.
+3. **Reject entries** with their measured `tsc` header, for each of the
+   last six rows that this checker rejects at the member read where
+   `tsc` rejects. A row that this checker rejects at an earlier read or
+   store (a `tsc`-clean point of a program that `tsc` rejects later) is
+   a unit row only: its diagnostic has the divergence text of a form
+   that `tsc` accepts, and §79 rule 4 forbids that text in an entry
+   that `tsc` rejects.
+4. Unit tests, each with a control of the same shape: rules 1 to 4.
+   Each rejection asserts its code and line.
+5. The rejection tables are total (§154).
+6. Each other accept entry keeps its golden.
+7. `tools/gate.sh full` passes.
+
+### 402.3 Sections this one amends
+
+- §395 rules 1, 1b, and 2; §395.3 item 1 and §395.6 items 1 and 2
+  close.
