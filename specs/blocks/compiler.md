@@ -436,3 +436,4 @@ Every section, with its status:
 | §393 | A swap adds a new instance that the compiler makes | active | [`s393-a-swap-adds-a-new-instance-that-the-compiler-makes.md`](compiler/s393-a-swap-adds-a-new-instance-that-the-compiler-makes.md) |
 | §394 | A skipped right operand gives no fact | active | [`s394-a-skipped-right-operand-gives-no-fact.md`](compiler/s394-a-skipped-right-operand-gives-no-fact.md) |
 | §395 | A read that `tsc` types as `never` meets a declared type | active | [`s395-a-read-that-tsc-types-as-never-meets-a-declared-type.md`](compiler/s395-a-read-that-tsc-types-as-never-meets-a-declared-type.md) |
+| §396 | A getter call through a constraint | active | [`s396-a-getter-call-through-a-constraint.md`](compiler/s396-a-getter-call-through-a-constraint.md) |
