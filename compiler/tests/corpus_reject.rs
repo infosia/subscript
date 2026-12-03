@@ -582,6 +582,16 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ("r607-skipped-operand-fact.ts", RuleCode::S005, 11),
     ("r608-skipped-operand-fact.ts", RuleCode::S005, 11),
     ("r609-skipped-operand-fact.ts", RuleCode::S005, 11),
+    (
+        "r611-a-getter-call-through-a-constraint.ts",
+        RuleCode::S100,
+        8,
+    ),
+    (
+        "r612-a-nonfunction-getter-through-a-constraint.ts",
+        RuleCode::S100,
+        8,
+    ),
     ("r610-a-generic-call-of-a-never-read.ts", RuleCode::S011, 13),
     (
         "r604-a-value-receiver-in-a-default-lambda.ts",

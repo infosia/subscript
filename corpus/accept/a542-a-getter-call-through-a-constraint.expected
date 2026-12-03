@@ -1,0 +1,3 @@
+first=5 reads=1 log=MGAC
+second=8 reads=2 log=GAC
+async=14 reads=3 log=GAC

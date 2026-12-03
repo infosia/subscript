@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§395 by 2026-12-03. It
+those of §371–§396 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -58,8 +58,9 @@ No item is open in this group.
     fusion waits for the result type of §103.5 item 1.
 61. A getter read has no narrowing: a call or a copy of a getter
     of a nullable function type after a null test is S100 (§381.6
-    item 1). A call of a getter through an interface constraint is
-    S018 (§381.4). `tsc` accepts each. Small to medium.
+    item 1). `tsc` accepts. A getter can return another value on a
+    second read; the rule for a repeated read is not decided. Small
+    to medium.
 13. A generic class instance read inside another generic body has the
     plain type, and a conditional join takes its first branch's type,
     so a null test of a narrowed interface result is S100 there

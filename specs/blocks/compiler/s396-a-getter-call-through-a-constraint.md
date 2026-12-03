@@ -64,3 +64,52 @@ Problem, measured at `6e041836` with `tsc` 5.9.2. The prelude is
 ### 396.3 Sections this one amends
 
 - §381.4: the call through a constraint.
+
+### 396.4 Phase Review
+
+Form.
+
+- The check of a body with a type parameter
+  (`compiler/src/check/interface.rs`) finds an instance getter of
+  the constraint and gives its function type. The call is an
+  indirect call of that value (`check_constraint_getter_call`,
+  `compiler/src/check/expr/getter_call.rs`).
+- In an instance, the call through the constraint
+  (`compiler/src/check/constraint_call.rs`) reads the concrete
+  getter one time, before the arguments, and calls the value.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a542` at the contract pin | S018 |
+| `a542` now: interpreter, development tier, ship tier, `node` | Equal, 3 lines (`first=5 reads=1 log=MGAC`, …), each checked by hand |
+| `r611` (wrong argument), `r612` (a getter of `i32`) | S100; `tsc` TS2345 and TS6234 |
+| The review: 15 accepted forms (a generic class, counted results in loops of 1,000 calls with collections, a receiver that is a call, nested generics, a getter that throws) | Each tier equal to `node` |
+| The review: a loop of up to 2,000,000 calls with collections | The peak resident size does not grow (ship about 2.2 MiB, development about 26.5 MiB) |
+| 1,326 `.ts` files under `corpus/` and `examples/` against the pin | Only the 3 new entries differ |
+| The LIR text snapshot | One new block (`a542`); each other block equal |
+
+The round ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, no MAJOR, 3 MINOR, each open (§396.5).
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 985c2299aecd6c3d851d700f86e6d604e8f4da96 dirty:11 debug 4550/0/10 release 4527/0/10 skips 2/0 clippy 5/10/13 goldens-moved 1 exit 0
+```
+
+The moved golden is the LIR text snapshot (the `a542` block).
+`tools/hygiene.sh`: exit 0.
+
+### 396.5 Open
+
+1. `await t.g(4)` of a sync getter value through a constraint is
+   rejected, as for a class receiver. The message of the body with
+   the type parameter calls the getter a method
+   (`await_interface_method`).
+2. The tests of a wrong argument, a wrong count, a wrong result, and
+   a getter that is not a function assert an error and not its code.
+   `r611` and `r612` hold the code.
+3. In `compiler/tests/corpus_reject.rs`, `r611` and `r612` come
+   before `r610`.

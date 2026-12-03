@@ -98,7 +98,7 @@ development tier and the ship tier agree at each row.
 - A default lambda that captures `this` (§371.6 item 3).
 - An optional call of a getter (`h.g?.()`), if the subset has no
   optional call of a field today.
-- A call of a getter through an interface constraint (`function
+- *(Closed by §396, 2026-12-03.)* A call of a getter through an interface constraint (`function
   f<T extends I>(t: T) { t.g(); }` with `get g(): () => void` in
   `I`). It is S018 today, and `tsc` accepts.
 

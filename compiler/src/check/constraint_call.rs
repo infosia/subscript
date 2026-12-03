@@ -168,7 +168,20 @@ impl<'p> Checker<'p> {
         let name = property.name.as_ref();
         let member = self.interface_member(&interface, name)?;
         if member.accessor {
-            return None;
+            // compiler.md §396 rules 1 to 3: each instance uses the constraint type.
+            let value = self.check_constraint_getter_call(
+                receiver.clone(),
+                name,
+                member.ret,
+                call,
+                fx,
+                (pos.clone(), self.pos(property.span)),
+            );
+            return Some(if awaited {
+                self.await_getter_call(value, fx, pos.clone())
+            } else {
+                value
+            });
         }
         self.class_sigs[class.0].methods.get(name)?;
         if awaited && !matches!(self.apparent_type(&member.ret), Type::AsyncHandle(_)) {

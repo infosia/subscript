@@ -595,10 +595,7 @@ impl<'p> Checker<'p> {
     ) -> hir::Expr {
         let name = property.name.as_ref();
         let prop_pos = self.pos(property.span);
-        let Some(member) = self
-            .interface_member(interface, name)
-            .filter(|member| !member.accessor)
-        else {
+        let Some(member) = self.interface_member(interface, name) else {
             self.reject_subset(
                 RejectionSite::ClassUndeclaredMethodCall,
                 format!("`{}` has no method `{name}`", interface.name),
@@ -607,6 +604,17 @@ impl<'p> Checker<'p> {
             self.check_poisoned_arguments(&call.arguments, fx);
             return self.err_expr(pos);
         };
+        // compiler.md §396 rules 1 to 3: read before the indirect call.
+        if member.accessor {
+            return self.check_constraint_getter_call(
+                recv,
+                name,
+                member.ret,
+                call,
+                fx,
+                (pos, prop_pos),
+            );
+        }
         let params: Vec<ParamSig<'p>> = member
             .params
             .iter()
