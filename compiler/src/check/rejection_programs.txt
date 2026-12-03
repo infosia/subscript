@@ -8839,12 +8839,12 @@ END FILE
 END PROGRAM
 PROGRAM	this-default-inferred			0
 FILE	E	target/s154/forms/this-default-inferred/main.ts
-class C { n:i32=1; m(f = () => this.n):i32 { return f(); } } export function main():void {}
+@ValueType class C { n:i32=1; m(f = () => this.n):i32 { return f(); } } export function main():void {}
 END FILE
 END PROGRAM
 PROGRAM	this-default-annotated			0
 FILE	E	target/s154/forms/this-default-annotated/main.ts
-class C { n:i32=1; m(f:()=>i32 = ():i32=>this.n):i32 { return f(); } } export function main():void {}
+@ValueType class C { n:i32=1; m(f:()=>i32 = ():i32=>this.n):i32 { return f(); } } export function main():void {}
 END FILE
 END PROGRAM
 PROGRAM	local-type-without-initializer			0

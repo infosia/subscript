@@ -275,7 +275,7 @@ gate full 842213b99dd4bce49cf8620b29c864b67a36fb19 dirty:62 debug 4388/0/10 rele
    tier is the only witness.
 2. *(Closed by §372, 2026-12-01.)* A captured unassigned
    parameter kept no narrowing inside the lambda.
-3. A default lambda that captures `this` stays S009. Its reason
+3. *(Closed by §390, 2026-12-03.)* A default lambda that captures `this` stays S009. Its reason
    text states that the default runs outside the frame of the
    method. With rule 5a the lambda owns its environment, so the
    reason needs a new check.

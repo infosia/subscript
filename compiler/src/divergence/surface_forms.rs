@@ -651,10 +651,10 @@ pub(super) const GENERICCLASSDEFAULTPARAMETERANNOTATIONNEEDED: DivergenceEntry =
 
 /// A receiver capture in a parameter default.
 pub(super) const THISINPARAMETERDEFAULTARROW: DivergenceEntry = DivergenceEntry {
-    ts: "class C { n:i32=1; m(f:()=>i32=():i32=>this.n):i32 { return f(); } } export function main():void {}",
-    subscript: "class C { n:i32=1; m():i32 { const f=():i32=>this.n; return f(); } } export function main():void {}",
-    why: "A parameter default executes outside the method frame that holds the receiver; its lambda cannot capture that receiver.",
-    collision: "C5", // compiler.md §157 rule 4
+    ts: "@ValueType class C { n:i32=1; m(f:()=>i32=():i32=>this.n):i32 { return f(); } } export function main():void {}",
+    subscript: "class C { n:i32=1; m():i32 { return this.n; } } export function main():void {}",
+    why: "A default lambda can leave the method; a value receiver address cannot leave with it.",
+    collision: "C24", // compiler.md §390 rule 3
 };
 
 /// C24 row 36: an async arrow owns its captures by value (compiler.md §371 rule 3).

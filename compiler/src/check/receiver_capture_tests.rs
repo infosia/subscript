@@ -119,7 +119,7 @@ fn constructor_calls_share_the_member_use_fact() {
         accept(&format!("{prefix} class C {{ n:i32; constructor(){{ {body} this.n=1; }} }} export function main():void{{}}"));
     }
     let source="class C { n:i32; constructor(read:()=>i32=():i32=>this.n){ read(); this.n=1; } } export function main():void{}";
-    reject(source, "parameter default cannot capture `this`");
+    reject(source, "calls a member of `this`");
     accept(&source.replace("=>this.n", "=>1"));
     for replacement in [
         "cb=():i32=>1;",
@@ -160,7 +160,7 @@ fn rejected_receiver_contexts_have_controls() {
         "m():i32 { const f=(k:()=>i32=():i32=>this.n):i32=>k(); return f(():i32=>1); }",
         "constructor(k=()=>this.n) { k(); }",
     ] {
-        let source = format!("function take(f:()=>i32):i32 {{ return f(); }} class C {{ n:i32=1; {declaration} }} export function main():void {{}}");
+        let source = format!("function take(f:()=>i32):i32 {{ return f(); }} @ValueType class C {{ n:i32=1; {declaration} }} export function main():void {{}}");
         let errors = check_program(&[SourceFile::entry("main.ts", &source)]).unwrap_err();
         assert_eq!(errors[0].code.as_str(), "S009");
         assert_eq!(

@@ -696,13 +696,20 @@ fn analyze(module: &mut hir::Module, select_ownership: bool) -> Result<(), Vec<D
     if select_ownership {
         a.infer_parameters();
         let owned = a.owned_values();
+        let defaults: HashSet<_> = a
+            .default_lambdas()
+            .iter()
+            .map(|e| *e as *const Expr as usize)
+            .collect();
         drop(a);
         for owner in module.expression_owners_mut() {
             match owner {
-                hir::ExpressionOwnerMut::Expr(e) => own_child(hir::HirChildMut::Expr(e), &owned),
+                hir::ExpressionOwnerMut::Expr(e) => {
+                    own_child(hir::HirChildMut::Expr(e), &owned, &defaults)
+                }
                 hir::ExpressionOwnerMut::Body(body) => {
                     for stmt in body {
-                        own_child(hir::HirChildMut::Stmt(stmt), &owned);
+                        own_child(hir::HirChildMut::Stmt(stmt), &owned, &defaults);
                     }
                 }
             }
@@ -915,27 +922,32 @@ fn sync_default_copies(module: &mut hir::Module) {
 }
 
 // compiler.md §274 rules 1 and 2: only managed escapes select ownership.
-fn own_child(child: hir::HirChildMut<'_>, owned: &HashSet<usize>) {
+fn own_child(child: hir::HirChildMut<'_>, owned: &HashSet<usize>, defaults: &HashSet<usize>) {
     match child {
         hir::HirChildMut::Expr(e) => {
             let selected = owned.contains(&(e as *const Expr as usize));
+            // compiler.md §390 rules 1 and 4: a default owns its receiver reference.
+            let default = defaults.contains(&(e as *const Expr as usize));
             if let E::Lambda {
                 captures,
                 owns_environment,
                 ..
             } = &mut e.kind
             {
-                if selected && !captures.is_empty() && !captures.iter().any(|c| c.name == "this") {
+                if selected
+                    && !captures.is_empty()
+                    && (default || !captures.iter().any(|c| c.name == "this"))
+                {
                     *owns_environment = true;
                 }
             }
             for child in e.children_mut() {
-                own_child(child, owned);
+                own_child(child, owned, defaults);
             }
         }
         hir::HirChildMut::Stmt(s) => {
             for child in s.children_mut() {
-                own_child(child, owned);
+                own_child(child, owned, defaults);
             }
         }
     }

@@ -79,3 +79,74 @@ method of `class H { n: i32 = 3; … }`. `tsc` accepts each row.
 
 - §371.6 item 3 closes.
 - C24 row 15 and C5: a default lambda of a reference class method.
+
+### 390.4 Phase Review
+
+Form.
+
+- The check of a `this` capture in a lambda
+  (`compiler/src/check/expr/entry.rs`) rejects a default lambda only
+  for a `@ValueType` receiver (site `ThisInParameterDefaultArrow`,
+  message kept). The async value class method stays S100 by its own
+  site.
+- The owned environment of a default lambda (§371 rule 5a) holds
+  `this` as a field of the class reference type, so the collector
+  traces it (`compiler/src/check/capture.rs`,
+  `codegen/src/lir/defaults.rs`).
+- Rule 2a: the check of a use of `this` before each field holds a
+  value (`compiler/src/check/receiver_capture.rs`) reports a store
+  of a value that carries the receiver to a field, to an element of
+  an array literal, or to a global, as a store of `this`.
+- `r357` and `r358` show a `@ValueType` receiver now; `r604` is new.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a539` at the contract pin | 5 × S009 |
+| `a539`: interpreter, development tier, ship tier, `node` | Equal, 8 lines, each line checked by hand |
+| A returned default lambda, the receiver dropped, a collection and churn, then the call; three tiers | `42` in each, equal to `node` |
+| 1,323 `.ts` files under `corpus/` and `examples/` against the pin | `a539` accepted; message text of `r357`, `r358`, `r604` |
+| `tsc` 5.9.2: each unit program, the controls, `a539`, `r604` | Accepts |
+| The LIR text snapshot | One new block (`a539`); each other block equal |
+| The cost of the new tests | 0.01 s (unit), 0.61 s (one C build) |
+
+The rounds ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, 1 MAJOR, 2 MINOR.
+
+- MAJOR, fixed (rule 2a). A constructor default lambda that reads a
+  field stored to `this.cb`, to `[f]`, or to a global, and called
+  through it before the field held a value, was accepted. The
+  development tier stopped on signal 11, the ship tier exited 1, and
+  `node` gave a TypeError. The check followed the receiver only
+  through locals. Each of the three stores before the last field
+  assignment is rejected now, and each store after it is accepted
+  (12 unit rows). Rule 2a also rejects a store before the field
+  assignment with the call after it; a store of `this` is rejected
+  the same way.
+- MINOR, open: item 1 of §390.5.
+- MINOR, fixed: a unit row for the inferred reference form; churn
+  after the collection in the test of three tiers.
+- The fix of rule 2a has no second review. Each probe of the review
+  is rejected, and the controls are accepted.
+
+The review measured 30 more forms of the lifetime of a default
+lambda (a field, an array, a `Map`, a global, a temporary receiver, a
+cycle with the receiver, 1,000 calls with collections, an async
+method across a suspension, a worker). Each tier was equal to `node`.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 71a4d052b2e21e6e4972e15629bbe98716c603fc dirty:20 debug 4521/0/10 release 4498/0/10 skips 2/0 clippy 5/10/13 goldens-moved 1 exit 0
+```
+
+The moved golden is the LIR text snapshot (the `a539` block).
+`tools/hygiene.sh`: exit 0.
+
+### 390.5 Open
+
+1. A lambda passed as an argument in a default value
+   (`f = new Holder((): string => this.s).cb`, `f = id(() => this.s)`)
+   is S009 "requires a clean argument"; `f: Holder = new Holder(…)`
+   is accepted. `tsc` accepts each. It errs toward rejection.

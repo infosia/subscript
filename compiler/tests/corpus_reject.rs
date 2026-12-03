@@ -577,6 +577,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S009,
         11,
     ),
+    (
+        "r604-a-value-receiver-in-a-default-lambda.ts",
+        RuleCode::S009,
+        10,
+    ),
 ];
 
 const REGEX_EXPECTED: &[(&str, RuleCode, u32)] = &[

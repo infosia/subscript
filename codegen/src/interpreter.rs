@@ -1836,6 +1836,8 @@ mod completion_tests;
 #[cfg(test)]
 mod counted_measurement_tests;
 #[cfg(test)]
+mod default_lambda_this_tests;
+#[cfg(test)]
 mod reference_holder_tests;
 #[cfg(test)]
 mod staying_capture_tests;

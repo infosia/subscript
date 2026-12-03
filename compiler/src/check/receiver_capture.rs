@@ -258,10 +258,21 @@ fn walk(
             {
                 out.push((expression.pos.clone(), PrefixThis::Call));
             }
+            // compiler.md §390 rule 2a: non-local stores expose the receiver.
             if let hir::ExprKind::Assign { target, value, .. } = &expression.kind {
+                let carries = carries_receiver(value, locals);
                 if let hir::ExprKind::Local(name, _, _) = &target.kind {
-                    locals.insert(name.clone(), carries_receiver(value, locals));
+                    locals.insert(name.clone(), carries);
+                } else if carries {
+                    out.push((expression.pos.clone(), PrefixThis::Value));
                 }
+            }
+            if matches!(
+                expression.kind,
+                hir::ExprKind::ArrayLit(_) | hir::ExprKind::ArraySpreadLit(_)
+            ) && receiver_use
+            {
+                out.push((expression.pos.clone(), PrefixThis::Value));
             }
         }
     }

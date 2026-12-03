@@ -536,6 +536,9 @@ class C { v = 3; constructor(x = 1, y = x * 2) {}
 
 #[test]
 fn decisions_use_the_same_this_rules_as_annotated_declarations() {
+    // compiler.md §390 rule 1; tsc 5.9.2 accepts both forms.
+    module("class C { d = 1; m(k = () => this.d): i32 { return k(); } }");
+    module("class C { d: i32 = 1; m(k: () => i32 = (): i32 => this.d): i32 { return k(); } }");
     for (inferred, annotated) in [
         ("class Btn { count = 0; onClick = (): void => { this.count = this.count + 1; }; }",
          "class Btn { count: i32 = 0; onClick: () => void = (): void => { this.count = this.count + 1; }; }"),
@@ -543,8 +546,8 @@ fn decisions_use_the_same_this_rules_as_annotated_declarations() {
          "class C { d: i32 = 1; g: () => i32 = (): i32 => this.d; }"),
         ("class C { d = 1; m = [1].map((v) => v + this.d); }",
          "class C { d: i32 = 1; m: i32[] = [1].map((v) => v + this.d); }"),
-        ("class C { d = 1; m(k = () => this.d): i32 { return k(); } }",
-         "class C { d: i32 = 1; m(k: () => i32 = (): i32 => this.d): i32 { return k(); } }"),
+        ("@ValueType class C { d = 1; m(k = () => this.d): i32 { return k(); } }",
+         "@ValueType class C { d: i32 = 1; m(k: () => i32 = (): i32 => this.d): i32 { return k(); } }"),
     ] {
         let check = |source| check_program(&[SourceFile::entry("main.ts", source)]).unwrap_err();
         let actual = check(inferred);

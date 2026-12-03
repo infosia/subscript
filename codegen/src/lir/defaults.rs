@@ -81,6 +81,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             default_locals(default, &mut free);
         }
         for (name, ty) in free {
+            // compiler.md §390 rule 1: the receiver already supplies this capture.
+            if name == "this" && receiver.is_some() {
+                continue;
+            }
             if parameters.iter().any(|(parameter, _)| *parameter == name) {
                 continue;
             }

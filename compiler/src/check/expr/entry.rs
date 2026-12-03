@@ -844,7 +844,11 @@ impl<'p> Checker<'p> {
         let is_lambda = fx.frames.last().is_some_and(|frame| frame.is_lambda);
         let this_ty = fx.frames.first().and_then(|frame| frame.this_ty.clone());
         if is_lambda {
-            if fx.parameter_default && this_ty.is_some() {
+            // compiler.md §390 rule 3: a default cannot keep a value receiver address.
+            if fx.parameter_default
+                && matches!(this_ty.as_ref().map(|ty| self.apparent_type(ty)),
+                    Some(Type::Class(id)) if self.classes[id.0].is_value)
+            {
                 self.reject_subset(
                     RejectionSite::ThisInParameterDefaultArrow,
                     "a lambda in a parameter default cannot capture `this`",
