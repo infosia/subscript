@@ -70,8 +70,18 @@ No item is open in this group.
 13. A generic class instance read inside another generic body has the
     plain type, and a conditional join takes its first branch's type,
     so a null test of a narrowed interface result is S100 there
-    (§335.5 items 1, 2). A class instance type would need the type
-    arguments of each use site. Medium to large.
+    (§335.5 items 1, 2). A measurement round at `62132a65`
+    (2026-12-03) built two forms of the join of a class `K` and a
+    type parameter `U`. Giving each order the view of `U` accepted a
+    program that `tsc` rejects (a return of the join as `U`) and, for
+    an instance `U = Q`, called `Q.m()` on a `K` object: each tier
+    printed -1, and `node` 7. Rejecting each order rejected the
+    accept entry `a485` and two cells of the generic matrix that
+    `tsc` accepts. At the pin the reversed order is sound: an
+    instance with another class is rejected. A sound form needs a
+    join that keeps the class of each branch for the dispatch, and a
+    class instance type with the type arguments of each use site.
+    Large; it errs toward rejection today.
 15. C24 rows with no decided lowering (§154.4 items 4–13): `x!`,
     `**`, labels, string `<`/`>`, `yield*`, type-parameter defaults,
     local class or enum, generic aliases, `typeof`, and others. Each
