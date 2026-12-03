@@ -435,11 +435,17 @@ impl<'p> Checker<'p> {
             return None;
         }
         let parameter = params.first_mut()?;
+        // compiler.md §395 rule 1: free has a declared object parameter.
+        self.mark_typed_use(
+            crate::check::argument_expression(argument),
+            crate::check::staying::TypedUse::Argument,
+        );
         let checked = self.check_expr(
             crate::check::argument_expression(argument),
             Some(&Type::Object),
             fx,
         );
+        self.clear_typed_use(crate::check::argument_expression(argument));
         if let Type::Array(element) = self.apparent_type(&checked.ty) {
             if !self.instance_restriction(
                 crate::check::opaque::InstanceRestriction::ArrayElementKind,
@@ -634,11 +640,17 @@ impl<'p> Checker<'p> {
         }
         let mut args = Vec::with_capacity(params.len());
         for (argument, expected) in call.arguments.iter().zip(&params) {
+            // compiler.md §395 rule 1: the explicit target fixes these parameter types.
+            self.mark_typed_use(
+                crate::check::argument_expression(argument),
+                crate::check::staying::TypedUse::Argument,
+            );
             let mut checked = self.check_expr(
                 crate::check::argument_expression(argument),
                 Some(expected),
                 fx,
             );
+            self.clear_typed_use(crate::check::argument_expression(argument));
             if self.involves_type_parameter(expected) || self.involves_type_parameter(&checked.ty) {
                 self.require_expr_assignable(
                     &mut checked,
@@ -1752,6 +1764,16 @@ impl<'p> Checker<'p> {
                 );
             let saved_context =
                 std::mem::replace(&mut self.generic_callback_context, callback_context);
+            // compiler.md §395 rule 1: inference checks generic arguments before substitution.
+            let declared = param_ty
+                .as_ref()
+                .is_some_and(|ty| !self.involves_type_parameter(ty));
+            if declared {
+                self.mark_typed_use(
+                    crate::check::argument_expression(arg),
+                    crate::check::staying::TypedUse::Argument,
+                );
+            }
             let mut checked = prechecked.unwrap_or_else(|| {
                 self.check_expr(
                     crate::check::argument_expression(arg),
@@ -1759,6 +1781,9 @@ impl<'p> Checker<'p> {
                     fx,
                 )
             });
+            if declared {
+                self.clear_typed_use(crate::check::argument_expression(arg));
+            }
             self.generic_callback_context = saved_context;
             if let Some(param_ty) = param_ty {
                 self.require_expr_assignable(&mut checked, &param_ty, fx, "the argument");

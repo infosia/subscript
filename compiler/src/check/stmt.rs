@@ -438,6 +438,12 @@ impl<'p> Checker<'p> {
             let saved_lambda_initializer = fx.lambda_initializer.take();
             self.prepare_named_lambda(d, mutable, &name, ann.as_ref(), fx);
             let init_diagnostics = self.diags.len();
+            // compiler.md §395 rule 1: an annotation gives the initializer its use.
+            if let Some(init_ast) = &d.init {
+                if ann.is_some() {
+                    self.mark_typed_use(init_ast, super::staying::TypedUse::Binding);
+                }
+            }
             let mut init = if let Some(init_ast) = &d.init {
                 if declarations.len() > 1 {
                     let (init, prefix) = fx.with_synthetic_owner(
@@ -469,6 +475,11 @@ impl<'p> Checker<'p> {
             };
             fx.lambda_initializer = saved_lambda_initializer;
             self.task_group_local = saved_group_local;
+            if let Some(init_ast) = &d.init {
+                if ann.is_some() {
+                    self.clear_typed_use(init_ast);
+                }
+            }
             let annotated =
                 pattern_type_ann(d).is_some_and(|ann| self.written_type(&ann.type_annotation));
             let ty = match ann {

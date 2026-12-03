@@ -379,6 +379,15 @@ impl<'p> Checker<'p> {
                 }
                 // The stronger operand is checked first, and a weaker
                 // operand takes its place from it.
+                // compiler.md §395 rule 1: equality gives each operand its own use.
+                let equality = matches!(
+                    b.operator,
+                    B::Equality | B::Inequality | B::StrictEquality | B::StrictInequality
+                );
+                if equality {
+                    self.mark_typed_use(&b.left, crate::check::staying::TypedUse::Equality);
+                    self.mark_typed_use(&b.right, crate::check::staying::TypedUse::Equality);
+                }
                 let (mut left, mut right) = if left_strength < right_strength {
                     let r = self.check_expr(&b.right, outer.as_ref(), fx);
                     let c = self.binary_literal_context(&r.ty, b.operator).or(outer);
@@ -393,6 +402,10 @@ impl<'p> Checker<'p> {
                     let right = self.check_expr(&b.right, c.as_ref(), fx);
                     (left, right)
                 };
+                if equality {
+                    self.clear_typed_use(&b.left);
+                    self.clear_typed_use(&b.right);
+                }
                 if matches!(b.operator, B::StrictEquality | B::StrictInequality) {
                     if let (Some(l), Some(r)) =
                         (self.operand_spelling(&left), self.operand_spelling(&right))

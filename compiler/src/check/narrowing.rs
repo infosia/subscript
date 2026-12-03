@@ -51,6 +51,22 @@ impl Checker<'_> {
                 (either, first)
             }
         } else {
+            // compiler.md §395 rule 1a: a never operand gives no equality fact.
+            if let ExprKind::Binary { op, left, right } = &cond.kind {
+                if matches!(op, BinOp::Eq | BinOp::Ne | BinOp::StrEq | BinOp::StrNe)
+                    && [left, right].into_iter().any(|value| {
+                        path_key(value).is_some_and(|path| {
+                            null_copy_line(value, fx).is_some()
+                                && fx
+                                    .narrowed
+                                    .get(path.as_str())
+                                    .is_some_and(NarrowingFact::narrows_type)
+                        })
+                    })
+                {
+                    return (Vec::new(), Vec::new());
+                }
+            }
             let (mut yes, mut no) =
                 leaf_paths(cond, |ty| self.apparent_type(ty), self.narrowing_classes());
             if let hir::ExprKind::Binary { left, right, .. } = &cond.kind {

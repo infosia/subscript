@@ -1102,9 +1102,9 @@ pub(super) const LAMBDADEFINITEASSIGNMENT: DivergenceEntry = DivergenceEntry {
 };
 
 pub(super) const NULLFACTREAD: DivergenceEntry = DivergenceEntry {
-    ts: "class A { x: i32 = 1; } function use(a: A): void {} function f(): A | null { let a: A | null = null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { use(a); } return null; }",
-    subscript: "class A { x: i32 = 1; } function use(a: A): void {} function f(): A | null { let a = null as A | null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { use(a); } return null; }",
-    why: "TypeScript reads a place as `null` after a `null` store, and a call or a callback does not change that; each typed use fails.",
+    ts: "class A { x: i32 = 1; } function f(): A | null { let a: A | null = null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { return true ? a : null; } return null; }",
+    subscript: "class A { x: i32 = 1; } function f(): A | null { let a = null as A | null; [1].forEach((v: i32): void => { a = new A(); }); if (a !== null) { return true ? a : null; } return null; }",
+    why: "TypeScript accepts the conditional with a never arm. The checker rejects that arm because its result type comes from the read.",
     collision: "compiler.md §374",
 };
 

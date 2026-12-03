@@ -58,6 +58,14 @@ pub(crate) enum TypedUse {
     Untyped,
     /// The whole return operand (compiler.md §383 rule 1).
     Return,
+    /// An equality operand (compiler.md §395 rule 1).
+    Equality,
+    /// An argument with a declared parameter type (compiler.md §395 rule 1).
+    Argument,
+    /// An annotated initializer (compiler.md §395 rule 1).
+    Binding,
+    /// A value stored at a declared type (compiler.md §395 rule 1).
+    Store,
 }
 
 /// The kind of receiver of a callback built-in (compiler.md §374 rule 2).
@@ -277,6 +285,9 @@ impl<'p> Checker<'p> {
             });
         let site = match typed_use {
             Some(TypedUse::Return) if return_fits => return,
+            Some(TypedUse::Equality | TypedUse::Argument | TypedUse::Binding | TypedUse::Store) => {
+                return
+            }
             Some(TypedUse::Optional) => RejectionSite::NullFactMemberUse,
             Some(TypedUse::Member) if non_null => RejectionSite::NullFactMemberUse,
             _ if non_null => RejectionSite::NullFactRead,
@@ -355,8 +366,9 @@ impl<'p> Checker<'p> {
 /// (compiler.md §378 rule 9).
 fn null_fact_message(place: &str, line: u32) -> String {
     format!(
-        "TypeScript reads `{place}` as `null` here, after the store of `null` at line {line}, \
-         and a call or a callback does not change that; write `null as T | null` in that store"
+        "TypeScript keeps the null fact for `{place}` from the store at line {line}. \
+         Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. \
+         Write `null as T | null` in that store."
     )
 }
 

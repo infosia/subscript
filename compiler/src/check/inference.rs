@@ -923,6 +923,20 @@ impl<'p> Checker<'p> {
             if nested_missing {
                 self.nullish_fallback_call = nested_call;
             }
+            // compiler.md §395 rule 1: use the parameter before inference substitutes it.
+            let declared = annotations
+                .get(index)
+                .copied()
+                .flatten()
+                .is_some_and(|annotation| {
+                    !type_mentions_missing(annotation, parameters, &vec![false; parameters.len()])
+                });
+            if declared {
+                self.mark_typed_use(
+                    argument_expression(argument),
+                    super::staying::TypedUse::Argument,
+                );
+            }
             let value = self.check_expr(
                 argument_expression(argument),
                 if nested_missing {
@@ -932,6 +946,9 @@ impl<'p> Checker<'p> {
                 },
                 fx,
             );
+            if declared {
+                self.clear_typed_use(argument_expression(argument));
+            }
             self.nullish_fallback_call = saved_fallback;
             self.lambda_result_hint = None;
             self.lambda_void_context = false;

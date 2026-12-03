@@ -79,7 +79,8 @@ The prototype is reverted.
    together is rejected** (§374 rule 17), for each place of rule 1
    and at each read position: a member read, a read of a global, a
    read of a static field, and a callee. A store target is not a
-   read.
+   read. *(Amended by §395.)* A read that meets a declared type is
+   accepted.
 9. **The message** names the place, states that TypeScript reads it
    as `null` after the store at a line, that a call or a callback
    does not change that, and that `null as T | null` in the store

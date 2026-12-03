@@ -3,7 +3,7 @@
 // exercises: nullable-reference, narrowing-flow, module-global
 // questions: compiler.md §378 rules 1, 5, 8, and 9, collisions.md C7
 // tsc: rejects TS2339
-// expected-error: S011 at line 22, TypeScript reads `g` as `null` here, after the store of `null` at line 19, and a call or a callback does not change that; write `null as T | null` in that store
+// expected-error: S011 at line 22, TypeScript keeps the null fact for `g` from the store at line 19. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Write `null as T | null` in that store.
 
 class A {
   x: i32 = 1;

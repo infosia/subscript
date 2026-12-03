@@ -217,7 +217,7 @@ fn diagnostics(top_level: &str) -> Vec<Diagnostic> {
 fn classify(found: &[Diagnostic]) -> Option<Here> {
     let null_fact = |d: &Diagnostic| {
         d.code == RuleCode::S011
-            && d.message.contains("TypeScript reads")
+            && d.message.contains("TypeScript keeps the null fact")
             && d.message.contains("null as T | null")
     };
     let Some(first) = found.first() else {
@@ -326,9 +326,7 @@ fn the_message_names_the_place_and_the_line_of_the_declaration() {
     assert_eq!(
         found[0].message,
         format!(
-            "TypeScript reads `gt` as `null` here, after the store of `null` at line {line}, \
-             and a call or a callback does not change that; write `null as T | null` in that \
-             store"
+            "TypeScript keeps the null fact for `gt` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Write `null as T | null` in that store."
         )
     );
     let column = top_level

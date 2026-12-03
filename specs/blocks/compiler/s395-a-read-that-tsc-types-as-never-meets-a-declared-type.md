@@ -105,3 +105,67 @@ Problem, measured at `4f924a62` with `tsc` 5.9.2. The prelude is
 - §378 rule 8: the uses of rule 1 are accepted.
 - §383: a return is one use of rule 1.
 - C24 or C17 rows that name the read (the round names them).
+
+### 395.5 Phase Review
+
+Form.
+
+- Each use of rule 1 has a `TypedUse` marker at the site that knows
+  the declared type: the equality operands
+  (`compiler/src/check/expr/operator.rs`), an argument of a
+  parameter with no inferred type parameter
+  (`compiler/src/check/expr/call.rs`,
+  `compiler/src/check/expr/multi_argument.rs`), an annotated binding
+  (`compiler/src/check/stmt.rs`), and a store to a field or a
+  declared binding (`compiler/src/check/expr/assign.rs`). The check
+  (`compiler/src/check/staying.rs`) accepts a marked read; each other
+  read keeps S011.
+- Rule 1a: an equality operand that has the fact of §378 rule 8
+  gives no fact of §219.1 rule 4 to the other operand
+  (`compiler/src/check/narrowing.rs`).
+- The S011 message is in sentences of at most 25 words and names the
+  uses of rule 1.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a541` at the contract pin | S011 at each of 10 reads |
+| `a541` now: interpreter, development tier, ship tier, `node` | Equal, 10 lines, each checked by hand |
+| `compiler/tests/never_read_at_a_declared_type.rs`: 74 programs | `tsc`: 50 accept, 4 TS2339, 20 TS18047; the checker accepts the 50 with rule 1 or its control, and rejects the others |
+| 1,331 `.ts` files under `corpus/` and `examples/` against the pin | `a541` accepted; the other differences are the text of S011 |
+
+The rounds ran on codex. The first round stopped at once: acceptance
+item 2 asked for the conditional row that rule 2 rejects. The
+contract moved that row to §395.3.
+
+Phase Review (a subagent with no context): no CRITICAL, 1 MAJOR, 5
+MINOR, each fixed.
+
+- MAJOR, fixed (rule 1a). After `h.a === o` was accepted, the
+  equality narrowing read the type `A` of `h.a` and narrowed
+  `o: A | null` to `A`, so `if (h.a === o) { return o.x; }` and 6
+  more forms were accepted; `tsc` gives TS18047. The run was
+  correct.
+- MINOR, fixed (rule 1b). A store to an element was a use of rule 1;
+  the element has no null fact, so a copy of the element and its
+  member read were accepted, and `tsc` gives TS2339.
+- MINOR, fixed: `r610` did not cite C7; the message of S011 had a
+  sentence of 50 words; the witness of the site kept a function
+  that it did not call; a test column was a record that no check
+  read.
+- The fixes have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full f0437e08aaeed6cea42784e299ceaa04b0e8774a dirty:31 debug 4543/0/10 release 4520/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 395.6 Open
+
+1. The item of §395.3.
+2. A store to an element stays S011 (rule 1b). `tsc` accepts the
+   store.

@@ -62,8 +62,14 @@ impl<'p> Checker<'p> {
                 spread = true;
                 continue;
             }
+            // compiler.md §395 rule 1: push declares its element parameter.
+            self.mark_typed_use(
+                crate::check::argument_expression(argument),
+                crate::check::staying::TypedUse::Argument,
+            );
             let mut value =
                 self.check_expr(crate::check::argument_expression(argument), Some(elem), fx);
+            self.clear_typed_use(crate::check::argument_expression(argument));
             self.require_expr_assignable(&mut value, elem, fx, "the argument");
             if self.transfers_async_origins(elem) {
                 let origins = self.expr_async_origins(&value, fx);

@@ -536,7 +536,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-nullable-control",
         r#"class K { a: A | null = mk(); fill(): void { this.a = mk(); } m(c: boolean, o: A): A | null { this.a = null; this.fill(); if (this.a !== null) { return use(this.a) ? null : this.a; } return null; } }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-value",
@@ -560,7 +560,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-early-control",
         r#"class K { a: A | null = mk(); fill(): void { this.a = mk(); } m(c: boolean, o: A): A | null { this.a = null; this.fill(); if (this.a === null) { return null; } return use(this.a) ? null : this.a; } }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-paren",
@@ -614,7 +614,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-comparison",
         r#"class K { a: A | null = mk(); fill(): void { this.a = mk(); } m(c: boolean, o: A): boolean { this.a = null; this.fill(); if (this.a !== null) { return this.a === o; } return false; } }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-comparison-control",
@@ -626,7 +626,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-argument",
         r#"class K { a: A | null = mk(); fill(): void { this.a = mk(); } m(c: boolean, o: A): boolean { this.a = null; this.fill(); if (this.a !== null) { return use(this.a); } return false; } }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-argument-control",
@@ -1251,7 +1251,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "r8-store-target-control",
         r#"function f(h: H): i32 { h.a = null; if (h.a !== null) { use(h.a); } return 0; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "r8-return",
@@ -1269,7 +1269,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "r8-argument",
         r#"function f(h: H): boolean { h.a = null; if (h.a !== null) { return use(h.a); } return false; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "r8-argument-control",
@@ -1281,7 +1281,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "r8-comparison",
         r#"function f(h: H, o: A): boolean { h.a = null; if (h.a !== null) { return h.a === o; } return false; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "r8-comparison-control",
@@ -1436,7 +1436,7 @@ fn row(name: &str) -> (&'static str, Option<&'static str>, Here) {
 fn classify(found: &[Diagnostic]) -> Option<Here> {
     let null_fact = |d: &Diagnostic| {
         d.code == RuleCode::S011
-            && d.message.contains("TypeScript reads")
+            && d.message.contains("TypeScript keeps the null fact")
             && d.message.contains("null as T | null")
     };
     let read_class = Some(Divergence::NullFactRead);
@@ -1575,7 +1575,7 @@ fn rule_9_the_message_names_the_place_and_the_store() {
     for (name, place, read, last) in [
         ("r1-this", "this.a", "this.a.x", "this.".len()),
         ("r1-global", "g", "g.x", 0),
-        ("r8-argument", "h.a", "h.a); }", "h.".len()),
+        ("r1-field-of-local", "h.a", "h.a.x", "h.".len()),
     ] {
         let (declarations, _, here) = row(name);
         let found = diagnostics(declarations);
@@ -1583,9 +1583,7 @@ fn rule_9_the_message_names_the_place_and_the_store() {
         assert_eq!(
             found[0].message,
             format!(
-                "TypeScript reads `{place}` as `null` here, after the store of `null` at line \
-                 {line}, and a call or a callback does not change that; write `null as T | null` \
-                 in that store"
+                "TypeScript keeps the null fact for `{place}` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Write `null as T | null` in that store."
             ),
             "{name}"
         );
@@ -1641,7 +1639,7 @@ fn stable_local_null_facts_enter_lambdas() {
         assert_eq!(found.len(), 1, "{name}: {found:?}");
         let line = PRELUDE.lines().count() as u32 + 1;
         assert_eq!(found[0].message, format!(
-            "TypeScript reads `v` as `null` here, after the store of `null` at line {line}, and a call or a callback does not change that; write `null as T | null` in that store"
+            "TypeScript keeps the null fact for `v` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Write `null as T | null` in that store."
         ));
         let column = src.find("v.x").unwrap_or_default() as u32 + 1;
         assert_eq!((found[0].pos.line, found[0].pos.col), (line, column));
@@ -1666,7 +1664,7 @@ fn immediate_lambda_fact_keeps_the_store_line() {
     assert_eq!(found.len(), 1);
     let store_line = PRELUDE.lines().count() + 3;
     assert_eq!(found[0].message, format!(
-        "TypeScript reads `h.a` as `null` here, after the store of `null` at line {store_line}, and a call or a callback does not change that; write `null as T | null` in that store"
+        "TypeScript keeps the null fact for `h.a` from the store at line {store_line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Write `null as T | null` in that store."
     ));
     assert_eq!(found[0].pos.line, PRELUDE.lines().count() as u32 + 5);
 }

@@ -107,7 +107,7 @@ mk(); } }` after `this.a = null; this.fill();`.
 
 ### 383.4 Not in this section
 
-- A comparison and an argument (`return this.a === o;`,
+- *(Closed by §395, 2026-12-03.)* A comparison and an argument (`return this.a === o;`,
   `use(this.a)`). `tsc` accepts each. An argument of a generic
   function gives its type to the result, so it is not a use with
   no later read.

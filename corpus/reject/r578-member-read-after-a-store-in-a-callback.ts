@@ -3,7 +3,7 @@
 // exercises: capture, nullable-reference, narrowing-flow, array-callback
 // questions: compiler.md §374 rules 16 and 17, collisions.md C7
 // tsc: rejects TS2339
-// expected-error: S011 at line 18, TypeScript reads `a` as `null` here
+// expected-error: S011 at line 18, TypeScript keeps the null fact for `a`
 
 class A {
   x: i32 = 1;

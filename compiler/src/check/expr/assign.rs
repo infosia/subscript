@@ -144,7 +144,27 @@ impl<'p> Checker<'p> {
         if op.is_some() {
             self.mark_operand_calls(&a.right);
         }
+        // compiler.md §395 rule 1: only a declared binding accepts this store use.
+        let declared = match &place {
+            Place::Local(expr) => matches!(&expr.kind, ExprKind::Local(_, _, true)),
+            Place::Global(expr) => match &expr.kind {
+                ExprKind::Global(symbol, _) => self
+                    .global_sigs
+                    .get(symbol.full_text())
+                    .is_some_and(|sig| sig.annotated),
+                _ => false,
+            },
+            // compiler.md §395 rule 1b: an element store keeps no null fact.
+            Place::Index { .. } => false,
+            _ => true,
+        };
+        if declared && op.is_none() {
+            self.mark_typed_use(&a.right, crate::check::staying::TypedUse::Store);
+        }
         let mut value = self.check_expr(&a.right, value_ctx.as_ref(), fx);
+        if declared && op.is_none() {
+            self.clear_typed_use(&a.right);
+        }
         let signature_write = match &place {
             Place::IndexSignature {
                 receiver,

@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§394 by 2026-12-03. It
+those of §371–§395 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -21,10 +21,9 @@ No item is open in this group.
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
 57. A read that `tsc` accepts is rejected where a place has the
-    null fact and a non-null fact together: a comparison, an
-    argument, and an operand of a conditional (§383.4, §378.4). A
-    return is accepted (§383). An argument of a generic function
-    gives its type to the result. Medium.
+    null fact and a non-null fact together: an operand of a
+    conditional that meets a declared type, a store to an element, an
+    argument of a generic parameter (§395.6). Small each.
 55. Forms of the null fact that the checker accepts and `tsc`
     rejects: a lambda that reads a global or a field with the fact
     (§384.4); a `return` through a finalizer and an expression
