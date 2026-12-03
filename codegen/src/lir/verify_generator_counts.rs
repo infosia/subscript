@@ -252,6 +252,16 @@ pub(super) fn walk(
     observe: &mut dyn FnMut(Point, &Balance, &mut Vec<VerifyError>),
     errors: &mut Vec<VerifyError>,
 ) -> HashSet<l::BlockId> {
+    // compiler.md §389 rule 5: a Zero value has no owner count.
+    let empty = function
+        .blocks
+        .iter()
+        .flat_map(|b| &b.instructions)
+        .filter(|i| i.kind == l::InstructionKind::Zero)
+        .filter_map(|i| i.result)
+        .map(|v| origins.key(v))
+        .collect::<std::collections::BTreeSet<_>>();
+    let keep = |key| keep(key) && !empty.contains(&key);
     let mut incoming = vec![None; function.blocks.len()];
     incoming[function.entry.0 as usize] = Some(start);
     let mut queue = VecDeque::from([function.entry]);
@@ -267,10 +277,22 @@ pub(super) fn walk(
             continue;
         };
         for (index, instruction) in block.instructions.iter().enumerate() {
-            if let Some(value) = instruction.result {
-                if function.values[value.0 as usize].fresh_owner
-                    && is_async_owner_type(&function.values[value.0 as usize].ty)
-                {
+            let fresh = if let Some(value) = instruction.result {
+                match function.values.get(value.0 as usize) {
+                    Some(data) => data.fresh_owner && is_async_owner_type(&data.ty),
+                    None => {
+                        errors.push(finding(
+                            function,
+                            format!("instruction result value {} is out of range", value.0),
+                        ));
+                        false
+                    }
+                }
+            } else {
+                false
+            };
+            if fresh {
+                if let Some(value) = instruction.result {
                     change_kept(&keep, &mut balance, origins.key(value), 1);
                 }
             }
@@ -304,6 +326,9 @@ pub(super) fn walk(
                 _ => {}
             }
             for (_, operand) in counted_instruction_stores(module, function, instruction) {
+                if operand_key(origins, operand).is_some_and(|key| empty.contains(&key)) {
+                    continue;
+                }
                 if let Some(value) = operand_key(origins, operand) {
                     change_kept(&keep, &mut balance, value, -1);
                 }
@@ -311,25 +336,37 @@ pub(super) fn walk(
                     change_kept(&keep, &mut balance, Key::Local(local), 1);
                 }
             }
+            // compiler.md §389 rule 3: the result does not exist on its raise edge.
+            let mut raised = balance.clone();
+            if fresh {
+                if let Some(value) = instruction.result {
+                    change_kept(&keep, &mut raised, origins.key(value), -1);
+                }
+            }
             negative(function, block.id, &balance, errors);
             if matches!(instruction.raise_edge(), Some(l::RaiseEdge::Propagate)) {
-                observe(Point::Propagate(id, index), &balance, errors);
+                observe(Point::Propagate(id, index), &raised, errors);
             }
             if let Some(handler) = instruction.handler() {
-                propagate(
-                    function,
-                    handler,
-                    balance.clone(),
-                    &mut incoming,
-                    &mut queue,
-                    errors,
-                );
+                propagate(function, handler, raised, &mut incoming, &mut queue, errors);
             }
         }
         for (_, operand) in counted_terminator_stores(function, &block.terminator) {
             if let Some(value) = operand_key(origins, &operand) {
                 change_kept(&keep, &mut balance, value, -1);
             }
+        }
+        // compiler.md §389 rule 4: an owned await consumes its handle.
+        if let l::Terminator::Suspend {
+            kind:
+                l::SuspendKind::AsyncHandle {
+                    handle,
+                    owned: true,
+                },
+            ..
+        } = block.terminator
+        {
+            change_kept(&keep, &mut balance, origins.key(handle), -1);
         }
         match block.terminator {
             l::Terminator::Suspend { .. } => observe(Point::Suspend(id), &balance, errors),
@@ -409,13 +446,83 @@ fn propagate(
     };
     if let Some(previous) = slot {
         if previous != &balance {
-            errors.push(finding(
-                function,
-                format!(
-                    "block {} has different incoming count balances: {previous:?}, {balance:?}",
-                    block.0
-                ),
-            ));
+            // compiler.md §389 rule 2: each different key names its source instruction.
+            let origins = Origins::new(function);
+            let mut keys = previous
+                .keys()
+                .chain(balance.keys())
+                .copied()
+                .filter(|key| previous.get(key) != balance.get(key))
+                .collect::<std::collections::BTreeSet<_>>();
+            loop {
+                let before = keys.len();
+                for source in &function.blocks {
+                    for instruction in &source.instructions {
+                        if let l::InstructionKind::StoreLocal(local) = instruction.kind {
+                            if keys.contains(&Key::Local(local)) {
+                                if let Some(key) = instruction
+                                    .operands
+                                    .first()
+                                    .and_then(|v| operand_key(&origins, v))
+                                {
+                                    keys.insert(key);
+                                }
+                            }
+                        }
+                    }
+                    for target in source.terminator.targets() {
+                        if let Some(destination) = function.blocks.get(target.block.0 as usize) {
+                            let skip = usize::from(matches!(
+                                source.terminator,
+                                l::Terminator::Suspend {
+                                    resume_value: Some(_),
+                                    ..
+                                }
+                            ));
+                            for (parameter, argument) in destination
+                                .parameters
+                                .iter()
+                                .skip(skip)
+                                .zip(&target.arguments)
+                            {
+                                if keys.contains(&origins.key(*parameter)) {
+                                    if let Some(key) = operand_key(&origins, argument) {
+                                        keys.insert(key);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if keys.len() == before {
+                    break;
+                }
+            }
+            let sources = function
+                .blocks
+                .iter()
+                .flat_map(|source| {
+                    let keys = &keys;
+                    let origins = &origins;
+                    source.instructions.iter().enumerate().filter_map(
+                        move |(index, instruction)| {
+                            instruction
+                                .result
+                                .filter(|value| keys.contains(&origins.key(*value)))
+                                .map(|value| {
+                                    format!(
+                                        "block {} instruction {index} ({:?}, value {})",
+                                        source.id.0, instruction.kind, value.0
+                                    )
+                                })
+                        },
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            errors.push(finding(function, format!(
+                "block {} has different incoming count balances: {previous:?}, {balance:?}; sources: {sources}", block.0
+            )));
         }
     } else {
         *slot = Some(balance);

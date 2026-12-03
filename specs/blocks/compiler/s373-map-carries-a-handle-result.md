@@ -207,7 +207,7 @@ gate full 0bfa1abb362156ba29bb3c4187ea2513f1e6603d dirty:30 debug 4398/0/10 rele
 
 ### 373.6 Open
 
-1. No check reports a fresh call result that has no holder at a
+1. *(Closed by §389, 2026-12-03.)* No check reports a fresh call result that has no holder at a
    raise. The check of rule 8 starts only at the result array of a
    counted loop. A check for each fresh owner needs two more facts
    in the walk: the result of a call is not live on the raise edge

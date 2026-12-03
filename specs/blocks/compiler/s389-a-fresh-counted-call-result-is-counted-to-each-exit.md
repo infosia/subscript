@@ -77,3 +77,62 @@ The prototype is reverted.
 
 - A local replaced by a value of another version of the local; the
   walk keys a local by its id.
+
+### 389.5 Phase Review
+
+Form.
+
+- One walk holds §373 rule 8 and this section
+  (`codegen/src/lir/verify_fresh_counts.rs`, with the walk of
+  `codegen/src/lir/verify_generator_counts.rs`). The file of the
+  verifier of §373 has this name now.
+- The walk starts at each result of a counted type with the
+  `fresh_owner` fact. The verifier of instructions compares that
+  fact with the kind of the instruction, so the seed is not a record
+  that the lowering writes for this check.
+- The three facts of rules 3 to 5 come from the result and the raise
+  edge of an instruction, the owned flag of an async handle
+  suspension (the contract that the backends run), and the kind
+  `Zero`.
+- `verify_module` runs the walk in the normal build, in the reload
+  build, and before the emission of C.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| 526 corpus entries, 4,900 functions, normal and reload build | No report |
+| The verifier at the contract pin with the new tests | Each violation test is accepted (no report) |
+| Each of rules 3, 4, 5 removed in turn | Its test and corpus entries fail |
+| The hold of §373 removed from the lowering | No corpus entry has the form; `make().slice(1)` and `make().concat(make())` are reported in a reload build |
+| The two releases of an array literal of handles on a raise edge removed | Reported |
+| 10 programs with counted values on raise paths (the review) | No report |
+| The time of the LIR tests | 10.0 s before and after |
+
+The rounds ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, 2 MAJOR, 5 MINOR, each fixed.
+
+- MAJOR, fixed. The seeds were a list of kinds and left out an array
+  literal, a spread literal, an iterator, and a retain; a removed
+  release of an array literal of handles was not reported. Rule 1
+  reads the `fresh_owner` fact now.
+- MAJOR, fixed. A new test repeated the corpus passes of the LIR and
+  the reload tests for 14 s. It is removed.
+- MINOR, fixed: the source in the report of a join; the control of
+  the rule 5 test; the name of the file; an index in library code;
+  the reason of an `allow`.
+- The changes after the review have no second review. The corpus
+  passes in the two builds, and each test fails with its rule
+  removed.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 6ee59073ae1f076c04582e995a102e51f329668f dirty:7 debug 4518/0/10 release 4495/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 389.6 Open
+
+1. The item of §389.4.

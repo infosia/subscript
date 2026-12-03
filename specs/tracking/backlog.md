@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§388 by 2026-12-03. It
+those of §371–§389 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -72,9 +72,6 @@ No item is open in this group.
     so a null test of a narrowed interface result is S100 there
     (§335.5 items 1, 2). A class instance type would need the type
     arguments of each use site. Medium to large.
-47. No check reports a fresh call result with no holder at a
-    raise edge (§373.6 item 1). The walk needs two more facts.
-    Medium.
 15. C24 rows with no decided lowering (§154.4 items 4–13): `x!`,
     `**`, labels, string `<`/`>`, `yield*`, type-parameter defaults,
     local class or enum, generic aliases, `typeof`, and others. Each

@@ -53,7 +53,7 @@ fn assert_reports(module: &l::Module, site: &str) {
     assert!(
         errors.iter().any(|error| error
             .message
-            .contains("the result array of a counted `map` keeps a count at")
+            .contains("a fresh counted result keeps a count at")
             && error.message.contains(site)),
         "{errors:?}"
     );
