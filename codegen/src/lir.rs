@@ -331,6 +331,7 @@ struct FunctionRecord {
 
 #[derive(Clone)]
 struct FunctionInput {
+    symbol: Option<hir::Symbol>,
     lambda_id: Option<hir::LambdaId>,
     /// The first capture is the environment object that owns the others
     /// (`compiler.md` §181 rule 2, §186 rule 4).
@@ -352,6 +353,7 @@ impl From<hir::Function> for FunctionInput {
     fn from(function: hir::Function) -> Self {
         let creation_traps = function.trap_sites();
         Self {
+            symbol: Some(function.symbol),
             lambda_id: None,
             owned_environment: false,
             name: function.name,
@@ -1213,6 +1215,7 @@ mod verifier_tests {
             array_base: Some(l::ValueId(0)),
         });
         let function = l::Function {
+            symbol: None,
             lambda_group: None,
             id: l::FunctionId(0),
             source_name: "verify".to_string(),
@@ -1325,6 +1328,7 @@ mod verifier_tests {
 
     fn wrong_declared_call_module(kind: l::CallTargetKind) -> l::Module {
         let callee = l::Function {
+            symbol: None,
             lambda_group: None,
             id: l::FunctionId(0),
             source_name: "declared".to_string(),
@@ -1365,6 +1369,7 @@ mod verifier_tests {
             pos: pos(),
         };
         let caller = l::Function {
+            symbol: None,
             lambda_group: None,
             id: l::FunctionId(1),
             source_name: "caller".to_string(),
@@ -1543,6 +1548,7 @@ mod verifier_tests {
             .map(|parameter| l::Operand::Value(parameter.value))
             .collect();
         let function = l::Function {
+            symbol: None,
             lambda_group: None,
             id: l::FunctionId(0),
             source_name: "hand-built-caller".to_string(),

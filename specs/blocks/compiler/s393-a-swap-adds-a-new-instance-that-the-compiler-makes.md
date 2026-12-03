@@ -107,3 +107,68 @@ Problem, read at `d2ba7d82`.
 
 - §8.2 (the hash and the slots), §119.5 item 2 and §366.6 item 1
   close.
+
+### 393.4 Phase Review
+
+Form.
+
+- An instance is a HIR function whose symbol starts with
+  `hir::INSTANCE_IDENTITY_PREFIX` (`compiler/src/check/identity.rs`);
+  the compiler and the session read the one constant. The
+  instances of `Promise.resolve`, `then`, and `catch` helpers have
+  such a symbol.
+- The LIR function keeps the HIR symbol (`compiler/src/lir.rs`,
+  `codegen/src/lir.rs`, `codegen/src/lir/builder.rs`). The LIR text
+  does not print it.
+- The slot reservation of a reload (`codegen/src/lower/host_entries.rs`)
+  takes the map from key to slot of the session. A key is the kind
+  of the function and its symbol text (a constructor and a method
+  also the class id); the initializer has a fixed key. A lambda, a
+  default function, and a §119 helper have no slot.
+- The session (`codegen/src/reload/instances.rs`) holds the
+  signature text of each instance key, with the escape facts of the
+  lambda parameters of its body, and checks them in the order of the
+  keys. A refusal names the instance (`f<i32>`, `C.m<i32>`). The
+  check of a fixed slot count is removed; the table grows.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| Red at the contract pin: a new `f<f32>`, a new `Promise.resolve<i32>` | `DeclarationChanged` each |
+| Tests of acceptance items 2 to 6 (`codegen/src/reload/instance_tests.rs`), and a swap that adds a `catch` key (`codegen/tests/promise_reaction.rs`) | Pass |
+| A new instance of a generic class | Refused: it adds a class (rule 6) |
+| The review: 16 sequences of swaps against a fresh session of each source | Equal output at each step; a suspended async or generator frame gets `stale coroutine after reload` |
+| The LIR text snapshot, the ship tier | Unchanged |
+
+The rounds ran on codex. The coding agent stopped three times on a
+missing fact of the form (HIR has no generic declaration; LIR has no
+symbol; a generic function is not a value), and the contract got
+rules 1a and 2a and a new acceptance item 5. A fourth stop named two
+tests that pinned the removed refusal (acceptance item 7). The `catch`
+helper keys follow rule 1: no live record holds a number from their
+order; a pending frame holds a code address of its retained module
+(`runtime/src/context/async_scheduler.rs`).
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR, 7
+MINOR. Fixed: a test file of 2,001 lines; the lambda escape facts of
+an instance body in the hash (rule 1a now); a refusal label that
+followed `HashMap` order and had no class; three stale documentation
+texts; an unapproved verb; a repeated spelling of the instance prefix.
+Open: item 1 of §393.5. The fixes have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 09957f906acb7935a108aec47977ac8cc5bffda0 dirty:27 debug 4540/0/10 release 4517/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 393.5 Open
+
+1. A signature edit of a generic declaration while no instance of it
+   is in use is accepted. A later edit that uses the instance again
+   is refused, and only a restart clears it: the session keeps the
+   old signature (rule 1a). The message names the instance.
+2. A new instance of a generic class refuses the swap (rule 6).

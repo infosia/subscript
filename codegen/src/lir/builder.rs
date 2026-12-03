@@ -231,6 +231,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             }
         }
         let function = l::Function {
+            symbol: self.function.symbol,
             id: self.id,
             source_name: self.function.name,
             kind: self.kind,

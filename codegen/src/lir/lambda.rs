@@ -71,6 +71,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let owned_environment = *owns_environment && !captures.is_empty();
         let id = self.lowering.allocate_function_id();
         let function = FunctionInput {
+            symbol: None,
             lambda_id: Some(*lambda_id),
             owned_environment,
             name: format!(

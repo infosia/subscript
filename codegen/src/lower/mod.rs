@@ -330,10 +330,11 @@ pub(crate) struct Lowered {
     pub async_runner: FuncId,
     /// Function-slot table: slot index -> lowered function, `None` for
     /// a slot whose function was never materialized (an env wrapper
-    /// for a function never used as a value). Slot numbering is a
-    /// function of the *declarations* alone, so it is identical across
-    /// recompiles that a hot reload accepts.
+    /// for a function never used as a value). The session keeps each key
+    /// at its assigned slot and appends new keys (compiler.md §393 rules 3–5).
     pub slots: Vec<Option<FuncId>>,
+    /// Session function keys and their stable slot numbers (compiler.md §393 rules 2–5).
+    pub slot_keys: HashMap<String, u32>,
     /// Size in bytes of the Context-owned module-global block (reload and
     /// Q35 worker-bearing modules; 0 for ordinary non-reload JIT modules).
     pub globals_size: u32,
@@ -375,6 +376,8 @@ pub(crate) struct ModLower<'a, M: Module> {
     pub fns: HashMap<FnKey, FuncId>,
     pub fn_slot: HashMap<FnKey, u32>,
     pub slots: Vec<Option<FuncId>>,
+    /// Session function keys and their stable slot numbers (compiler.md §393 rules 2–5).
+    pub slot_keys: HashMap<String, u32>,
     pub str_data: HashMap<Vec<u8>, DataId>,
     /// Per-Q32-alias tables of `(member bytes pointer, byte length)`.
     pub string_alias_tables: HashMap<StringAliasId, DataId>,
@@ -638,14 +641,6 @@ impl<'a, M: Module> ModLower<'a, M> {
             .get(key)
             .copied()
             .ok_or_else(|| internal(format!("function {key:?} has no reload slot")))
-    }
-
-    /// Reserves the next slot for `key` (declaration order only, so
-    /// slot numbers stay identical across an accepted reload).
-    fn reserve_slot(&mut self, key: FnKey) {
-        let n = self.slots.len() as u32;
-        self.slots.push(None);
-        self.fn_slot.insert(key, n);
     }
 
     /// Records the lowered function behind `key`'s slot.
@@ -1299,8 +1294,10 @@ pub(crate) fn lower_module_with_positions<M: Module>(
     }
     let lirm = crate::lir::lower_module_for_reload(hirm, opts.reload)
         .map_err(|error| internal(format!("LIR construction failed: {error}")))?;
-    lower_lir_module_with_positions(module, &lirm, opts, positions)
+    lower_lir_module_with_positions(module, &lirm, opts, positions, HashMap::new())
 }
+
+pub(crate) use host_entries::lower_module_with_slots;
 
 #[cfg(test)]
 fn lower_lir_module_with<M: Module>(
@@ -1308,7 +1305,7 @@ fn lower_lir_module_with<M: Module>(
     lirm: &lir::Module,
     opts: LowerOptions,
 ) -> Result<Lowered, String> {
-    lower_lir_module_with_positions(module, lirm, opts, PositionTable::new())
+    lower_lir_module_with_positions(module, lirm, opts, PositionTable::new(), HashMap::new())
 }
 
 fn lower_lir_module_with_positions<M: Module>(
@@ -1316,6 +1313,7 @@ fn lower_lir_module_with_positions<M: Module>(
     lirm: &lir::Module,
     opts: LowerOptions,
     positions: PositionTable,
+    slot_keys: HashMap<String, u32>,
 ) -> Result<Lowered, String> {
     if module.isa().pointer_type() != types::I64 {
         return Err(internal(
@@ -1345,7 +1343,8 @@ fn lower_lir_module_with_positions<M: Module>(
         opts,
         fns: HashMap::new(),
         fn_slot: HashMap::new(),
-        slots: Vec::new(),
+        slots: vec![None; slot_keys.len()],
+        slot_keys,
         str_data: HashMap::new(),
         string_alias_tables: HashMap::new(),
         worker_message_descriptors: HashMap::new(),
@@ -1363,7 +1362,7 @@ fn lower_lir_module_with_positions<M: Module>(
         globals_align: 1,
     };
 
-    reserve_slots(&mut ml);
+    reserve_slots(&mut ml)?;
 
     // Globals: zero-initialized writable module data, filled by the
     // synthesized init function, which also registers managed ones as
@@ -1842,6 +1841,7 @@ fn lower_lir_module_with_positions<M: Module>(
     }
     let positions = std::mem::take(&mut ml.positions);
     let slots = std::mem::take(&mut ml.slots);
+    let slot_keys = std::mem::take(&mut ml.slot_keys);
     let foreign_symbols = std::mem::take(&mut ml.foreign_symbols);
     let async_runner = ml.func_id(&FnKey::AsyncRunner)?;
     Ok(Lowered {
@@ -1851,6 +1851,7 @@ fn lower_lir_module_with_positions<M: Module>(
         positions,
         entries,
         slots,
+        slot_keys,
         globals_size,
         globals_align,
         foreign_symbols,

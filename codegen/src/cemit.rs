@@ -831,6 +831,7 @@ mod tests {
             })
         };
         l::Function {
+            symbol: None,
             lambda_group: None,
             id: l::FunctionId(0),
             source_name: "index".into(),
@@ -1137,6 +1138,7 @@ mod tests {
             pos: pos.clone(),
         };
         let function = l::Function {
+            symbol: None,
             lambda_group: None,
             id: l::FunctionId(7),
             source_name: "probe".into(),

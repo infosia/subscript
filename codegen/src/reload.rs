@@ -6,7 +6,7 @@
 //! unchanged. The hash covers every class (field names, types, and
 //! order), every enum member value, every `FixedArray` shape (as part
 //! of the type spelling it appears in), every module-level variable's
-//! name and type, every function signature, and the ordered source
+//! name and type, each non-instance function signature, and the ordered source
 //! module run identities (compiler.md §137 rule 3c). Function *bodies* are
 //! excluded by construction: the hash walks declarations only and
 //! never descends into a body. So only body edits reload; anything
@@ -21,9 +21,9 @@
 //!
 //! - **Indirection table.** Every script call loads its target from a
 //!   host-owned table of code addresses, reached through the Context.
-//!   Slot numbers are a function of the declarations alone, so the
-//!   recompile of an accepted swap yields the same slot for the same
-//!   function; a swap rewrites the table entries in place.
+//!   The session assigns slots by symbol identity (compiler.md §393).
+//!   Existing keys retain their slots. New keys extend the table.
+//!   A swap preserves the last code of each absent key.
 //! - **Host-owned globals.** Module-level variables live in a block
 //!   the session owns rather than in module data, which would die with
 //!   the module. Their values, and the collection roots registered
@@ -68,10 +68,12 @@ use subscript_compiler::{hir, Diagnostic, SourceFile, Type};
 use subscript_runtime::Context;
 
 use crate::jit::{install_reservation, register_runtime, RunError, TrapReport};
-use crate::lower::{dev_flags, internal, lower_module_with_positions, LowerOptions};
+use crate::lower::{dev_flags, internal, lower_module_with_slots};
 use crate::native::{missing_symbol, register_symbols};
 use crate::position_table::PositionTable;
 use crate::NativeLibrary;
+
+mod instances;
 
 // ----- declaration hash -----
 
@@ -159,10 +161,11 @@ fn signature_text(f: &hir::Function) -> String {
 /// Covered: classes (kind, boundary header, callback lifetime, field names, types,
 /// order, and field absence), enum member
 /// values, Q32 string-alias member spellings and order, module-level
-/// variable names and types, and every user function signature — free
+/// variable names and types, and each non-instance user function signature — free
 /// functions, constructors, and methods, including parameter escape facts.
 /// Synthesized helpers do not enter the hash (compiler.md §119).
-/// Lambda parameter escape facts also enter the hash (compiler.md §118).
+/// Lambda parameter escape facts outside instance bodies enter the hash (compiler.md §118).
+/// Instance signatures hold the facts of their bodies (compiler.md §393 rule 1a).
 /// The ordered source module run identities also enter the hash (compiler.md §137 rule 3c).
 /// Other body expressions, statements, and default values do not enter it.
 #[must_use]
@@ -215,13 +218,21 @@ pub fn declaration_hash(m: &hir::Module) -> DeclarationHash {
                 fields.join(";")
             ),
         );
-        if let Some(ctor) = &c.ctor {
+        if let Some(ctor) = c
+            .ctor
+            .as_ref()
+            .filter(|f| !instances::is_instance(&f.symbol))
+        {
             push(
                 label("constructor", &c.name, &c.pos, ambiguous),
                 &signature_text(ctor),
             );
         }
-        for method in &c.methods {
+        for method in c
+            .methods
+            .iter()
+            .filter(|f| !instances::is_instance(&f.symbol))
+        {
             push(
                 label(
                     "method",
@@ -294,7 +305,11 @@ pub fn declaration_hash(m: &hir::Module) -> DeclarationHash {
             &format!("{}:{:?}:{}", g.symbol.full_text(), g.ty, g.mutable),
         );
     }
-    for f in m.functions.iter().filter(|f| !f.synthesized_helper) {
+    for f in m
+        .functions
+        .iter()
+        .filter(|f| !f.synthesized_helper && !instances::is_instance(&f.symbol))
+    {
         push(
             label(
                 "function",
@@ -311,39 +326,20 @@ pub fn declaration_hash(m: &hir::Module) -> DeclarationHash {
     }
 
     let mut lambdas = Vec::new();
-    fn lambda_facts(m: &hir::Module, child: hir::HirChild<'_>, facts: &mut Vec<String>) {
-        match child {
-            hir::HirChild::Expr(expr) => {
-                if let hir::ExprKind::Lambda { params, .. } = &expr.kind {
-                    if params.iter().any(|p| m.carries_capture(&p.ty)) {
-                        facts.push(
-                            params
-                                .iter()
-                                .map(|p| format!("{:?}", p.escape_kind))
-                                .collect::<Vec<_>>()
-                                .join(","),
-                        );
-                    }
-                }
-                for child in expr.children() {
-                    lambda_facts(m, child, facts);
-                }
-            }
-            hir::HirChild::Stmt(stmt) => {
-                for child in stmt.children() {
-                    lambda_facts(m, child, facts);
-                }
-            }
-        }
-    }
     for owner in m.expression_owners() {
         match owner {
             hir::ExpressionOwner::Expr(expr) => {
-                lambda_facts(m, hir::HirChild::Expr(expr), &mut lambdas)
+                instances::lambda_facts(m, hir::HirChild::Expr(expr), &mut lambdas)
             }
-            hir::ExpressionOwner::Body { statements, .. } => {
+            hir::ExpressionOwner::Body {
+                statements,
+                function,
+            } => {
+                if function.is_some_and(|f| instances::is_instance(&f.symbol)) {
+                    continue;
+                }
                 for stmt in statements {
-                    lambda_facts(m, hir::HirChild::Stmt(stmt), &mut lambdas);
+                    instances::lambda_facts(m, hir::HirChild::Stmt(stmt), &mut lambdas);
                 }
             }
         }
@@ -624,11 +620,13 @@ pub struct ReloadSession {
     file_provider: Option<subscript_runtime::ffi::FileProvider>,
     modules: Vec<JITModule>,
     table: Vec<*const u8>,
+    slot_keys: HashMap<String, u32>,
     globals: GlobalBlock,
     entries: HashMap<String, SessionEntry>,
     async_runner: *const u8,
     positions: PositionTable,
     decls: DeclarationHash,
+    instance_signatures: HashMap<hir::Symbol, (String, String)>,
     runner_error: Option<subscript_compiler::Diagnostic>,
     native_libraries: Vec<NativeLibrary>,
     check_options: subscript_compiler::CheckOptions,
@@ -641,6 +639,7 @@ pub struct ReloadSession {
 struct Generation {
     module: JITModule,
     table: Vec<*const u8>,
+    slot_keys: HashMap<String, u32>,
     entries: HashMap<String, SessionEntry>,
     async_runner: *const u8,
     init_slot: Option<usize>,
@@ -707,6 +706,7 @@ fn compile(
     hirm: &hir::Module,
     libraries: &[NativeLibrary],
     positions: PositionTable,
+    slot_keys: HashMap<String, u32>,
 ) -> Result<Generation, RunError> {
     let flags = dev_flags().map_err(RunError::Internal)?;
     let isa = cranelift_native::builder()
@@ -725,15 +725,7 @@ fn compile(
 
     // A failure past this point must release the module's code pages:
     // a dropped `JITModule` frees nothing by itself.
-    let lowered = match lower_module_with_positions(
-        &mut module,
-        hirm,
-        LowerOptions {
-            reload: true,
-            require_main: false,
-        },
-        positions,
-    ) {
+    let lowered = match lower_module_with_slots(&mut module, hirm, positions, slot_keys) {
         Ok(l) => l,
         Err(e) => {
             // SAFETY: nothing ran and no pointer into this module
@@ -790,6 +782,7 @@ fn compile(
         async_runner,
         module,
         table,
+        slot_keys: lowered.slot_keys,
         entries,
         init_slot,
         positions: lowered.positions,
@@ -982,7 +975,7 @@ impl ReloadSession {
         let hirm = subscript_compiler::check_program_with(files, &check_options)
             .map_err(RunError::Rejected)?;
         let decls = declaration_hash(&hirm);
-        let gen = compile(&hirm, libraries, PositionTable::new())?;
+        let gen = compile(&hirm, libraries, PositionTable::new(), HashMap::new())?;
         let globals = match GlobalBlock::new(gen.globals_size, gen.globals_align) {
             Ok(g) => g,
             Err(e) => {
@@ -1004,11 +997,13 @@ impl ReloadSession {
             file_provider: config.file_provider,
             modules: vec![gen.module],
             table: gen.table,
+            slot_keys: gen.slot_keys,
             globals,
             entries: gen.entries,
             async_runner: gen.async_runner,
             positions: gen.positions,
             decls,
+            instance_signatures: instances::signatures(&hirm),
             runner_error: hirm.runner_main().err(),
             native_libraries: libraries.to_vec(),
             check_options,
@@ -1453,24 +1448,32 @@ impl ReloadSession {
                     .unwrap_or_else(|| "<unknown>".to_string()),
             });
         }
-        let gen =
-            compile(&hirm, &self.native_libraries, self.positions.clone()).map_err(|error| {
-                match error {
-                    RunError::UnresolvedForeignSymbol(name) => {
-                        ReloadError::UnresolvedForeignSymbol(name)
-                    }
-                    other => ReloadError::Internal(other.to_string()),
-                }
-            })?;
-        // Both follow from the unchanged declaration hash; checked
-        // rather than assumed, because getting either wrong would
-        // corrupt a live Context instead of failing loudly.
-        if gen.table.len() != self.table.len() {
-            gen.discard();
-            return Err(ReloadError::Internal(internal(
-                "recompiled module has a different slot count",
-            )));
+        let signatures = instances::signatures(&hirm);
+        let mut ordered_signatures: Vec<_> = signatures.iter().collect();
+        ordered_signatures.sort_by_key(|(key, _)| *key);
+        for (key, (label, signature)) in ordered_signatures {
+            if self
+                .instance_signatures
+                .get(key)
+                .is_some_and(|(_, old)| old != signature)
+            {
+                return Err(ReloadError::DeclarationChanged {
+                    declaration: format!("function {label}"),
+                });
+            }
         }
+        let gen = compile(
+            &hirm,
+            &self.native_libraries,
+            self.positions.clone(),
+            self.slot_keys.clone(),
+        )
+        .map_err(|error| match error {
+            RunError::UnresolvedForeignSymbol(name) => ReloadError::UnresolvedForeignSymbol(name),
+            other => ReloadError::Internal(other.to_string()),
+        })?;
+        // The global layout follows from the unchanged declaration hash.
+        // A wrong layout corrupts a live Context, so check it before the swap.
         if gen.globals_size != self.globals.size || gen.globals_align != self.globals.align {
             gen.discard();
             return Err(ReloadError::Internal(internal(
@@ -1481,7 +1484,15 @@ impl ReloadSession {
         // total. The old module stays alive so pre-swap code addresses
         // remain valid.
         self.modules.push(gen.module);
-        self.table = gen.table;
+        // compiler.md §393 rules 3–5: retain code for absent keys and absent wrappers.
+        self.table.resize(gen.table.len(), std::ptr::null());
+        for (slot, code) in gen.table.into_iter().enumerate() {
+            if !code.is_null() {
+                self.table[slot] = code;
+            }
+        }
+        self.slot_keys = gen.slot_keys;
+        self.instance_signatures.extend(signatures);
         self.entries = gen.entries;
         self.async_runner = gen.async_runner;
         self.runner_error = hirm.runner_main().err();
@@ -1663,3 +1674,6 @@ mod scratch_exit_tests;
 
 #[cfg(test)]
 mod collection_tests;
+
+#[cfg(test)]
+mod instance_tests;

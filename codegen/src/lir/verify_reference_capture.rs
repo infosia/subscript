@@ -146,6 +146,7 @@ mod tests {
             l::LocalStorageClass::Frame,
         ] {
             let function = l::Function {
+                symbol: None,
                 id: l::FunctionId(0),
                 source_name: "resume".into(),
                 kind: l::FunctionKind::Free,

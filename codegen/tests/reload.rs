@@ -1236,21 +1236,18 @@ fn synthesized_helper_carrier_parameter_is_an_internal_lowering_error() {
 }
 
 #[test]
-fn first_generic_function_instance_refuses_a_body_swap() {
+fn first_generic_function_instance_accepts_a_body_swap() {
     let before = r#"
 function identity<T>(value: T): T { return value; }
 export function main(): void { print("original"); }
 "#;
     let mut session = ReloadSession::new(&files(before)).expect("unused generic declaration");
     let after = before.replace("print(\"original\");", "print(`${identity<i32>(7)}`);");
-    assert!(matches!(
-        session.reload(&files(&after)),
-        Err(ReloadError::DeclarationChanged { .. })
-    ));
     session
-        .call_main()
-        .expect("original module remains callable");
-    assert_eq!(output(&mut session), "original\n");
+        .reload(&files(&after))
+        .expect("first instance reloads");
+    session.call_main().expect("new instance body");
+    assert_eq!(output(&mut session), "7\n");
     session
         .reload(&files(&before.replace("original", "edited")))
         .expect("body edit without a new instance reloads");

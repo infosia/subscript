@@ -182,7 +182,7 @@ gate full 56d7ba3f7986bf7f45b67a31f91e6bbeffecb56b dirty:27 debug 4320/0/10 rele
 
 ### 366.6 Open
 
-1. *(realistic)* In the development tier, an edit that adds the
+1. *(Closed by §393, 2026-12-03.)* *(realistic)* In the development tier, an edit that adds the
    first `Promise.resolve` of a value type refuses the hot-reload
    swap: the function of that type is in the declaration hash, as
    the helper of `then` is (§186 rule 8). Read from the code, not

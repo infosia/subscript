@@ -492,6 +492,7 @@ mod tests {
                 intrinsic_operations: Vec::new(),
                 initializer: None,
                 functions: vec![l::Function {
+                    symbol: None,
                     lambda_group: None,
                     id: l::FunctionId(0),
                     source_name: "branch_invalidation".to_string(),

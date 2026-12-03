@@ -305,6 +305,8 @@ pub struct WorkerEntry {
 /// One executable LIR function.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Function {
+    /// HIR symbol for reload identity (compiler.md §393 rule 2a).
+    pub symbol: Option<crate::hir::Symbol>,
     /// Module-unique function id.
     pub id: FunctionId,
     /// Source spelling retained for diagnostics and reload keys only.

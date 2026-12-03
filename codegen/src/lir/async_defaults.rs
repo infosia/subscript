@@ -188,6 +188,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             parameter.ty = error_type.clone();
             parameter.kind = hir::ExprKind::Local("error".into(), error_type.clone(), false);
             let input = FunctionInput {
+                symbol: None,
                 lambda_id: None,
                 owned_environment: false,
                 name: pos.file.clone(),

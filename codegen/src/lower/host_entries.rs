@@ -1,13 +1,10 @@
 use super::*;
 
-/// Assigns an indirection-table slot to every user function the module
-/// declares, in declaration order and *only* from declarations, so
-/// that a recompile with an unchanged declaration hash produces the
-/// same slot for the same function (§8.2). Slots are reserved for env
-/// wrappers too, whether or not the program uses the function as a
-/// value: wrapper creation is body-driven and must not shift the
-/// numbering. Synthesized helpers have no slot (compiler.md §119).
-pub(super) fn reserve_slots<M: Module>(ml: &mut ModLower<'_, M>) {
+/// Reserves slots by symbol identity (compiler.md §393 rules 2 and 3).
+/// Existing keys retain their session slots. New keys get the next slot.
+/// Env wrappers reserve slots even when no function value uses them.
+/// Synthesized helpers have no slot (compiler.md §119).
+pub(super) fn reserve_slots<M: Module>(ml: &mut ModLower<'_, M>) -> Result<(), String> {
     let free_functions = ml
         .lir
         .functions
@@ -16,39 +13,70 @@ pub(super) fn reserve_slots<M: Module>(ml: &mut ModLower<'_, M>) {
         .cloned()
         .collect::<Vec<_>>();
     for function in free_functions {
-        ml.reserve_slot(FnKey::Free(function.id));
+        let identity = match &function.symbol {
+            Some(symbol) => symbol.full_text().to_owned(),
+            None if !ml.opts.reload => format!("lir:{}", function.id.0),
+            None => return Err(internal("free function has no reload symbol")),
+        };
+        ml.reserve_slot(FnKey::Free(function.id), format!("Free:{identity}"));
         if function.is_generator || function.is_async {
-            ml.reserve_slot(FnKey::Resume(function.id));
+            ml.reserve_slot(FnKey::Resume(function.id), format!("Resume:{identity}"));
             // An alias target can change without a declaration change (§129).
             // Reserve the optional adapter slot from the declaration signature.
             if function.is_async
                 && function.parameters.is_empty()
                 && function.return_type == Type::Void
             {
-                ml.reserve_slot(FnKey::AsyncExport(function.id));
+                ml.reserve_slot(
+                    FnKey::AsyncExport(function.id),
+                    format!("AsyncExport:{identity}"),
+                );
             }
         } else {
-            ml.reserve_slot(FnKey::Wrapper(function.id));
+            ml.reserve_slot(FnKey::Wrapper(function.id), format!("Wrapper:{identity}"));
         }
     }
     let classes = ml.lir.classes.clone();
     for class in classes {
         if let Some(constructor) = &class.constructor {
-            ml.reserve_slot(FnKey::Ctor(constructor.function));
+            let identity = ml.lir.functions[constructor.function.0 as usize]
+                .symbol
+                .as_ref()
+                .map(|symbol| symbol.full_text())
+                .unwrap_or("constructor")
+                .to_owned();
+            ml.reserve_slot(
+                FnKey::Ctor(constructor.function),
+                format!("ctor:{}:{identity}", class.id.0),
+            );
         }
         for method in class.methods {
-            ml.reserve_slot(FnKey::Method(method.function));
+            let identity = ml.lir.functions[method.function.0 as usize]
+                .symbol
+                .as_ref()
+                .ok_or_else(|| internal("method has no reload symbol"))?
+                .full_text()
+                .to_owned();
+            ml.reserve_slot(
+                FnKey::Method(method.function),
+                format!("method:{}:{identity}", class.id.0),
+            );
             if ml
                 .lir
                 .functions
                 .get(method.function.0 as usize)
                 .is_some_and(|function| function.is_async)
             {
-                ml.reserve_slot(FnKey::MethodResume(method.function));
+                ml.reserve_slot(
+                    FnKey::MethodResume(method.function),
+                    format!("method-resume:{}:{identity}", class.id.0),
+                );
             }
         }
     }
-    ml.reserve_slot(FnKey::Init);
+    // compiler.md §393 rule 2: the sole module initializer has a reserved identity.
+    ml.reserve_slot(FnKey::Init, "initializer".into());
+    Ok(())
 }
 
 pub(super) fn reload_entry_signature(call_conv: CallConv) -> Signature {
@@ -258,4 +286,35 @@ pub(super) fn define_host_alias<M: Module>(
         .map_err(|error| internal(format!("define host alias: {error}")))?;
     ml.module.clear_context(&mut context);
     Ok(())
+}
+
+/// Lowers a reload generation with the session's slot identities (compiler.md §393 rule 3).
+pub(crate) fn lower_module_with_slots<M: Module>(
+    module: &mut M,
+    hirm: &HirModule,
+    positions: PositionTable,
+    slot_keys: HashMap<String, u32>,
+) -> Result<Lowered, String> {
+    let lirm = crate::lir::lower_module_for_reload(hirm, true)
+        .map_err(|error| internal(format!("LIR construction failed: {error}")))?;
+    super::lower_lir_module_with_positions(
+        module,
+        &lirm,
+        LowerOptions {
+            reload: true,
+            require_main: false,
+        },
+        positions,
+        slot_keys,
+    )
+}
+
+impl<M: Module> ModLower<'_, M> {
+    /// Reuses the session slot or reserves the next slot (compiler.md §393 rule 3).
+    fn reserve_slot(&mut self, key: FnKey, stable: String) {
+        let next = self.slot_keys.len() as u32;
+        let n = *self.slot_keys.entry(stable).or_insert(next);
+        self.slots.resize(self.slot_keys.len(), None);
+        self.fn_slot.insert(key, n);
+    }
 }

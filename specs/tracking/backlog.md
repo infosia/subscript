@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§392 by 2026-12-03. It
+those of §371–§393 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -169,10 +169,11 @@ No open item.
 The owner decided on 2026-11-30 that a correction of the development
 tier alone ranks below groups 2 to 5a.
 
-17. Development tier: the first use of a new generic instance refuses
-    the hot-reload swap (§119.4 item 2). Medium.
-43. An edit that adds the first `Promise.resolve` of a value type
-    refuses the hot-reload swap (§366.6 item 1). Small to medium.
+65. Development tier: a new instance of a generic class refuses the
+    swap, because it adds a class (§393 rule 6). A signature edit of a
+    generic declaration while no instance is in use is accepted; a
+    later edit that uses the instance again is refused until a
+    restart (§393.5 item 1).
 36. The dev tier and the interpreter have no mark and no sweep in
     steps (§356.5 item 2, §357.5 item 1). Large.
 

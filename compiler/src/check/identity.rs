@@ -19,7 +19,11 @@ fn encoded_identity(value: &str) -> String {
 }
 
 pub(super) fn instance_symbol(key: &str, name: &str) -> String {
-    format!("[[identity:instance:{}]]{name}", encoded_identity(key))
+    format!(
+        "{}{}]]{name}",
+        hir::INSTANCE_IDENTITY_PREFIX,
+        encoded_identity(key)
+    )
 }
 
 impl Checker<'_> {

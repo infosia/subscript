@@ -53,10 +53,10 @@ fn void_catch_discards_string_and_class_results_without_retained_frames() {
     }
 }
 
-/// §186 rule 8 and §292 rule 3: new catch keys and their order enter the declaration hash.
+/// compiler.md §393 rule 1: catch instances do not enter the declaration hash.
 // Cost: six checker calls; no native build.
 #[test]
-fn void_catch_helper_keys_enter_the_declaration_hash() {
+fn void_catch_helper_keys_do_not_enter_the_declaration_hash() {
     let hash = |body: &str| {
         let source = format!(
             "async function work(): Promise<i32> {{ return 1; }}
@@ -67,12 +67,31 @@ fn void_catch_helper_keys_enter_the_declaration_hash() {
     let value = "await work().catch((): i32 => 0);";
     let void = "await work().catch((): void => {});";
     let value_void = hash(&format!("{value} {void}"));
-    assert_ne!(hash(value), value_void);
-    assert_ne!(value_void, hash(&format!("{void} {value}")));
+    assert_eq!(hash(value), value_void);
+    assert_eq!(value_void, hash(&format!("{void} {value}")));
     let adopted_void = "await work().catch(async (): Promise<void> => {});";
     let void_adopted_void = hash(&format!("{void} {adopted_void}"));
-    assert_ne!(hash(void), void_adopted_void);
-    assert_ne!(void_adopted_void, hash(&format!("{adopted_void} {void}")));
+    assert_eq!(hash(void), void_adopted_void);
+    assert_eq!(void_adopted_void, hash(&format!("{adopted_void} {void}")));
+}
+
+// compiler.md §393 rule 1: one session and one swap; no native C build.
+#[test]
+fn body_swap_adds_a_void_catch_key() {
+    let before = "async function work(): Promise<i32> { return 1; } export async function main(): Promise<void> { print(`${await work().catch((): i32 => 0)}`); }";
+    let after = before.replace("print(`", "await work().catch((): void => {}); print(`");
+    let mut session = ReloadSession::new(&files(before)).expect("session");
+    session.call_main().expect("control");
+    while session.async_unfinished() != 0 {
+        session.async_step().expect("control step");
+    }
+    assert_eq!(session.take_output(), b"1\n");
+    session.reload(&files(&after)).expect("new catch key");
+    session.call_main().expect("edited body");
+    while session.async_unfinished() != 0 {
+        session.async_step().expect("edited step");
+    }
+    assert_eq!(session.take_output(), b"1\n");
 }
 
 fn files(source: &str) -> [SourceFile; 1] {

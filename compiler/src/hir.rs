@@ -9,7 +9,7 @@
 mod standard_host;
 pub use standard_host::StandardHostOperation;
 mod names;
-pub use names::{declaration_label, source_name, Symbol};
+pub use names::{declaration_label, source_name, Symbol, INSTANCE_IDENTITY_PREFIX};
 
 mod allocation;
 mod collections;

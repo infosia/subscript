@@ -87,7 +87,9 @@ method by its name.
    it is part of the declaration hash (§8.2). A body edit that adds a
    new key, or that changes the order of two calls with different
    keys, is a refused swap (`DeclarationChanged`), as for a new
-   generic instance.
+   generic instance. *(Amended by §393.)* A helper is an instance of
+   §393 rule 1: it is not in the hash, a new key gets a new slot, and
+   the order of the keys does not change a slot.
 
 ### 186.2 Acceptance
 

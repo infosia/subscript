@@ -2,6 +2,9 @@
 
 use crate::Pos;
 
+/// The identity prefix for compiler-made generic instances (compiler.md §393 rule 1).
+pub const INSTANCE_IDENTITY_PREFIX: &str = "[[identity:instance:";
+
 /// The identity of a declaration or a member in HIR (compiler.md §125 rule 2, §131).
 ///
 /// A declaration symbol is unique in the program. A member symbol is unique
