@@ -428,3 +428,4 @@ Every section, with its status:
 | §385 | A staying lambda has the receiver of a value class method | active | [`s385-a-staying-lambda-has-the-receiver-of-a-value-class-method.md`](compiler/s385-a-staying-lambda-has-the-receiver-of-a-value-class-method.md) |
 | §386 | A null store in a lambda called at once holds after the call | active | [`s386-a-null-store-in-a-lambda-called-at-once-holds-after-the-call.md`](compiler/s386-a-null-store-in-a-lambda-called-at-once-holds-after-the-call.md) |
 | §387 | A const lambda that its function only calls stays in the function | active | [`s387-a-const-lambda-that-its-function-only-calls-stays-in-the-function.md`](compiler/s387-a-const-lambda-that-its-function-only-calls-stays-in-the-function.md) |
+| §388 | An array of handles holds their await | active | [`s388-an-array-of-handles-holds-their-await.md`](compiler/s388-an-array-of-handles-holds-their-await.md) |
