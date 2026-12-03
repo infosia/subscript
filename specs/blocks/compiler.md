@@ -443,3 +443,4 @@ Every section, with its status:
 | §400 | Indirect calls in a chain of module constants have a linear check | active | [`s400-indirect-calls-in-a-chain-of-module-constants-have-a-linear-check.md`](compiler/s400-indirect-calls-in-a-chain-of-module-constants-have-a-linear-check.md) |
 | §401 | A null store in a `try` with a `finally` holds after the statement | active | [`s401-a-null-store-in-a-try-with-a-finally-holds-after-the-statement.md`](compiler/s401-a-null-store-in-a-try-with-a-finally-holds-after-the-statement.md) |
 | §402 | A value that `tsc` types as `never` flows through an expression | active | [`s402-a-value-that-tsc-types-as-never-flows-through-an-expression.md`](compiler/s402-a-value-that-tsc-types-as-never-flows-through-an-expression.md) |
+| §403 | A null test gives the null fact | active | [`s403-a-null-test-gives-the-null-fact.md`](compiler/s403-a-null-test-gives-the-null-fact.md) |
