@@ -109,6 +109,7 @@ impl<'p> Checker<'p> {
             K::Call {
                 callee: hir::Callee::Arr(_),
                 args,
+                ..
             } if self.apparent_type(&expr.ty).holds_async_handle() => {
                 args.first().map_or_else(AsyncOrigins::default, |recv| {
                     self.expr_async_origins(recv, fx)
@@ -491,6 +492,67 @@ impl<'p> Checker<'p> {
                     ctx,
                     checked.pos.clone(),
                 );
+            }
+        }
+        if let hir::ExprKind::Call {
+            reference_writes, ..
+        } = &mut checked.kind
+        {
+            if let (Some(regions), Some(&target)) = (
+                self.prog.paths.called.call_regions.get(&e.span()),
+                self.prog.paths.called.call_targets.get(&e.span()),
+            ) {
+                // Typed path stores share the binding's write index (§387 rule 6).
+                let names = self
+                    .called_write_names
+                    .entry(target)
+                    .or_insert_with(|| {
+                        let mut names = self
+                            .prog
+                            .paths
+                            .called
+                            .whole_call_writes
+                            .get(&e.span())
+                            .cloned()
+                            .unwrap_or_default();
+                        for name in self
+                            .prog
+                            .paths
+                            .called
+                            .call_writes
+                            .get(&e.span())
+                            .into_iter()
+                            .flatten()
+                        {
+                            if fx
+                                .scopes
+                                .iter()
+                                .filter_map(|scope| scope.vars.get(name))
+                                .any(|local| {
+                                    regions.iter().any(|span| {
+                                        crate::check::write_position::holds_write(
+                                            &local.assignment,
+                                            *span,
+                                        )
+                                    })
+                                })
+                            {
+                                names.insert(name.clone());
+                            }
+                        }
+                        names
+                    })
+                    .clone();
+                if let Some(shadows) = self.prog.paths.called.shadows.get(&e.span()) {
+                    for (name, declaration) in shadows {
+                        if names.contains(name) {
+                            self.reject_subset(RejectionSite::ShadowedCalledLambda,
+                                format!("call writes outer binding `{name}`, but an inner declaration at line {} hides it; use another name for the inner declaration", declaration.line), checked.pos.clone());
+                        }
+                    }
+                }
+                *reference_writes = names.into_iter().collect();
+                reference_writes.sort();
             }
         }
         self.end_shared_narrowing(&checked, fx);

@@ -310,6 +310,7 @@ impl<'p> Checker<'p> {
                 return hir::Expr {
                     pending_work: None,
                     kind: ExprKind::Lambda {
+                        called: self.prog.paths.called.established.contains(&a.span),
                         group: None,
                         id,
                         params: Vec::new(),
@@ -823,13 +824,32 @@ impl<'p> Checker<'p> {
                     crate::check::write_position::holds_write(&local.assignment, a.span)
                 });
         }
+        // compiler.md §387 rule 7: a staying body can call a writer
+        // without capturing the written binding itself.
+        if !self.prog.paths.called.established.contains(&a.span) {
+            let effects = hir::NarrowingEffects::body(
+                &body,
+                self.narrowing_classes(),
+                self.narrowing_helpers(),
+                hir::StoreTypes::Checked(&|ty| self.apparent_type(ty)),
+            );
+            self.apply_narrowing_effects(
+                &hir::NarrowingEffects {
+                    called_stores: effects.called_stores,
+                    ..Default::default()
+                },
+                fx,
+            );
+        }
         // compiler.md §374 rule 8 and §377 rules 1 and 5: a fact of a
         // binding that the lambda captures by reference ends at the lambda
         // if the lambda holds a write site of the binding. A fact of a
         // field path of the binding ends at each such lambda. The lambda
         // shares the binding, so a later read names the shared location
         // (C17).
-        for capture in captures.iter().filter(|capture| capture.by_reference) {
+        for capture in captures.iter().filter(|capture| {
+            capture.by_reference && !self.prog.paths.called.established.contains(&a.span)
+        }) {
             let prefix = format!("{}.", capture.name);
             let ends = |fact: &NarrowingFact| {
                 capture.writes && fact.key == capture.name || fact.starts_with(&prefix)
@@ -876,6 +896,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Lambda {
+                called: self.prog.paths.called.established.contains(&a.span),
                 group: member.map(|member| member.group),
                 id,
                 params: hir_params,

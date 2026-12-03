@@ -190,6 +190,7 @@ pub(crate) enum RejectionSite {
     ImmediateNameWriteBeforeDeclaration,
     ContextAffineCapture,
     MutableLocalCapture,
+    ShadowedCalledLambda,
     LoopVariableUpdateCapture,
     ValueTypePathStoreCapture,
     ModuleVarDeclaration,

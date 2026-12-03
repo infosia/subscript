@@ -1,13 +1,14 @@
+//! Test file cost (debug): 75 checker calls, measured 0.51 s; no native build.
 //! A lambda body keeps each fact of a binding that it captures by value: a
 //! `const` local, or a parameter or a `let` that no assignment names
 //! (compiler.md §372 rules 1–5), or a binding that is stable at the lambda
 //! where `tsc` keeps the fact (compiler.md §376 rules 9 and 10).
 //!
-//! Cost (debug): 62 checker calls in the test process; no native build.
+//! Cost (debug): 75 checker calls in the test process; no native build.
 
 use subscript_compiler::{check_program, Diagnostic, RuleCode, SourceFile};
 
-const PRELUDE: &str = "class A { x: i32 = 1; }\nclass B { a: A | null = null; }\nfunction mk(): A | null { return new A(); }\n";
+const PRELUDE: &str = "class A { x: i32 = 1; }\nclass B { a: A | null = null; }\nfunction mk(): A | null { return new A(); }\nfunction keep<T>(g:()=>T):()=>T { return g; }\n";
 
 fn check(source: &str) -> Result<(), Vec<Diagnostic>> {
     check_program(&[SourceFile::new("narrowing.ts", source)]).map(|_| ())
@@ -97,7 +98,7 @@ fn a_parameter_and_a_let_keep_each_fact_in_each_lambda_form() {
 fn a_binding_with_an_assignment_after_the_lambda_is_s009() {
     for (parameters, declaration) in [("a: A | null", ""), ("p: A | null", "let a = p;\n")] {
         let body = format!(
-            "function f({parameters}): i32 {{\n{declaration}if (a === null) {{ return 0; }}\nconst g = (): i32 => a.x;\nASSIGN\nreturn g();\n}}"
+            "function f({parameters}): i32 {{\n{declaration}if (a === null) {{ return 0; }}\nconst g = (): i32 => a.x;\nkeep(g);\nASSIGN\nreturn g();\n}}"
         );
         let found = codes(&body.replace("ASSIGN", "a = new A();"));
         assert!(found.contains(&RuleCode::S009), "{body}: {found:?}");
@@ -122,7 +123,7 @@ fn a_fact_of_a_field_path_of_a_captured_parameter_is_not_kept() {
 // lambda keeps the fact, and a kept fact implies a stable binding. A write
 // before the lambda in a staying lambda leaves the binding stable, and
 // `tsc` does not keep the fact (TS18047).
-// Cost (debug): 18 checker calls; no native build.
+// Cost (debug): 27 checker calls; no native build.
 #[test]
 fn a_kept_fact_implies_a_stable_binding() {
     // (name of the form, the parameters, the declaration and the writes
@@ -190,8 +191,10 @@ fn a_kept_fact_implies_a_stable_binding() {
     ];
     for (form, parameters, declaration, assignment, stable, kept) in forms {
         // The capture alone: the lambda reads the binding with no fact.
+        let called = format!("function f({parameters}): boolean {{\n{declaration}\nconst g = (): boolean => a !== null;\n{assignment}\nreturn g();\n}}");
+        accepted(&called);
         let capture = codes(&format!(
-            "function f({parameters}): boolean {{\n{declaration}\nconst g = (): boolean => a !== null;\n{assignment}\nreturn g();\n}}"
+            "function f({parameters}): boolean {{\n{declaration}\nconst g = (): boolean => a !== null;\nkeep(g);\n{assignment}\nreturn g();\n}}"
         ));
         let capture_accepted = !capture.contains(&RuleCode::S009);
         // The fact alone: the lambda reads a field after a null test.
@@ -258,8 +261,9 @@ fn one_predicate_decides_the_capture_of_a_value_type_binding() {
     ];
     for (form, declaration, store, read) in forms {
         let prelude = "@ValueType class V { x: i32 = 0; }\n";
+        accepted(&format!("{prelude}function f(): i32 {{\n{declaration}\nconst g = (): i32 => {read};\n{store}\nreturn g();\n}}"));
         let capture = codes(&format!(
-            "{prelude}function f(): i32 {{\n{declaration}\nconst g = (): i32 => {read};\n{store}\nreturn g();\n}}"
+            "{prelude}function f(): i32 {{\n{declaration}\nconst g = (): i32 => {read};\nkeep(g);\n{store}\nreturn g();\n}}"
         ));
         let capture_accepted = !capture.contains(&RuleCode::S009);
         let by_reference = captured_by_reference(

@@ -86,7 +86,7 @@ impl Expr {
                 value: right,
                 ..
             } => vec![HirChild::Expr(left), HirChild::Expr(right)],
-            K::Call { callee, args } => {
+            K::Call { callee, args, .. } => {
                 let mut children = Vec::with_capacity(args.len() + 1);
                 match callee {
                     Callee::Value(value) | Callee::NamedLambda { value, .. } => {
@@ -189,7 +189,7 @@ impl Expr {
                 value: right,
                 ..
             } => vec![HirChildMut::Expr(left), HirChildMut::Expr(right)],
-            K::Call { callee, args } => {
+            K::Call { callee, args, .. } => {
                 let mut children = Vec::with_capacity(args.len() + 1);
                 match callee {
                     Callee::Value(value) | Callee::NamedLambda { value, .. } => {

@@ -165,6 +165,14 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
   run later are such writes, and the capture stays rejected. A
   binding in the head of a `for` is a binding of each turn. A `let`
   with no initializer must have a value on each path to the lambda.
+  *(Revised 2026-12-03, `compiler.md` §387.)* A sync lambda in a
+  `const` whose each use is the callee of a call stays in its
+  function too: it captures a binding with a later write by
+  reference. It runs at each call, so a call ends each non-null
+  fact of a binding that the lambda writes (`tsc` keeps the fact,
+  and `node` stops at the read). A use of the `const` as a value
+  keeps the rule of a lambda that can leave. A call in a scope that
+  declares the name of a written binding again is rejected.
 - C callbacks (plan §4 pattern 4) therefore take the manual form: a
   non-capturing function plus explicit `userdata`.
 - *(Added 2026-09-27, `compiler.md` §118.)* The checker enforces
@@ -189,9 +197,11 @@ Accept: `a03`, `a518`, `a519`, `a521`, `a522`. Reject:
 
 Accept: `a13`, `a14`, `a262`, `a345-counted-capture-block`, `a446`,
 `a447-retired-capture-escape-shapes` (§274), `a523` (§371), `a526`
-(§374), `a527`, `a528` (§375), `a529` (§376), `a536` (§385). Reject:
+(§374), `a527`, `a528` (§375), `a529` (§376), `a536` (§385), `a537`
+(§387). Reject:
 `r572` (§371), `r574`, `r575`, `r576` (§374), `r579`, `r580`, `r581`
-(§375), `r582`, `r583`, `r585` (§376), `r596`, `r597` (§385),
+(§375), `r582`, `r583`, `r585` (§376), `r596`, `r597` (§385), `r600`,
+`r601`, `r602` (§387),
 `r502-a-capturing-lambda-is-not-a-c-callback`, `r503-c-callback-through-field`, `r504-c-callback-through-return`, `r505-c-callback-through-indirect`, `r506-c-callback-through-array`, `r507-c-callback-through-method` (§274),
 retired:r10-escaping-capture, retired:r240-parameter-stored-in-field,
 retired:r241-parameter-returned,

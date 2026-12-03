@@ -20,6 +20,8 @@ pub(crate) struct StayingLambdas {
     /// The span of each arrow written directly as the callback argument
     /// of a callback built-in.
     callbacks: HashSet<Span>,
+    /// Captures that depend on direct argument lambdas (compiler.md §387 rule 11).
+    called_assumed: Vec<(HashSet<Span>, RejectionSite, String, crate::diag::Pos)>,
     /// Each sync lambda in a staying position.
     lambdas: HashSet<hir::LambdaId>,
     /// The span of each sync lambda in a staying position.
@@ -121,7 +123,11 @@ impl<'p> Checker<'p> {
         called_at_once: bool,
         id: hir::LambdaId,
     ) {
-        if !arrow.r#async && (called_at_once || self.staying.callbacks.contains(&arrow.span)) {
+        if !arrow.r#async
+            && (called_at_once
+                || self.staying.callbacks.contains(&arrow.span)
+                || self.prog.paths.called.established.contains(&arrow.span))
+        {
             self.staying.lambdas.insert(id);
             self.staying.spans.insert(arrow.span);
         }
@@ -136,6 +142,11 @@ impl<'p> Checker<'p> {
     /// each set of writes, not for each capture, so the cost is linear in
     /// the captures plus the lambdas.
     pub(crate) fn report_unestablished_staying_lambdas(&mut self) {
+        for (spans, site, message, pos) in std::mem::take(&mut self.staying.called_assumed) {
+            if spans.iter().any(|span| !self.staying.spans.contains(span)) {
+                self.reject_subset(site, message, pos);
+            }
+        }
         let assumed = std::mem::take(&mut self.staying.assumed);
         // Each assumption holds its `Arc`, so no address in the map is
         // reused while the map lives.
@@ -273,6 +284,58 @@ impl<'p> Checker<'p> {
         };
         let message = null_fact_message(&place_name(read), place.line);
         self.reject_subset(site, message, read.pos.clone());
+    }
+
+    /// Records each direct argument assumption of crossed called lambdas (compiler.md §387 rule 11).
+    pub(crate) fn note_called_capture(
+        &mut self,
+        fx: &FnCtx<'p>,
+        crossed: usize,
+        rejection: (RejectionSite, String),
+        pos: &crate::diag::Pos,
+    ) {
+        let record = &self.prog.paths.called;
+        let mut pending: Vec<_> = record
+            .established
+            .iter()
+            .copied()
+            .filter(|span| {
+                fx.frames
+                    .iter()
+                    .rev()
+                    .take(crossed)
+                    .any(|frame| frame.start == span.start)
+            })
+            .collect();
+        let mut visited = HashSet::new();
+        let mut assumptions = HashSet::new();
+        while let Some(span) = pending.pop() {
+            if !visited.insert(span) {
+                continue;
+            }
+            if let Some(candidate) = record.candidates.get(&span) {
+                assumptions.extend(candidate.assumptions.iter().copied());
+                for (_, dependencies) in &candidate.calls {
+                    pending.extend(dependencies.iter().copied());
+                }
+            }
+        }
+        if !assumptions.is_empty() {
+            self.staying
+                .called_assumed
+                .push((assumptions, rejection.0, rejection.1, pos.clone()));
+        }
+    }
+
+    /// True when the outermost crossed lambda is called locally (compiler.md §387 rule 4).
+    pub(crate) fn called_capture(&self, fx: &FnCtx<'p>, crossed: usize) -> bool {
+        let start = super::write_position::capture_start(fx, crossed);
+        self.prog
+            .paths
+            .called
+            .established
+            .iter()
+            .any(|span| span.start == start)
     }
 
     /// True when each of the `crossed` innermost frames is a staying

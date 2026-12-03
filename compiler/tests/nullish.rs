@@ -1,3 +1,4 @@
+//! Test file cost (debug): 18 checker calls, measured 0.01 s; no native build.
 use subscript_compiler::{
     check_program, hir, render_diagnostics, Diagnostic, RuleCode, SourceFile,
 };
@@ -27,7 +28,7 @@ fn expr_shape(expr: &hir::Expr) -> String {
             expr_shape(then),
             expr_shape(els)
         ),
-        hir::ExprKind::Call { callee, args } => {
+        hir::ExprKind::Call { callee, args, .. } => {
             let callee = match callee {
                 hir::Callee::Method { recv, name } => {
                     format!("method({}, {})", expr_shape(recv), name.full_text())

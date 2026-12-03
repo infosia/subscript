@@ -24,6 +24,7 @@ rejection_classes! {
     Self::DisjointMirrorConstantEquality => (RuleCode::S100, TscRejects),
     Self::ReadonlyLiteralStore => (RuleCode::S100, TscRejects),
     Self::MirrorGeneratorType => (RuleCode::S100, Diverges(Divergence::MirrorGeneratorType)),
+    Self::ShadowedCalledLambda => (RuleCode::S009, Diverges(Divergence::MutableLocalCapture)),
     Self::ParameterCapture => (RuleCode::S009, Diverges(Divergence::MutableLocalCapture)),
     Self::LaterLocalCaptureRead => (RuleCode::S100, Diverges(Divergence::DeclarationScope)),
     Self::SourceAmbientFunctionDeclaration => (RuleCode::S100, Diverges(Divergence::FunctionBodyMissing)),

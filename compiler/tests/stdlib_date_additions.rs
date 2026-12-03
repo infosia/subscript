@@ -1,3 +1,4 @@
+//! Test file cost (debug): 18 checker calls, measured 0.47 s; no native build.
 use subscript_compiler::{check_program, hir, RuleCode, SourceFile};
 
 #[test]
@@ -16,6 +17,7 @@ fn to_fixed_defaults_to_zero_on_both_float_types() {
                     hir::ExprKind::Call {
                         callee: hir::Callee::Num(hir::NumFn::ToFixed),
                         args,
+                        ..
                     } => Some(args),
                     _ => None,
                 },

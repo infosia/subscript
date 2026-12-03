@@ -139,6 +139,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Str(operation),
                 args,
             },

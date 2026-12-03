@@ -10,6 +10,7 @@ use oxc_span::Span;
 
 mod ambient;
 pub(crate) mod assignment;
+mod called_lambda;
 pub(crate) mod local_function;
 pub(crate) mod parameter_property;
 pub(crate) mod private_name;

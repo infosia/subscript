@@ -117,6 +117,7 @@ fn is_new_array(expr: &hir::Expr) -> bool {
         hir::ExprKind::Call {
             callee: hir::Callee::Arr(hir::ArrFn::Map | hir::ArrFn::Filter),
             args,
+            ..
         } => is_static_callback(args),
         hir::ExprKind::ArrayLit(_) => matches!(expr.ty, Type::Array(_)),
         _ => false,
@@ -304,6 +305,7 @@ impl Walk {
             hir::ExprKind::Call {
                 callee: hir::Callee::Arr(hir::ArrFn::Filter),
                 args,
+                ..
             } if is_static_callback(args) => {
                 let receiver = &args[0];
                 let receiver = if is_new_array(receiver) {

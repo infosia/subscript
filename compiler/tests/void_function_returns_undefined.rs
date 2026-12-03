@@ -1,3 +1,4 @@
+//! Test file cost (debug): 21 checker calls, measured 0.48 s; no native build.
 //! A `void` function returns `undefined` (compiler.md §250).
 //!
 //! Cost: each test runs the checker on short programs, with no code
@@ -93,7 +94,12 @@ fn first_lambda_body(module: &hir::Module) -> Vec<hir::Stmt> {
         let expr = match statement {
             hir::Stmt::Let { init, .. } => init,
             hir::Stmt::Expr(hir::Expr {
-                kind: hir::ExprKind::Call { args, .. },
+                kind:
+                    hir::ExprKind::Call {
+                        reference_writes: _,
+                        args,
+                        ..
+                    },
                 ..
             }) => args.first()?,
             _ => return None,

@@ -580,7 +580,7 @@ END FILE
 END PROGRAM
 PROGRAM	a-s082			0
 FILE	E	target/s154/forms/a-s082/main.ts
-@ValueType class C { x: i32 = 1; f(): i32 { const fn = (): i32 => this.x; return fn(); } }
+@ValueType class C { x: i32 = 1; f(): i32 { const fn = (): i32 => this.x; const escaped = fn; return fn(); } }
 export function main(): void { new C().f(); }
 END FILE
 END PROGRAM
@@ -3148,7 +3148,7 @@ END FILE
 END PROGRAM
 PROGRAM	c-capture-mutable			0
 FILE	E	target/s154/forms/c-capture-mutable/capture-mutable.ts
-export function main(): void { let x:i32=1; const f:()=>i32=():i32=>x; x=2; print(`${f()}`); }
+export function main(): void { let x:i32=1; const f:()=>i32=():i32=>x; const escaped=f; x=2; print(`${f()}`); }
 END FILE
 END PROGRAM
 PROGRAM	c-class-default			0
@@ -7308,25 +7308,25 @@ END PROGRAM
 PROGRAM	this-arrow-0			0
 FILE	E	main.ts
 export {};
-@ValueType class A{x:i32=1; f():void{const cb=():i32=>this.x;}}
+@ValueType class A{x:i32=1; f():void{const cb=():i32=>this.x; const escaped=cb;}}
 END FILE
 END PROGRAM
 PROGRAM	this-arrow-1			0
 FILE	E	main.ts
 export {};
-@ValueType class A{x:i32=1; f():void{const cb=():void=>{this;};}}
+@ValueType class A{x:i32=1; f():void{const cb=():void=>{this;}; const escaped=cb;}}
 END FILE
 END PROGRAM
 PROGRAM	this-arrow-2			0
 FILE	E	main.ts
 export {};
-@ValueType class A{x:i32=1; f():void{const cb=():void=>{const self=this;};}}
+@ValueType class A{x:i32=1; f():void{const cb=():void=>{const self=this;}; const escaped=cb;}}
 END FILE
 END PROGRAM
 PROGRAM	this-arrow-3			0
 FILE	E	main.ts
 export {};
-@ValueType class A{x:i32=1; f():void{const cb=():i32=>{return this.x;};}}
+@ValueType class A{x:i32=1; f():void{const cb=():i32=>{return this.x;}; const escaped=cb;}}
 END FILE
 END PROGRAM
 PROGRAM	switch-direct-0	TS2454		0
@@ -10051,7 +10051,7 @@ END FILE
 END PROGRAM
 PROGRAM	s375-ValueTypePathStoreCapture			0
 FILE	E	target/s154/forms/s375-ValueTypePathStoreCapture/main.ts
-@ValueType class V { x: i32 = 0; } export function main(): void { const w = new V(); const read = (): i32 => w.x; w.x = 5; print(`${read()}`); }
+@ValueType class V { x: i32 = 0; } export function main(): void { const w = new V(); const read = (): i32 => w.x; const escaped = read; w.x = 5; print(`${read()}`); }
 END FILE
 END PROGRAM
 PROGRAM	s381-GetterCall	TS6234		0
@@ -10067,7 +10067,7 @@ END PROGRAM
 PROGRAM	s312-ParameterCapture.ts			0
 FILE	E	main.ts
 export {};
-function f(param: i32): void { const read = (): i32 => param; param += 1; }
+function f(param: i32): void { const read = (): i32 => param; const escaped = read; param += 1; }
 END FILE
 END PROGRAM
 PROGRAM	s312-LaterLocalCaptureRead.ts			0
@@ -10415,5 +10415,10 @@ PROGRAM	optional-annotation-postfix	TS17019		0
 FILE	E	main.ts
 type T = i32?;
 export function main(): i32 { return 0; }
+END FILE
+END PROGRAM
+PROGRAM	s387-shadowed-call			0
+FILE	E	main.ts
+export function f(): void { let n: i32 = 0; const bump = (): void => { n++; }; { let n: i32 = 1; bump(); } }
 END FILE
 END PROGRAM

@@ -1,3 +1,4 @@
+//! Test file cost (debug): 184 checker calls, measured 0.98 s; no native build.
 //! A store to the storage of a value type binding is an assignment of the
 //! binding for the capture rule (compiler.md §375 rules 1 to 13). Each case
 //! has a control of the same shape that gives the other result. A test
@@ -58,6 +59,10 @@ fn accepted(body: &str) {
 /// Asserts that each diagnostic of `body` is S009 with the rule 7 text, and
 /// returns the messages.
 fn path_store_rejected(body: &str) -> Vec<String> {
+    let called = body.replace(" const escaped = g;", "");
+    if called != body && !called.contains("(g)") && !called.contains("(g,") {
+        accepted(&called);
+    }
     let source = program(body);
     let found = diagnostics(&source);
     assert!(
@@ -94,7 +99,7 @@ fn rule_1_each_store_form_and_each_path() {
         for store in ["PLACE = 5;", "PLACE += 5;", "PLACE++;", "--PLACE;"] {
             let body = |statement: &str| {
                 format!(
-                    "{declaration}\nconst g = (): i32 => {place};\n{}\nprint(`${{g()}}`);",
+                    "{declaration}\nconst g = (): i32 => {place}; const escaped = g;\n{}\nprint(`${{g()}}`);",
                     statement.replace("PLACE", place)
                 )
             };
@@ -113,17 +118,17 @@ fn rule_1_each_store_form_and_each_path() {
 fn rule_2_a_step_through_a_reference_ends_the_path() {
     let setup = "const a: FixedArray<Box, 2> = [new Box(1), new Box(2)];\n";
     accepted(&format!(
-        "{setup}const g = (): void => {{ a[0].n += 10; }};\ng();\nprint(`${{a[0].n}}`);"
+        "{setup}const g = (): void => {{ a[0].n += 10; const escaped = g; }};\ng();\nprint(`${{a[0].n}}`);"
     ));
     accepted(&format!(
-        "{setup}const g = (): i32 => a[0].n;\na[0].n = 7;\nprint(`${{g()}}`);"
+        "{setup}const g = (): i32 => a[0].n; const escaped = g;\na[0].n = 7;\nprint(`${{g()}}`);"
     ));
     // Control: the same shapes with a store of the element.
     path_store_rejected(&format!(
-        "{setup}const g = (): void => {{ a[0] = new Box(11); }};\ng();\nprint(`${{a[0].n}}`);"
+        "{setup}const g = (): void => {{ a[0] = new Box(11); const escaped = g; }};\ng();\nprint(`${{a[0].n}}`);"
     ));
     path_store_rejected(&format!(
-        "{setup}const g = (): i32 => a[0].n;\na[0] = new Box(7);\nprint(`${{g()}}`);"
+        "{setup}const g = (): i32 => a[0].n; const escaped = g;\na[0] = new Box(7);\nprint(`${{g()}}`);"
     ));
 }
 
@@ -158,7 +163,7 @@ fn rules_3_and_4_methods_that_store_through_this() {
     ];
     for (declaration, read, stores, control) in rows {
         let body = |statement: &str| {
-            format!("{declaration}\nconst g = (): i32 => {read};\n{statement}\nprint(`${{g()}}`);")
+            format!("{declaration}\nconst g = (): i32 => {read}; const escaped = g;\n{statement}\nprint(`${{g()}}`);")
         };
         path_store_rejected(&body(stores));
         accepted(&body(control));
@@ -172,17 +177,17 @@ fn rules_3_and_4_methods_that_store_through_this() {
 fn rule_5_each_binding_kind_and_each_position() {
     // Each binding kind, with the store after a `const` lambda.
     let kinds = [
-        "const w = new V();\nconst g = (): i32 => w.x;\nSTORE\nprint(`${g()}`);",
-        "let w = new V();\nconst g = (): i32 => w.x;\nSTORE\nprint(`${g()}`);",
-        "const vs: V[] = [new V()];\nfor (const w of vs) {\nconst g = (): i32 => w.x;\nSTORE\nprint(`${g()}`);\n}",
-        "const vs: V[] = [new V()];\nconst [w] = vs;\nconst g = (): i32 => w.x;\nSTORE\nprint(`${g()}`);",
+        "const w = new V();\nconst g = (): i32 => w.x; const escaped = g;\nSTORE\nprint(`${g()}`);",
+        "let w = new V();\nconst g = (): i32 => w.x; const escaped = g;\nSTORE\nprint(`${g()}`);",
+        "const vs: V[] = [new V()];\nfor (const w of vs) {\nconst g = (): i32 => w.x; const escaped = g;\nSTORE\nprint(`${g()}`);\n}",
+        "const vs: V[] = [new V()];\nconst [w] = vs;\nconst g = (): i32 => w.x; const escaped = g;\nSTORE\nprint(`${g()}`);",
     ];
     for kind in kinds {
         path_store_rejected(&kind.replace("STORE", "w.x = 5;"));
         accepted(&kind.replace("STORE", ""));
     }
     // A parameter.
-    let parameter = "function f(w: V): i32 {\nconst g = (): i32 => w.x;\nSTORE\nreturn g();\n}\nexport function main(): void { print(`${f(new V())}`); }";
+    let parameter = "function f(w: V): i32 {\nconst g = (): i32 => w.x; const escaped = g;\nSTORE\nreturn g();\n}\nexport function main(): void { print(`${f(new V())}`); }";
     let found = diagnostics(&format!(
         "{PRELUDE}{}",
         parameter.replace("STORE", "w.x = 5;")
@@ -198,8 +203,8 @@ fn rule_5_each_binding_kind_and_each_position() {
     // Each position of the store: in the lambda, and in a second lambda
     // that stays, after it.
     for body in [
-        "const w = new V();\nconst g = (): i32 => { STORE return w.x; };\nprint(`${g()}`);",
-        "const w = new V();\nconst g = (): i32 => w.x;\nxs.forEach((x: i32): void => { STORE });\nprint(`${g()}`);",
+        "const w = new V();\nconst g = (): i32 => { STORE return w.x; }; const escaped = g;\nprint(`${g()}`);",
+        "const w = new V();\nconst g = (): i32 => w.x; const escaped = g;\nxs.forEach((x: i32): void => { STORE });\nprint(`${g()}`);",
     ] {
         path_store_rejected(&body.replace("STORE", "w.x += 5;"));
         accepted(&body.replace("STORE", ""));
@@ -208,14 +213,14 @@ fn rule_5_each_binding_kind_and_each_position() {
     // it, so the lambda captures by value. The control has a second store
     // after the lambda.
     let before =
-        "const w = new V();\nw.x += 5;\nconst g = (): i32 => w.x;\nSTORE\nprint(`${g()}`);";
+        "const w = new V();\nw.x += 5;\nconst g = (): i32 => w.x; const escaped = g;\nSTORE\nprint(`${g()}`);";
     accepted(&before.replace("STORE", ""));
     path_store_rejected(&before.replace("STORE", "w.x += 1;"));
 }
 
 // Rule 6: a staying lambda captures a binding with a path store by
 // reference, in each staying position. The control is the same lambda in a
-// `const`.
+// `const` with a value use (compiler.md §387 rule 2).
 // Cost (debug): 12 checker calls; no native build.
 #[test]
 fn rule_6_a_staying_lambda_captures_by_reference() {
@@ -246,9 +251,9 @@ fn rule_6_a_staying_lambda_captures_by_reference() {
         accepted(&body(
             &call.replace("CALLEE", lambda).replace("ARG", lambda),
         ));
-        // Control: the same lambda in a `const`.
+        // Control: the same lambda with a value use (compiler.md §387 rule 2).
         let leaving = format!(
-            "const g = {lambda};\n{}",
+            "const g = {lambda}; const escaped = g;\n{}",
             call.replace("(CALLEE)", "g").replace("ARG", "g")
         );
         path_store_rejected(&body(&leaving));
@@ -257,7 +262,7 @@ fn rule_6_a_staying_lambda_captures_by_reference() {
 
 // Rules 7 and 8: each lambda that is not a staying lambda and captures a
 // binding with a path store after it is S009 at the site of rule 7, and
-// the message has the line of the store and the three accepted forms. The
+// the message has the line of the store and the four accepted forms. The
 // same lambda with no store is accepted (rule 8), and the same lambda
 // with the store before it is accepted (compiler.md §376 rule 6).
 // Cost (debug): 12 checker calls; no native build.
@@ -265,9 +270,9 @@ fn rule_6_a_staying_lambda_captures_by_reference() {
 fn rules_7_and_8_each_lambda_that_does_not_stay() {
     let forms = [
         // A `const` lambda.
-        "export function main(): void {\nconst w = new V();\nconst g = (): i32 => w.x;\nSTORE\nprint(`${g()}`);\n}",
+        "export function main(): void {\nconst w = new V();\nconst g = (): i32 => w.x; const escaped = g;\nSTORE\nprint(`${g()}`);\n}",
         // A lambda that the function returns.
-        "function make(): () => i32 {\nconst w = new V();\nconst g = (): i32 => w.x;\nSTORE\nreturn g;\n}\nexport function main(): void { print(`${make()()}`); }",
+        "function make(): () => i32 {\nconst w = new V();\nconst g = (): i32 => w.x; const escaped = g;\nSTORE\nreturn g;\n}\nexport function main(): void { print(`${make()()}`); }",
         // An argument of a user function.
         "export function main(): void {\nconst w = new V();\nrun((): void => { print(`${w.x}`); });\nSTORE\n}",
         // An async arrow.
@@ -334,7 +339,7 @@ fn rule_10_a_for_of_variable_with_a_path_store() {
 // Cost (debug): 3 checker calls; no native build.
 #[test]
 fn rule_11_the_message_is_that_of_the_first_write_after_the_lambda() {
-    let body = "let w = new V();\nconst g = (): i32 => w.x;\nFIRST\nSECOND\nprint(`${g()}`);";
+    let body = "let w = new V();\nconst g = (): i32 => w.x; const escaped = g;\nFIRST\nSECOND\nprint(`${g()}`);";
     let found = diagnostics(&program(
         &body
             .replace("FIRST", "w = new V();")
@@ -363,10 +368,10 @@ fn rule_11_the_message_is_that_of_the_first_write_after_the_lambda() {
 #[test]
 fn rule_12_a_copy_in_a_const_is_captured() {
     accepted(
-        "const w = new V();\nconst c = w;\nconst g = (): i32 => c.x;\nw.x = 5;\nprint(`${g()}`);",
+        "const w = new V();\nconst c = w;\nconst g = (): i32 => c.x; const escaped = g;\nw.x = 5;\nprint(`${g()}`);",
     );
     path_store_rejected(
-        "const w = new V();\nconst c = w;\nconst g = (): i32 => w.x;\nw.x = 5;\nprint(`${g()} ${c.x}`);",
+        "const w = new V();\nconst c = w;\nconst g = (): i32 => w.x; const escaped = g;\nw.x = 5;\nprint(`${g()} ${c.x}`);",
     );
 }
 
@@ -427,7 +432,7 @@ fn problem_8_no_fixed_array_method_stores_to_its_receiver() {
         .chain(["push", "pop"]);
     for name in names {
         let source = program(&format!(
-            "const a: FixedArray<i32, 3> = [3, 1, 2];\nconst g = (): i32 => a[0];\na.{name}({});\nprint(`${{g()}}`);",
+            "const a: FixedArray<i32, 3> = [3, 1, 2];\nconst g = (): i32 => a[0]; const escaped = g;\na.{name}({});\nprint(`${{g()}}`);",
             arguments(name)
         ));
         let found = diagnostics(&source);
@@ -438,5 +443,5 @@ fn problem_8_no_fixed_array_method_stores_to_its_receiver() {
     }
     // Control: a method of the `FixedArray` surface is accepted, and it is
     // not a path store.
-    accepted("const a: FixedArray<i32, 3> = [3, 1, 2];\nconst g = (): i32 => a[0];\na.forEach((x: i32): void => {});\nprint(`${g()}`);");
+    accepted("const a: FixedArray<i32, 3> = [3, 1, 2];\nconst g = (): i32 => a[0]; const escaped = g;\na.forEach((x: i32): void => {});\nprint(`${g()}`);");
 }

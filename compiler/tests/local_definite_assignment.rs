@@ -1,3 +1,4 @@
+//! Test file cost (debug): 178 checker calls, measured 0.79 s; no native build.
 //! Local assignment paths and initialized controls (§158).
 //! Measured cost: one checker table and one tsc batch, 0.32 s; no native compile.
 //! The storage and function-owner checks add less than 0.01 s.
@@ -362,17 +363,19 @@ fn all_function_owners_check_their_local_reads() {
 }
 
 // compiler.md §376 rules 6 and 8: a lambda after the last assignment
-// captures by value; an assignment after the lambda keeps the C5
-// rejection. Cost: four checker calls.
+// captures by value. A called lambda permits a later write; a value use keeps S009.
+// Cost: six checker calls (compiler.md §387 rules 2 and 4).
 #[test]
-fn an_assigned_let_keeps_the_c5_capture_rejection_for_a_later_assignment() {
+fn an_assigned_let_requires_a_called_lambda_for_a_later_assignment() {
     for declaration in ["let x:i32; x=1;", "let x:i32=1; x=2;"] {
         let source = format!("export function main():void {{ {declaration} const read=():i32=>x; print(`${{read()}}`); }}");
         check_program(&[SourceFile::entry("main.ts", source)]).unwrap();
         let later = format!(
             "export function main():void {{ {declaration} const read=():i32=>x; x=3; print(`${{read()}}`); }}"
         );
-        let diagnostics = check_program(&[SourceFile::entry("main.ts", later)]).unwrap_err();
+        check_program(&[SourceFile::entry("main.ts", later.clone())]).unwrap();
+        let leaving = later.replace(" x=3;", " const escaped = read; x=3;");
+        let diagnostics = check_program(&[SourceFile::entry("main.ts", leaving)]).unwrap_err();
         assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
         assert_eq!(
             diagnostics[0].divergence,

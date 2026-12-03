@@ -6,5 +6,7 @@
 // expected-error: S100 at line 9, a lambda cannot capture a ValueType receiver; the capture is a copy; use a lambda written directly as the callback of a built-in such as `forEach`
 
 @ValueType
-class V { n: i32 = 0; f(): void { const g = (): void => { this.n += 1; }; } }
+class V { n: i32 = 0; f(): void { const g = (): void => { this.n += 1; }; keep(g); } }
 export function main(): void {}
+
+function keep<T>(cb: T): T { return cb; }

@@ -68,6 +68,7 @@ impl UsingBinding {
         let mut hook = Stmt::Expr(Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Method {
                     recv: Box::new(local(&self.name, receiver_type)),
                     name: Symbol::from_full_text(DISPOSE_METHOD_NAME),
@@ -120,6 +121,7 @@ mod tests {
         let Stmt::Expr(Expr {
             kind:
                 ExprKind::Call {
+                    reference_writes: _,
                     callee: Callee::Method { recv, name },
                     args,
                 },

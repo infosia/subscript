@@ -233,7 +233,7 @@ impl<'a> Graph<'a> {
         let mut body = unit;
         match &expression.kind {
             ExprKind::LambdaMember(_) => {}
-            ExprKind::Call { callee, args } => self.callee(unit, expression, callee, args),
+            ExprKind::Call { callee, args, .. } => self.callee(unit, expression, callee, args),
             ExprKind::New { class, args } => {
                 self.call(unit, self.constructors.get(class.0).copied());
                 if self.is_mirror_class(*class) {

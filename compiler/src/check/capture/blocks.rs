@@ -113,7 +113,7 @@ impl<'a> Analysis<'a> {
                 callee: Callee::Method { recv, .. },
                 ..
             } if !matches!(recv.ty, Type::Class(_)) => visit(recv),
-            E::Call { callee, args } if self.generator(callee) => {
+            E::Call { callee, args, .. } if self.generator(callee) => {
                 args.iter().any(&mut visit)
                     || match callee {
                         Callee::Value(v)
@@ -125,10 +125,12 @@ impl<'a> Analysis<'a> {
             E::Call {
                 callee: Callee::Map(MapFn::GetOr),
                 args,
+                ..
             } => args.first().is_some_and(&mut visit) || args.get(2).is_some_and(visit),
             E::Call {
                 callee: Callee::Arr(_) | Callee::Map(_) | Callee::Set(_),
                 args,
+                ..
             } => args.first().is_some_and(visit),
             E::Call { .. } => false,
             _ => return None,

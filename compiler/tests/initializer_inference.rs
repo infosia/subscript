@@ -1,3 +1,4 @@
+//! Test file cost (debug): 105 checker calls, measured 0.48 s; no native build.
 //! Stored declaration types and type-relevant initializer checks (§156).
 //! Measured cost: 38 checker/HIR tests, 0.02 s wall time; no native compile.
 use subscript_compiler::{check_program, hir, SourceFile, Type};
@@ -745,9 +746,17 @@ fn nested_initializer_cycles_do_not_inherit_the_function_value_decision() {
 
 #[test]
 fn a_rejected_block_result_still_checks_non_result_statements() {
+    for result in ["1", "missing"] {
+        let source = format!("function f(): void {{ let counter = 0; const noret = () => {{ counter += 10; return {result}; }}; }}");
+        let errors = check_program(&[SourceFile::entry("main.ts", source)]).unwrap_err();
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(!errors
+            .iter()
+            .any(|d| d.code == subscript_compiler::RuleCode::S009));
+    }
     let diagnostics = check_program(&[SourceFile::entry(
         "main.ts",
-        "function f(): void { let counter = 0; const noret = () => { counter += 10; return 1; }; }",
+        "function keep<T>(cb: T): T { return cb; } function f(): void { let counter = 0; const noret = () => { counter += 10; return 1; }; keep(noret); }",
     )])
     .unwrap_err();
     assert_eq!(diagnostics.len(), 2, "{diagnostics:?}");
@@ -762,7 +771,7 @@ fn a_rejected_block_result_still_checks_non_result_statements() {
 
     let diagnostics = check_program(&[SourceFile::entry(
         "main.ts",
-        "function f(): void { let counter = 0; const noret = () => { counter += 10; return missing; }; }",
+        "function keep<T>(cb: T): T { return cb; } function f(): void { let counter = 0; const noret = () => { counter += 10; return missing; }; keep(noret); }",
     )])
     .unwrap_err();
     assert_eq!(diagnostics.len(), 2, "{diagnostics:?}");

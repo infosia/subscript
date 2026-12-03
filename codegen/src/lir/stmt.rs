@@ -46,7 +46,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             }
             return self.lower_discarded_expr(value);
         }
-        let result = if let hir::ExprKind::Call { callee, args } = &expr.kind {
+        let result = if let hir::ExprKind::Call { callee, args, .. } = &expr.kind {
             self.lower_call(callee, args, expr, false)?
         } else if let hir::ExprKind::Assign {
             op,
@@ -429,6 +429,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let step_ty = Type::iter_result(ty.clone());
         let mut next = subject.clone();
         next.kind = hir::ExprKind::Call {
+            reference_writes: Vec::new(),
             callee: hir::Callee::Method {
                 recv: Box::new(receiver),
                 name: hir::Symbol::from_full_text("next"),

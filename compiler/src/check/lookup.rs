@@ -371,7 +371,8 @@ impl<'p> Checker<'p> {
                 && matches!(self.apparent_type(&local.ty), Type::Class(id) if self.classes[id.0].is_value);
             let by_value = !receiver_address
                 && (local.captured_by_value()
-                    || (!staying && stability.as_ref().is_some_and(|s| s.later.is_none())));
+                    || ((!staying || self.called_capture(fx, crossed))
+                        && stability.as_ref().is_some_and(|s| s.later.is_none())));
             let later = stability.as_ref().and_then(|stability| stability.later);
             // compiler.md §374 rule 10a: `tsc` rejects a compound assignment
             // and an update of a `for…of` variable in a lambda that runs
@@ -406,6 +407,14 @@ impl<'p> Checker<'p> {
                 self.reject_subset(RejectionSite::ContextAffineCapture, format!(
                         "lambda captures Context-affine `{name}`; Worker, Inbox, and Outbox values may not be captured"
                     ), pos.clone());
+            }
+            if !by_value && staying && !worker_capture {
+                self.note_called_capture(
+                    fx,
+                    crossed,
+                    write_position::capture_rejection(&form, &local.assignment, later),
+                    pos,
+                );
             }
             if !by_value && !async_capture && !worker_capture {
                 // compiler.md §374 rules 3, 4, 10, and 10a: a capture by

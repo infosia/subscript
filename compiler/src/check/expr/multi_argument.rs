@@ -180,6 +180,7 @@ impl<'p> Checker<'p> {
         Some(args.fold(first, |left, right| hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Math(f),
                 args: vec![left, right],
             },
@@ -194,6 +195,7 @@ fn push_call(recv: hir::Expr, value: hir::Expr, pos: Pos) -> hir::Expr {
     hir::Expr {
         pending_work: None,
         kind: ExprKind::Call {
+            reference_writes: Vec::new(),
             callee: Callee::Method {
                 recv: Box::new(recv),
                 name: hir::Symbol::from_full_text(PUSH),

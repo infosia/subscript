@@ -230,6 +230,7 @@ impl<'p> Checker<'p> {
         } else {
             (
                 hir::ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee: hir::Callee::Method {
                         recv: receiver,
                         name: hir::Symbol::from_full_text(name),

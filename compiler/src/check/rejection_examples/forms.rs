@@ -19,20 +19,29 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
             };
             Some(&ENTRY)
         }
+        RejectionSite::ShadowedCalledLambda => {
+            const ENTRY: DivergenceEntry = DivergenceEntry {
+                ts: "function f(): void { let n: i32 = 0; const bump = (): void => { n++; }; { let n: i32 = 1; bump(); } }",
+                subscript: "function f(): void { let n: i32 = 0; const bump = (): void => { n++; }; { let inner: i32 = 1; bump(); } }",
+                why: "The call writes an outer binding with the same name. Use another name for the inner declaration.",
+                ..Divergence::MutableLocalCapture.entry()
+            };
+            Some(&ENTRY)
+        }
         RejectionSite::ParameterCapture => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
-                ts: "function f(param: i32): void { const read = (): i32 => param; param += 1; }",
+                ts: "function f(param: i32): void { const read = (): i32 => param; const escaped = read; param += 1; }",
                 subscript: "function f(param: i32): void { const v = param; const read = (): i32 => v; param += 1; }",
-                why: "A lambda in a const copies the binding. The function assigns the parameter, so copy it into a const before the lambda.",
+                why: "A lambda with a value use copies the binding. The function assigns the parameter, so copy it into a const before the lambda.",
                 ..Divergence::MutableLocalCapture.entry()
             };
             Some(&ENTRY)
         }
         RejectionSite::ValueTypePathStoreCapture => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
-                ts: "@ValueType class V { x: i32 = 0; }\nfunction f(): i32 { const w = new V(); const read = (): i32 => w.x; w.x = 5; return read(); }",
+                ts: "@ValueType class V { x: i32 = 0; }\nfunction f(): i32 { const w = new V(); const read = (): i32 => w.x; const escaped = read; w.x = 5; return read(); }",
                 subscript: "@ValueType class V { x: i32 = 0; }\nfunction f(): i32 { const w = new V(); w.x = 5; const c = w; const read = (): i32 => c.x; return read(); }",
-                why: "A lambda in a const copies a value type binding. The function stores to its field, so copy it into a const before the lambda.",
+                why: "A lambda with a value use copies a value type binding. The function stores to its field, so copy it into a const before the lambda.",
                 ..Divergence::MutableLocalCapture.entry()
             };
             Some(&ENTRY)

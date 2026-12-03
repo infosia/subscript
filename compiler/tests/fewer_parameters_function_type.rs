@@ -1,3 +1,4 @@
+//! Test file cost (debug): 31 checker calls, measured 0.45 s; no native build.
 //! A function with fewer parameters takes a function type
 //! (compiler.md §243).
 //!
@@ -108,7 +109,12 @@ fn a_named_function_takes_the_parameters_of_the_place() {
     let [hir::Stmt::Return {
         value:
             Some(hir::Expr {
-                kind: hir::ExprKind::Call { args, .. },
+                kind:
+                    hir::ExprKind::Call {
+                        reference_writes: _,
+                        args,
+                        ..
+                    },
                 ..
             }),
         ..
@@ -130,7 +136,10 @@ fn a_named_function_takes_the_parameters_of_the_place() {
         matches!(
             body.as_slice(),
             [hir::Stmt::Expr(hir::Expr {
-                kind: hir::ExprKind::Call { .. },
+                kind: hir::ExprKind::Call {
+                    reference_writes: _,
+                    ..
+                },
                 ..
             })]
         ),
@@ -237,7 +246,12 @@ fn a_padded_lambda_keeps_its_own_parameter_types() {
         .find(|function| function.name == "f")
         .expect("f");
     let [hir::Stmt::Expr(hir::Expr {
-        kind: hir::ExprKind::Call { args, .. },
+        kind:
+            hir::ExprKind::Call {
+                reference_writes: _,
+                args,
+                ..
+            },
         ..
     })] = f.body.as_slice()
     else {

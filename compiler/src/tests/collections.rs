@@ -1,3 +1,4 @@
+//! Test module cost (debug): 219 checker calls, measured 0.04 s.
 use super::*;
 
 #[test]
@@ -14,7 +15,7 @@ fn array_methods_type_and_normalize_optional_arguments() {
     .expect("clean check");
     let mut found = Vec::new();
     fn walk(e: &hir::Expr, found: &mut Vec<(hir::ArrFn, usize, Type)>) {
-        if let hir::ExprKind::Call { callee, args } = &e.kind {
+        if let hir::ExprKind::Call { callee, args, .. } = &e.kind {
             if let hir::Callee::Arr(f) = callee {
                 found.push((*f, args.len(), e.ty.clone()));
             }
@@ -842,10 +843,13 @@ fn q27_array_index_arity_does_not_reach_map_or_set_callbacks() {
 
 #[test]
 fn capturing_lambda_may_not_capture_assigned_locals() {
-    let err = check_one(
-        "export function main(): void {\n  let n: i32 = 1;\n  const f: (x: i32) => i32 = (x: i32): i32 => x + n;\n  n = 2;\n  print(`${f(1)}`);\n}\n",
-    )
-    .unwrap_err();
+    let source = "export function main(): void { let n:i32=1; const f=(x:i32):i32=>x+n; n=2; print(`${f(1)}`); }";
+    check_one(source).expect("called lambda");
+    let leaving = source.replace(
+        "print(`${f(1)}`);",
+        "const fs:((x:i32)=>i32)[]=[f]; print(`${fs[0](1)}`);",
+    );
+    let err = check_one(&leaving).unwrap_err();
     assert_eq!(err[0].code, RuleCode::S009);
 }
 
@@ -1273,7 +1277,7 @@ fn date_utc_normalizes_missing_trailing_arguments_to_defaults() {
     let hir::Stmt::Let { init, .. } = &module.functions[0].body[0] else {
         panic!("expected let");
     };
-    let hir::ExprKind::Call { callee, args } = &init.kind else {
+    let hir::ExprKind::Call { callee, args, .. } = &init.kind else {
         panic!("expected a call");
     };
     assert_eq!(*callee, hir::Callee::Date(hir::DateFn::Utc));

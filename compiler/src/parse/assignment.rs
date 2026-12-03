@@ -563,6 +563,8 @@ pub(crate) struct MemberPaths {
 /// The path candidates of a program (compiler.md §375 rule 9).
 #[derive(Debug, Clone, Default)]
 pub(crate) struct PathCandidates {
+    /// The called lambdas and their resolved uses (compiler.md §387 rules 1 and 2).
+    pub called: super::called_lambda::CalledLambdas,
     /// The paths of each binding, in source order, by the position of the
     /// binding name. A parameter also has the position of its parameter
     /// node.

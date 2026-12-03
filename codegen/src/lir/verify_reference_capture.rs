@@ -1,3 +1,4 @@
+//! Test module cost (debug): 5 checker calls, measured 0.68 s.
 //! A lambda that holds the address of a frame slot in its environment does
 //! not leave the frame (`compiler.md` §374 rule 7), and a function value
 //! with a stack environment does not go through that address (§374 rule
@@ -42,6 +43,29 @@ pub(super) fn verify(module: &l::Module, errors: &mut Vec<VerifyError>) {
                     .any(|parameter| parameter.kind == l::ParameterKind::OwnedEnvironment)
         })
     };
+    // compiler.md §387 rule 14: environments can retain local addresses.
+    // Match the conservative storage rule for all addressed coroutine slots.
+    for function in &module.functions {
+        if !(function.is_async || function.is_generator)
+            || !function
+                .blocks
+                .iter()
+                .any(|block| matches!(block.terminator, l::Terminator::Suspend { .. }))
+        {
+            continue;
+        }
+        for instruction in function.blocks.iter().flat_map(|block| &block.instructions) {
+            if let l::InstructionKind::AddressOfLocal(id) = instruction.kind {
+                if function
+                    .locals
+                    .get(id.0 as usize)
+                    .is_some_and(|local| local.storage == l::LocalStorageClass::Activation)
+                {
+                    errors.push(VerifyError { message: format!("{}: coroutine {} retains an address of activation slot {} across suspension", instruction.pos, function.id.0, id.0) });
+                }
+            }
+        }
+    }
     for function in &module.functions {
         let addresses = reference_parameters(function);
         if addresses.is_empty() {
@@ -111,6 +135,76 @@ pub(super) fn verify(module: &l::Module, errors: &mut Vec<VerifyError>) {
 #[cfg(test)]
 mod tests {
     use subscript_compiler::{check_program, lir as l, SourceFile};
+
+    // Cost: two hand-built graphs, no checker or execution tier.
+    #[test]
+    fn activation_addresses_in_coroutines_are_reported() {
+        use subscript_compiler::{diag::Pos, Type};
+        let pos = Pos::new("address.ts", 1, 1);
+        for storage in [
+            l::LocalStorageClass::Activation,
+            l::LocalStorageClass::Frame,
+        ] {
+            let function = l::Function {
+                id: l::FunctionId(0),
+                source_name: "resume".into(),
+                kind: l::FunctionKind::Free,
+                lambda_group: None,
+                exported: false,
+                is_generator: true,
+                is_async: false,
+                creation_traps: vec![],
+                host_entry_traps: None,
+                can_raise: false,
+                parameters: vec![],
+                return_type: Type::Void,
+                locals: vec![l::Local {
+                    id: l::LocalId(0),
+                    source_name: "n".into(),
+                    ty: l::ValueType::Data(Type::I32),
+                    mutable: true,
+                    storage,
+                    pos: pos.clone(),
+                }],
+                values: vec![],
+                liveness: l::Liveness::default(),
+                entry: l::BlockId(0),
+                pos: pos.clone(),
+                blocks: vec![l::BasicBlock {
+                    id: l::BlockId(0),
+                    source_name: None,
+                    parameters: vec![],
+                    instructions: vec![l::Instruction {
+                        result: None,
+                        kind: l::InstructionKind::AddressOfLocal(l::LocalId(0)),
+                        count_action: None,
+                        operands: vec![],
+                        invalidates: vec![],
+                        traps: vec![],
+                        pos: pos.clone(),
+                    }],
+                    terminator: l::Terminator::Suspend {
+                        kind: l::SuspendKind::Yield(None),
+                        pos: pos.clone(),
+                        successor: l::BlockId(0),
+                        resume_value: None,
+                        arguments: vec![],
+                        ownership: vec![],
+                        invalidates: vec![],
+                        traps: vec![],
+                    },
+                }],
+            };
+            let mut module = staying_module();
+            module.functions = vec![function];
+            let mut errors = vec![];
+            super::verify(&module, &mut errors);
+            assert_eq!(
+                errors.len(),
+                usize::from(storage == l::LocalStorageClass::Activation)
+            );
+        }
+    }
 
     fn staying_module() -> l::Module {
         let module = check_program(&[SourceFile::new(

@@ -38,7 +38,11 @@ export function main(): void {
   // compiler.md §374: a callback written directly in a call of map,
   // forEach, or another callback method can also assign a let of this
   // function; corpus/accept/a526-assignment-from-a-staying-lambda.ts shows it.
-  // compiler.md §376: a lambda in a const copies each binding that it
+  // compiler.md §387: a const lambda that its function only calls can write locals.
+  // A value use keeps the rule for a lambda that can leave.
+  // A call ends a null test of a binding that the lambda writes.
+  // A call under another declaration of that name is rejected; rename the inner declaration.
+  // compiler.md §376: a lambda with a value use copies each binding that it
   // captures, so a binding with writes before the lambda and none after it is
   // accepted; corpus/accept/a529-capture-after-the-last-write.ts shows it.
   // Rejected alternative: a write that can run after that lambda starts is

@@ -98,6 +98,7 @@ impl Flow<'_, '_> {
             hir::ExprKind::Call {
                 callee: hir::Callee::Value(callee),
                 args,
+                ..
             } if self.tsc_view => {
                 for argument in args {
                     self.expression(argument, state);

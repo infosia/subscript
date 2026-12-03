@@ -1026,6 +1026,7 @@ impl<'p> Checker<'p> {
         let call = hir::Expr {
             pending_work: None,
             kind: hir::ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee,
                 args: names
                     .iter()
@@ -1055,6 +1056,7 @@ impl<'p> Checker<'p> {
         *value = hir::Expr {
             pending_work: None,
             kind: hir::ExprKind::Lambda {
+                called: false,
                 group: None,
                 id,
                 params: names

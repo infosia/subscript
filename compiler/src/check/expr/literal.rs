@@ -208,6 +208,7 @@ impl<'p> Checker<'p> {
                     let init = hir::Expr {
                         pending_work: None,
                         kind: ExprKind::Call {
+                            reference_writes: Vec::new(),
                             callee: Callee::Regex(RegexFn::New),
                             args: vec![
                                 hir::Expr {

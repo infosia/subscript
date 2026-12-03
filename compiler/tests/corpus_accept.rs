@@ -1,3 +1,4 @@
+//! Test file cost (debug): 540 checker calls, measured 6.00 s; no native build.
 //! Gate test (compiler.md §6): every accept-corpus entry checks with
 //! zero diagnostics and produces a well-formed typed HIR. Directory entries
 //! are complete programs. Spot assertions verify resolved types.
@@ -123,7 +124,7 @@ fn a40_math_calls_are_intrinsics_and_constants_fold_to_literals() {
     fn walk_expr(e: &hir::Expr, maths: &mut Vec<hir::MathFn>, floats: &mut Vec<u64>) {
         match &e.kind {
             hir::ExprKind::Float(v) => floats.push(v.to_bits()),
-            hir::ExprKind::Call { callee, args } => {
+            hir::ExprKind::Call { callee, args, .. } => {
                 if let hir::Callee::Math(f) = callee {
                     maths.push(*f);
                 }
@@ -207,7 +208,7 @@ fn a42_date_operations_are_intrinsics_and_the_type_is_nominal() {
 
     fn walk_expr(e: &hir::Expr, dates: &mut Vec<hir::DateFn>, methods: &mut Vec<String>) {
         match &e.kind {
-            hir::ExprKind::Call { callee, args } => {
+            hir::ExprKind::Call { callee, args, .. } => {
                 match callee {
                     hir::Callee::Date(f) => dates.push(*f),
                     hir::Callee::Method { recv, name } => {

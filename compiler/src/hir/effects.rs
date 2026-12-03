@@ -22,6 +22,8 @@ pub(crate) enum StoreTypes<'a> {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct NarrowingEffects {
     pub(crate) script: bool,
+    /// Writes at a called lambda call preserve null facts (§387 rules 7 and 8).
+    pub(crate) called_stores: HashSet<String>,
     pub(crate) fields: HashSet<String>,
     /// Every field replacement ends paths through that field, even with a non-null value (§304).
     pub(crate) replaced_fields: HashSet<String>,
@@ -53,6 +55,7 @@ pub(crate) struct NarrowingEffects {
 impl NarrowingEffects {
     pub(crate) fn merge(&mut self, other: Self) {
         self.script |= other.script;
+        self.called_stores.extend(other.called_stores);
         self.const_sources |= other.const_sources;
         self.fields.extend(other.fields);
         self.replaced_fields.extend(other.replaced_fields);
@@ -99,6 +102,7 @@ impl NarrowingEffects {
     }
 
     fn hide_binding(&mut self, name: &str) {
+        self.called_stores.remove(name);
         self.dependent_stores.retain(|(path, field, dependencies)| {
             if path == name || path.starts_with(&format!("{name}.")) {
                 return false;
@@ -411,7 +415,24 @@ impl Expr {
             // binding that it captures by reference and holds a write site
             // of. A field path of each binding that it captures by
             // reference ends.
-            ExprKind::Lambda { captures, .. } => {
+            ExprKind::Call {
+                reference_writes, ..
+            } => {
+                // compiler.md §387 rules 7 and 8: one effect serves flow and loop summaries.
+                // The flow reads these stores as a call cause, so the diagnostic has the tsc-accepts class.
+                effects
+                    .called_stores
+                    .extend(reference_writes.iter().cloned());
+            }
+            ExprKind::Lambda {
+                captures,
+                called,
+                body,
+                ..
+            } if !called => {
+                effects.called_stores.extend(
+                    NarrowingEffects::body(body, classes, helpers, store_types).called_stores,
+                );
                 for capture in captures.iter().filter(|capture| capture.by_reference) {
                     effects.reference_captures.insert(capture.name.clone());
                     if capture.writes {

@@ -39,14 +39,14 @@ LaterLocalCaptureRead	c-lookup-pending-closure	S100	`x` is read before its decla
 ImmediateNameWriteBeforeDeclaration	c-lookup-pending-write	S100	`x` is assigned before its declaration in this block
 BlockNameWriteBeforeDeclaration	c-lookup-write-closure	S100	`x` is assigned before its declaration in this block
 ContextAffineCapture	c-lookup-context-capture	S100	lambda captures Context-affine `box`; Worker, Inbox, and Outbox values may not be captured
-MutableLocalCapture	c-capture-mutable	S009	lambda captures `x`, which the function assigns at line 1; write the lambda directly as the callback of a built-in such as `forEach`, copy `x` into a `const`, or keep the value in a class field
+MutableLocalCapture	c-capture-mutable	S009	lambda captures `x`, which the function assigns at line 1; write the lambda directly as the callback of a built-in such as `forEach`, use a `const` lambda that the function only calls, copy `x` into a `const`, or keep the value in a class field
 NullFactMemberUse	s374-NullFactMemberUse	S011	TypeScript reads `a` as `null` here, after the store of `null` at line 1, and a call or a callback does not change that; write `null as T | null` in that store
 NullFactRead	s374-NullFactRead	S011	TypeScript reads `a` as `null` here, after the store of `null` at line 1, and a call or a callback does not change that; write `null as T | null` in that store
 LocalReadUnassignedInLambda	s374-LocalReadUnassignedInLambda	S100	local `x` is read before assignment; assign `x` on every path before this read, or give it an initializer
 LoopVariableUpdateCapture	s374-LoopVariableUpdateCapture	S009	lambda captures `k`, the variable of a `for…of`, which the function assigns at line 1; a lambda captures a `for…of` variable only by value; copy `k` into a `const`, or declare a `let` before the loop
 GetterCall	s381-GetterCall	S100	`g` is a getter of type `i32`, not a method; read it with no call: `.g`, not `.g()`
 GetterCall	s381-StaticGetterCall	S100	`g` is a getter of type `i32`, not a method; read it with no call: `.g`, not `.g()`
-ValueTypePathStoreCapture	s375-ValueTypePathStoreCapture	S009	lambda captures `w`, a value type with a store to its storage at line 1; the capture is a copy; write the lambda directly as the callback of a built-in such as `forEach`, copy `w` into a `const` before the lambda if the lambda only reads it, or use a reference class
+ValueTypePathStoreCapture	s375-ValueTypePathStoreCapture	S009	lambda captures `w`, a value type with a store to its storage at line 1; the capture is a copy; write the lambda directly as the callback of a built-in such as `forEach`, use a `const` lambda that the function only calls, copy `w` into a `const` before the lambda if the lambda only reads it, or use a reference class
 ModuleVarDeclaration	module-var-declaration	S100	`var` is not in the language; use `let` or `const`
 ModuleInitializerMissing	module-initializer-missing	S100	module-level variables require an initializer
 SourceAmbientFunctionDeclaration	function-body-missing	S100	function bodies are required
@@ -799,7 +799,7 @@ LocalAliasDeclaration	c-worker-local-default	S100	nested declarations are not in
 LocalAliasDeclaration	c-worker-local-one	S100	nested declarations are not in the decided surface
 LocalAliasDeclaration	c-worker-local-scalar	S100	nested declarations are not in the decided surface
 LocalAliasDeclaration	LocalAliasDeclaration	S100	nested declarations are not in the decided surface
-MutableLocalCapture	c-lookup-switch-var-read	S009	lambda captures `x`, which is not a `const` local; write the lambda directly as the callback of a built-in such as `forEach`, copy `x` into a `const`, or keep the value in a class field
+MutableLocalCapture	c-lookup-switch-var-read	S009	lambda captures `x`, which is not a `const` local; write the lambda directly as the callback of a built-in such as `forEach`, use a `const` lambda that the function only calls, copy `x` into a `const`, or keep the value in a class field
 ScalarToStringArgumentCount	ScalarToStringArgumentCount	S100	`toString` expects 0 argument(s) (0 required), got 1
 ConstAssertionExpression	ConstAssertionExpression	S100	expression form outside the decided surface
 CompoundInvalidOperand	CompoundInvalidOperand	S100	operator `+=` is not defined for `boolean` and `boolean`
@@ -1585,7 +1585,7 @@ TypeofLiteral	s312-TypeofLiteral.ts	S100	unary operator outside the decided surf
 FileModuleReexport	s312-FileModuleReexport.ts	S100	accepted forms: readFile(path: string, encoding: "utf8"): Promise<string>; readFile(path: string): Promise<u8[]>; writeFile(path: string, data: string): Promise<void>; writeFile(path: string, data: u8[]): Promise<void>
 TextModuleReexport	s312-TextModuleReexport.ts	S100	import named functions from subscript:text; accepted forms: graphemeLength(s: string): i32; sliceGraphemes(s: string, start: i32, end?: i32): string
 BlockPendingReadWithoutProgramShadow	s312-shadowed-local.ts	S100	`outer` is read before its declaration in this block
-ParameterCapture	s312-ParameterCapture.ts	S009	lambda captures `param`, which the function assigns at line 2; write the lambda directly as the callback of a built-in such as `forEach`, copy `param` into a `const`, or keep the value in a class field
+ParameterCapture	s312-ParameterCapture.ts	S009	lambda captures `param`, which the function assigns at line 2; write the lambda directly as the callback of a built-in such as `forEach`, use a `const` lambda that the function only calls, copy `param` into a `const`, or keep the value in a class field
 TypeofOperator	s312-typeof-guard.ts	S100	unary operator outside the decided surface
 GenericUserAlias	s312-GenericListAlias.ts	S100	source type aliases cannot be generic
 GenericUserAlias	s312-GenericPairAlias.ts	S100	source type aliases cannot be generic
@@ -1613,3 +1613,4 @@ WorkerEntryDefaultPrefix	worker-entry-default-prefix	S100	`Worker.spawn` require
 OptionalAnnotation	optional-annotation-postfix	S100	type annotation form outside the decided surface
 WorkerEntryCapture	worker-entry-capture	S100	`Worker.spawn` entry captures `n`; a worker runs in a Context of its own and cannot read a local of the function that spawns it
 WorkerEntryGenericBody	worker-entry-generic-body	S100	a `Worker.spawn` arrow entry in a generic function has no instance of its own; name a module-level function
+ShadowedCalledLambda	s387-shadowed-call	S009	call writes outer binding `n`, but an inner declaration at line 1 hides it; use another name for the inner declaration

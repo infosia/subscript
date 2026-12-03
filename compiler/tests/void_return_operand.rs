@@ -1,3 +1,4 @@
+//! Test file cost (debug): 47 checker calls, measured 0.49 s; no native build.
 //! A `void` function returns a `void` operand (compiler.md §237).
 //!
 //! Cost: each test runs the checker on short programs, with no code
@@ -67,7 +68,10 @@ fn a_void_operand_is_a_statement_then_a_bare_return() {
             f.body.as_slice(),
             [
                 hir::Stmt::Expr(hir::Expr {
-                    kind: hir::ExprKind::Call { .. },
+                    kind: hir::ExprKind::Call {
+                        reference_writes: _,
+                        ..
+                    },
                     ty: subscript_compiler::Type::Void,
                     ..
                 }),

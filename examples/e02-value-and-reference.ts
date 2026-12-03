@@ -56,7 +56,7 @@ export function main(): void {
   // compiler.md §375 and §376: a lambda capture is not a copy that the
   // source shows. If a callback written directly in a call of forEach stores
   // to original, the store goes to the storage of original. A lambda in a
-  // const copies the binding, so a store to its storage that can run after
+  // const that has a value use copies the binding, so a store to its storage that can run after
   // the lambda starts is S009. A store before the lambda is in the copy.
 
   // Case three: a reference class. reference=false shows one instance behind

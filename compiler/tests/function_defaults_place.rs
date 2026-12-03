@@ -1,3 +1,4 @@
+//! Test file cost (debug): 201 checker calls, measured 0.66 s; no native build.
 //! Compiler contract §320. Costs are measured below, excluding the build.
 use std::time::Instant;
 use subscript_compiler::{check_program, hir, Diagnostic, RuleCode, SourceFile, Type};
@@ -56,7 +57,7 @@ fn names_take_the_existing_adapter_in_each_place() {
     assert!(captures.is_empty());
     assert!(
         matches!(&body[0], hir::Stmt::Return { value: Some(hir::Expr {
-        kind: hir::ExprKind::Call { callee: hir::Callee::Func(_), args }, ..
+        kind: hir::ExprKind::Call { reference_writes: _, callee: hir::Callee::Func(_), args }, ..
     }), .. } if args.len() == 1)
     );
     eprintln!("names and places: {:?}", start.elapsed());

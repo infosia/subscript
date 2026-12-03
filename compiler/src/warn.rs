@@ -1454,6 +1454,7 @@ fn direct_free_local(stmt: &Stmt) -> Option<&str> {
     let Stmt::Expr(Expr {
         kind:
             ExprKind::Call {
+                reference_writes: _,
                 callee: Callee::Ambient(AmbientFn::UnsafeDelete),
                 args,
             },

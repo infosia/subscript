@@ -343,7 +343,7 @@ impl<'a> Analysis<'a> {
                     self.escapes.push(("held async argument".to_owned(), v));
                 }
             }
-            E::Call { callee, args } => match callee {
+            E::Call { callee, args, .. } => match callee {
                 Callee::Foreign(_) => {
                     for v in args {
                         self.escapes.push(("C callback".to_owned(), v));
@@ -376,7 +376,7 @@ impl<'a> Analysis<'a> {
             _ => {}
         }
         match &e.kind {
-            E::Call { callee, args } => {
+            E::Call { callee, args, .. } => {
                 if let Some(f) = self.function(callee) {
                     self.call(
                         &match callee {

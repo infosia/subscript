@@ -391,7 +391,12 @@ lazy true
   `sort`, or another callback method of an array, a `Map`, or a
   `Set`, can read and assign a `let` or a parameter of its function:
   `xs.forEach((x: i32): void => { sum += x; })`. A lambda that the
-  code calls at once can do the same. Each other lambda captures a
+  code calls at once can do the same. A `const` lambda that its function
+  only calls can also read and write these locals (§387).
+  A use as a value keeps the rule for a lambda that can leave.
+  Its call ends a null test of each binding that it writes.
+  A call under another declaration of that binding name is rejected; rename the inner declaration.
+  Each other lambda captures a
   binding by value, so the binding must have no write that can run
   after the lambda starts. A write after the lambda, a write in the
   same loop, or a write in a function that can run later is `S009`:
@@ -1862,7 +1867,7 @@ pinned corpus example, is in
 | S006 | `extends` on a value class |
 | S007 | Bare `number` |
 | S008 | A numeric literal that does not fit its context |
-| S009 | A capturing lambda that a local outside the block of a counted capture receives; an async arrow, or a lambda that is not the direct callback of a built-in or called at once, that captures a binding with a write that can run after the lambda starts (a write after the lambda, in the same loop, or in a function that can run later), a value type binding with a store to its storage included; a direct callback or a lambda called at once that captures an assigned `for…of` variable or an assigned handle; an async arrow that captures `this`; a `TaskGroup` outside one `const` local |
+| S009 | A capturing lambda that a local outside the block of a counted capture receives; an async arrow, or a lambda that is not the direct callback of a built-in, called at once, or a `const` lambda that its function only calls, that captures a binding with a write that can run after the lambda starts (a write after the lambda, in the same loop, or in a function that can run later), a value type binding with a store to its storage included; a direct callback or a lambda called at once that captures an assigned `for…of` variable or an assigned handle; an async arrow that captures `this`; a `TaskGroup` outside one `const` local |
 | S010 | An exception form outside the decided surface: a `throw` of a value outside the `Error` family, `catch (e: any)` |
 | S011 | Unions beyond `Ref \| null`, and unnarrowed access |
 | S012 | `undefined` outside a function result, `return undefined;`, and an absence comparison |

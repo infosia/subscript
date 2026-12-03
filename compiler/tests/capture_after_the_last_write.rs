@@ -1,9 +1,10 @@
+//! Test file cost (debug): 104 checker calls, measured 0.54 s; no native build.
 //! A lambda captures a binding that has no write after it (compiler.md
 //! §376 rules 1 to 14). Each case has a control of the same shape that
 //! gives the other result. A test that pins "accepted" reads the checker
 //! result only; the three tiers are not in this file.
 //!
-//! Cost (debug): 94 checker calls in the test process, measured 0.09 s; no
+//! Cost (debug): 104 checker calls in the test process, measured 0.10 s; no
 //! native build.
 
 use subscript_compiler::{check_program, divergence::Divergence, Diagnostic, RuleCode, SourceFile};
@@ -242,10 +243,12 @@ fn rule_3_a_lambda_in_the_head_of_a_for() {
 fn rule_4_each_condition_alone() {
     // The position.
     accepted(&program(
-        "let n: i32 = 0;\nn = 4;\nconst g = (): i32 => n;\nprint(`${g()}`);",
+        "let n: i32 = 0;\nn = 4;\nconst g = (): i32 => n;\nkeep(fs, g);\nprint(`${g()}`);",
     ));
     s009(
-        &program("let n: i32 = 0;\nconst g = (): i32 => n;\nn = 4;\nprint(`${g()}`);"),
+        &program(
+            "let n: i32 = 0;\nconst g = (): i32 => n;\nkeep(fs, g);\nn = 4;\nprint(`${g()}`);",
+        ),
         "n",
         "n = 4;",
         None,
@@ -266,11 +269,11 @@ fn rule_4_each_condition_alone() {
     // A function: a staying lambda before the lambda, and the control has
     // a `const` lambda.
     accepted(&program(
-        "let n: i32 = 0;\nxs.forEach((x: i32): void => { n += x; });\nconst g = (): i32 => n;\nprint(`${g()}`);",
+        "let n: i32 = 0;\nxs.forEach((x: i32): void => { n += x; });\nconst g = (): i32 => n;\nkeep(fs, g);\nprint(`${g()}`);",
     ));
     s009(
         &program(
-            "let n: i32 = 0;\nconst add = (x: i32): void => { n += x; };\nadd(1);\nconst g = (): i32 => n;\nprint(`${g()}`);",
+            "let n: i32 = 0;\nconst add = (x: i32): void => { n += x; };\nadd(1);\nconst g = (): i32 => n;\nkeep(fs, g);\nprint(`${g()}`);",
         ),
         "n",
         "const add",
@@ -402,7 +405,7 @@ fn rule_4_a_write_in_a_default_value() {
 fn rule_6_each_lambda_form() {
     let forms = [
         // A `const` lambda.
-        "const g = (): i32 => n;\nWRITE\nprint(`${g()}`);",
+        "const g = (): i32 => n;\nWRITE\nkeep(fs, g);\nprint(`${g()}`);",
         // An argument of a user function.
         "run((): void => { print(`${n}`); });\nWRITE",
         // An async arrow.
@@ -454,7 +457,9 @@ fn rule_7_a_staying_lambda_after_the_last_write_captures_by_reference() {
         "n"
     ));
     assert!(!captured_by_reference(
-        &program("let n: i32 = 0;\nn = 4;\nconst g = (): i32 => n;\nprint(`${g()}`);"),
+        &program(
+            "let n: i32 = 0;\nn = 4;\nconst g = (): i32 => n;\nkeep(fs, g);\nprint(`${g()}`);"
+        ),
         "n"
     ));
 }
@@ -470,7 +475,7 @@ fn rule_7_a_staying_lambda_after_the_last_write_captures_by_reference() {
 fn rule_8_the_three_message_forms() {
     let after = s009(
         &program(
-            "let n: i32 = 0;\nn = 1;\nconst g = (): i32 => n;\nn = 2;\nn = 3;\nprint(`${g()}`);",
+            "let n: i32 = 0;\nn = 1;\nconst g = (): i32 => n;\nkeep(fs, g);\nn = 2;\nn = 3;\nprint(`${g()}`);",
         ),
         "n",
         "n = 2;",
@@ -490,7 +495,7 @@ fn rule_8_the_three_message_forms() {
     );
     assert!(in_loop.contains("copy `n` into a `const`"), "{in_loop}");
     let later = s009(
-        &program("let n: i32 = 0;\nn = 1;\nconst set = (): void => { n = 2; };\nconst g = (): i32 => n;\nset();\nprint(`${g()}`);"),
+        &program("let n: i32 = 0;\nn = 1;\nconst set = (): void => { n = 2; };\nconst g = (): i32 => n;\nkeep(fs, g);\nset();\nprint(`${g()}`);"),
         "n",
         "const set",
         Some(FUNCTION_TEXT),
@@ -586,7 +591,7 @@ fn rule_11_a_capture_by_value_is_a_read_at_the_lambda() {
         "let x: i32;\nif (xs.length > 1) { x = 1; } else { x = 2; }\nconst g = (): i32 => x;\nprint(`${g()}`);",
     ));
     s009(
-        &program("let x: i32;\nconst g = (): i32 => x;\nx = 1;\nprint(`${g()}`);"),
+        &program("let x: i32;\nconst g = (): i32 => x;\nkeep(fs, g);\nx = 1;\nprint(`${g()}`);"),
         "x",
         "x = 1;",
         None,
@@ -632,7 +637,7 @@ fn rule_12_the_staying_fact_does_not_depend_on_the_order_of_the_check() {
 // Cost (debug): 2 checker calls; no native build.
 #[test]
 fn rule_13_a_whole_assignment_and_a_path_store() {
-    let body = "let u = new V();\nu = new V();\nconst g = (): i32 => u.x;\nSTORE\nprint(`${g()}`);";
+    let body = "let u = new V();\nu = new V();\nconst g = (): i32 => u.x;\nkeep(fs, g);\nSTORE\nprint(`${g()}`);";
     let stored = program(&body.replace("STORE", "u.x = 9;"));
     let store_line = stored
         .lines()
@@ -678,4 +683,24 @@ fn rule_14_a_counted_binding() {
             .any(|d| d.code == RuleCode::S009 && d.message.contains("counted type")),
         "{staying:?}"
     );
+}
+
+// compiler.md §387 rules 3 to 5: direct calls accept; a retained value is S009.
+// Cost: ten checker calls; no native build.
+#[test]
+fn called_captures_have_retained_controls() {
+    for body in [
+        "let n:i32=0; const g=():i32=>n; n=4; USE print(`${g()}`);",
+        "let n:i32=0; const set=():void=>{n=2;}; set(); const g=():i32=>n; USE print(`${g()}`);",
+        "let n:i32=0; const set=():void=>{n=2;}; const g=():i32=>n; USE set(); print(`${g()}`);",
+        "let u=new V(); u=new V(); const g=():i32=>u.x; u.x=9; USE print(`${g()}`);",
+        "let n:i32=0; const g=():i32=>n; xs.forEach((x:i32):void=>{n=x;}); USE print(`${g()}`);",
+    ] {
+        accepted(&program(&body.replace("USE", "")));
+        let found = diagnostics(&program(&body.replace("USE", "keep(fs, g);")));
+        assert!(
+            found.iter().any(|d| d.code == RuleCode::S009),
+            "{body}: {found:?}"
+        );
+    }
 }

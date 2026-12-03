@@ -1,0 +1,16 @@
+counter 2
+loop 6
+callback 8
+result 10
+recursion 4
+order 1 1
+body 6
+parameter 5
+null
+function 9
+reader 1
+reader 2
+method 1
+generator 1
+generator 2
+async 2

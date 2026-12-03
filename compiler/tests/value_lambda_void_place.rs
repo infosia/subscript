@@ -1,3 +1,4 @@
+//! Test file cost (debug): 53 checker calls, measured 0.52 s; no native build.
 //! A value lambda and a conditional take a `void` result place
 //! (compiler.md §242).
 //!
@@ -178,7 +179,10 @@ fn the_lambda_has_the_result_void() {
             then.as_slice(),
             [
                 hir::Stmt::Expr(hir::Expr {
-                    kind: hir::ExprKind::Call { .. },
+                    kind: hir::ExprKind::Call {
+                        reference_writes: _,
+                        ..
+                    },
                     ..
                 }),
                 hir::Stmt::Return { value: None, .. }

@@ -828,7 +828,7 @@ impl<'a> ModuleEffectScanner<'a> {
                 }
             }
             K::FuncRef(name) => self.effects.made.push(ModuleFunction::Free(name.clone())),
-            K::Call { callee, args } => {
+            K::Call { callee, args, .. } => {
                 self.lambda_defaults(callee, args.len());
                 let unit = match callee {
                     hir::Callee::Func(name) => Some(ModuleFunction::Free(name.clone())),
@@ -1805,6 +1805,7 @@ export function main(): void { print(banner); }
         let call = hir::Expr {
             pending_work: None,
             kind: hir::ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: hir::Callee::Value(Box::new(member)),
                 args: vec![],
             },

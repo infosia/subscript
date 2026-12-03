@@ -129,6 +129,7 @@ impl<'p> Checker<'p> {
         let value = hir::Expr {
             pending_work: None,
             kind: hir::ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: hir::Callee::Standard(op),
                 args,
             },

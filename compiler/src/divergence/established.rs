@@ -681,9 +681,9 @@ pub(super) const CONTEXTAFFINECAPTURE: DivergenceEntry = DivergenceEntry {
             };
 
 pub(super) const MUTABLELOCALCAPTURE: DivergenceEntry = DivergenceEntry {
-                ts: "export function main(): void { let x:i32=1; const f:()=>i32=():i32=>x; x=2; print(`${f()}`); }",
+                ts: "export function main(): void { let x:i32=1; const f:()=>i32=():i32=>x; const escaped=f; x=2; print(`${f()}`); }",
                 subscript: "class Cell { x: i32 = 1; }\nexport function main(): void { const cell = new Cell(); const f = (): i32 => cell.x; cell.x = 2; print(`${f()}`); }",
-                why: "A lambda in a const copies the binding. A direct callback of a built-in such as forEach shares it. Else use a class field.",
+                why: "A lambda with a value use copies the binding. A direct callback of a built-in such as forEach shares it. Else use a class field.",
                 collision: "C5",
             };
 

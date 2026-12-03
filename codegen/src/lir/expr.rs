@@ -307,7 +307,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     expr.pos.clone(),
                 )?
             }
-            K::Call { callee, args } => self.lower_call(callee, args, expr, true)?,
+            K::Call { callee, args, .. } => self.lower_call(callee, args, expr, true)?,
             K::New { class, args } => Some(self.lower_new(*class, args, expr)?),
             K::DescriptorLit { class, fields } => {
                 Some(self.lower_descriptor(*class, fields, expr)?)

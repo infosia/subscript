@@ -220,6 +220,7 @@ impl<'p> Checker<'p> {
                     return Some(hir::Expr {
                         pending_work: None,
                         kind: ExprKind::Call {
+                            reference_writes: Vec::new(),
                             callee: Callee::Func(hir::Symbol::from_full_text(
                                 static_member_symbol(id, &class_name, prop),
                             )),
@@ -486,6 +487,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Math(f),
                 args,
             },
@@ -583,6 +585,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Num(f),
                 args,
             },
@@ -646,6 +649,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Num(f),
                 args,
             },
@@ -1000,6 +1004,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Regex(RegexFn::New),
                 args,
             },
@@ -1031,6 +1036,7 @@ impl<'p> Checker<'p> {
             return hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee: Callee::Regex(RegexFn::ToString),
                     args,
                 },
@@ -1078,6 +1084,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Regex(function),
                 args,
             },
@@ -1214,6 +1221,7 @@ impl<'p> Checker<'p> {
             return hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee: Callee::Regex(function),
                     args,
                 },
@@ -1249,6 +1257,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Str(function),
                 args,
             },
@@ -1340,6 +1349,7 @@ impl<'p> Checker<'p> {
                 Some(hir::Expr {
                     pending_work: None,
                     kind: ExprKind::Call {
+                        reference_writes: Vec::new(),
                         callee: Callee::Date(DateFn::Utc),
                         args,
                     },
@@ -1359,6 +1369,7 @@ impl<'p> Checker<'p> {
                 Some(hir::Expr {
                     pending_work: None,
                     kind: ExprKind::Call {
+                        reference_writes: Vec::new(),
                         callee: Callee::Date(DateFn::Now),
                         args,
                     },
@@ -1404,6 +1415,7 @@ impl<'p> Checker<'p> {
                 hir::Expr {
                     pending_work: None,
                     kind: ExprKind::Call {
+                        reference_writes: Vec::new(),
                         callee: Callee::Date(DateFn::New),
                         args,
                     },
@@ -1478,6 +1490,7 @@ impl<'p> Checker<'p> {
             return hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee: Callee::Date(method.operation()),
                     args: vec![recv],
                 },

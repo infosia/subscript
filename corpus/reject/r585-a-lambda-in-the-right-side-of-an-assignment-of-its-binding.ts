@@ -3,7 +3,7 @@
 // exercises: capture, lambda, nullable-reference
 // questions: compiler.md §376 rules 2 and 8, collisions.md C5
 // tsc: accepts
-// expected-error: S009 at line 25, lambda captures `sub`, which the function assigns at line 24; write the lambda directly as the callback of a built-in such as `forEach`, copy `sub` into a `const`, or keep the value in a class field
+// expected-error: S009 at line 25, lambda captures `sub`, which the function assigns at line 24; write the lambda directly as the callback of a built-in such as `forEach`, use a `const` lambda that the function only calls, copy `sub` into a `const`, or keep the value in a class field
 
 class Sub {
   live: boolean = true;

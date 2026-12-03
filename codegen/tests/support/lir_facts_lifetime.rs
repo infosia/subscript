@@ -1,3 +1,4 @@
+//! Shared LIR target cost (debug): 2169 checker calls, measured 11.83 s.
 //! Additional lifetime sites from statement and expanded-operation semantics.
 
 use super::*;
@@ -24,6 +25,7 @@ pub(super) fn expression(
         K::Call {
             callee: Callee::Arr(hir::ArrFn::Fill | hir::ArrFn::CopyWithin),
             args,
+            ..
         } => args
             .first()
             .is_some_and(|receiver| receiver.ty.counted_type().is_some()),
@@ -57,6 +59,7 @@ pub(super) fn expression(
         K::Call {
             callee: Callee::Foreign(_),
             args,
+            ..
         } => {
             for argument in args {
                 if matches!(argument.ty, Type::Array(_)) {
@@ -69,12 +72,14 @@ pub(super) fn expression(
         K::Call {
             callee: Callee::Map(hir::MapFn::ForEach),
             args,
+            ..
         } => {
             add_read(&args[0], hir, 1, expected);
         }
         K::Call {
             callee: Callee::Arr(operation),
             args,
+            ..
         } => {
             if let Some(callback) = static_array_callback(*operation, args) {
                 if matches!(operation, hir::ArrFn::Map | hir::ArrFn::Filter) {

@@ -1,3 +1,4 @@
+//! Test module cost (debug): 30 checker calls, measured 0.02 s.
 //! Multi-argument `push`, `Math.max`, and `Math.min` (compiler.md §201).
 //! Cost: in-process checker calls only; no compiler or engine subprocess.
 
@@ -55,7 +56,7 @@ fn diagnostics(source: &str) -> Vec<Diagnostic> {
 fn is_push(expression: &hir::Expr) -> bool {
     matches!(
         &expression.kind,
-        hir::ExprKind::Call { callee: hir::Callee::Method { name, .. }, args }
+        hir::ExprKind::Call { callee: hir::Callee::Method { name, .. }, args, .. }
             if name.full_text() == "push" && args.len() == 1
     )
 }

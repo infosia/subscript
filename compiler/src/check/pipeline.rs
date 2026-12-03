@@ -130,7 +130,7 @@ fn operation_signatures(module: &mut hir::Module) -> Vec<hir::OperationSignature
         for child in expression.children() {
             visit_child(child, signatures);
         }
-        let hir::ExprKind::Call { callee, args } = &expression.kind else {
+        let hir::ExprKind::Call { callee, args, .. } = &expression.kind else {
             return;
         };
         let Some((target, receiver)) = hir::operation_signature_target(callee) else {
@@ -252,6 +252,7 @@ fn run_with_effects(
         lambda_void_context: false,
         lambda_called_at_once: false,
         staying: Default::default(),
+        called_write_names: Default::default(),
         worker_arrow: None,
         reaction_lambda: None,
         callback_leaf_place: None,

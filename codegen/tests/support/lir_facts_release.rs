@@ -1,3 +1,4 @@
+//! Shared LIR target cost (debug): 2169 checker calls, measured 11.83 s.
 //! Exception-exit ownership facts derived from lexical HIR scopes (§116.1 rule 4b).
 
 use super::{all_declared_functions, sequence_exits, stops_statement_sequence, try_body_raises};
@@ -453,8 +454,9 @@ impl<'a> Walk<'a> {
                 K::Call {
                     callee: hir::Callee::Method { recv, name },
                     args,
+                    ..
                 } => (Some(&**recv), Some(name), args),
-                K::Call { callee, args } => {
+                K::Call { callee, args, .. } => {
                     if let hir::Callee::Value(value) | hir::Callee::NamedLambda { value, .. } =
                         callee
                     {

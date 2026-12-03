@@ -1,3 +1,4 @@
+//! Test module cost (debug): 4 checker calls, measured 0.01 s.
 //! Tests for HIR structure and sites (compiler.md §20.2).
 
 use super::*;
@@ -126,6 +127,7 @@ fn expr_children_yield_every_child() {
         (ExprKind::Cast(Box::new(child_expr(1))), vec![1]),
         (
             ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Value(Box::new(child_expr(1))),
                 args: vec![child_expr(2)],
             },
@@ -133,6 +135,7 @@ fn expr_children_yield_every_child() {
         ),
         (
             ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Method {
                     recv: Box::new(child_expr(1)),
                     name: Symbol::from_full_text(""),
@@ -199,6 +202,7 @@ fn expr_children_yield_every_child() {
         ),
         (
             ExprKind::Lambda {
+                called: false,
                 group: None,
                 is_async: false,
                 owns_environment: false,
@@ -960,6 +964,7 @@ fn counted_map_operations_and_free_carry_call_traps() {
             let expression = Expr {
                 pending_work: None,
                 kind: ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee,
                     args: vec![Expr {
                         pending_work: None,

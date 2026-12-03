@@ -111,6 +111,7 @@ impl<'p> Checker<'p> {
             return hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee: Callee::Map(MapFn::New),
                     args: Vec::new(),
                 },
@@ -140,6 +141,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Set(SetFn::New),
                 args,
             },

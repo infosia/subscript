@@ -1,3 +1,4 @@
+//! Test file cost (debug): 28 checker calls, measured 0.45 s; no native build.
 //! Handle variance at the three places of compiler.md §334 rules 1 to 4.
 //! Cost: short checker calls; the corpus golden sweeps cover both execution tiers.
 
@@ -135,6 +136,7 @@ fn a_spread_records_the_function_element_conversion() {
         let hir::ExprKind::Call {
             callee: hir::Callee::Arr(hir::ArrFn::Map),
             args,
+            ..
         } = &elements[0].expr.kind
         else {
             panic!("the spread must record each converted element");

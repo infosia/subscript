@@ -52,6 +52,7 @@ impl<'p> Checker<'p> {
                             return hir::Expr {
                                 pending_work: None,
                                 kind: ExprKind::Call {
+                                    reference_writes: Vec::new(),
                                     callee: Callee::Method {
                                         recv: Box::new(receiver),
                                         name: hir::Symbol::from_full_text("[[array_clear]]"),
@@ -210,6 +211,7 @@ impl<'p> Checker<'p> {
             return hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee: Callee::Method {
                         recv: Box::new(receiver),
                         name: hir::Symbol::from_full_text("set"),
@@ -290,6 +292,7 @@ impl<'p> Checker<'p> {
             return hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee: Callee::Func(hir::Symbol::from_full_text(static_member_symbol(
                         id,
                         &class_name,
@@ -374,6 +377,7 @@ impl<'p> Checker<'p> {
             return hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee: Callee::Method {
                         recv: Box::new(recv),
                         name: hir::Symbol::from_full_text(write_name),

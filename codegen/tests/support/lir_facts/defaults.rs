@@ -1,3 +1,4 @@
+//! Shared LIR target cost (debug): 2169 checker calls, measured 11.83 s.
 //! Independent synthesized default facts from checked HIR (§291 rules 1 and 3).
 use super::*;
 
@@ -19,7 +20,7 @@ pub(super) fn async_inputs<'a>(hir: &hir::Module, expr: &'a hir::Expr) -> Option
             declared_async_callee_parameters(hir, callee, &expr.pos).ok()?,
             args,
         ),
-        hir::ExprKind::Call { callee, args } => {
+        hir::ExprKind::Call { callee, args, .. } => {
             let defaults = callee.lambda_defaults()?;
             if !matches!(
                 lambda(hir, defaults.id)?.kind,
@@ -62,7 +63,7 @@ pub(super) fn failed_results(hir: &hir::Module) -> Vec<Type> {
 pub(super) fn captured_helpers(hir: &hir::Module) -> Vec<&Pos> {
     let mut helpers = BTreeMap::new();
     walk_placed_module_expressions(hir, &mut |expr| {
-        let hir::ExprKind::Call { callee, args } = &expr.kind else {
+        let hir::ExprKind::Call { callee, args, .. } = &expr.kind else {
             return;
         };
         let Some(defaults) = callee.lambda_defaults() else {
@@ -90,7 +91,7 @@ pub(crate) fn omitted_lambda_defaults(hir: &hir::Module) -> Vec<&hir::Expr> {
     let mut work = Vec::new();
     walk_module_expressions(hir, &mut |expr| work.push(expr));
     while let Some(expr) = work.pop() {
-        let hir::ExprKind::Call { callee, args } = &expr.kind else {
+        let hir::ExprKind::Call { callee, args, .. } = &expr.kind else {
             continue;
         };
         let Some(defaults) = callee.lambda_defaults() else {

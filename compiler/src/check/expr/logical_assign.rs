@@ -630,7 +630,11 @@ impl<'p> Checker<'p> {
         args.push(value);
         let written = hir::Expr {
             pending_work: None,
-            kind: ExprKind::Call { callee, args },
+            kind: ExprKind::Call {
+                reference_writes: Vec::new(),
+                callee,
+                args,
+            },
             ty: Type::Void,
             pos: pos.clone(),
         };

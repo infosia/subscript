@@ -90,6 +90,10 @@ impl FunctionBuilder<'_, '_> {
                 .iter()
                 .map(|c| {
                     let binding = self.lookup_binding(&c.name, &expr.pos)?;
+                    // compiler.md §387 rule 13: forward the capture by its kind.
+                    if c.by_reference {
+                        return self.reference_capture_operand(binding, c, &expr.pos);
+                    }
                     self.read_binding(binding, &expr.pos)
                 })
                 .collect::<Result<Vec<_>, _>>()?;

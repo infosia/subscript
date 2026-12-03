@@ -531,8 +531,8 @@ pub(super) const ENUMOBJECTMEMBER: DivergenceEntry = DivergenceEntry {
 };
 
 pub(super) const THISINVALUETYPEARROW: DivergenceEntry = DivergenceEntry {
-    ts: "@ValueType class C { x: i32 = 1; f(): i32 { const fn = (): i32 => this.x; return fn(); } }\nexport function main(): void { new C().f(); }",
-    subscript: "class C { x: i32 = 1; f(): i32 { const fn = (): i32 => this.x; return fn(); } }\nexport function main(): void { new C().f(); }",
+    ts: "@ValueType class C { x: i32 = 1; f(): i32 { const fn = (): i32 => this.x; const escaped = fn; return fn(); } }\nexport function main(): void { new C().f(); }",
+    subscript: "class C { x: i32 = 1; f(): i32 { const fn = (): i32 => this.x; const escaped = fn; return fn(); } }\nexport function main(): void { new C().f(); }",
     why: "A ValueType receiver capture is a copy (C2); a write through it does not reach the receiver.",
     collision: "C24", // row 15,
 };

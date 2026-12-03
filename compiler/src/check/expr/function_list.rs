@@ -163,6 +163,7 @@ impl<'p> Checker<'p> {
         let callback = hir::Expr {
             pending_work: None,
             kind: ExprKind::Lambda {
+                called: false,
                 group: None,
                 id,
                 params: vec![hir::Param {
@@ -191,6 +192,7 @@ impl<'p> Checker<'p> {
         element.expr = hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: hir::Callee::Arr(hir::ArrFn::Map),
                 args: vec![source, callback],
             },

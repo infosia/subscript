@@ -1,3 +1,4 @@
+//! Shared LIR target cost (debug): 2169 checker calls, measured 11.83 s.
 //! Independent HIR/LIR execution-fact comparison for §68.2 item 12.
 
 use std::collections::BTreeMap;
@@ -920,7 +921,7 @@ fn walk_call_expressions<'a>(hir: &'a hir::Module, visit: &mut impl FnMut(&'a hi
         walk_expr(hir, root, &mut |expression| {
             visit(expression);
             let parameters = match &expression.kind {
-                hir::ExprKind::Call { callee, args } => {
+                hir::ExprKind::Call { callee, args, .. } => {
                     declared_callee_parameters(hir, callee, &expression.pos)
                         .ok()
                         .flatten()
@@ -963,7 +964,7 @@ fn suspend_position(terminator: &l::Terminator) -> Option<&Pos> {
 fn expected_call_operands(hir: &hir::Module, expr: &hir::Expr) -> Result<Option<usize>, String> {
     let pos = &expr.pos;
     Ok(match &expr.kind {
-        hir::ExprKind::Call { callee, args } => match callee {
+        hir::ExprKind::Call { callee, args, .. } => match callee {
             hir::Callee::Standard(op) => Some(op.parameters().len()),
             hir::Callee::Ambient(hir::AmbientFn::Unreachable) => None,
             hir::Callee::Func(name) => Some(declared_function(hir, name, pos)?.params.len()),

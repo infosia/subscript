@@ -26,6 +26,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Json(function),
                 args,
             },
@@ -138,6 +139,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Func(hir::Symbol::from_full_text(wrapper)),
                 args: vec![value],
             },
@@ -285,6 +287,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Func(hir::Symbol::from_full_text(wrapper)),
                 args: vec![text],
             },
@@ -1556,6 +1559,7 @@ impl<'p> Checker<'p> {
             Type::Array(_) => hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Call {
+                    reference_writes: Vec::new(),
                     callee: Callee::Method {
                         recv: Box::new(locals.value(array_ty.clone())),
                         name: hir::Symbol::from_full_text("push"),
@@ -1853,6 +1857,7 @@ fn script_call(name: String, args: Vec<hir::Expr>, ty: Type, pos: &Pos) -> hir::
     hir::Expr {
         pending_work: None,
         kind: ExprKind::Call {
+            reference_writes: Vec::new(),
             callee: Callee::Func(hir::Symbol::from_full_text(name)),
             args,
         },

@@ -210,3 +210,112 @@ The prototype is reverted.
 - A store in a called lambda as a definite assignment after a
   call. `tsc` rejects it too.
 - A lambda that leaves (a shared cell, `backlog.md` item 16).
+
+### 387.5 Phase Review
+
+Form.
+
+- The parse stage records each `const` local with a sync arrow
+  initializer, its resolved uses, the lambdas between each use and
+  its function, and the direct-argument lambdas that the decision
+  assumes are staying lambdas (`compiler/src/parse/called_lambda.rs`).
+  A greatest fixed point removes each candidate with a use of rule 2.
+  A worklist gives the write set and the called regions of each
+  called lambda and of each staying lambda that calls one.
+- The capture decision keeps a stable binding by value and takes
+  each other permitted binding by reference
+  (`compiler/src/check/lookup.rs`, `compiler/src/check/staying.rs`).
+- The HIR call has the names of the bindings that the call writes
+  (`Call.reference_writes`); the narrowing effects of the call end
+  the non-null facts of those names, also in the loop summary
+  (`compiler/src/hir/effects.rs`). A staying lambda gives the write
+  set of the called lambdas that it calls at its position.
+- The parse record holds each call under a scope that declares the
+  name of a written binding again; the checker rejects it with the
+  site `ShadowedCalledLambda` (rule 7a).
+- The group of the local lambdas of a function forwards a capture by
+  its kind, in the checker (`compiler/src/check/lambda_group.rs`)
+  and in the lowering (`codegen/src/lir/lambda_group.rs`).
+- In a coroutine, each local whose address is taken has the storage
+  of the coroutine frame (`codegen/src/lir/liveness.rs`). The
+  verifier reports an address of an activation slot in a coroutine
+  that suspends (`codegen/src/lir/verify_reference_capture.rs`).
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a537` at the contract pin | S009 at each of 15 called lambdas |
+| `a537` after | 16 lines, equal to `node` 24.22.1 and in the three tiers; correct by hand; `tsc` accepts |
+| `r600`, `r601`, `r602` | S011 at the read after the call, S009 at the argument use, S009 at the shadowed call; `tsc` accepts each |
+| The six reject entries with a `const` lambda and direct calls only | Each passes the lambda to a function now and keeps its first diagnostic |
+| The first review: about 150 programs; the second: about 75 | After the fixes, each accepted program gives the output of `node` in the development and the ship tier; no crash |
+| Escapes of the `const`: a member read, an optional call, a template, a copy, an argument, a store, a callback of a user method, a leaving lambda that calls it | S009 for each |
+| Coroutines: two generators of one function, a generator dropped early with a collection, a lambda declared in a loop body across `yield`, recursion of an async function | Equal to `node` in each tier |
+| A call through a staying lambda (11 built-ins, a lambda called at once, nested lambdas, a chain, a cycle) then a member read | S011 for each |
+| The usual helper programs of the review (24) | 21 accepted and equal to `node`; 3 were the first defect below, fixed |
+| The emitted C of 124 accept entries with a lambda | Equal to the pin |
+| `check` of 1,320 files of the corpus and the examples, against the pin | Differences: `a537`, `r600`, `r602`; the message text of nine reject entries |
+| The LIR text snapshot | Moved: the block of `a537` is new |
+| `check` of a chain of 300 called lambdas, mean of 5 | 221 ms at the pin, 282 ms after; 9.0 s with the first form of the fixed point |
+| `check` of the largest corpus entry, mean of 20 | 12.4 ms at the pin, 12.2 ms after |
+| The tests | `compiler/tests/called_lambda.rs`; the three-tier test of this section, one C build, 0.78 s |
+
+The rounds ran on codex, in eleven starts. The stops were: a check
+that read a difference older than this section, a measure of the
+size of the work, the names of the effects (rule 7a), a rule that
+said that no lowering changes (rules 13 and 14), and a program of
+the review that is a residual of §387.4.
+
+Phase Review, two rounds (each a subagent with no context).
+
+- First: 2 CRITICAL, 2 MAJOR, 4 MINOR.
+  - CRITICAL, fixed. In a generator and an async function, the
+    environment of a called lambda held the address of a slot of
+    one activation, and after a suspension it pointed into a dead
+    activation: `yield fresh(); yield fresh();` gave `t1,t1`, and
+    `node` gives `t1,t2`. Rule 14.
+  - CRITICAL, fixed. A staying lambda that calls a called lambda
+    ended no fact: `[1].forEach((x: i32): void => { clear(); });
+    a.x` was accepted, and each tier stopped. Rules 6 and 7.
+  - MAJOR, open (§387.6 item 1): a program that `tsc` rejects is
+    accepted. The cause is older than this section.
+  - MAJOR, not fixed in this section: the first round raised the
+    floor of the reservation of §110 for the three-tier test
+    program. The reservation grows with the count of lambdas, so
+    the floor is the wrong constant; the change is reverted, and the
+    test of this section is a test of its own. The reservation is
+    item 63 of the backlog.
+  - MINOR, fixed: the time of the fixed point (cubic); comments and
+    purpose lines.
+- Second: no CRITICAL, no MAJOR, 3 MINOR. One is fixed (an index of
+  a map in library code; two fields with no doc). Two are open
+  (§387.6 items 2 and 3).
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 4266873106cd868d154595e7106eee7d804a7f78 dirty:133 debug 4510/0/10 release 4487/0/10 skips 2/0 clippy 5/10/13 goldens-moved 1 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 387.6 Open
+
+1. *(realistic)* A list that a called lambda builds through a
+   nullable `let head`, and a copy `let cur = head` with a loop over
+   it, is accepted; `tsc` reads `head` as `null` and gives TS2339.
+   The program runs. The copy class of the null fact is older than
+   this section: the same program with a `forEach` callback and the
+   same program with no lambda are accepted at the pin.
+2. The storage rule of rule 14 is wider than the rule: each local of
+   a coroutine whose address is taken has frame storage, also with
+   no environment (26 sites in `a526`, 3 in `a529`, 1 in `a525`). The
+   output does not change.
+3. The verifier rule of rule 14 reads the same predicate as the
+   storage rule; it does not test that the address is live across a
+   suspension.
+4. A chain of 2,000 called lambdas takes 9.5 s, and 7.9 s at the pin
+   with lambdas that do not write; the growth is quadratic at the
+   pin too.
+5. The items of §387.4.

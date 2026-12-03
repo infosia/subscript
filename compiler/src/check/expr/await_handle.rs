@@ -87,6 +87,7 @@ impl<'p> Checker<'p> {
         let value = hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: hir::Callee::Method {
                     recv: Box::new(receiver),
                     name: hir::Symbol::from_full_text(name),

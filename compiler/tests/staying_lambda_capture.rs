@@ -1,3 +1,4 @@
+//! Test file cost (debug): 139 checker calls, measured 0.52 s; no native build.
 //! A lambda that stays in its function captures an assigned binding by
 //! reference (compiler.md §374 rules 1 to 10a and 14 to 18). Each case
 //! has a control of the same shape that gives the other result.
@@ -53,7 +54,7 @@ fn rejected(body: &str, code: RuleCode) {
 }
 
 // Rule 1: each staying position is accepted, and the same lambda in a
-// `const` is S009 (the control). Each other position is S009, and its
+// `const` with a value use is S009. Each other position is S009, and its
 // control is the same lambda with a local of its own.
 // Cost (debug): 31 checker calls; no native build.
 #[test]
@@ -93,18 +94,21 @@ fn rule_1_each_position() {
         accepted(&body(
             &call.replace("CALLEE", lambda).replace("ARG", lambda),
         ));
-        // Control: the same lambda in a `const`.
+        // Control: the same lambda with a value use (compiler.md §387 rule 2).
         let leaving = format!(
-            "const g = {lambda};\n{}",
+            "const g = {lambda}; const escaped = g;\n{}",
             call.replace("(CALLEE)", "g").replace("ARG", "g")
         );
+        if call.contains("CALLEE") {
+            accepted(&body(&leaving.replace(" const escaped = g;", "")));
+        }
         rejected(&body(&leaving), RuleCode::S009);
     }
     for leaving in [
         // A lambda in parentheses.
         "xs.forEach(((x: i32): void => { ACC += x; }));",
         // A lambda in a `const`.
-        "const g = (x: i32): void => { ACC += x; };\ng(1);",
+        "const g = (x: i32): void => { ACC += x; }; const escaped = g;\ng(1);",
         // An argument of a user function.
         "run((): void => { ACC += 1; });",
         // An argument of a user method with the name `forEach`.
@@ -144,7 +148,9 @@ fn rule_1_each_position() {
 // Cost (debug): 2 checker calls; no native build.
 #[test]
 fn rule_11_the_message_names_the_accepted_forms() {
-    let found = messages("let acc: i32 = 0;\nconst g = (): void => { acc += 1; };\ng();");
+    let found = messages(
+        "let acc: i32 = 0;\nconst g = (): void => { acc += 1; }; const escaped = g;\ng();",
+    );
     assert_eq!(found.len(), 1, "{found:?}");
     assert!(
         found[0].contains("which the function assigns at line")
@@ -168,7 +174,7 @@ fn rule_11_the_message_names_the_accepted_forms() {
 fn rule_4_a_leaving_lambda_and_a_staying_lambda_nested() {
     // A leaving lambda in a staying lambda.
     rejected(
-        "let acc: i32 = 0;\nxs.forEach((x: i32): void => { const f = (): void => { acc += x; }; f(); });",
+        "let acc: i32 = 0;\nxs.forEach((x: i32): void => { const f = (): void => { acc += x; }; const escaped = f; f(); });",
         RuleCode::S009,
     );
     // Control: a staying lambda in a staying lambda.
@@ -177,7 +183,7 @@ fn rule_4_a_leaving_lambda_and_a_staying_lambda_nested() {
     );
     // A staying lambda in a leaving lambda, with the binding outside both.
     rejected(
-        "let acc: i32 = 0;\nconst f = (): void => { xs.forEach((x: i32): void => { acc += x; }); };\nf();",
+        "let acc: i32 = 0;\nconst f = (): void => { xs.forEach((x: i32): void => { acc += x; }); }; const escaped = f;\nf();",
         RuleCode::S009,
     );
     // Control: the binding is a local of the leaving lambda.
@@ -193,13 +199,14 @@ fn rule_4_a_leaving_lambda_and_a_staying_lambda_nested() {
 #[test]
 fn rule_6_an_assignment_in_a_staying_lambda_in_each_order() {
     for (body, assigned) in [
-        ("let n: i32 = 0;\nconst g = (): i32 => n;\nxs.forEach((x: i32): void => { STORE });\nprint(`${g()}`);", false),
+        ("let n: i32 = 0;\nconst g = (): i32 => n; const escaped = g;\nxs.forEach((x: i32): void => { STORE });\nprint(`${g()}`);", false),
         ("let n: i32 = 0;\nxs.forEach((x: i32): void => { STORE });\nconst g = (): i32 => n;\nprint(`${g()}`);", true),
     ] {
         let store = body.replace("STORE", "n = x;");
         if assigned {
             accepted(&store);
         } else {
+            accepted(&store.replace(" const escaped = g;", ""));
             rejected(&store, RuleCode::S009);
         }
         // Control: the staying lambda only reads.

@@ -447,6 +447,18 @@ fn local_requires_frame(
     store_blocks: &[BTreeSet<l::BlockId>],
     dominators: &[BTreeSet<l::BlockId>],
 ) -> bool {
+    // compiler.md §387 rule 14: an environment can retain this address
+    // without a LoadLocal after suspension. All addressed coroutine locals
+    // use frame storage, including addresses that flow through environments.
+    if (function.is_async || function.is_generator)
+        && function
+            .blocks
+            .iter()
+            .flat_map(|block| &block.instructions)
+            .any(|instruction| instruction.kind == l::InstructionKind::AddressOfLocal(local))
+    {
+        return true;
+    }
     let Some(store_blocks) = store_blocks.get(local.0 as usize) else {
         return false;
     };

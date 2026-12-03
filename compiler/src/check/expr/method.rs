@@ -179,6 +179,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Num(f),
                 args,
             },
@@ -283,6 +284,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Str(f),
                 args: all,
             },
@@ -338,6 +340,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Str(StrFn::Normalize),
                 args: vec![recv],
             },
@@ -427,6 +430,7 @@ impl<'p> Checker<'p> {
         let mk = |args: Vec<hir::Expr>, ty: Type, pos: Pos| hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Arr(f),
                 args,
             },
@@ -1221,6 +1225,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Map(MapFn::GroupBy),
                 args: vec![items, callback],
             },
@@ -1435,6 +1440,7 @@ impl<'p> Checker<'p> {
         let mk = |f: MapFn, args: Vec<hir::Expr>, ty: Type, pos: Pos| hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Map(f),
                 args,
             },
@@ -1609,6 +1615,7 @@ impl<'p> Checker<'p> {
         let mk = |f: SetFn, args: Vec<hir::Expr>, ty: Type, pos: Pos| hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Set(f),
                 args,
             },

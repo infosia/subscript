@@ -1,3 +1,4 @@
+//! Shared LIR target cost (debug): 2169 checker calls, measured 11.83 s.
 //! The second derivation of the in-place `filter` calls (`compiler.md`
 //! §359 rule 13): rules 2 to 4, read from HIR alone.
 //!
@@ -56,6 +57,7 @@ fn makes_new_array(expr: &hir::Expr) -> bool {
     let hir::ExprKind::Call {
         callee: hir::Callee::Arr(operation),
         args,
+        ..
     } = &expr.kind
     else {
         return false;
@@ -211,6 +213,7 @@ impl Collector<'_> {
             hir::ExprKind::Call {
                 callee: hir::Callee::Arr(hir::ArrFn::Filter),
                 args,
+                ..
             } if lowers_inline(args) => {
                 if let Some(site) = filter_site(expr, args) {
                     let receiver = &args[0];
@@ -239,6 +242,7 @@ pub(super) fn is_in_place(in_place: &BTreeSet<FilterSite>, call: &hir::Expr) -> 
     let hir::ExprKind::Call {
         callee: hir::Callee::Arr(hir::ArrFn::Filter),
         args,
+        ..
     } = &call.kind
     else {
         return false;

@@ -3,7 +3,7 @@
 // exercises: capture, lambda, for-of
 // questions: compiler.md §376 rules 4 and 8, collisions.md C5
 // tsc: accepts
-// expected-error: S009 at line 13, lambda captures `k`, which the function assigns at line 12; the write and the lambda are in one loop; write the lambda directly as the callback of a built-in such as `forEach`, copy `k` into a `const`, or keep the value in a class field
+// expected-error: S009 at line 13, lambda captures `k`, which the function assigns at line 12; the write and the lambda are in one loop; write the lambda directly as the callback of a built-in such as `forEach`, use a `const` lambda that the function only calls, copy `k` into a `const`, or keep the value in a class field
 
 export function main(): void {
   let k: i32 = 0;

@@ -1,3 +1,4 @@
+//! Test file cost (debug): 557 checker calls, measured 5.79 s; no native build.
 //! Gates for compiler.md §83: operation signatures are total over complete HIR.
 
 #[path = "corpus/mod.rs"]
@@ -60,7 +61,11 @@ mod lifetime_sites {
             }
         };
         let mut expression = template();
-        expression.kind = ExprKind::Call { callee, args };
+        expression.kind = ExprKind::Call {
+            reference_writes: Vec::new(),
+            callee,
+            args,
+        };
         expression.ty = signature.return_type.clone().unwrap_or(Type::Void);
         expression.pos = Pos::new("signature.ts", 1, 1);
         expression
@@ -443,7 +448,7 @@ fn operation_calls(module: &hir::Module) -> Vec<(Pos, hir::OperationSignature)> 
     }
 
     fn visit_expr(expression: &hir::Expr, found: &mut Vec<(Pos, hir::OperationSignature)>) {
-        if let hir::ExprKind::Call { callee, args } = &expression.kind {
+        if let hir::ExprKind::Call { callee, args, .. } = &expression.kind {
             if let Some((target, receiver)) = hir::operation_signature_target(callee) {
                 found.push((
                     expression.pos.clone(),
@@ -579,7 +584,12 @@ fn a_map_set_value_that_is_not_the_value_type_is_missing() {
         .iter_mut()
         .filter_map(|statement| match statement {
             hir::Stmt::Expr(hir::Expr {
-                kind: hir::ExprKind::Call { args, .. },
+                kind:
+                    hir::ExprKind::Call {
+                        reference_writes: _,
+                        args,
+                        ..
+                    },
                 ..
             }) => args.last_mut(),
             _ => None,

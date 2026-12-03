@@ -14,8 +14,8 @@
 //! binding of a loop body, an async handle, a class instance with a
 //! collection between the capture and the call, and recursion.
 //!
-//! Cost (debug): one checker call, one interpreter run, one reload
-//! session, and one C build; measured 2.43 s.
+//! Cost (debug): two checker calls, one interpreter run, one reload
+//! session, and one C build; measured 2.32 s.
 
 use super::counted_measurement_tests::outcome_with_output_in_three_tiers;
 

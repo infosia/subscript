@@ -1829,6 +1829,8 @@ fn assoc_key_kind(ty: &Type, module: &l::Module) -> u32 {
 }
 
 #[cfg(test)]
+mod called_lambda_tests;
+#[cfg(test)]
 #[path = "interpreter/completion_tests.rs"]
 mod completion_tests;
 #[cfg(test)]

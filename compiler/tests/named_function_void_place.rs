@@ -1,3 +1,4 @@
+//! Test file cost (debug): 33 checker calls, measured 0.04 s; no native build.
 //! A named function takes a `void` result place (compiler.md §240).
 //!
 //! Cost: each test runs the checker on short programs, with no code
@@ -91,6 +92,7 @@ fn the_place_holds_a_discarding_lambda() {
     let [hir::Stmt::Expr(hir::Expr {
         kind:
             hir::ExprKind::Call {
+                reference_writes: _,
                 callee: hir::Callee::Func(symbol),
                 args,
             },

@@ -272,7 +272,7 @@ impl Module {
     #[must_use]
     pub fn expression_can_raise(&self, expression: &Expr) -> bool {
         let own = match &expression.kind {
-            ExprKind::Call { callee, args } => {
+            ExprKind::Call { callee, args, .. } => {
                 call_can_raise(self, callee, args)
                     || self.call_defaults_can_raise(callee, args.len())
             }

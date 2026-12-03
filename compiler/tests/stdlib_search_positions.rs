@@ -1,3 +1,4 @@
+//! Test file cost (debug): 25 checker calls, measured 0.47 s; no native build.
 use subscript_compiler::{check_program, hir, RuleCode, SourceFile};
 
 #[test]
@@ -50,7 +51,7 @@ fn aliases_and_defaults_use_existing_intrinsics() {
             let hir::Stmt::Let { init, .. } = stmt else {
                 return None;
             };
-            let hir::ExprKind::Call { callee, args } = &init.kind else {
+            let hir::ExprKind::Call { callee, args, .. } = &init.kind else {
                 return None;
             };
             Some((callee, args))

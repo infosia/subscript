@@ -1,3 +1,4 @@
+//! Test file cost (debug): 36 checker calls, measured 0.47 s; no native build.
 //! compiler.md §385 rules 1 to 6. Each case has an opposite control.
 //! Cost (debug): 32 checker calls; no native build; measured 0.03 s.
 //! tsc 5.9.2 data: all 32 sources accept with strict ES2022 and the project prelude.
@@ -48,8 +49,8 @@ fn forbidden_frames_keep_the_rejection_with_reference_controls() {
         "*f():Generator<i32> { [1].forEach((x:i32):void=>{this.n+=x;}); yield 1; }",
         "f(x:i32=(():i32=>this.n)()):void {}",
         "f():()=>i32 { return ():i32=>(():i32=>this.n)(); }",
-        "f():void { [1].forEach((x:i32):void=>{ const g=():i32=>this.n; }); }",
-        "f():void { const g=():void=>{ [1].forEach((x:i32):void=>{this.n+=x;}); }; }",
+        "f():void { [1].forEach((x:i32):void=>{ const g=():i32=>this.n; const escaped=g; }); }",
+        "f():void { const g=():void=>{ [1].forEach((x:i32):void=>{this.n+=x;}); }; const escaped=g; }",
     ] {
         for (decorator, accepted) in [("@ValueType", false), ("", true)] {
             let control;
@@ -74,7 +75,7 @@ fn forbidden_frames_keep_the_rejection_with_reference_controls() {
 #[test]
 fn method_stores_and_array_moves_include_callbacks() {
     for (operation, accepted) in [("this.n += x", false), ("print(`${this.n}`)", true)] {
-        let source = format!("@ValueType class V {{ n:i32=0; add():void {{ [1].forEach((x:i32):void=>{{{operation};}}); }} }} function f():void {{ const w=new V(); const g=():void=>{{w.add();}}; }}");
+        let source = format!("@ValueType class V {{ n:i32=0; add():void {{ [1].forEach((x:i32):void=>{{{operation};}}); }} }} function f():void {{ const w=new V(); const g=():void=>{{w.add();}}; const escaped=g; }}");
         assert_eq!(
             check_program(&[SourceFile::new("store.ts", &source)]).is_ok(),
             accepted,
@@ -98,21 +99,25 @@ fn each_table_row_has_a_leaving_control() {
     for (staying, leaving) in [
         (
             r#"f():void { [1].forEach((x:i32):void=>{this.n+=x;}); }"#,
-            r#"f():void { const g=(x:i32):void=>{this.n+=x;}; }"#,
+            r#"f():void { const g=(x:i32):void=>{this.n+=x;}; const escaped=g; }"#,
         ),
         (
             r#"f():i32 { return [1].reduce((a:i32,x:i32):i32=>a+x+this.n,0); }"#,
-            r#"f():void { const g=(a:i32,x:i32):i32=>a+x+this.n; }"#,
+            r#"f():void { const g=(a:i32,x:i32):i32=>a+x+this.n; const escaped=g; }"#,
         ),
         (
             r#"f():void { [1].forEach((x:i32):void=>{this.bump();}); }"#,
-            r#"f():void { const g=(x:i32):void=>{this.bump();}; }"#,
+            r#"f():void { const g=(x:i32):void=>{this.bump();}; const escaped=g; }"#,
         ),
         (
             r#"f():i32 { return (():i32=>this.n+1)(); }"#,
-            r#"f():void { const g=():i32=>this.n+1; }"#,
+            r#"f():void { const g=():i32=>this.n+1; const escaped=g; }"#,
         ),
     ] {
+        let called = leaving.replace(" const escaped=g;", "");
+        let source =
+            format!("@ValueType class V {{ n:i32=0; bump():void {{this.n++;}} {called} }}");
+        assert!(check_program(&[SourceFile::new("called.ts", source)]).is_ok());
         for (body, accepted) in [(staying, true), (leaving, false)] {
             let source =
                 format!("@ValueType class V {{ n:i32=0; bump():void {{this.n++;}} {body} }}");

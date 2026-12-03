@@ -189,7 +189,7 @@ impl AddressTaken<'_> {
                 self.expr(value);
                 return;
             }
-            K::Call { callee, args } => {
+            K::Call { callee, args, .. } => {
                 match callee {
                     hir::Callee::Value(value) | hir::Callee::NamedLambda { value, .. } => {
                         self.expr(value)

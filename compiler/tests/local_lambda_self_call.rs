@@ -1,3 +1,4 @@
+//! Test file cost (debug): 24 checker calls, measured 0.47 s; no native build.
 //! Named lambda defaults and self-calls (compiler.md §291, §288).
 //! Cost: small checker programs; no code generation or external processes.
 
@@ -30,7 +31,18 @@ fn omitted_defaults_capture_locals_for_calls_and_self_calls() {
 
 #[test]
 fn a_default_capture_of_a_let_reports_one_s009() {
-    let errors = check("export function main(): void { let captured: i32 = 5; const rec = (n: i32 = captured): i32 => n; rec(); rec(); captured = 6; }").expect_err("capture of an assigned let");
+    let source = "export function main(): void { let captured: i32 = 5; const rec = (n: i32 = captured): i32 => n; rec(); rec(); captured = 6; }";
+    check(source).expect("called lambda");
+    let errors = check(
+        &source
+            .replace(" rec();", " const escaped = rec; rec();")
+            .replacen(
+                "const escaped = rec; rec(); const escaped = rec;",
+                "const escaped = rec; rec();",
+                1,
+            ),
+    )
+    .expect_err("leaving capture of an assigned let");
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(errors[0].code, RuleCode::S009);
 }
@@ -82,6 +94,7 @@ fn omitted_calls_carry_checked_defaults_and_full_calls_keep_their_form() {
     let hir::ExprKind::Call {
         callee: hir::Callee::NamedLambda { defaults, .. },
         args,
+        ..
     } = &omitted.kind
     else {
         panic!("named call")
@@ -92,7 +105,7 @@ fn omitted_calls_carry_checked_defaults_and_full_calls_keep_their_form() {
     assert!(defaults.params[1].default.is_some());
     assert_eq!(args.len(), 1);
     assert!(
-        matches!(&passed.kind, hir::ExprKind::Call { callee: hir::Callee::Value(_), args } if args.len() == 2)
+        matches!(&passed.kind, hir::ExprKind::Call { callee: hir::Callee::Value(_), args , .. } if args.len() == 2)
     );
 }
 

@@ -61,6 +61,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             ty: signature.ret.clone(),
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::LambdaSelf {
                     name: std::sync::Arc::new(name.name.to_string()),
                     id,

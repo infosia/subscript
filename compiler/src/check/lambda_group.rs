@@ -283,6 +283,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             ty: signature.ret.clone(),
             kind: hir::ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: hir::Callee::LambdaSelf {
                     name: std::sync::Arc::new(member.name.clone()),
                     id: member.id,
@@ -354,7 +355,10 @@ fn normalizer(
             let (union, owned) = groups.entry(group).or_default();
             *owned |= owns_environment;
             for capture in captures {
-                if !union.iter().any(|c| c.name == capture.name) {
+                if let Some(existing) = union.iter_mut().find(|c| c.name == capture.name) {
+                    // compiler.md §387 rule 3: each member forwards the same address.
+                    existing.by_reference |= capture.by_reference;
+                } else {
                     union.push(capture.clone());
                 }
             }
@@ -380,7 +384,18 @@ fn normalizer(
                         *group = *identity;
                     }
                     if let Some((union, owned)) = group.and_then(|group| groups.get(&group)) {
-                        *captures = union.clone();
+                        // compiler.md §387 rules 6 and 7: call effects use write sets.
+                        // `writes` records only a write site in this member.
+                        *captures = union
+                            .iter()
+                            .map(|capture| {
+                                let mut forwarded = capture.clone();
+                                forwarded.writes = captures
+                                    .iter()
+                                    .any(|own| own.name == capture.name && own.writes);
+                                forwarded
+                            })
+                            .collect();
                         *owns_environment = *owned;
                     }
                 }

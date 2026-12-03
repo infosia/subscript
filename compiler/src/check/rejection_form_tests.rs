@@ -1,3 +1,4 @@
+//! Test module cost (debug): 26 checker calls, measured 0.01 s.
 //! Form-specific example checks (§312 table 312.1a).
 use super::*;
 
@@ -7,7 +8,7 @@ use super::*;
 fn table_forms_show_their_own_alternative() {
     let started = Instant::now();
     let cases = [
-        (RejectionSite::ParameterCapture, Divergence::MutableLocalCapture, "function f(param: i32): void { const read = (): i32 => param; param += 1; }", "const v = param;"),
+        (RejectionSite::ParameterCapture, Divergence::MutableLocalCapture, "function f(param: i32): void { const read = (): i32 => param; const escaped = read; param += 1; }", "const v = param;"),
         (RejectionSite::LaterLocalCaptureRead, Divergence::DeclarationScope, "function f(): void { const read = (): i32 => x; const x: i32 = 4; }", "const x: i32 = 4; const read"),
         (RejectionSite::SourceAmbientFunctionDeclaration, Divergence::FunctionBodyMissing, "declare function f(): void;", "mirror.d.ts"),
         (RejectionSite::ExportAllDeclaration, Divergence::NamedModuleSurface, "// file: other.ts\nexport function n(): void {}\n// file: main.ts\nexport * from \"./other\";", "export { n }"),

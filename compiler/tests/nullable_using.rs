@@ -1,3 +1,4 @@
+//! Test file cost (debug): 17 checker calls, measured 0.01 s; no native build.
 //! Section 97: a nullable `using` binding disposes through a null guard.
 //! The HIR node carries the binding; the hook it builds is the call the
 //! lowering places at each exit (compiler.md §115.5 rule 5).
@@ -21,6 +22,7 @@ fn disposal_receiver(statement: &hir::Stmt) -> &hir::Expr {
     let hir::Stmt::Expr(hir::Expr {
         kind:
             hir::ExprKind::Call {
+                reference_writes: _,
                 callee: hir::Callee::Method { recv, name },
                 args,
             },

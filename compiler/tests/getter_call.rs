@@ -1,3 +1,4 @@
+//! Test file cost (debug): 38 checker calls, measured 0.45 s; no native build.
 //! A call of a getter calls the value that the getter returns
 //! (compiler.md §381). Each test pairs a form with a control of the same
 //! shape that gives the other result.
@@ -163,7 +164,7 @@ fn a_getter_of_a_type_that_is_not_a_function_type_is_rejected() {
 
 /// Rule 6 and §375 rule 3: a getter of a value class that stores
 /// through `this` stores at a call. A staying lambda takes the binding
-/// by reference; a lambda in a `const` copies it, so S009 rejects it.
+/// by reference, as does a called lambda (compiler.md §387 rule 3).
 /// The control is a getter that does not store.
 #[test]
 fn a_storing_value_class_getter_call_is_a_path_store() {
@@ -173,11 +174,13 @@ fn a_storing_value_class_getter_call_is_a_path_store() {
     let copied = "export function main(): void {\n  const w = new V();\n  const read = (): i32 => w.x;\n  w.g();\n  print(`${read()}`);\n}\n";
     accepts(&format!("{storing}{staying}"));
     accepts(&format!("{reading}{staying}"));
-    let diagnostic = rejects(&format!("{storing}{copied}"), RuleCode::S009, 4);
+    accepts(&format!("{storing}{copied}"));
+    let leaving = copied.replace("  w.g();", "  const escaped = read;\n  w.g();");
+    let diagnostic = rejects(&format!("{storing}{leaving}"), RuleCode::S009, 4);
     assert!(
         diagnostic
             .message
-            .contains("a value type with a store to its storage at line 7"),
+            .contains("a value type with a store to its storage at line 8"),
         "{diagnostic:?}"
     );
     accepts(&format!("{reading}{copied}"));
@@ -267,6 +270,7 @@ fn the_call_is_an_indirect_call_of_a_getter_read() {
     let hir::ExprKind::Call {
         callee: hir::Callee::Value(value),
         args,
+        ..
     } = &call.kind
     else {
         panic!("an indirect call: {call:?}");
@@ -275,6 +279,7 @@ fn the_call_is_an_indirect_call_of_a_getter_read() {
     let hir::ExprKind::Call {
         callee: hir::Callee::Method { recv, name },
         args: read_args,
+        ..
     } = &value.kind
     else {
         panic!("a getter read: {value:?}");

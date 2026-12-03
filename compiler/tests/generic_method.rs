@@ -1,3 +1,4 @@
+//! Test file cost (debug): 11 checker calls, measured 0.46 s; no native build.
 //! Method type parameters, instance and static (`compiler.md` §82.4).
 //!
 //! Each distinct type-argument list yields one method instance named
@@ -36,7 +37,7 @@ fn walk_stmt(statement: &hir::Stmt, names: &mut Vec<hir::Symbol>) {
 }
 
 fn walk_expr(expr: &hir::Expr, names: &mut Vec<hir::Symbol>) {
-    if let hir::ExprKind::Call { callee, args } = &expr.kind {
+    if let hir::ExprKind::Call { callee, args, .. } = &expr.kind {
         if let hir::Callee::Method { recv, name } = callee {
             names.push(name.clone());
             walk_expr(recv, names);

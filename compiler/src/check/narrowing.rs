@@ -1046,12 +1046,17 @@ fn path_kills(key: &NarrowingFact, effects: &hir::NarrowingEffects) -> (bool, bo
 }
 
 fn shared_path_kills(key: &NarrowingFact, effects: &hir::NarrowingEffects) -> bool {
-    key.shared
-        && (effects.script
-            || key.split('.').skip(1).enumerate().any(|(index, field)| {
-                effects.fields.contains(field)
-                    || index + 2 < key.split('.').count() && effects.replaced_fields.contains(field)
-            }))
+    effects
+        .called_stores
+        .iter()
+        .any(|stored| key.key == *stored || key.starts_with(&format!("{stored}.")))
+        || key.shared
+            && (effects.script
+                || key.split('.').skip(1).enumerate().any(|(index, field)| {
+                    effects.fields.contains(field)
+                        || index + 2 < key.split('.').count()
+                            && effects.replaced_fields.contains(field)
+                }))
         || effects.globals.iter().any(|name| {
             let stored = format!("[[global]]{}", name.full_text());
             key.key == *stored || key.starts_with(&format!("{stored}."))

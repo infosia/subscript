@@ -223,6 +223,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::BlockNameWriteBeforeDeclaration => WitnessEntry::General { files: &["c-lookup-write-closure"], variant: Some(Divergence::BlockNameWriteBeforeDeclaration), reason: "" },
         RejectionSite::ImmediateNameWriteBeforeDeclaration => WitnessEntry::General { files: &["c-lookup-pending-write"], variant: None, reason: "" },
         RejectionSite::ContextAffineCapture => WitnessEntry::General { files: &["c-lookup-context-capture"], variant: Some(Divergence::ContextAffineCapture), reason: "" },
+        RejectionSite::ShadowedCalledLambda => WitnessEntry::General { files: &["s387-shadowed-call"], variant: Some(Divergence::MutableLocalCapture), reason: "" },
         RejectionSite::MutableLocalCapture => WitnessEntry::General { files: &["c-capture-mutable"], variant: Some(Divergence::MutableLocalCapture), reason: "" },
         RejectionSite::LoopVariableUpdateCapture => WitnessEntry::General { files: &["s374-LoopVariableUpdateCapture"], variant: None, reason: "" },
         RejectionSite::ValueTypePathStoreCapture => WitnessEntry::General { files: &["s375-ValueTypePathStoreCapture"], variant: Some(Divergence::MutableLocalCapture), reason: "" },

@@ -1,3 +1,4 @@
+//! Test file cost (debug): 36 checker calls, measured 0.02 s; no native build.
 //! Checker facts of `then`, `catch`, and `finally` on a handle (compiler.md §186).
 use std::path::PathBuf;
 
@@ -28,7 +29,7 @@ fn reject_entries_report_their_rule_messages() {
         (
             "r403-then-captures-let.ts",
             RuleCode::S009,
-            "lambda captures `n`, which the function assigns at line 11; write the lambda directly as the callback of a built-in such as `forEach`, copy `n` into a `const`, or keep the value in a class field",
+            "lambda captures `n`, which the function assigns at line 11; write the lambda directly as the callback of a built-in such as `forEach`, use a `const` lambda that the function only calls, copy `n` into a `const`, or keep the value in a class field",
         ),
         (
             "r404-catch-callback-type.ts",

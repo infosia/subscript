@@ -31,6 +31,13 @@ pub(super) fn check(
     if !dts {
         super::assignment::facts(&built.semantic, source, assignments);
         super::assignment::path_candidates(&built.semantic, source, paths);
+        super::called_lambda::record(
+            &built.semantic,
+            source,
+            &mut paths.called,
+            assignments,
+            &paths.bindings,
+        );
     }
     built
         .diagnostics

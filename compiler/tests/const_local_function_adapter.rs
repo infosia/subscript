@@ -1,3 +1,4 @@
+//! Test file cost (debug): 33 checker calls, measured 0.45 s; no native build.
 //! A const local function value takes an adapter that captures it
 //! (compiler.md §246).
 //!
@@ -89,7 +90,12 @@ fn a_const_local_takes_an_adapter_that_captures_it() {
         "{captures:?}"
     );
     let [hir::Stmt::Expr(hir::Expr {
-        kind: hir::ExprKind::Call { callee, args },
+        kind:
+            hir::ExprKind::Call {
+                reference_writes: _,
+                callee,
+                args,
+            },
         ..
     })] = body.as_slice()
     else {
@@ -115,7 +121,7 @@ fn a_module_const_takes_an_adapter_with_no_capture() {
     assert!(captures.is_empty(), "{captures:?}");
     assert!(
         matches!(body.as_slice(), [hir::Stmt::Expr(hir::Expr {
-            kind: hir::ExprKind::Call { callee: hir::Callee::Value(value), .. }, ..
+            kind: hir::ExprKind::Call { reference_writes: _, callee: hir::Callee::Value(value), .. }, ..
         })] if matches!(value.kind, hir::ExprKind::Global(_, _))),
         "{body:?}"
     );

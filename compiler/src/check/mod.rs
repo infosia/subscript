@@ -835,6 +835,7 @@ fn prefix_this_violations(
         hir::ExprKind::Call {
             callee: hir::Callee::Method { recv, .. },
             args,
+            ..
         } if matches!(recv.kind, hir::ExprKind::This) => {
             out.push((recv.pos.clone(), PrefixThis::Call));
             for argument in args {
@@ -1461,6 +1462,7 @@ pub(crate) struct Checker<'p> {
     lambda_called_at_once: bool,
     /// The lambdas that stay in their function (compiler.md §374 rule 1).
     staying: staying::StayingLambdas,
+    called_write_names: HashMap<oxc_span::Span, std::collections::HashSet<String>>,
     /// The arrow that is the active worker entry (compiler.md §362 rule 5).
     worker_arrow: Option<expr::worker_arrow::WorkerArrow>,
     /// The lambda written at a Promise callback argument (§329 rule 2).
@@ -1804,6 +1806,7 @@ mod tests {
             let ExprKind::Call {
                 callee: Callee::Set(SetFn::New),
                 args,
+                ..
             } = &init.kind
             else {
                 continue;

@@ -1696,6 +1696,8 @@ pub enum ExprKind {
     Cast(Box<Expr>),
     /// Function/method call.
     Call {
+        /// Binding names written by this called lambda (compiler.md §387 rule 7).
+        reference_writes: Vec<String>,
         /// Dispatch target.
         callee: Callee,
         /// Arguments, in order.
@@ -1762,6 +1764,8 @@ pub enum ExprKind {
     LambdaMember(LambdaId),
     /// A lambda with a null, stack, or owned environment (§293, C5, §274).
     Lambda {
+        /// True for a called lambda whose literal ends no fact (§387 rule 7).
+        called: bool,
         /// The first member identifies the shared environment (§293).
         group: Option<LambdaId>,
         /// The checker-assigned code identity (§293).

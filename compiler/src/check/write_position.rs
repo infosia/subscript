@@ -202,13 +202,13 @@ pub(crate) fn written_binding_text(
 
 /// The S009 message of a capture of a value type binding with a path
 /// store by a lambda that is not a staying lambda (compiler.md §375 rule
-/// 7): the binding, the line of the store, the copy, and the three forms
+/// 7): the binding, the line of the store, the copy, and the four forms
 /// that are accepted.
 fn path_store_capture_message(lambda: &str, name: &str, text: &str) -> String {
     format!(
         "{lambda} captures `{name}`, {text}; the capture is a copy; write the lambda directly as \
-         the callback of a built-in such as `forEach`, copy `{name}` into a `const` before the \
-         lambda if the lambda only reads it, or use a reference class"
+         the callback of a built-in such as `forEach`, use a `const` lambda that the function only \
+         calls, copy `{name}` into a `const` before the lambda if the lambda only reads it, or use a reference class"
     )
 }
 
@@ -264,12 +264,12 @@ pub(crate) fn capture_rejection(
             ),
         );
     }
-    // compiler.md §374 rule 11: the message names the three accepted
+    // compiler.md §387: the message names the four accepted
     // forms.
     let message = format!(
         "lambda captures `{name}`, {text}; write the lambda directly as the callback of a \
-         built-in such as `forEach`, copy `{name}` into a `const`, or keep the value in a class \
-         field"
+         built-in such as `forEach`, use a `const` lambda that the function only calls, copy \
+         `{name}` into a `const`, or keep the value in a class field"
     );
     let site = if form.parameter {
         RejectionSite::ParameterCapture

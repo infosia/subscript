@@ -158,6 +158,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::BlockNameWriteBeforeDeclaration,
     RejectionSite::ImmediateNameWriteBeforeDeclaration,
     RejectionSite::ContextAffineCapture,
+    RejectionSite::ShadowedCalledLambda,
     RejectionSite::MutableLocalCapture,
     RejectionSite::LoopVariableUpdateCapture,
     RejectionSite::ValueTypePathStoreCapture,

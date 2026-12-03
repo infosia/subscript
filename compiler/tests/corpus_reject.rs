@@ -1,3 +1,4 @@
+//! Test file cost (debug): 1254 checker calls, measured 2.26 s; no native build.
 //! Gate test (compiler.md §6): every reject-corpus entry is rejected
 //! with its contracted rule code, and the diagnostic points into the
 //! entry's file at the line of the offending construct.
@@ -560,6 +561,21 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         "r599-a-null-store-in-a-lambda-called-at-once-with-a-return.ts",
         RuleCode::S011,
         13,
+    ),
+    (
+        "r600-a-called-lambda-ends-a-null-test.ts",
+        RuleCode::S011,
+        15,
+    ),
+    (
+        "r601-a-called-lambda-also-passes-as-an-argument.ts",
+        RuleCode::S009,
+        11,
+    ),
+    (
+        "r602-a-called-lambda-under-a-shadowed-binding.ts",
+        RuleCode::S009,
+        11,
     ),
 ];
 

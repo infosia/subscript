@@ -133,6 +133,7 @@ impl Body<'_> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {
+                reference_writes: Vec::new(),
                 callee: Callee::Value(Box::new(local(name, &callback.ty, true, &callback.pos))),
                 args: argument.into_iter().take(callback.arity).collect(),
             },

@@ -190,6 +190,7 @@ impl<'p> Checker<'p> {
                 hir::Expr {
                     pending_work: None,
                     kind: ExprKind::Call {
+                        reference_writes: Vec::new(),
                         callee: Callee::Method {
                             recv: Box::new(receiver),
                             name: hir::Symbol::from_full_text("set"),
@@ -283,6 +284,7 @@ impl<'p> Checker<'p> {
                 hir::Expr {
                     pending_work: None,
                     kind: ExprKind::Call {
+                        reference_writes: Vec::new(),
                         callee,
                         args: vec![result.expr],
                     },

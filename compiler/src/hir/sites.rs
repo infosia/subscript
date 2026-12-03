@@ -214,7 +214,7 @@ impl Expr {
             } => vec![TrapSite::Unreachable {
                 pos: self.pos.clone(),
             }],
-            K::Call { callee, args } => {
+            K::Call { callee, args, .. } => {
                 let mut sites = Vec::new();
                 if matches!(callee, Callee::Ambient(AmbientFn::UnsafeDelete)) {
                     sites.push(TrapSite::DevOnlyRelease {

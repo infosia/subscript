@@ -1,3 +1,4 @@
+//! Test module cost (debug): 62 checker calls, measured 0.58 s.
 //! Section 157 controls. Cost: four in-process tests measured 0.06 seconds.
 
 use crate::{check_program, SourceFile};
@@ -137,7 +138,12 @@ fn constructor_calls_share_the_member_use_fact() {
 #[test]
 fn rejected_receiver_contexts_have_controls() {
     let source="@ValueType class C { n:i32=1; f():i32 { const read=():i32=>this.n; return read(); } } export function main():void{}";
-    reject(source, "ValueType receiver");
+    accept(source);
+    let leaving = source.replace(
+        "return read();",
+        "const fs:(()=>i32)[]=[read]; return fs[0]();",
+    );
+    reject(&leaving, "ValueType receiver");
     accept(&source.replace("@ValueType ", ""));
     let source="class C { static n:i32=1; static f():i32 { const read=():i32=>this.n; return read(); } } export function main():void{}";
     reject(source, "static method");

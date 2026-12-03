@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§386 by 2026-12-03. It
+those of §371–§387 by 2026-12-03. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -30,7 +30,9 @@ No item is open in this group.
     (§384.4); a `return` through a finalizer and an expression
     body in a lambda called at once (§386.4); a null that comes
     from a test or from a loop that stores only null (§384.6 item
-    4). The diagnostic of a copy in the branch has the class of a
+    4); a copy `let cur = head` of a nullable local that a called
+    lambda or a callback builds, then a loop over it (§387.6 item 1,
+    realistic). The diagnostic of a copy in the branch has the class of a
     form that `tsc` accepts (§378.4). Small each.
 62. A store in an operand of `??`, of an optional call, and of
     `&&=`, `||=`, and `??=` gives a null fact with no join:
@@ -52,13 +54,13 @@ No item is open in this group.
     before the consumers of the type, or check each consumer again
     after a type changes. On hold for an owner decision. A static
     initializer has the same result in `tsc` (TS18047); it stays.
-16. The capture forms that §371, §374, and §376 do not have: a
-    lambda that is not a staying lambda and has a write that can
-    run after it starts. A lambda in a `const` that its function
-    calls needs a check of where the value goes; medium. A lambda
-    that leaves, an async arrow, and a binding of a counted type
-    need a shared cell; large. The `matchAll` fusion waits for the
-    result type of §103.5 item 1.
+16. The capture forms that §371, §374, §376, and §387 do not have:
+    a lambda that leaves, an async arrow, and a binding of a counted
+    type with a write that can run after the lambda need a shared
+    cell; large. A `const` lambda as a callback of a built-in by its
+    name (`xs.forEach(bump)`), and a leaving lambda after the last
+    call of a writer (§387.4); small to medium. The `matchAll`
+    fusion waits for the result type of §103.5 item 1.
 46. A default lambda that captures `this` is S009 (§371.6 item
     3). `tsc` accepts.
 61. A getter read has no narrowing: a call or a copy of a getter
@@ -89,6 +91,15 @@ No item is open in this group.
     defect that the tiers share.
 
 ## 3. Gate and test infrastructure
+
+63. The reservation of a dev-JIT module (§110) runs out for a module
+    with many lambdas: 100 to 150 small lambdas in one module stop
+    the development tier ("the reservation of one dev-JIT module ran
+    out"), at the pin of §387 too. Each small lambda needs about
+    4.5 KB, against a slope of 3 bytes for each source byte. The
+    floor is not the constant to move; the derivation needs a fact
+    that grows with the count of functions. Realistic for a module
+    of many callbacks; medium.
 
 20. Platform runs not recorded: §298.4 item 1 (`cl`), §280.4 item 3
     (Windows), §226.4 items 1–3 (x86-64), §225.4 item 1, C4029 (§183),
@@ -201,6 +212,7 @@ tier alone ranks below groups 2 to 5a.
 - Initializer order cost: §382.6 items 2–4.
 - Return of a place with the two facts: §383.6 items 2, 3.
 - The null fact in a lambda: §384.6 items 1–3.
+- A `const` lambda that its function calls: §387.6 items 2–4.
 - A null store in a lambda called at once: §386.6 items 1, 3, 4.
 - The receiver of a value class in a staying lambda: §385.6 items
   1–3, §385.4 (a constructor, an async method, a generator

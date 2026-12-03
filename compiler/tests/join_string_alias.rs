@@ -1,3 +1,4 @@
+//! Test file cost (debug): 20 checker calls, measured 0.45 s; no native build.
 //! `join` and the array methods on a string-literal alias element
 //! (`compiler.md` §216).
 
@@ -30,6 +31,7 @@ fn array_call(expr: &hir::Expr, f: hir::ArrFn) -> Option<&[hir::Expr]> {
         hir::ExprKind::Call {
             callee: hir::Callee::Arr(callee),
             args,
+            ..
         } if *callee == f => Some(args),
         _ => None,
     }
