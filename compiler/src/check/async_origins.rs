@@ -67,6 +67,12 @@ impl AsyncOrigins {
         result
     }
 
+    /// compiler.md §388 rule 3a: only an operand-made handle is held locally.
+    pub(super) fn made_only(mut self) -> Self {
+        self.0.retain(|_, usage| matches!(usage, OriginUse::Made));
+        self
+    }
+
     fn selected(mut self) -> Self {
         for usage in self.0.values_mut() {
             *usage = OriginUse::Selected {

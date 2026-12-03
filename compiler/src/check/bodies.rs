@@ -295,6 +295,7 @@ impl<'p> Checker<'p> {
         is_setter: bool,
         pos: Pos,
     ) -> Option<hir::Function> {
+        let saved_array_depth = std::mem::replace(&mut self.array_literal_depth, 0);
         let (mut this_ty, missing_this_site) = this;
         let lexical_class = match this_ty.as_ref().map(|ty| self.apparent_type(ty)) {
             Some(Type::Class(id)) => Some(id),
@@ -420,6 +421,7 @@ impl<'p> Checker<'p> {
             }
             sig.ret.clone()
         };
+        self.array_literal_depth = saved_array_depth;
         Some(hir::Function {
             synthesized_helper: false,
             can_raise: false,

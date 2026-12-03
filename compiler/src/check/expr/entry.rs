@@ -147,7 +147,13 @@ impl<'p> Checker<'p> {
         value: hir::Expr,
         fx: &mut FnCtx<'p>,
     ) -> hir::Expr {
-        if !self.apparent_type(&value.ty).holds_async_handle() {
+        // compiler.md §388 rules 2 and 4: a returned direct handle
+        // array holds its awaits. Each other counted result keeps its rule.
+        if matches!(value.kind, ExprKind::Call { .. })
+            && matches!(self.apparent_type(&value.ty), Type::Array(element)
+            if matches!(self.apparent_type(&element), Type::AsyncHandle(_)))
+            || !self.apparent_type(&value.ty).holds_async_handle()
+        {
             return value;
         }
         let pos = value.pos.clone();
@@ -421,13 +427,66 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         allow_embedded_header_receiver: bool,
     ) -> hir::Expr {
+        // compiler.md §388 rule 3a: operand arrays defer to §317 selection.
+        let operand_start = self.conditional_array_operands.len();
+        match super::unparen_expr(e) {
+            ast::Expression::ConditionalExpression(c) => {
+                self.conditional_array_operands.extend([
+                    super::unparen_expr(&c.consequent).span(),
+                    super::unparen_expr(&c.alternate).span(),
+                ]);
+            }
+            ast::Expression::LogicalExpression(b) => {
+                self.conditional_array_operands.extend([
+                    super::unparen_expr(&b.left).span(),
+                    super::unparen_expr(&b.right).span(),
+                ]);
+            }
+            _ => {}
+        }
         self.expression_work.push(None);
         let mut checked =
             self.check_expr_inner_untracked(e, expected, fx, allow_embedded_header_receiver);
         if let Some(work) = self.expression_work.pop().flatten() {
             checked.pending_work = Some(work);
         }
+        self.conditional_array_operands.truncate(operand_start);
+        if self.array_literal_depth == 0
+            && !self
+                .conditional_array_operands
+                .contains(&super::unparen_expr(e).span())
+        {
+            fx.handle_async_origins(&self.held_array_origins(&checked, fx));
+        }
         checked
+    }
+
+    // compiler.md §388 rule 3a: each array arm gives its origins to §317.
+    fn held_array_origins(&self, expr: &hir::Expr, fx: &FnCtx<'p>) -> AsyncOrigins {
+        match &expr.kind {
+            ExprKind::ArrayLit(_) | ExprKind::ArraySpreadLit(_) => {
+                if matches!(self.apparent_type(&expr.ty), Type::Array(element)
+                    if matches!(self.apparent_type(&element), Type::AsyncHandle(_)))
+                {
+                    self.expr_async_origins(expr, fx)
+                } else {
+                    AsyncOrigins::default()
+                }
+            }
+            ExprKind::Cond { then, els, .. } => AsyncOrigins::conditional(
+                self.held_array_origins(then, fx),
+                self.held_array_origins(els, fx),
+            ),
+            ExprKind::Binary {
+                op: hir::BinOp::And | hir::BinOp::Or,
+                left,
+                right,
+            } => AsyncOrigins::conditional(
+                self.held_array_origins(left, fx),
+                self.held_array_origins(right, fx),
+            ),
+            _ => AsyncOrigins::default(),
+        }
     }
 
     fn check_expr_inner_untracked(

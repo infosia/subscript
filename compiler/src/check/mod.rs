@@ -1512,6 +1512,8 @@ pub(crate) struct Checker<'p> {
     local_function_classes: transaction::Map<String, (usize, String)>,
     next_deferred_id: usize,
     expression_work: Vec<Option<usize>>,
+    array_literal_depth: usize,
+    conditional_array_operands: Vec<oxc_span::Span>,
     deferred_expressions: transaction::Vector<DeferredExpression<'p>>,
     deferred_captures: transaction::Map<hir::LambdaId, Vec<hir::Capture>>,
     pending_function_bodies: transaction::Vector<deferred_body::PendingFunctionBody<'p>>,

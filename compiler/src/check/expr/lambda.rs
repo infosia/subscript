@@ -452,6 +452,7 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: Pos,
     ) -> hir::Expr {
+        let saved_array_depth = std::mem::replace(&mut self.array_literal_depth, 0);
         let saved_operand = std::mem::replace(&mut self.inferring_result_operand, false);
         let inferring_result = inferred_void || ret.is_none();
         if inferring_result {
@@ -893,6 +894,7 @@ impl<'p> Checker<'p> {
         } else {
             Type::func(params.iter().map(|p| p.ty().clone()).collect(), result)
         };
+        self.array_literal_depth = saved_array_depth;
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Lambda {

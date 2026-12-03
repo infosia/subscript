@@ -99984,6 +99984,402 @@ fn f27 "<lambda a537-a-const-lambda-that-its-function-calls.ts:64:16>" kind=Lamb
   b0 Some("entry"):
     %1: Data(I32) = LoadAddress(%0) @ a537-a-const-lambda-that-its-function-calls.ts:64:27
     -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a537-a-const-lambda-that-its-function-calls.ts", line: 64, col: 27 } }
+===== a538-an-array-of-handles-that-the-program-drops =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "job" kind=Free exported=false generator=false async=true -> I32 entry=b0 @ a538-an-array-of-handles-that-the-program-drops.ts:9:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 9, col: 16 } }]
+  param %0 "n": Data(I32) kind=Explicit storage=None @ a538-an-array-of-handles-that-the-program-drops.ts:9:20
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a538-an-array-of-handles-that-the-program-drops.ts:9:16
+    %1: Data(Str) = Template([Operand { index: 0, format: I32 }])(%0) traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 10, col: 12 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:10:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%1) @ a538-an-array-of-handles-that-the-program-drops.ts:10:3
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 11, col: 3 } }
+fn f2 "pushed" kind=Free exported=false generator=false async=false -> Array(AsyncHandle(I32)) entry=b0 @ a538-an-array-of-handles-that-the-program-drops.ts:14:10
+  value %0: Data(Array(AsyncHandle(I32))) name=None
+  value %1: Data(AsyncHandle(I32)) name=None
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %0: Data(Array(AsyncHandle(I32))) = ArrayLiteral() traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 15, col: 30 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:15:30
+    %1: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(1)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(4):I32) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 16, col: 11 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:16:11
+    %2: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%0, %1) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 16, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 16, col: 3 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:16:3
+    AsyncHandleArrayRetain(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 17, col: 3 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:17:3
+    AsyncHandleArrayRelease(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 17, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 17, col: 3 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:17:3
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 17, col: 3 } }
+fn f3 "literal" kind=Free exported=false generator=false async=false -> Array(AsyncHandle(I32)) entry=b0 @ a538-an-array-of-handles-that-the-program-drops.ts:20:10
+  value %0: Data(AsyncHandle(I32)) name=None
+  value %1: Data(Array(AsyncHandle(I32))) name=None
+  b0 Some("entry"):
+    %0: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(1)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(7):I32) traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 21, col: 11 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:21:11
+    %1: Data(Array(AsyncHandle(I32))) = ArrayLiteral(%0) traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 21, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 21, col: 11 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:21:10
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 21, col: 3 } }
+fn f4 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a538-an-array-of-handles-that-the-program-drops.ts:24:23
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }]
+  can-raise
+  value %0: Data(Array(AsyncHandle(I32))) name=None
+  value %1: Data(AsyncHandle(I32)) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(Array(I32)) name=None
+  value %4: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %5: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(Array(AsyncHandle(I32))) name=None
+  value %8: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %9: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %10: Data(I32) name=None
+  value %11: Data(I32) name=None
+  value %12: Data(Array(AsyncHandle(I32))) name=None
+  value %13: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %14: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %15: Data(I32) name=None
+  value %16: Data(I32) name=None
+  value %17: Data(Array(AsyncHandle(I32))) name=None
+  value %18: Data(Array(AsyncHandle(I32))) name=None
+  value %19: Data(Bool) name=None
+  value %20: Data(I32) name=None
+  value %21: Data(AsyncHandle(I32)) name=None
+  value %22: Data(I32) name=None
+  value %23: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %24: Data(I32) name=None
+  value %25: Data(AsyncHandle(I32)) name=None
+  value %26: Data(Array(AsyncHandle(I32))) name=None
+  value %27: Data(Array(AsyncHandle(I32))) name=None
+  value %28: Data(AsyncHandle(I32)) name=None
+  value %29: Data(AsyncHandle(I32)) name=None
+  value %30: Data(Array(AsyncHandle(I32))) name=None
+  value %31: Data(AsyncHandle(Array(I32))) name=None
+  value %32: Data(Array(I32)) name=None
+  value %33: Data(Str) name=None
+  value %34: Data(Str) name=None
+  value %35: Data(Array(AsyncHandle(I32))) name=None
+  value %36: Data(AsyncHandle(Array(I32))) name=None
+  value %37: Data(Array(I32)) name=None
+  value %38: Data(Str) name=None
+  value %39: Data(Str) name=None
+  value %40: Data(Array(AsyncHandle(I32))) name=None
+  value %41: Data(Array(AsyncHandle(I32))) name=None
+  value %42: Data(Array(AsyncHandle(I32))) name=None
+  value %43: Data(Array(AsyncHandle(I32))) name=None
+  value %44: Data(Array(AsyncHandle(I32))) name=None
+  value %45: Data(Array(AsyncHandle(I32))) name=None
+  value %46: Data(Array(AsyncHandle(I32))) name=None
+  value %47: Data(Array(AsyncHandle(I32))) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a538-an-array-of-handles-that-the-program-drops.ts:24:23
+    %0: Data(Array(AsyncHandle(I32))) = ArrayLiteral() traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 25, col: 38 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:25:38
+    %1: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(1)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(1):I32) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 26, col: 19 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:26:19
+    %2: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%0, %1) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 26, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 26, col: 3 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:26:3
+    %3: Data(Array(I32)) = ArrayLiteral(Integer(2):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 19 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    %4: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = FunctionRef(FunctionId(1))() @ a538-an-array-of-handles-that-the-program-drops.ts:27:26
+    %5: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%3) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    %6: Data(I32) = IteratorBound(%5) @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    %7: Data(Array(AsyncHandle(I32))) = ArrayWithCapacity(%6) traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(5)), Value(ValueId(4)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(6)), Value(ValueId(7))], ownership: [false, false, false, false, true] })
+  b1(%8: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %9: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %10: Data(I32), %11: Data(I32), %12: Data(Array(AsyncHandle(I32)))) Some("array-callback.cond"):
+    %19: Data(Bool) = IteratorHasNext(%8, %10, %11) @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    -> ConditionalBranch { condition: Value(ValueId(19)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(12))], ownership: [true] } }
+  b2 Some("array-callback.body"):
+    %20: Data(I32) = IteratorValue(%8, %10, %11) @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    %21: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%9, %20) invalidates=[ValueId(0), ValueId(3), ValueId(7), ValueId(12)] traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }, Trap { kind: Raise(Handler(BlockId(5))), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    %22: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(AsyncHandle(I32))), Data(AsyncHandle(I32))], return_type: Some(Data(I32)) })(%12, %21) invalidates=[ValueId(0), ValueId(3), ValueId(7), ValueId(12)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(8)), Value(ValueId(9)), Value(ValueId(10)), Value(ValueId(11)), Value(ValueId(12))], ownership: [false, false, false, false, true] })
+  b3(%13: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %14: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })), %15: Data(I32), %16: Data(I32), %17: Data(Array(AsyncHandle(I32)))) Some("array-callback.step"):
+    %23: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%13, %15, %16) @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    %24: Data(I32) = Binary(Add)(%15, Integer(1):I32) @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    CollectionPoll() @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(24)), Value(ValueId(16)), Value(ValueId(17))], ownership: [false, false, false, false, true] })
+  b4(%18: Data(Array(AsyncHandle(I32)))) Some("array-callback.exit"):
+    %25: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(1)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(3):I32) invalidates=[ValueId(0), ValueId(3), ValueId(7), ValueId(12), ValueId(18)] traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 28, col: 36 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:28:36
+    %26: Data(Array(AsyncHandle(I32))) = ArrayLiteral(%25) traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 28, col: 35 } }, Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 28, col: 36 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:28:35
+    %27: Data(Array(AsyncHandle(I32))) = Call(CallTarget { kind: Function(FunctionId(2)), parameter_types: [], return_type: Some(Data(Array(AsyncHandle(I32)))) })() invalidates=[ValueId(0), ValueId(3), ValueId(7), ValueId(12), ValueId(18), ValueId(26)] traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 29, col: 3 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:29:3
+    AsyncHandleArrayRelease(%27) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 29, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 29, col: 3 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:29:3
+    %28: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(1)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(5):I32) invalidates=[ValueId(0), ValueId(3), ValueId(7), ValueId(12), ValueId(18), ValueId(26), ValueId(27)] traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 30, col: 33 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:30:33
+    %29: Data(AsyncHandle(I32)) = AsyncHandleCreate(CallTarget { kind: Function(FunctionId(1)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) })(Integer(6):I32) invalidates=[ValueId(0), ValueId(3), ValueId(7), ValueId(12), ValueId(18), ValueId(26), ValueId(27)] traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 30, col: 41 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:30:41
+    AsyncHandleRetain(%28) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 30, col: 33 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:30:33
+    %30: Data(Array(AsyncHandle(I32))) = ArrayLiteral(%28, %29) traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 30, col: 32 } }, Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 30, col: 33 } }, Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 30, col: 41 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:30:32
+    AsyncHandleRelease(%28) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 30, col: 32 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 30, col: 32 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:30:32
+    %31: Data(AsyncHandle(Array(I32))) = AsyncAll(%30) traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 16 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:31:16
+    -> Suspend { kind: AsyncHandle { handle: ValueId(31), owned: true }, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 }, successor: BlockId(6), resume_value: Some(ValueId(32)), arguments: [Value(ValueId(0)), Value(ValueId(18)), Value(ValueId(26)), Value(ValueId(30))], ownership: [false, false, false, false], invalidates: [ValueId(0), ValueId(3), ValueId(7), ValueId(12), ValueId(17), ValueId(18), ValueId(26), ValueId(27), ValueId(30), ValueId(32)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }] }
+  b5 Some("release.landing"):
+    ExceptionPark() @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    AsyncHandleArrayRelease(%12) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    AsyncHandleArrayRelease(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:27:18
+    -> Unreachable { pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 27, col: 18 } }
+  b6(%32: Data(Array(I32)), %40: Data(Array(AsyncHandle(I32))), %41: Data(Array(AsyncHandle(I32))), %42: Data(Array(AsyncHandle(I32))), %43: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(7))), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:31:10
+    %33: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 40 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:31:40
+    %34: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%32, %33) invalidates=[ValueId(40), ValueId(3), ValueId(7), ValueId(12), ValueId(41), ValueId(42), ValueId(27), ValueId(43), ValueId(32)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 9 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:31:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%34) invalidates=[ValueId(40), ValueId(3), ValueId(7), ValueId(12), ValueId(41), ValueId(42), ValueId(27), ValueId(43), ValueId(32)] @ a538-an-array-of-handles-that-the-program-drops.ts:31:3
+    %35: Data(Array(AsyncHandle(I32))) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Array(AsyncHandle(I32)))) })() invalidates=[ValueId(40), ValueId(3), ValueId(7), ValueId(12), ValueId(41), ValueId(42), ValueId(27), ValueId(43), ValueId(32)] traps=[Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 28 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:28
+    %36: Data(AsyncHandle(Array(I32))) = AsyncAll(%35) traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 16 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 16 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:16
+    AsyncHandleArrayRelease(%35) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 28 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 28 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:28
+    -> Suspend { kind: AsyncHandle { handle: ValueId(36), owned: true }, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 }, successor: BlockId(8), resume_value: Some(ValueId(37)), arguments: [Value(ValueId(40)), Value(ValueId(41)), Value(ValueId(42)), Value(ValueId(43))], ownership: [false, false, false, false], invalidates: [ValueId(40), ValueId(3), ValueId(7), ValueId(12), ValueId(17), ValueId(41), ValueId(42), ValueId(27), ValueId(43), ValueId(32), ValueId(35), ValueId(37)], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }] }
+  b7 Some("release.landing"):
+    ExceptionPark() @ a538-an-array-of-handles-that-the-program-drops.ts:31:10
+    AsyncHandleArrayRelease(%43) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:31:10
+    AsyncHandleArrayRelease(%42) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:31:10
+    AsyncHandleArrayRelease(%41) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:31:10
+    AsyncHandleArrayRelease(%40) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:31:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:31:10
+    -> Unreachable { pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 31, col: 10 } }
+  b8(%37: Data(Array(I32)), %44: Data(Array(AsyncHandle(I32))), %45: Data(Array(AsyncHandle(I32))), %46: Data(Array(AsyncHandle(I32))), %47: Data(Array(AsyncHandle(I32)))) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Handler(BlockId(9))), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:10
+    %38: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 45 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:45
+    %39: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Str)], return_type: Some(Data(Str)) })(%37, %38) invalidates=[ValueId(44), ValueId(3), ValueId(7), ValueId(12), ValueId(45), ValueId(46), ValueId(27), ValueId(47), ValueId(32), ValueId(35), ValueId(37)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 9 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%39) invalidates=[ValueId(44), ValueId(3), ValueId(7), ValueId(12), ValueId(45), ValueId(46), ValueId(27), ValueId(47), ValueId(32), ValueId(35), ValueId(37)] @ a538-an-array-of-handles-that-the-program-drops.ts:32:3
+    AsyncHandleArrayRelease(%47) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:24:23
+    AsyncHandleArrayRelease(%46) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:24:23
+    AsyncHandleArrayRelease(%45) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:24:23
+    AsyncHandleArrayRelease(%44) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:24:23
+    -> Return { value: None, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 24, col: 23 } }
+  b9 Some("release.landing"):
+    ExceptionPark() @ a538-an-array-of-handles-that-the-program-drops.ts:32:10
+    AsyncHandleArrayRelease(%47) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:10
+    AsyncHandleArrayRelease(%46) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:10
+    AsyncHandleArrayRelease(%45) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:10
+    AsyncHandleArrayRelease(%44) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:10
+    ExceptionResume() traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }] @ a538-an-array-of-handles-that-the-program-drops.ts:32:10
+    -> Unreachable { pos: Pos { file: "a538-an-array-of-handles-that-the-program-drops.ts", line: 32, col: 10 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

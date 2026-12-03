@@ -214,7 +214,7 @@ gate full 0bfa1abb362156ba29bb3c4187ea2513f1e6603d dirty:30 debug 4398/0/10 rele
    of that call, and a suspension that owns its handle consumes it.
    A trial with neither reported about 17 corpus entries in a
    reload build.
-2. A local `map` result that the program does not await is
+2. *(Closed by §388, 2026-12-03.)* A local `map` result that the program does not await is
    accepted, as a local array that `push` fills. A function that
    returns the same array and an array literal are S013 in the same
    place. `tsc` accepts each. The difference is older than this

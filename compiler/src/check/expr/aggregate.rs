@@ -33,6 +33,33 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: Pos,
     ) -> hir::Expr {
+        self.array_literal_depth += 1;
+        let checked = self.check_array_lit_inner(a, (ctx, kind), fx, pos);
+        self.array_literal_depth -= 1;
+        // compiler.md §388 rules 1 and 4: a direct handle array holds
+        // its awaits. A nested array keeps its origins.
+        if self.array_literal_depth == 0
+            && matches!(self.apparent_type(&checked.ty), Type::Array(element)
+                if matches!(self.apparent_type(&element), Type::AsyncHandle(_)))
+        {
+            let origins = self.expr_async_origins(&checked, fx);
+            let origins = if self.conditional_array_operands.contains(&a.span) {
+                origins.made_only()
+            } else {
+                origins
+            };
+            fx.handle_async_origins(&origins);
+        }
+        checked
+    }
+
+    fn check_array_lit_inner(
+        &mut self,
+        a: &ast::ArrayExpression,
+        (ctx, kind): (Option<&Type>, ContextKind),
+        fx: &mut FnCtx<'p>,
+        pos: Pos,
+    ) -> hir::Expr {
         if a.elements
             .iter()
             .any(|element| matches!(element, ast::ArrayExpressionElement::SpreadElement(_)))

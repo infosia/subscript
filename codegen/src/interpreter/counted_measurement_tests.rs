@@ -951,3 +951,26 @@ export async function main(): Promise<void> {
         started.elapsed().as_secs_f64()
     );
 }
+
+// compiler.md §388 rule 5: each dropped array releases every task.
+// Cost: three short programs, one C build per form. The test prints its wall time.
+#[test]
+fn dropped_handle_arrays_match_push_task_count() {
+    let started = std::time::Instant::now();
+    for (label, form) in [
+        (
+            "push",
+            "const hs: Promise<i32>[] = []; hs.push(job(1)); hs.push(job(2));",
+        ),
+        ("literal", "const hs = [job(1), job(2)];"),
+        ("returned", "returned();"),
+    ] {
+        let source = format!(
+            "async function job(n: i32): Promise<i32> {{ await Context.suspend(); return n; }}\n\
+             function returned(): Promise<i32>[] {{ return [job(1), job(2)]; }}\n\
+             export async function main(): Promise<void> {{ {form} }}"
+        );
+        zero_in_three_tiers(&format!("s388-{label}"), &source);
+    }
+    eprintln!("s388 task count: {:.1} s", started.elapsed().as_secs_f64());
+}

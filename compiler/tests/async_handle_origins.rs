@@ -355,9 +355,9 @@ fn defaults_carry_their_own_origins_into_the_body() {
         run(&[Case { name: "default origin", dropped: (dropped, ""), control: (control, "") }]);
     }
     run(&[Case {
-        name: "each array default origin",
-        dropped: ("async function f(ps: Promise<i32>[] = [/*o*/work(1)]): Promise<i32> { return ps.length; }", ""),
-        control: ("async function f(ps: Promise<i32>[] = [work(1)]): Promise<i32> { return (await Promise.all(ps)).length; }", ""),
+        name: "each nested array default origin",
+        dropped: ("async function f(ps: Promise<i32>[][] = [[/*o*/work(1)]]): Promise<i32> { return ps.length; }", ""),
+        control: ("async function f(ps: Promise<i32>[][] = [[work(1)]]): Promise<i32> { return (await Promise.all(ps[0])).length; }", ""),
     }]);
 }
 

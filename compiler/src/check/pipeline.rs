@@ -275,6 +275,8 @@ fn run_with_effects(
         local_function_classes: Default::default(),
         next_deferred_id: 0,
         expression_work: Vec::new(),
+        array_literal_depth: 0,
+        conditional_array_operands: Vec::new(),
         deferred_expressions: Default::default(),
         deferred_captures: Default::default(),
         pending_function_bodies: Default::default(),

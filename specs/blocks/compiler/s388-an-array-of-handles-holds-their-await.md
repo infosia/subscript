@@ -90,3 +90,59 @@ accepts each row.
 ### 388.4 Not in this section
 
 - A handle in a field, a `Map`, or a `Set` that the program drops.
+
+### 388.5 Phase Review
+
+Form.
+
+- S013 comes from an async origin that nothing discharges. An array
+  that `push` fills discharged the origin of its argument; an array
+  literal carried the origins of its elements, and a returned array
+  had an origin of its own.
+- An array literal of handles discharges the origins of its elements
+  (`compiler/src/check/expr/aggregate.rs`); a sync call that returns
+  an array of handles makes no origin. A nested array keeps its
+  origins (rule 4). Each function and lambda body starts at the
+  depth 0 of the array literals.
+- A literal that is an operand of a conditional discharges only the
+  handles that its arm makes; the handles of bindings go to the
+  selection of §317 (`compiler/src/check/async_origins.rs`).
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a538` at the contract pin | S013 at 28:36 and 29:3 |
+| `a538` after | 9 lines, equal to `node` 24.22.1, correct by hand |
+| `tsc` 5.9.2 on the 28 programs of the test file | Accepts each |
+| The task count at the exit, with jobs that suspend first | 0 in each tier for the `push` array, the literal, and the returned array |
+| The review: spreads, a conditional element, `.length`, an index, a pattern, a generic function, a method | Accepted: in each, an array holds the handle |
+| A nested array, a dropped handle with no array, an await result that the program drops | S013, as at the pin |
+| A dropped task that throws | The development and the ship tier stop with `uncaught-exception`; `node` stops with an unhandled rejection; as for the `push` array at the pin |
+| `check` of 1,321 files of the corpus and the examples, against the pin | Difference: `a538` only |
+| The LIR text snapshot | Moved: the block of `a538` is new |
+
+The rounds ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, 1 MAJOR, 3 MINOR, each fixed.
+
+- MAJOR, fixed. Each literal discharged its origins before the
+  selection of §317, so `const a = c ? [p] : [q];` was accepted, and
+  the handle of the arm that does not run had no await. The first
+  round changed a test and a rejection example to the new result.
+  Rule 3a; the test and the example have their earlier form.
+- MINOR, fixed: the depth of the literals in a lambda body; the
+  controls of the test file; a count test with no suspended task.
+- The change after the review is rule 3a with its rows. It has no
+  second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 20d2e86988eae56ecde102c68a7aea3147c56c83 dirty:15 debug 4512/0/10 release 4489/0/10 skips 2/0 clippy 5/10/13 goldens-moved 1 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 388.6 Open
+
+1. The item of §388.4.
