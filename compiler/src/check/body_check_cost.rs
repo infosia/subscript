@@ -198,3 +198,41 @@ fn opaque_body_checks_are_linear_in_the_number_of_templates() {
         assert_eq!(checks, 2 * (templates + 1), "{templates} templates");
     }
 }
+
+/// compiler.md §401 acceptance 4a: count finalizer checks without clock noise.
+/// Cost: two programs, no engine subprocess.
+#[test]
+fn nested_finalizers_have_linear_check_cost() {
+    let mut counts = Vec::new();
+    for depth in [4, 8] {
+        let mut source = String::from("export function main(): void {");
+        for _ in 0..depth {
+            source.push_str("try {} finally {");
+        }
+        source.push_str("print(\"one\");");
+        for _ in 0..depth {
+            source.push('}');
+        }
+        source.push('}');
+        FINALIZER_CHECKS.with(|checks| checks.set(0));
+        let started = std::time::Instant::now();
+        let result = crate::check_program(&[crate::SourceFile::new("nested.ts", source)]);
+        assert!(result.is_ok(), "{result:?}");
+        let count = FINALIZER_CHECKS.with(Cell::get);
+        println!(
+            "s401 depth {depth}: {count} finalizer checks, {:?}",
+            started.elapsed()
+        );
+        assert!(count > 0);
+        counts.push(count);
+    }
+    assert_eq!(counts[1], 2 * counts[0]);
+}
+
+thread_local! {
+    static FINALIZER_CHECKS: Cell<usize> = const { Cell::new(0) };
+}
+
+pub(super) fn record_finalizer() {
+    FINALIZER_CHECKS.with(|checks| checks.set(checks.get() + 1));
+}

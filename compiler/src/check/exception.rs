@@ -500,6 +500,7 @@ impl<'p> Checker<'p> {
             let base = fx.narrowed.clone();
             let notes = fx.ended_shared_narrowing.clone();
             let (body, _) = self.check_block(&t.block.body, fx);
+            let normal = super::fallthrough::sequence_can_fall_through(&body).then(|| fx.clone());
             let effects = self.body_narrowing_effects(&body, fx, &base, &notes);
             fx.narrowed = base;
             let body_finally = fx.finally_ended_narrowing.clone();
@@ -513,6 +514,9 @@ impl<'p> Checker<'p> {
                 .as_ref()
                 .zip(jump_mark)
                 .map(|(block, mark)| self.check_finalizer(block, mark, fx));
+            if let Some(body) = &finalizer {
+                self.join_finalizer_normal_ends(body, normal.into_iter().collect(), fx);
+            }
             out.push(hir::Stmt::Using {
                 bindings: Vec::new(),
                 body,
@@ -530,6 +534,7 @@ impl<'p> Checker<'p> {
         let initial_notes = fx.ended_shared_narrowing.clone();
         let (body, _) = self.check_block(&t.block.body, fx);
         let body_finally = fx.finally_ended_narrowing.clone();
+        let body_context = fx.clone();
         let body_facts = fx.narrowed.clone();
         let mut body_notes = fx.ended_shared_narrowing.clone();
         let effects = self.body_narrowing_effects(&body, fx, &base, &initial_notes);
@@ -560,6 +565,7 @@ impl<'p> Checker<'p> {
         }
         let (handler_body, _) = self.check_block(&handler.body.body, fx);
         fx.pop_scope();
+        let handler_context = fx.clone();
         let handler_facts = fx.narrowed.clone();
         let body_terminates = !super::fallthrough::sequence_can_fall_through(&body);
         let handler_terminates = !super::fallthrough::sequence_can_fall_through(&handler_body);
@@ -617,6 +623,14 @@ impl<'p> Checker<'p> {
             }
             fx.finally_ended_narrowing = joined_finally;
             let finalizer = self.check_finalizer(block, mark, fx);
+            let mut normal = Vec::new();
+            if !body_terminates {
+                normal.push(body_context);
+            }
+            if !handler_terminates {
+                normal.push(handler_context);
+            }
+            self.join_finalizer_normal_ends(&finalizer, normal, fx);
             out.push(hir::Stmt::Using {
                 bindings: Vec::new(),
                 body: vec![statement],
@@ -629,6 +643,39 @@ impl<'p> Checker<'p> {
         !super::fallthrough::sequence_can_fall_through(&out[out.len() - 1..])
     }
 
+    /// compiler.md §401 rules 1a and 3: apply the summary to each normal end.
+    fn join_finalizer_normal_ends(
+        &mut self,
+        body: &[hir::Stmt],
+        normal: Vec<FnCtx<'p>>,
+        fx: &mut FnCtx<'p>,
+    ) {
+        if !super::fallthrough::sequence_can_fall_through(body) {
+            return;
+        }
+        let mut incoming = fx.narrowed.clone();
+        let mut notes = fx.ended_shared_narrowing.clone();
+        for context in &normal {
+            incoming.extend_facts(context.narrowed.clone());
+            notes.extend_facts(context.ended_shared_narrowing.clone());
+        }
+        let effects = self.body_narrowing_effects(body, fx, &incoming, &notes);
+        let mut edges = Vec::new();
+        for mut context in normal {
+            if let Some(effects) = &effects {
+                self.apply_narrowing_effects(effects, &mut context);
+            }
+            context.narrowed.extend_facts(fx.narrowed.clone());
+            edges.push(Self::flow_edge_leaving_scopes(
+                &context,
+                context.scopes.len(),
+            ));
+        }
+        if !edges.is_empty() {
+            Self::join_flow_edges(fx, edges);
+        }
+    }
+
     /// Hold outgoing edges until this finalizer has run, so an enclosing try
     /// sees the inner finalizer's result before applying its own (§315 rule 1a).
     fn check_finalizer(
@@ -637,6 +684,8 @@ impl<'p> Checker<'p> {
         mark: FinalizerJumpMark,
         fx: &mut FnCtx<'p>,
     ) -> Vec<hir::Stmt> {
+        #[cfg(test)]
+        super::body_check_cost::record_finalizer();
         let pending = mark.take(fx);
         for (_, edge) in &pending {
             // Facts used while checking the finalizer must hold on every entry.

@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§400 by 2026-12-04. It
+those of §371–§401 by 2026-12-04. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -20,14 +20,7 @@ No item is open in this group.
 
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
-66. A store of `null` in the body of a `try` with a `finally` gives no
-    null fact after the statement: `try { h.a = null; } finally { … }`
-    and then `h.a !== null ? h.a.x : 0` is accepted, and `tsc` gives
-    TS2339. The entry of the finalizer is the facts before the `try`
-    with the store effects of its body, and they add no null fact
-    (`compiler/src/check/exception.rs`). With a `catch` and no
-    `finally` the read is S011. Older than §397 (§397.5 item 1).
-    Realistic. Small to medium.
+No item is open in this group.
 
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
@@ -226,6 +219,7 @@ tier alone ranks below groups 2 to 5a.
 - A getter call through a constraint: §396.5 items 1–3.
 - The null exit of a lambda called at once: §397.5 item 2.
 - A cursor that `tsc` types as `null`: §398.5 items 1, 2.
+- A null store in a `try` with a `finally`: §401.5 items 1, 2.
 - The receiver of a value class in a staying lambda: §385.6 items
   1–3, §385.4 (a constructor, an async method, a generator
   method).

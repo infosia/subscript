@@ -120,7 +120,7 @@ gate full 1fd8ceeb1694f4f4aa6a2e7b93b36453957d5381 dirty:13 debug 4552/0/10 rele
 
 ### 397.5 Open
 
-1. A store of `null` in the body of a `try` with a `finally` gives no
+1. *(Closed by §401, 2026-12-04.)* A store of `null` in the body of a `try` with a `finally` gives no
    null fact after the statement, and the read after it is accepted;
    `tsc` gives TS2339. A `return` in that body after the store gives
    no fact either. Older than this section (backlog item 66).
