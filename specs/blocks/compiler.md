@@ -430,3 +430,4 @@ Every section, with its status:
 | §387 | A const lambda that its function only calls stays in the function | active | [`s387-a-const-lambda-that-its-function-only-calls-stays-in-the-function.md`](compiler/s387-a-const-lambda-that-its-function-only-calls-stays-in-the-function.md) |
 | §388 | An array of handles holds their await | active | [`s388-an-array-of-handles-holds-their-await.md`](compiler/s388-an-array-of-handles-holds-their-await.md) |
 | §389 | A fresh counted call result is counted to each exit | active | [`s389-a-fresh-counted-call-result-is-counted-to-each-exit.md`](compiler/s389-a-fresh-counted-call-result-is-counted-to-each-exit.md) |
+| §390 | A default lambda captures `this` of a reference class | active | [`s390-a-default-lambda-captures-this-of-a-reference-class.md`](compiler/s390-a-default-lambda-captures-this-of-a-reference-class.md) |
