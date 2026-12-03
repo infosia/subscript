@@ -155,7 +155,10 @@ impl<'p> Checker<'p> {
                 _ => false,
             },
             // compiler.md §395 rule 1b: an element store keeps no null fact.
-            Place::Index { .. } => false,
+            Place::Index { .. } => !matches!(
+                self.apparent_type(&target_ty),
+                Type::Nullable(_, _) | Type::GenericUnion(_)
+            ),
             _ => true,
         };
         if declared && op.is_none() {

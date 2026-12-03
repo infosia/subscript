@@ -1021,6 +1021,8 @@ pub(crate) struct FnCtx<'p> {
     arithmetic_write: bool,
     pub scopes: Shared<Vec<Scope<'p>>>,
     pub narrowed: NarrowingFacts,
+    /// Expression facts of compiler.md §402 rules 1 and 2.
+    pub never_values: HashMap<Pos, u32>,
     /// Scope indices that contain hidden path facts.
     pub shadowed_narrowing_scopes: Shared<std::collections::BTreeSet<usize>>,
     pub ended_shared_narrowing: NarrowingFacts,
@@ -1285,6 +1287,7 @@ impl<'p> FnCtx<'p> {
             }]
             .into(),
             narrowed: Default::default(),
+            never_values: Default::default(),
             shadowed_narrowing_scopes: Default::default(),
             ended_shared_narrowing: Default::default(),
             finally_ended_narrowing: Default::default(),

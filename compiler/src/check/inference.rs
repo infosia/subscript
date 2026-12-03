@@ -253,7 +253,7 @@ impl<'p> Checker<'p> {
             source_name(key),
         );
         let contextual = self.contextual_result_candidates(&target, call);
-        self.infer_arguments(
+        let inferred = self.infer_arguments(
             &target,
             &call.arguments,
             &contextual,
@@ -262,7 +262,47 @@ impl<'p> Checker<'p> {
                 .is_some_and(|(span, _)| *span == call.span),
             fx,
             pos,
-        )
+        );
+        if let Some((_, checked)) = &inferred {
+            if let Some(parameter) = target.result.and_then(direct_parameter) {
+                let contributors: Vec<_> = target
+                    .annotations
+                    .iter()
+                    .zip(checked)
+                    .filter(|(annotation, _)| {
+                        annotation.and_then(direct_parameter) == Some(parameter)
+                    })
+                    .collect();
+                if !contributors.is_empty()
+                    && contributors.iter().all(|(_, value)| {
+                        value
+                            .as_ref()
+                            .is_some_and(|value| fx.never_values.contains_key(&value.pos))
+                    })
+                {
+                    if let Some(line) = contributors
+                        .first()
+                        .and_then(|(_, value)| value.as_ref())
+                        .and_then(|value| fx.never_values.get(&value.pos))
+                        .copied()
+                    {
+                        fx.never_values.insert(self.pos(call.span), line);
+                    }
+                } else {
+                    // compiler.md §402 rule 1: each contributor must be never.
+                    for (_, value) in contributors {
+                        if let Some(value) = value
+                            .as_ref()
+                            .filter(|value| fx.never_values.contains_key(&value.pos))
+                        {
+                            self.reject_subset(super::rejection::RejectionSite::NullFactRead,
+                                "TypeScript types this argument as never. This generic call also infers from another value.", value.pos.clone());
+                        }
+                    }
+                }
+            }
+        }
+        inferred
     }
 
     /// Infers the type arguments of a generic method call (§197 rule 1,
@@ -931,7 +971,19 @@ impl<'p> Checker<'p> {
                 .is_some_and(|annotation| {
                     !type_mentions_missing(annotation, parameters, &vec![false; parameters.len()])
                 });
-            if declared {
+            let never_parameter = target
+                .result
+                .and_then(direct_parameter)
+                .is_some_and(|result| {
+                    parameters.iter().any(|parameter| parameter == result)
+                        && annotations
+                            .get(index)
+                            .copied()
+                            .flatten()
+                            .and_then(direct_parameter)
+                            == Some(result)
+                });
+            if declared || never_parameter {
                 self.mark_typed_use(
                     argument_expression(argument),
                     super::staying::TypedUse::Argument,
@@ -946,7 +998,7 @@ impl<'p> Checker<'p> {
                 },
                 fx,
             );
-            if declared {
+            if declared || never_parameter {
                 self.clear_typed_use(argument_expression(argument));
             }
             self.nullish_fallback_call = saved_fallback;
@@ -1520,4 +1572,16 @@ mod ast_migration_tests {
             );
         }
     }
+}
+
+/// The exact result parameter of compiler.md §402 rule 1.
+fn direct_parameter<'a>(ty: &'a ast::TSType<'a>) -> Option<&'a str> {
+    if let ast::TSType::TSTypeReference(reference) = ty {
+        if reference.type_arguments.is_none() {
+            if let ast::TSTypeName::IdentifierReference(name) = &reference.type_name {
+                return Some(name.name.as_str());
+            }
+        }
+    }
+    None
 }

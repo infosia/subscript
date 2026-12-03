@@ -80,6 +80,30 @@ impl<'p> Checker<'p> {
         None
     }
 
+    // compiler.md §402 rule 2: a null peer cannot discard the never fact.
+    pub(super) fn reject_never_null_join(
+        &mut self,
+        left: &hir::Expr,
+        right: &hir::Expr,
+        fx: &FnCtx<'p>,
+    ) {
+        for (value, peer) in [(left, right), (right, left)] {
+            if self.apparent_type(&peer.ty) != Type::Null {
+                continue;
+            }
+            if let Some(line) = fx.never_values.get(&value.pos).copied() {
+                self.reject_subset(
+                    RejectionSite::NullFactRead,
+                    crate::check::staying::null_fact_message(
+                        &crate::check::staying::place_name(value),
+                        line,
+                    ),
+                    value.pos.clone(),
+                );
+            }
+        }
+    }
+
     pub(super) fn check_cond(
         &mut self,
         c: &ast::ConditionalExpression,
@@ -145,6 +169,7 @@ impl<'p> Checker<'p> {
             true => super::entry::ContextKind::Contextual,
             false => kind,
         };
+        self.mark_typed_use(first_ast, crate::check::staying::TypedUse::Join);
         let first = match void_leaves {
             Some(place) => self.check_void_leaf(
                 first_ast,
@@ -163,6 +188,7 @@ impl<'p> Checker<'p> {
                 fx,
             ),
         };
+        self.clear_typed_use(first_ast);
         let first_facts = fx.narrowed.clone();
         let first_finally = fx.finally_ended_narrowing.clone();
         let first_loop_notes = fx.loop_ended_narrowing.clone();
@@ -194,6 +220,7 @@ impl<'p> Checker<'p> {
             None if leaves.is_none() => super::entry::ContextKind::Hint,
             _ => branch_kind(leaves.is_some()),
         };
+        self.mark_typed_use(second_ast, crate::check::staying::TypedUse::Join);
         let second = match void_leaves {
             Some(place) => {
                 self.check_void_leaf(second_ast, second_ctx.as_ref(), second_kind, place, fx)
@@ -203,6 +230,7 @@ impl<'p> Checker<'p> {
             }
             None => self.check_expr_as(second_ast, second_ctx.as_ref(), second_kind, fx),
         };
+        self.clear_typed_use(second_ast);
         let first_possible: HashSet<_> = first_facts.union(&first_notes).cloned().collect();
         let second_possible: HashSet<_> = fx
             .narrowed
@@ -224,6 +252,7 @@ impl<'p> Checker<'p> {
 
         // compiler.md §242 rule 1a and §244 rule 2: the outer conditional
         // places each leaf after all of them are checked.
+        self.reject_never_null_join(&then, &els, fx);
         let declared_types = (then.ty.clone(), els.ty.clone());
         let nested = leaves.as_ref().is_some_and(|leaves| leaves.nested);
         if let Some(leaves) = leaves.as_ref().filter(|leaves| !leaves.nested) {

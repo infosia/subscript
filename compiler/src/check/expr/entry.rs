@@ -347,6 +347,58 @@ impl<'p> Checker<'p> {
         self.inferring_result_operand &= preserve_result_operand;
         let checked =
             self.check_expr_inner(e, (expected, kind), fx, allow_embedded_header_receiver);
+        // compiler.md §402 rule 1: retain the fact independently of the runtime type.
+        let never_line = match &checked.kind {
+            ExprKind::Cond { then, els, .. } => fx
+                .never_values
+                .get(&then.pos)
+                .copied()
+                .filter(|_| fx.never_values.contains_key(&els.pos)),
+            _ => super::path_key(&checked).and_then(|path| {
+                fx.narrowed
+                    .get(path.as_str())
+                    .filter(|fact| fact.narrows_type())?;
+                super::super::narrowing::null_copy_line(&checked, fx)
+            }),
+        };
+        if let Some(line) = never_line {
+            fx.never_values.insert(checked.pos.clone(), line);
+        }
+        if fx.never_values.contains_key(&checked.pos)
+            && matches!(
+                super::unparen_expr(e),
+                ast::Expression::ConditionalExpression(_)
+                    | ast::Expression::LogicalExpression(_)
+                    | ast::Expression::CallExpression(_)
+            )
+            && !matches!(
+                self.typed_use_at(super::unparen_expr(e).span()),
+                Some(
+                    crate::check::staying::TypedUse::Join
+                        | crate::check::staying::TypedUse::Return
+                        | crate::check::staying::TypedUse::Equality
+                        | crate::check::staying::TypedUse::Argument
+                        | crate::check::staying::TypedUse::Binding
+                        | crate::check::staying::TypedUse::Store
+                )
+            )
+        {
+            self.reject_subset(
+                if matches!(
+                    self.typed_use_at(super::unparen_expr(e).span()),
+                    Some(
+                        crate::check::staying::TypedUse::Member
+                            | crate::check::staying::TypedUse::Optional
+                    )
+                ) {
+                    RejectionSite::NullFactMemberUse
+                } else {
+                    RejectionSite::NullFactRead
+                },
+                "TypeScript types this expression as never. Use a declared type.",
+                checked.pos.clone(),
+            );
+        }
         self.inferring_result_operand = saved_operand;
         fx.descriptor_numeric_operand = previous_numeric;
         self.finish_expr_policy(checked, ctx, fx, allow_embedded_header_receiver, keep_void)
@@ -1088,6 +1140,13 @@ impl<'p> Checker<'p> {
         // statement leaves, regardless of their value types.
         let root = self.enter_void_leaf_place(root, super::VoidLeafPlace::Statement);
         let checked = self.check_expr_inner(root, (None, ContextKind::Contextual), fx, false);
+        if fx.never_values.contains_key(&checked.pos) {
+            self.reject_subset(
+                RejectionSite::NullFactRead,
+                "TypeScript types this expression as never. Use a declared type.",
+                checked.pos.clone(),
+            );
+        }
         self.void_leaf_place = None;
         let mut statements = prefix.into_statements();
         statements.extend(self.void_leaf_statements(checked));

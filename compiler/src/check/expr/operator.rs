@@ -795,7 +795,9 @@ impl<'p> Checker<'p> {
             return self.finish_nullish_plan(plan, &binary.right, fx, pos);
         }
         let left_ctx = self.nullish_left_context(left_ctx.as_ref());
+        self.mark_typed_use(&binary.left, crate::check::staying::TypedUse::Join);
         let mut left = self.check_expr(&binary.left, left_ctx.as_ref(), fx);
+        self.clear_typed_use(&binary.left);
         self.restore_nullable_storage(&mut left);
         if matches!(left_ast, ast::Expression::LogicalExpression(binary) if binary.operator == ast::LogicalOperator::Coalesce)
             && !matches!(self.apparent_type(&left.ty), Type::Nullable(_, _))
@@ -861,12 +863,24 @@ impl<'p> Checker<'p> {
         ) else {
             return self.err_expr(pos);
         };
+        let never_line = fx.never_values.get(&left.pos).copied();
+        let never_left = left.clone();
         let skipped = self.nullish_skipped_edge(&left, fx);
         let (test, value) = self.stabilize_nullable_operand(left, inner.clone(), fx);
+        self.mark_typed_use(&binary.right, crate::check::staying::TypedUse::Join);
         let mut right = self.check_expr(&binary.right, Some(&inner), fx);
+        self.clear_typed_use(&binary.right);
         Self::join_skipped_operand(fx, skipped);
+        if never_line.is_none() {
+            self.reject_never_null_join(&never_left, &right, fx);
+        }
         let result_ty = self.nullish_result_type(&inner, &mut right, fx, "the right operand");
-        self.render_nullish_cond(vec![test], value, right, result_ty, pos)
+        let result = self.render_nullish_cond(vec![test], value, right, result_ty, pos);
+        // compiler.md §402 rule 1: a never left operand makes the result never.
+        if let Some(line) = never_line {
+            fx.never_values.insert(result.pos.clone(), line);
+        }
+        result
     }
 
     // compiler.md §394 rule 1a: the skipped path knows the left place is non-null.

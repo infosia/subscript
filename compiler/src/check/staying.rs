@@ -54,6 +54,8 @@ pub(crate) enum TypedUse {
     /// A use that needs the type: a member read, a call, an iteration, or
     /// a store through the local.
     Member,
+    /// An operand of compiler.md §402 rules 1 and 2.
+    Join,
     /// The tested receiver of an optional chain.
     Optional,
     /// A use that `tsc` accepts on `never`: an index read.
@@ -220,7 +222,11 @@ impl<'p> Checker<'p> {
         let operand = super::expr::unparen_expr(operand);
         if matches!(
             operand,
-            ast::Expression::Identifier(_) | ast::Expression::StaticMemberExpression(_)
+            ast::Expression::Identifier(_)
+                | ast::Expression::StaticMemberExpression(_)
+                | ast::Expression::ConditionalExpression(_)
+                | ast::Expression::LogicalExpression(_)
+                | ast::Expression::CallExpression(_)
         ) {
             self.mark_typed_use_at(operand.span(), typed_use);
         }
@@ -296,9 +302,13 @@ impl<'p> Checker<'p> {
             });
         let site = match typed_use {
             Some(TypedUse::Return) if return_fits => return,
-            Some(TypedUse::Equality | TypedUse::Argument | TypedUse::Binding | TypedUse::Store) => {
-                return
-            }
+            Some(
+                TypedUse::Equality
+                | TypedUse::Argument
+                | TypedUse::Binding
+                | TypedUse::Store
+                | TypedUse::Join,
+            ) => return,
             Some(TypedUse::Optional) => RejectionSite::NullFactMemberUse,
             Some(TypedUse::Member) if non_null => RejectionSite::NullFactMemberUse,
             _ if non_null => RejectionSite::NullFactRead,
@@ -376,7 +386,7 @@ impl<'p> Checker<'p> {
 
 /// The message of a read of a place that TypeScript reads as `null`
 /// (compiler.md §378 rule 9).
-fn null_fact_message(place: &str, line: u32) -> String {
+pub(super) fn null_fact_message(place: &str, line: u32) -> String {
     format!(
         "TypeScript keeps the null fact for `{place}` from the store at line {line}. \
          Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. \

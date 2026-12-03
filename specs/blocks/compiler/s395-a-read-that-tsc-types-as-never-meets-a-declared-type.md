@@ -94,7 +94,7 @@ Problem, measured at `4f924a62` with `tsc` 5.9.2. The prelude is
 
 ### 395.3 Open at the start
 
-1. `return true ? h.a : null;` with a declared result type stays S011
+1. *(Narrowed by §402, 2026-12-04: a `?:` with a `never` arm and another arm that is not `null` is accepted.)* `return true ? h.a : null;` with a declared result type stays S011
    (rule 2): the type of the conditional comes from the read. `tsc`
    accepts it. A conditional that is the direct operand of a return
    or of an annotated binding meets a declared type; it needs a rule

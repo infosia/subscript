@@ -792,6 +792,8 @@ impl Checker<'_> {
             }
             let mut removed = std::collections::HashSet::new();
             while let Some(index) = pending.pop() {
+                #[cfg(test)]
+                cost_tests::COPY_CHAIN_STEPS.with(|steps| steps.set(steps.get() + 1));
                 if let Some(paths) = killed.remove(effects.store_roots[index].0.as_str()) {
                     for path in paths {
                         if !removed.insert(path) {
@@ -1243,6 +1245,22 @@ fn null_value_line(value: &hir::Expr, line: u32, fx: &FnCtx) -> Option<u32> {
 /// The line of the store of `null` of the place `value`, if the place has
 /// the null fact (compiler.md §378 rule 2).
 pub(super) fn null_copy_line(value: &hir::Expr, fx: &FnCtx) -> Option<u32> {
+    // compiler.md §402 rules 1 and 2: a never operand adds no fact.
+    if let Some(line) = fx.never_values.get(&value.pos) {
+        return Some(*line);
+    }
+    if let ExprKind::Cond { then, els, .. } = &value.kind {
+        let left = null_copy_line(then, fx);
+        let right = null_copy_line(els, fx);
+        return match (
+            fx.never_values.contains_key(&then.pos),
+            fx.never_values.contains_key(&els.pos),
+        ) {
+            (true, false) => right,
+            (false, true) => left,
+            _ => left.and(right),
+        };
+    }
     let source = path_key(value)?;
     fx.narrowed
         .get(NarrowingFact::null_key(&source).as_str())
@@ -1977,3 +1995,6 @@ mod tests {
         assert_eq!(unchecked[0].divergence, None);
     }
 }
+
+#[cfg(test)]
+mod cost_tests;
