@@ -424,6 +424,7 @@ rejection_classes! {
     Self::LocalReadUnassigned => {
         (RuleCode::S100, TscRejects)
     }
+    Self::InferredNullStore => (RuleCode::S011, TscRejects),
     Self::NullFactMemberUse => (RuleCode::S011, TscRejects),
     Self::NullFactRead => (RuleCode::S011, Diverges(Divergence::NullFactRead)),
     Self::LocalReadUnassignedInLambda => {

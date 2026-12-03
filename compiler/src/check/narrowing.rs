@@ -750,7 +750,71 @@ impl Checker<'_> {
         // A write to a shared fact set copies the set, so the scan runs
         // first and the write runs only for a kill. The null facts are
         // found by key, not by a scan.
-        let ended_nulls = ended_null_facts(&fx.narrowed, effects);
+        let mut ended_nulls = ended_null_facts(&fx.narrowed, effects);
+        if loop_head {
+            // compiler.md §398 rules 3 and 3a: solve only the store summary.
+            let live: std::collections::HashSet<_> = fx
+                .narrowed
+                .iter()
+                .filter_map(|fact| fact.null_place().map(|place| place.path.to_string()))
+                .collect();
+            // Index both value dependencies and the facts killed by each target.
+            let mut readers: std::collections::HashMap<&str, Vec<usize>> = Default::default();
+            let mut killed: std::collections::HashMap<&str, Vec<&str>> = Default::default();
+            for path in &live {
+                for end in path
+                    .match_indices('.')
+                    .map(|(i, _)| i)
+                    .chain(std::iter::once(path.len()))
+                {
+                    killed.entry(&path[..end]).or_default().push(path);
+                }
+            }
+            let mut counts = vec![0usize; effects.store_roots.len()];
+            let mut pending = Vec::new();
+            for (index, (_, value)) in effects.store_roots.iter().enumerate() {
+                if let Some(path) = value {
+                    for end in path
+                        .match_indices('.')
+                        .map(|(i, _)| i)
+                        .chain(std::iter::once(path.len()))
+                    {
+                        let prefix = &path[..end];
+                        if live.contains(prefix) {
+                            readers.entry(prefix).or_default().push(index);
+                            counts[index] += 1;
+                        }
+                    }
+                }
+                if counts[index] == 0 {
+                    pending.push(index);
+                }
+            }
+            let mut removed = std::collections::HashSet::new();
+            while let Some(index) = pending.pop() {
+                if let Some(paths) = killed.remove(effects.store_roots[index].0.as_str()) {
+                    for path in paths {
+                        if !removed.insert(path) {
+                            continue;
+                        }
+                        if let Some(dependents) = readers.get(path) {
+                            for dependent in dependents {
+                                counts[*dependent] -= 1;
+                                if counts[*dependent] == 0 {
+                                    pending.push(*dependent);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            ended_nulls.retain(|key| {
+                let path = key
+                    .strip_prefix(NarrowingFact::NULL_KEY_PREFIX)
+                    .unwrap_or(key);
+                !live.contains(path) || removed.contains(path)
+            });
+        }
         if ended_nulls.is_empty()
             && !non_null_facts(&fx.narrowed).any(|key| {
                 let (shared_kill, local_kill) = kills(key);
@@ -1156,7 +1220,24 @@ fn null_value_line(value: &hir::Expr, line: u32, fx: &FnCtx) -> Option<u32> {
     if matches!(value.kind, ExprKind::Null) {
         return Some(line);
     }
-    null_copy_line(value, fx)
+    if let Some(line) = null_copy_line(value, fx) {
+        return Some(line);
+    }
+    // compiler.md §398 rule 2: a member path of a never read stays never.
+    let mut root = value;
+    while let ExprKind::Field { obj, .. } = &root.kind {
+        root = obj;
+        if path_key(root).is_some_and(|path| {
+            fx.narrowed
+                .get(path.as_str())
+                .is_some_and(NarrowingFact::narrows_type)
+        }) {
+            if let Some(line) = null_copy_line(root, fx) {
+                return Some(line);
+            }
+        }
+    }
+    None
 }
 
 /// The line of the store of `null` of the place `value`, if the place has
@@ -1598,6 +1679,48 @@ mod tests {
                         .message
                         .contains("loop keeps the null check of `h.f`"));
                 }
+            }
+        }
+    }
+
+    // compiler.md §398 rule 2: test the value fact without a rejected member use.
+    // Cost: six HIR reads; no compiler or native subprocess.
+    #[test]
+    fn never_value_stores_keep_the_null_fact() {
+        for non_null in [false, true] {
+            let mut fx = FnCtx::new(
+                Type::Void,
+                false,
+                None,
+                crate::check::Evaluation::AtOnce,
+                Default::default(),
+            );
+            fx.narrowed.insert(NarrowingFact::null("cur", 7));
+            if non_null {
+                fx.narrowed.insert(NarrowingFact {
+                    key: "cur".into(),
+                    shared: false,
+                    kind: crate::check::narrowing_fact::FactKind::Narrowing,
+                });
+            }
+            let mut value = hir::Expr {
+                pending_work: None,
+                kind: ExprKind::Local("cur".into(), Type::Null, true),
+                ty: Type::Null,
+                pos: Pos::new("test.ts", 9, 1),
+            };
+            assert_eq!(null_value_line(&value, 9, &fx), Some(7));
+            for field in ["next", "next"] {
+                value = hir::Expr {
+                    pending_work: None,
+                    kind: ExprKind::Field {
+                        obj: Box::new(value),
+                        name: field.into(),
+                    },
+                    ty: Type::Null,
+                    pos: Pos::new("test.ts", 9, 1),
+                };
+                assert_eq!(null_value_line(&value, 9, &fx), non_null.then_some(7));
             }
         }
     }

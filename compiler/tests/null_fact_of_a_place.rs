@@ -1389,7 +1389,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         // `tsc` reads the type of `r` as `null`: TS2322 at the store, and
         // TS2339 at the read.
         Some("TS2322"),
-        Here::Accepted,
+        Here::Other(RuleCode::S011),
     ),
     (
         "s386-nested-callback",

@@ -635,6 +635,8 @@ pub(crate) struct Scope<'p> {
         bool,
         Option<hir::LambdaDefaults>,
     )>,
+    /// Bindings with the inferred null type (compiler.md §398 rule 1).
+    pub inferred_null: HashMap<String, (String, u32)>,
     pub result_sources: HashMap<String, Option<Vec<(oxc_span::Span, bool)>>>,
     pub lambda_groups: HashMap<oxc_span::Span, Vec<lambda_group::Member<'p>>>,
     pub group_members: HashMap<String, lambda_group::Member<'p>>,

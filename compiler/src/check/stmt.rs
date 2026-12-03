@@ -595,6 +595,9 @@ impl<'p> Checker<'p> {
                     .as_ref()
                     .and_then(|source| self.inferred_function_required(source, &init, fx))
             };
+            let inferred_null = (mutable && pattern_type_ann(d).is_none())
+                .then(|| super::narrowing::null_copy_line(&init, fx))
+                .flatten();
             self.declare_local(
                 &name,
                 Local {
@@ -609,6 +612,13 @@ impl<'p> Checker<'p> {
                 pos.clone(),
                 fx,
             );
+            if let Some(line) = inferred_null {
+                if let Some(scope) = fx.scopes.last_mut() {
+                    scope
+                        .inferred_null
+                        .insert(name.clone(), (super::staying::place_name(&init), line));
+                }
+            }
             if let (Some(text), Some(scope)) = (literal_operand, fx.scopes.last_mut()) {
                 scope.literal_operands.insert(name.clone(), text);
             }

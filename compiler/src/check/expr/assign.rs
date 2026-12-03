@@ -165,6 +165,28 @@ impl<'p> Checker<'p> {
         if declared && op.is_none() {
             self.clear_typed_use(&a.right);
         }
+        // compiler.md §398 rule 1: a null copy needs an annotation for later values.
+        if let Place::Local(target) = &place {
+            if let ExprKind::Local(name, _, _) = &target.kind {
+                let inferred_null = fx
+                    .scopes
+                    .iter()
+                    .rev()
+                    .find(|scope| scope.vars.contains_key(name))
+                    .and_then(|scope| scope.inferred_null.get(name))
+                    .cloned();
+                if inferred_null.is_some()
+                    && self.apparent_type(&value.ty) != Type::Null
+                    && crate::check::narrowing::null_copy_line(&value, fx).is_none()
+                    && self.apparent_type(&value.ty) != Type::Error
+                {
+                    if let Some((source, line)) = inferred_null {
+                        self.reject_subset(RejectionSite::InferredNullStore,
+                            format!("TypeScript infers `null` for `{name}` after the null store to `{source}` at line {line}. Add a type annotation to the binding, or write `null as T | null` in that source store."), pos.clone());
+                    }
+                }
+            }
+        }
         let signature_write = match &place {
             Place::IndexSignature {
                 receiver,

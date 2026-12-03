@@ -302,7 +302,7 @@ gate full 4266873106cd868d154595e7106eee7d804a7f78 dirty:133 debug 4510/0/10 rel
 
 ### 387.6 Open
 
-1. *(realistic)* A list that a called lambda builds through a
+1. *(Closed by §398, 2026-12-04.)* *(realistic)* A list that a called lambda builds through a
    nullable `let head`, and a copy `let cur = head` with a loop over
    it, is accepted; `tsc` reads `head` as `null` and gives TS2339.
    The program runs. The copy class of the null fact is older than

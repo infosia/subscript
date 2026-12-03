@@ -238,6 +238,7 @@ pub(crate) enum RejectionSite {
     LocalReadUnassigned,
     LocalReadUnassignedInLambda,
     NullFactMemberUse,
+    InferredNullStore,
     NullFactRead,
     LocalTypeWithoutInitializer,
     NullInitializerInference,

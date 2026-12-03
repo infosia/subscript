@@ -596,6 +596,12 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ("r614-null-exit.ts", RuleCode::S011, 11),
     ("r615-null-exit.ts", RuleCode::S011, 11),
     ("r616-null-exit.ts", RuleCode::S011, 11),
+    ("r617-cursor-null-inferred-loop.ts", RuleCode::S011, 12),
+    ("r618-cursor-null-annotated-loop.ts", RuleCode::S011, 12),
+    ("r619-cursor-null-other-source-loop.ts", RuleCode::S011, 12),
+    ("r621-cursor-null-this-field-loop.ts", RuleCode::S011, 8),
+    ("r622-cursor-null-local-field-loop.ts", RuleCode::S011, 8),
+    ("r620-cursor-null-inferred-store.ts", RuleCode::S011, 12),
     ("r610-a-generic-call-of-a-never-read.ts", RuleCode::S011, 13),
     (
         "r604-a-value-receiver-in-a-default-lambda.ts",

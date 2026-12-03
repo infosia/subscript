@@ -43,7 +43,8 @@ declaration.
    place with the null fact (§378) has the `tsc` type `null`.** A store
    to it of a value whose type is not `null` is rejected (S011, with
    the form: a type annotation on the binding, or `null as T | null`
-   in the first store). A store of `null` is accepted.
+   in the store of `null` to the source place, which the message names
+   with its line). A store of `null` is accepted.
 2. **A read of a place that has the null fact and a non-null fact
    together (§378 rule 8) gives a value of the `tsc` type `never`**, and
    so does a member read of such a value. A store of such a value to a
@@ -95,3 +96,69 @@ declaration.
 ### 398.3 Sections this one amends
 
 - §378 (the copy of the null fact and the loop head), §387.6 item 1.
+
+### 398.4 Phase Review
+
+Form.
+
+- A `let` with no annotation whose initializer is a read of a place
+  with the null fact is marked in the binding data of the checker
+  (`compiler/src/check/stmt.rs`, `compiler/src/check/mod.rs`); a store
+  of a value that is not `null` to it is S011 (site
+  `InferredNullStore`, `compiler/src/check/expr/assign.rs`). The
+  message names the store of `null` to the source place and its line.
+- The store summary of a loop (`NarrowingEffects`,
+  `compiler/src/hir/effects.rs`) keeps the whole path of a stored
+  value. The fixed point of rule 3a is a work list with an index from
+  each place to the stores whose value path has it as a prefix
+  (`compiler/src/check/narrowing.rs`).
+- No lowering reads the facts, so no program can trap by this change.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `r617`–`r622` at the contract pin | Accepted; `tsc` TS2339, TS2322, or TS18047 each |
+| `r617`–`r622` now | S011 |
+| `a544`: interpreter, development tier, ship tier, `node` | Equal, 3 lines, each checked by hand |
+| `compiler/tests/cursor_typed_as_null.rs` | 20 rows, each `tsc` result measured; each rejection asserts S011 and the line |
+| A loop with a chain of copies | 500: 175 ms; 1,000: 538 ms (the pin: 0.51 s for 1,000; the first form: 16.5 s) |
+| The checker time of the accept corpus | 5.16 s before, 5.23 s after |
+| 1,346 `.ts` files under `corpus/` and `examples/` against the pin | Only `r617`–`r622` differ; no new accept |
+| The review: about 60 ordinary loops (list walks, reversal, trees, `for` cursors, nested loops, `do…while`, async loops) | The result of `tsc` and of the pin |
+
+The rounds ran on codex. The first round stopped: the loop summary
+had no source of a stored value, and rule 3a was added.
+
+Phase Review (a subagent with no context): no CRITICAL, 1 MAJOR, 6
+MINOR.
+
+- MAJOR, fixed. Rule 3a took the base binding of a stored value as
+  its root, so a field cursor (`this.cur = this.cur.next`,
+  `l.cur = l.cur.next`) was never kept, and its loop stayed accepted;
+  `tsc` gives TS2339. The pin accepted it too. Rule 3a now keeps the
+  value path and the field places (`r621`, `r622`).
+- MINOR, fixed: the fixed point was cubic in the length of a chain of
+  copies (16.5 s for 1,000); a test row could not fail, rule 2 had no
+  row that failed, and rows asserted no code; the message named a
+  store that does not give the form; a test row name.
+- MINOR, open: items 1 and 2 of §398.5.
+- The fixes have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full e39d962deb31157c006e2ed012c0859715c693ae dirty:25 debug 4555/0/10 release 4532/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 398.5 Open
+
+1. *(contrived)* A loop where a lambda called at once stores a value
+   to `b` and the loop copies `a = b`: the null fact of `b` stays at
+   the head (older than this section), and rule 3a copies it to `a`,
+   so a later inferred copy of `a` is rejected; `tsc` accepts.
+2. *(contrived)* A `let` in a loop initialized from a binding that the
+   loop later stores from it (`let cur = head; …; head = cur;`) is
+   accepted; `tsc` gives TS7022. Older than this section (§156).

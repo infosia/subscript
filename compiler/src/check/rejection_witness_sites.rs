@@ -202,6 +202,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::LocalReadUnassigned,
     RejectionSite::LocalReadUnassignedInLambda,
     RejectionSite::NullFactMemberUse,
+    RejectionSite::InferredNullStore,
     RejectionSite::NullFactRead,
     RejectionSite::LocalTypeWithoutInitializer,
     RejectionSite::NullInitializerInference,

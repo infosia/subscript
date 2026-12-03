@@ -265,6 +265,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::LocalVarDeclaration => WitnessEntry::General { files: &["local-var-declaration", "c-lookup-switch-var-read"], variant: Some(Divergence::LocalVarDeclarationForm), reason: "" },
         RejectionSite::AwaitUsingDeclaration => WitnessEntry::General { files: &["await-using-declaration"], variant: Some(Divergence::UsingDeclaration), reason: "" },
         RejectionSite::NullFactRead => WitnessEntry::General { files: &["s374-NullFactRead"], variant: Some(Divergence::NullFactRead), reason: "" },
+        RejectionSite::InferredNullStore => WitnessEntry::General { files: &["s398-inferred-null-store"], variant: None, reason: "" },
         RejectionSite::NullFactMemberUse => WitnessEntry::General { files: &["s374-NullFactMemberUse"], variant: None, reason: "" },
         RejectionSite::LocalReadUnassignedInLambda => WitnessEntry::General { files: &["s374-LocalReadUnassignedInLambda"], variant: Some(Divergence::LambdaDefiniteAssignment), reason: "" },
         RejectionSite::LocalReadUnassigned => WitnessEntry::General { files: &["local-read-unassigned-print", "local-read-unassigned-initializer", "local-read-unassigned-assignment-rhs", "local-read-unassigned-return"], variant: None, reason: "" },

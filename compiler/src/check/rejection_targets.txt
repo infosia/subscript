@@ -1614,3 +1614,4 @@ OptionalAnnotation	optional-annotation-postfix	S100	type annotation form outside
 WorkerEntryCapture	worker-entry-capture	S100	`Worker.spawn` entry captures `n`; a worker runs in a Context of its own and cannot read a local of the function that spawns it
 WorkerEntryGenericBody	worker-entry-generic-body	S100	a `Worker.spawn` arrow entry in a generic function has no instance of its own; name a module-level function
 ShadowedCalledLambda	s387-shadowed-call	S009	call writes outer binding `n`, but an inner declaration at line 1 hides it; use another name for the inner declaration
+InferredNullStore	s398-inferred-null-store	S011	TypeScript infers `null` for `cur` after the null store to `head` at line 1. Add a type annotation to the binding, or write `null as T | null` in that source store.

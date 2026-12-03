@@ -6,8 +6,8 @@ use subscript_compiler::{check_program, RuleCode, SourceFile};
 
 // Each pair changes the use or the stability of the same binding.
 const ROWS: &[(&str, &str, bool, bool)] = &[
-    // Residual: the copy of the null fact predates this section; tsc reports TS2339.
-    ("linked_list_null_copy_residual", "class Node2 { v: i32; next: Node2 | null = null; constructor(v: i32) { this.v = v; } }\nexport function main(): void {\n  let head: Node2 | null = null;\n  let size: i32 = 0;\n  const push = (v: i32): void => { const n = new Node2(v); n.next = head; head = n; size++; };\n  push(1); push(2); push(3);\n  let s: string = \"\";\n  let cur = head;\n  while (cur !== null) { s = `${s}${cur.v}`; cur = cur.next; }\n  print(`${s} ${size}`);\n}\n", true, false),
+    // compiler.md §398 rule 3: the cursor keeps the null fact; tsc reports TS2339.
+    ("linked_list_null_copy_rejected", "class Node2 { v: i32; next: Node2 | null = null; constructor(v: i32) { this.v = v; } }\nexport function main(): void {\n  let head: Node2 | null = null;\n  let size: i32 = 0;\n  const push = (v: i32): void => { const n = new Node2(v); n.next = head; head = n; size++; };\n  push(1); push(2); push(3);\n  let s: string = \"\";\n  let cur = head;\n  while (cur !== null) { s = `${s}${cur.v}`; cur = cur.next; }\n  print(`${s} ${size}`);\n}\n", false, false),
     ("linked_list_asserted_null_control", "class Node2 { v: i32; next: Node2 | null = null; constructor(v: i32) { this.v = v; } }\nexport function main(): void {\n  let head: Node2 | null = null as Node2 | null;\n  let size: i32 = 0;\n  const push = (v: i32): void => { const n = new Node2(v); n.next = head; head = n; size++; };\n  push(1); push(2); push(3);\n  let s: string = \"\";\n  let cur = head;\n  while (cur !== null) { s = `${s}${cur.v}`; cur = cur.next; }\n  print(`${s} ${size}`);\n}\n", true, true),
 
     ("writer_later", "function f():()=>i32 { let n:i32=0; const g=():void=>{n++;}; g(); return ():i32=>n; }", false, true),
@@ -120,7 +120,10 @@ fn capture_decisions_have_controls() {
                     == if matches!(*name, "call_no_assignment" | "assigned_after_literal") {
                         RuleCode::S100
                     } else if name.starts_with("call_")
-                        || matches!(*name, "reverse_chain" | "recursive_writer")
+                        || matches!(
+                            *name,
+                            "reverse_chain" | "recursive_writer" | "linked_list_null_copy_rejected"
+                        )
                     {
                         RuleCode::S011
                     } else if *name == "receiver_returned" {

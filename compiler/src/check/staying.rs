@@ -373,7 +373,7 @@ fn null_fact_message(place: &str, line: u32) -> String {
 }
 
 /// The source spelling of a place that has a path key.
-fn place_name(place: &hir::Expr) -> String {
+pub(super) fn place_name(place: &hir::Expr) -> String {
     match &place.kind {
         hir::ExprKind::Local(name, _, _) => name.clone(),
         hir::ExprKind::Global(symbol, _) => symbol.source_name(),

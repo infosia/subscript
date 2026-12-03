@@ -174,7 +174,7 @@ The prototype is reverted.
   null fact reads function bodies: `g = null; fill(); if (g !==
   null) { g.x }` at the top level is accepted, and `tsc` gives
   TS2339.
-- A copy with no type annotation and a later store: `let r =
+- *(Closed by §398, 2026-12-04.)* A copy with no type annotation and a later store: `let r =
   this.a; r = mk();` after a store of null. `tsc` gives `r` the
   type `null` (TS2322).
 - A local that a callback in a lambda called at once writes: the

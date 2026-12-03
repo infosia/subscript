@@ -10422,3 +10422,8 @@ FILE	E	main.ts
 export function f(): void { let n: i32 = 0; const bump = (): void => { n++; }; { let n: i32 = 1; bump(); } }
 END FILE
 END PROGRAM
+PROGRAM	s398-inferred-null-store	TS2322		0
+FILE	E	main.ts
+class N { v: i32 = 1; } export function main(): void { let head: N | null = null; let cur = head; cur = new N(); }
+END FILE
+END PROGRAM

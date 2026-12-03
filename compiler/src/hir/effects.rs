@@ -38,6 +38,8 @@ pub(crate) struct NarrowingEffects {
     pub(crate) reference_captures: HashSet<String>,
     /// Exact receiver stores end element-check facts (§163).
     pub(crate) stores: HashSet<String>,
+    /// Stored value roots (compiler.md §398 rule 3a).
+    pub(crate) store_roots: Vec<(String, Option<String>)>,
     /// Indexed stores keep the receiver and the key, including unknown keys.
     pub(crate) indexed_stores: HashSet<(String, Option<String>)>,
     /// Same-path nullable stores end facts without a C17 diagnostic (§159 rule 5).
@@ -64,6 +66,7 @@ impl NarrowingEffects {
         self.reference_stores.extend(other.reference_stores);
         self.reference_captures.extend(other.reference_captures);
         self.stores.extend(other.stores);
+        self.store_roots.extend(other.store_roots);
         self.indexed_stores.extend(other.indexed_stores);
         self.nullable_stores.extend(other.nullable_stores);
         self.nullable_store_sites.extend(other.nullable_store_sites);
@@ -103,6 +106,16 @@ impl NarrowingEffects {
 
     fn hide_binding(&mut self, name: &str) {
         self.called_stores.remove(name);
+        self.store_roots
+            .retain(|(path, _)| path != name && !path.starts_with(&format!("{name}.")));
+        for (_, root) in &mut self.store_roots {
+            if root
+                .as_deref()
+                .is_some_and(|path| path == name || path.starts_with(&format!("{name}.")))
+            {
+                *root = None;
+            }
+        }
         self.dependent_stores.retain(|(path, field, dependencies)| {
             if path == name || path.starts_with(&format!("{name}.")) {
                 return false;
@@ -319,8 +332,19 @@ impl Expr {
             script: self.ends_shared_narrowing(classes, helpers),
             ..Default::default()
         };
-        if let ExprKind::Assign { target, .. } = &self.kind {
+        if let ExprKind::Assign {
+            target, value, op, ..
+        } = &self.kind
+        {
             if let Some(path) = store_path(target) {
+                effects.store_roots.push((
+                    path.clone(),
+                    if op.is_none() {
+                        store_path(value)
+                    } else {
+                        None
+                    },
+                ));
                 effects.stores.insert(path);
             }
             if let ExprKind::Index {
