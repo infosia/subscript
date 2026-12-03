@@ -441,3 +441,4 @@ Every section, with its status:
 | §398 | A cursor that `tsc` types as `null` | active | [`s398-a-cursor-that-tsc-types-as-null.md`](compiler/s398-a-cursor-that-tsc-types-as-null.md) |
 | §399 | A called lambda passed to a callback built-in | active | [`s399-a-called-lambda-passed-to-a-callback-built-in.md`](compiler/s399-a-called-lambda-passed-to-a-callback-built-in.md) |
 | §400 | Indirect calls in a chain of module constants have a linear check | active | [`s400-indirect-calls-in-a-chain-of-module-constants-have-a-linear-check.md`](compiler/s400-indirect-calls-in-a-chain-of-module-constants-have-a-linear-check.md) |
+| §401 | A null store in a `try` with a `finally` holds after the statement | active | [`s401-a-null-store-in-a-try-with-a-finally-holds-after-the-statement.md`](compiler/s401-a-null-store-in-a-try-with-a-finally-holds-after-the-statement.md) |
