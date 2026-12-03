@@ -439,3 +439,4 @@ Every section, with its status:
 | §396 | A getter call through a constraint | active | [`s396-a-getter-call-through-a-constraint.md`](compiler/s396-a-getter-call-through-a-constraint.md) |
 | §397 | An expression body and a `finally` give their null exit | active | [`s397-an-expression-body-and-a-finally-give-their-null-exit.md`](compiler/s397-an-expression-body-and-a-finally-give-their-null-exit.md) |
 | §398 | A cursor that `tsc` types as `null` | active | [`s398-a-cursor-that-tsc-types-as-null.md`](compiler/s398-a-cursor-that-tsc-types-as-null.md) |
+| §399 | A called lambda passed to a callback built-in | active | [`s399-a-called-lambda-passed-to-a-callback-built-in.md`](compiler/s399-a-called-lambda-passed-to-a-callback-built-in.md) |
