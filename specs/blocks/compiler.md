@@ -435,3 +435,4 @@ Every section, with its status:
 | §392 | A collection step reports a failed task at its end | active | [`s392-a-collection-step-reports-a-failed-task-at-its-end.md`](compiler/s392-a-collection-step-reports-a-failed-task-at-its-end.md) |
 | §393 | A swap adds a new instance that the compiler makes | active | [`s393-a-swap-adds-a-new-instance-that-the-compiler-makes.md`](compiler/s393-a-swap-adds-a-new-instance-that-the-compiler-makes.md) |
 | §394 | A skipped right operand gives no fact | active | [`s394-a-skipped-right-operand-gives-no-fact.md`](compiler/s394-a-skipped-right-operand-gives-no-fact.md) |
+| §395 | A read that `tsc` types as `never` meets a declared type | active | [`s395-a-read-that-tsc-types-as-never-meets-a-declared-type.md`](compiler/s395-a-read-that-tsc-types-as-never-meets-a-declared-type.md) |
