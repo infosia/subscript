@@ -874,6 +874,14 @@ impl Checker<'_> {
     }
 }
 
+impl<'p> Checker<'p> {
+    /// compiler.md §394 rules 1, 2, and 4: intersect executed and skipped facts.
+    pub(super) fn join_skipped_operand(fx: &mut FnCtx<'p>, skipped: super::LoopEdge) {
+        let executed = Self::flow_edge_leaving_scopes(fx, fx.scopes.len());
+        Self::join_flow_edges(fx, vec![skipped, executed]);
+    }
+}
+
 impl<'p> FnCtx<'p> {
     pub(super) fn has_narrowing_facts(&self) -> bool {
         !self.finally_ended_narrowing.is_empty()

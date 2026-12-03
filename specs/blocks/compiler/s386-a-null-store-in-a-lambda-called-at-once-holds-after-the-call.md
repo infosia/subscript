@@ -166,7 +166,7 @@ gate full de1bc4c59f5e1351412dd86b5e6c02b18126fd1c dirty:12 debug 4497/0/10 rele
    of the lambda gives a fact. A call of a function value passes
    each argument, so the default does not run. `tsc` accepts the
    read.
-2. A store in an operand of `??`, of an optional call, and of
+2. *(Closed by §394, 2026-12-03.)* A store in an operand of `??`, of an optional call, and of
    `&&=`, `||=`, and `??=` gives a fact with no join, also with no
    lambda. `tsc` accepts the read. Older than this section; the
    lambda called at once reaches it now.

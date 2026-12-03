@@ -86,3 +86,59 @@ Problem, measured at `b718da2f` with `tsc` 5.9.2. The prelude is
 
 - The flow of `??` (§378 and the sections it names), of the logical
   assignments, and of an optional call.
+
+### 394.4 Phase Review
+
+Form.
+
+- `check_nullish` (`compiler/src/check/expr/operator.rs`), the
+  logical assignments (`compiler/src/check/expr/logical_assign.rs`),
+  and the arguments of an optional call save the flow after the left
+  operand or the receiver, check the operand once, and join its exit
+  with the saved flow (`join_skipped_operand`,
+  `compiler/src/check/narrowing.rs`, through the join of flow edges:
+  the facts, the notes, and the causes of a `finally`).
+- Rule 1a: the saved flow of `??` and of `??=` gets the non-null fact
+  of the left place, or of `p` for a left `(p = e)`.
+- The HIR and the order of evaluation do not change.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `r605`–`r609` at the contract pin | Accepted; `tsc` TS2322 each; the pin traps at the return |
+| `r605`–`r609` now | S005 at the return |
+| `a540` at the pin | S011 at each of 6 reads |
+| `a540` now: interpreter, development tier, ship tier, `node` | Equal, 6 lines, each checked by hand |
+| `compiler/tests/skipped_operand_fact.rs` | 42 rows, each with a control; each `tsc` column measured |
+| 1,329 `.ts` files under `corpus/` and `examples/` against the pin | Only the 6 new entries differ |
+
+The rounds ran on codex. Phase Review (a subagent with no context):
+no CRITICAL, 1 MAJOR, 4 MINOR, each fixed.
+
+- MAJOR, fixed (rule 1a). The saved flow of `??` had no non-null fact
+  of the left place, so `h.a ?? (h.a = new A()); return h.a.x;` and 6
+  more forms of a lazy initialization became S011. `tsc` and the pin
+  accept them.
+- MINOR, fixed: a comment that cited rule 4; a test row that rejects
+  a form that `tsc` accepts and did not cite C17; an import position;
+  a test comment on the §378.4 residuals.
+- The review found no accepted program that `tsc` rejects or that
+  traps. The pin trapped in a loop, a lambda, an `await`, and a
+  generator with a store in `??`, and the development tier stopped
+  on `r.p?.m(v = new A()); v.x` and `v ??= (k = new A()); k.x`; each
+  is S011 now.
+- The fix of rule 1a has no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full a1d05d24e36957a59380e0d36f0a39eeed5d47d9 dirty:15 debug 4541/0/10 release 4518/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 394.5 Open
+
+1. `const y = (h.a ??= new A()); h.a.x` is rejected (§199.1 rule 4).
+   `tsc` accepts. Older than this section.

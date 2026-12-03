@@ -1,5 +1,6 @@
 //! Checks the logical assignments `??=`, `||=`, and `&&=` (compiler.md §199).
 
+use crate::check::narrowing_fact::FactSet;
 use oxc_ast::ast;
 
 use crate::check::rejection::RejectionSite;
@@ -165,6 +166,7 @@ impl<'p> Checker<'p> {
         if self.apparent_type(&storage.ty) == Type::Error {
             return self.err_expr(pos);
         }
+        let mut skipped = Self::flow_edge_leaving_scopes(fx, fx.scopes.len());
         let (value, result_ty) = match op {
             LogicalAssign::Nullish => {
                 let Some(inner) = self.require_nullable_operand(
@@ -218,6 +220,18 @@ impl<'p> Checker<'p> {
         } else {
             self.apply_operation_effects(&assigned, fx);
         }
+        // compiler.md §394 rule 1a: the skipped nullish target is non-null.
+        if op == LogicalAssign::Nullish && prefix.is_some() {
+            if let Some(key) = path_key(&storage) {
+                skipped.facts.extend_facts(
+                    fx.narrowed
+                        .iter()
+                        .filter(|fact| **fact == key && fact.narrows_type())
+                        .cloned(),
+                );
+            }
+        }
+        Self::join_skipped_operand(fx, skipped);
         let (cond, then, els) = match op {
             LogicalAssign::Nullish => (self.null_test(first, pos.clone()), read, assigned),
             LogicalAssign::Or => (first, read, assigned),
@@ -604,6 +618,7 @@ impl<'p> Checker<'p> {
             return Checked::Expr(self.err_expr(pos));
         }
         let (callee, mut args, parameter) = write;
+        let skipped = Self::flow_edge_leaving_scopes(fx, fx.scopes.len());
         let value = match op {
             LogicalAssign::Nullish => {
                 let Some(inner) = self.require_nullable_operand(
@@ -639,6 +654,7 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         };
         self.end_shared_narrowing(&written, fx);
+        Self::join_skipped_operand(fx, skipped);
         let cond = match op {
             LogicalAssign::Nullish => hir::Expr {
                 pending_work: None,

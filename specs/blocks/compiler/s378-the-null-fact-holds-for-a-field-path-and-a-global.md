@@ -163,7 +163,7 @@ The prototype is reverted.
   gives no fact after the call: `((): void => { h.a = null; })();
   if (h.a !== null) { h.a.x }` is accepted, and `tsc` gives TS2339.
   The flow does not read the exit of the body.
-- `h.a ??= null;` gives the fact, and `tsc` gives none. The same
+- *(Closed by §394, 2026-12-03.)* `h.a ??= null;` gives the fact, and `tsc` gives none. The same
   holds for a local today.
 - An element of an array (`xs[0] = null`). The read is S011 today.
 - A read that `tsc` accepts and rule 8 rejects: `this.a = null;

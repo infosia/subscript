@@ -1359,10 +1359,11 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         Here::Member,
     ),
     (
+        // compiler.md §394 rules 2 and 4: a skipped null store gives no fact.
         "res-nullish-null",
         r#"function f(h: H): i32 { h.a ??= null; if (h.a !== null) { return h.a.x; } return 0; }"#,
         None,
-        Here::Member,
+        Here::Accepted,
     ),
     (
         "res-element",
@@ -1611,8 +1612,7 @@ fn rule_10_null_as_gives_no_fact_for_each_place_kind() {
     rows_with_prefix("r10-", 6);
 }
 
-// §378.4: each residual form keeps the result that the section states, so
-// a later change shows here.
+// §378.4: residual forms keep their stated results, except res-nullish-null (compiler.md §394).
 // Cost (debug): 12 checker calls; file measured 0.19 s; no native build.
 #[test]
 fn the_residual_forms_keep_their_result() {

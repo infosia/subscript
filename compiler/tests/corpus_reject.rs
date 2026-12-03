@@ -577,6 +577,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S009,
         11,
     ),
+    ("r605-skipped-operand-fact.ts", RuleCode::S005, 11),
+    ("r606-skipped-operand-fact.ts", RuleCode::S005, 11),
+    ("r607-skipped-operand-fact.ts", RuleCode::S005, 11),
+    ("r608-skipped-operand-fact.ts", RuleCode::S005, 11),
+    ("r609-skipped-operand-fact.ts", RuleCode::S005, 11),
     (
         "r604-a-value-receiver-in-a-default-lambda.ts",
         RuleCode::S009,

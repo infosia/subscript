@@ -1,12 +1,11 @@
 //! Checks the operator expressions, `yield`, and `as`.
 
-use crate::check::narrowing_fact::FactSet;
-
 use crate::check::rejection::RejectionSite;
 use crate::check::string_operand::StringOperand;
 use oxc_ast::ast;
 use oxc_span::GetSpan;
 
+use crate::check::narrowing_fact::FactSet;
 use crate::check::{static_member_symbol, Checker, FnCtx};
 use crate::diag::Pos;
 use crate::hir::{self, BinOp, Callee, ExprKind};
@@ -605,6 +604,7 @@ impl<'p> Checker<'p> {
         }
         let mut current = self.check_expr(root, None, fx);
         self.clear_typed_use(root);
+        let mut skipped_paths = Vec::new();
         let mut tests = Vec::new();
         let mut ends_in_call = false;
         let mut index = 0;
@@ -631,6 +631,7 @@ impl<'p> Checker<'p> {
                         };
                     }
                     if *tested {
+                        skipped_paths.push(Self::flow_edge_leaving_scopes(fx, fx.scopes.len()));
                         self.restore_nullable_storage(&mut current);
                         let Some(inner) = self.require_nullable_operand(
                             &current,
@@ -714,6 +715,9 @@ impl<'p> Checker<'p> {
             }
         }
 
+        for skipped in skipped_paths {
+            Self::join_skipped_operand(fx, skipped);
+        }
         OptionalPlan {
             tests,
             value: current,
@@ -805,7 +809,9 @@ impl<'p> Checker<'p> {
                 ast::Expression::ArrayExpression(array) if array.elements.is_empty() => ctx,
                 _ => None,
             };
+            let skipped = self.nullish_skipped_edge(&left, fx);
             let right = self.check_expr(&binary.right, right_ctx, fx);
+            Self::join_skipped_operand(fx, skipped);
             self.nullish_fallback_call = saved;
             let inner = self.non_null_type(&left.ty);
             let ty = if self.joins_null_and_undefined(&inner, &right.ty) {
@@ -842,10 +848,25 @@ impl<'p> Checker<'p> {
         ) else {
             return self.err_expr(pos);
         };
+        let skipped = self.nullish_skipped_edge(&left, fx);
         let (test, value) = self.stabilize_nullable_operand(left, inner.clone(), fx);
         let mut right = self.check_expr(&binary.right, Some(&inner), fx);
+        Self::join_skipped_operand(fx, skipped);
         let result_ty = self.nullish_result_type(&inner, &mut right, fx, "the right operand");
         self.render_nullish_cond(vec![test], value, right, result_ty, pos)
+    }
+
+    // compiler.md §394 rule 1a: the skipped path knows the left place is non-null.
+    fn nullish_skipped_edge(&self, left: &hir::Expr, fx: &mut FnCtx<'p>) -> crate::check::LoopEdge {
+        let test = self.null_test(left.clone(), left.pos.clone());
+        let (facts, _) = self.narrowing_paths(&test, fx);
+        let mut skipped = Self::flow_edge_leaving_scopes(fx, fx.scopes.len());
+        for fact in &facts {
+            let null_key = crate::check::narrowing_fact::NarrowingFact::null_key(&fact.key);
+            skipped.facts.retain(|old| old.key != null_key);
+        }
+        skipped.facts.extend_facts(facts);
+        skipped
     }
 
     fn finish_nullish_plan(
@@ -858,6 +879,7 @@ impl<'p> Checker<'p> {
         if self.apparent_type(&(plan.value.ty)) == Type::Error {
             return self.err_expr(pos);
         }
+        let skipped = self.nullish_skipped_edge(&plan.value, fx);
         let value_ty = plan.value.ty.clone();
         match self.apparent_type(&value_ty) {
             Type::Nullable(inner, _) => {
@@ -865,12 +887,14 @@ impl<'p> Checker<'p> {
                     self.stabilize_nullable_operand(plan.value, (*inner).clone(), fx);
                 plan.tests.push(test);
                 let mut right = self.check_expr(right_ast, Some(&inner), fx);
+                Self::join_skipped_operand(fx, skipped);
                 let result_ty =
                     self.nullish_result_type(&inner, &mut right, fx, "the right operand");
                 self.render_nullish_cond(plan.tests, value, right, result_ty, pos)
             }
             value_ty => {
                 let mut right = self.check_expr(right_ast, Some(&value_ty), fx);
+                Self::join_skipped_operand(fx, skipped);
                 // §195.4 rule 1: the `null` literal gives `T | null`.
                 if self.apparent_type(&right.ty) == Type::Null && self.allows_nullable(&value_ty) {
                     let result_ty = Type::nullable(value_ty);
