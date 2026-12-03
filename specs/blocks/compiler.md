@@ -437,3 +437,4 @@ Every section, with its status:
 | §394 | A skipped right operand gives no fact | active | [`s394-a-skipped-right-operand-gives-no-fact.md`](compiler/s394-a-skipped-right-operand-gives-no-fact.md) |
 | §395 | A read that `tsc` types as `never` meets a declared type | active | [`s395-a-read-that-tsc-types-as-never-meets-a-declared-type.md`](compiler/s395-a-read-that-tsc-types-as-never-meets-a-declared-type.md) |
 | §396 | A getter call through a constraint | active | [`s396-a-getter-call-through-a-constraint.md`](compiler/s396-a-getter-call-through-a-constraint.md) |
+| §397 | An expression body and a `finally` give their null exit | active | [`s397-an-expression-body-and-a-finally-give-their-null-exit.md`](compiler/s397-an-expression-body-and-a-finally-give-their-null-exit.md) |
