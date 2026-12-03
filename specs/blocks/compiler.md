@@ -438,3 +438,4 @@ Every section, with its status:
 | §395 | A read that `tsc` types as `never` meets a declared type | active | [`s395-a-read-that-tsc-types-as-never-meets-a-declared-type.md`](compiler/s395-a-read-that-tsc-types-as-never-meets-a-declared-type.md) |
 | §396 | A getter call through a constraint | active | [`s396-a-getter-call-through-a-constraint.md`](compiler/s396-a-getter-call-through-a-constraint.md) |
 | §397 | An expression body and a `finally` give their null exit | active | [`s397-an-expression-body-and-a-finally-give-their-null-exit.md`](compiler/s397-an-expression-body-and-a-finally-give-their-null-exit.md) |
+| §398 | A cursor that `tsc` types as `null` | active | [`s398-a-cursor-that-tsc-types-as-null.md`](compiler/s398-a-cursor-that-tsc-types-as-null.md) |
