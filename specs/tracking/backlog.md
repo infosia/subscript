@@ -214,11 +214,18 @@ tier alone ranks below groups 2 to 5a.
   called at once), §378.6 items 3, 4, §379.6 item 1, §380.6 items
   1, 2.
 - Getter calls: §381.6 items 2, 3, §381.4 (an optional call).
-- Initializer order cost: §382.6 items 2–4.
+- Initializer order cost: §382.6 items 2, 4.
 - Return of a place with the two facts: §383.6 items 2, 3.
 - The null fact in a lambda: §384.6 items 1–3.
 - A `const` lambda that its function calls: §387.6 items 2–4.
 - A null store in a lambda called at once: §386.6 items 1, 3, 4.
+- Handle arrays and the count verifier: §388.4, §389.4.
+- A default lambda that captures `this`: §390.5 item 1.
+- A trap that is set when a collection step completes: §392.5 item 1.
+- Short-circuit operands: §394.5 item 1.
+- A getter call through a constraint: §396.5 items 1–3.
+- The null exit of a lambda called at once: §397.5 item 2.
+- A cursor that `tsc` types as `null`: §398.5 items 1, 2.
 - The receiver of a value class in a staying lambda: §385.6 items
   1–3, §385.4 (a constructor, an async method, a generator
   method).
