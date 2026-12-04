@@ -446,3 +446,4 @@ Every section, with its status:
 | §403 | A null test gives the null fact | active | [`s403-a-null-test-gives-the-null-fact.md`](compiler/s403-a-null-test-gives-the-null-fact.md) |
 | §404 | The reservation of a dev-JIT module comes from its lowered code | active | [`s404-the-reservation-of-a-dev-jit-module-comes-from-its-lowered-code.md`](compiler/s404-the-reservation-of-a-dev-jit-module-comes-from-its-lowered-code.md) |
 | §405 | A chain that passes a lambda in each constant has a linear check | active | [`s405-a-chain-that-passes-a-lambda-in-each-constant-has-a-linear-check.md`](compiler/s405-a-chain-that-passes-a-lambda-in-each-constant-has-a-linear-check.md) |
+| §406 | An optional parameter of a value type is absent or a value | active | [`s406-an-optional-parameter-of-a-value-type-is-absent-or-a-value.md`](compiler/s406-an-optional-parameter-of-a-value-type-is-absent-or-a-value.md) |
