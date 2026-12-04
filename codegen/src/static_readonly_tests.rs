@@ -33,12 +33,20 @@ fn jit_output(hir: &hir::Module) -> Vec<u8> {
         .finish(crate::lower::dev_flags().unwrap())
         .unwrap();
     let mut builder = JITBuilder::with_isa(isa, cranelift_module::default_libcall_names());
-    crate::jit::install_reservation(&mut builder, hir.source_bytes).unwrap();
+    let lir = crate::lir::lower_module(hir).unwrap();
+    let reserved =
+        crate::jit::reservation_bytes(hir.source_bytes, crate::jit::instruction_count(&lir));
+    crate::jit::install_reservation(&mut builder, hir.source_bytes, &lir, reserved).unwrap();
     crate::jit::register_runtime(&mut builder);
     let mut module = JITModule::new(builder);
-    let lowered =
-        crate::lower::lower_module_with(&mut module, hir, crate::lower::LowerOptions::default())
-            .unwrap();
+    let lowered = crate::lower::lower_lir_module_with_positions(
+        &mut module,
+        &lir,
+        crate::lower::LowerOptions::default(),
+        crate::position_table::PositionTable::new(),
+        std::collections::HashMap::new(),
+    )
+    .unwrap();
     module.finalize_definitions().unwrap();
     let mut output = Vec::<u8>::new();
     unsafe extern "C" fn capture(userdata: *mut std::ffi::c_void, line: *const u8, len: u64) {

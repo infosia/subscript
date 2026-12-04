@@ -38,7 +38,7 @@ bound on a 32-bit displacement.)*
    allocation order, and no address-space layout takes part. A test
    pins the bound, and it reads the two addresses from the finished
    module, not from the expression that placed them.
-3. **The reservation's size is derived from the module's own source
+3. *(Amended by §404: the LIR instructions add a term, and a reservation that runs out is doubled.)* **The reservation's size is derived from the module's own source
    bytes.** The form carries the fact: a module knows the bytes it was
    compiled from. The size is
 

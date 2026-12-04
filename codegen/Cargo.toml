@@ -29,6 +29,7 @@ libc = "0.2"
 cc = "1"
 
 [dev-dependencies]
+region = "3.0.2"
 # This fixture has no `_Float16`, so the MSVC gate keeps it.
 subscript-archive-fixture = { path = "tests/archive-fixture" }
 

@@ -9,29 +9,33 @@
 //! the module's own reservation bounds the displacement.
 
 use std::io;
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc,
+};
 
 use cranelift_jit::{ArenaMemoryProvider, BranchProtection, JITBuilder, JITMemoryProvider};
 use cranelift_module::ModuleResult;
 
 use crate::lower::internal;
 
-/// The per-module cost that does not scale with the source, in bytes
-/// (§110 rule 3, `floor`).
-///
-/// The reload module `a338-counted-array-holders` sets the floor.
-/// Its measured source has 3,897 bytes; page rounding requires 196,608 bytes.
+/// The per-module cost in bytes (compiler.md §404 rule 1).
+/// The §110 floor comes from reload module `a338-counted-array-holders`.
+/// Its 3,897 source bytes require 196,608 bytes after page rounding.
 const RESERVATION_FLOOR_BYTES: u64 = 196_608;
 
-/// Reservation bytes for each byte of module source (§110 rule 3, `slope`).
-///
-/// Derivation: use the same 989 modules from 21 debug test binaries
-/// (`specs/tracking/linux-portability.md`, §110 derivation).
-/// The 189 sources above 10,000 bytes determine the slope.
-/// Their old maximum `(span - 104_466) / source` is below 3.
-/// A larger floor decreases every ratio, so the new maximum stays below 3.
-/// `boundary_scratch_breadth` gives `(1_583_180 - 196_608) / 493_178`
-/// = 2.811504, above 2. Thus the ceiling of the new maximum is exactly 3.
-const RESERVATION_SLOPE: u64 = 3;
+/// Source bytes cover data (compiler.md §110 rule 3).
+/// The worst source slope was 2.998: 1,583,180 span bytes over 493,178 source bytes,
+/// after the measured 104,466-byte floor. Its ceiling is 3.
+const SOURCE_BYTES_SLOPE: u64 = 3;
+
+/// Reservation bytes per LIR instruction (compiler.md §404 rule 1).
+/// The worst `(span - floor - 3 * source_bytes) / instructions` is 48.794036.
+/// `array_alias_measurement_rows_and_zero_controls_release_every_task` sets it:
+/// 7,985 source bytes, 1,442 instructions, and a 290,924-byte span.
+/// The ceiling is 49 over 2,646 finished debug workspace modules.
+/// The span includes code, data, and arena segment gaps.
+const RESERVATION_SLOPE: u64 = 49;
 
 /// The margin the reservation holds over the derived size, as a
 /// numerator over a denominator (§110 rule 3: 1.5).
@@ -40,35 +44,49 @@ const MARGIN_NUMERATOR: u64 = 3;
 /// The denominator of the §110 rule 3 margin.
 const MARGIN_DENOMINATOR: u64 = 2;
 
-/// Returns the bytes one module reserves for `source_bytes` of source
-/// (§110 rule 3).
-pub(crate) fn reservation_bytes(source_bytes: usize) -> usize {
+/// Returns the bytes one module reserves for source bytes and LIR instructions
+/// (compiler.md §404 rule 1).
+pub(crate) fn reservation_bytes(source_bytes: usize, lir_instructions: usize) -> usize {
     let derived = RESERVATION_FLOOR_BYTES
-        .saturating_add(RESERVATION_SLOPE.saturating_mul(source_bytes as u64))
+        .saturating_add(SOURCE_BYTES_SLOPE.saturating_mul(source_bytes as u64))
+        .saturating_add(RESERVATION_SLOPE.saturating_mul(lir_instructions as u64))
         .saturating_mul(MARGIN_NUMERATOR)
         / MARGIN_DENOMINATOR;
-    usize::try_from(derived).unwrap_or(usize::MAX)
+    usize::try_from(derived)
+        .unwrap_or(usize::MAX)
+        .min(RESERVATION_LIMIT)
 }
 
-/// One module's one reservation, with the two numbers §110 rule 4
-/// reports when the reservation runs out.
+/// The 1 GiB displacement limit (compiler.md §404 rule 1a).
+pub(crate) const RESERVATION_LIMIT: usize = 1 << 30;
+
+/// Doubles an exhausted reservation up to the displacement limit (§404 rule 1a).
+pub(crate) fn next_reservation(current: usize) -> Option<usize> {
+    (current < RESERVATION_LIMIT).then(|| current.saturating_mul(2).min(RESERVATION_LIMIT))
+}
+
+/// One module arena and the sizes for the §110 rule 4 exhaustion report.
 struct OneReservation {
+    exhausted: Arc<AtomicBool>,
     arena: ArenaMemoryProvider,
     source_bytes: usize,
+    lir_instructions: usize,
     reserved_bytes: usize,
+    derived_bytes: usize,
 }
 
 impl OneReservation {
-    /// Names the module's source bytes, the reservation the derivation
+    /// Names the module's LIR instruction count, the reservation the derivation
     /// gave, and the bytes the module asked for (§110 rule 4).
     fn report(&self, request: usize, result: io::Result<*mut u8>) -> io::Result<*mut u8> {
         result.map_err(|error| {
+            self.exhausted.store(true, Ordering::Relaxed);
             io::Error::other(format!(
-                "the reservation of one dev-JIT module ran out: module source \
-                 {} bytes, reservation {} bytes, request {request} bytes; the \
-                 constant of `specs/blocks/compiler.md` §110 rule 3 is too \
-                 small: {error}",
-                self.source_bytes, self.reserved_bytes
+                "the reservation of one dev-JIT module ran out: module source {} bytes, LIR \
+                 {} instructions, derived first reservation {} bytes, last reservation {} bytes, \
+                 request {request} bytes; compiler.md §404 rule 1a reservation limit \
+                 {RESERVATION_LIMIT} bytes: {error}",
+                self.source_bytes, self.lir_instructions, self.derived_bytes, self.reserved_bytes
             ))
         })
     }
@@ -101,8 +119,18 @@ impl JITMemoryProvider for OneReservation {
     }
 }
 
+/// Counts every function body (compiler.md §404 rule 1).
+pub(crate) fn instruction_count(module: &subscript_compiler::lir::Module) -> usize {
+    module
+        .functions
+        .iter()
+        .flat_map(|f| &f.blocks)
+        .map(|b| b.instructions.len())
+        .sum()
+}
+
 /// Installs one reservation on `builder` for a module of
-/// `source_bytes` of source (§110 rule 1).
+/// lowered code (compiler.md §404 rule 1).
 ///
 /// # Errors
 ///
@@ -110,19 +138,25 @@ impl JITMemoryProvider for OneReservation {
 pub(crate) fn install_reservation(
     builder: &mut JITBuilder,
     source_bytes: usize,
-) -> Result<(), String> {
-    let reserved_bytes = reservation_bytes(source_bytes);
+    lirm: &subscript_compiler::lir::Module,
+    reserved_bytes: usize,
+) -> Result<Arc<AtomicBool>, String> {
+    let lir_instructions = instruction_count(lirm);
     let arena = ArenaMemoryProvider::new_with_size(reserved_bytes).map_err(|error| {
         internal(format!(
             "the host refused a dev-JIT reservation of {reserved_bytes} bytes: {error}"
         ))
     })?;
+    let exhausted = Arc::new(AtomicBool::new(false));
     builder.memory_provider(Box::new(OneReservation {
+        exhausted: exhausted.clone(),
         arena,
         source_bytes,
+        lir_instructions,
         reserved_bytes,
+        derived_bytes: reservation_bytes(source_bytes, lir_instructions),
     }));
-    Ok(())
+    Ok(exhausted)
 }
 
 #[cfg(test)]
@@ -130,35 +164,94 @@ mod tests {
     use cranelift_module::{FuncOrDataId, Module};
     use subscript_compiler::SourceFile;
 
-    use super::reservation_bytes;
+    use super::{instruction_count, reservation_bytes};
     use crate::jit::compile::compile_jit;
+
+    /// An exhausted arena doubles; the 1 GiB limit retains the §110 rule 4 error.
+    /// Cost: three arena allocations, no generated code; the test reports elapsed time.
+    #[test]
+    fn exhausted_reservation_doubles_and_stops_at_the_limit() {
+        let start = std::time::Instant::now();
+        use super::{install_reservation, next_reservation, RESERVATION_LIMIT};
+        use cranelift_jit::{JITBuilder, JITMemoryProvider};
+        use std::sync::atomic::Ordering;
+
+        let files = [SourceFile::entry(
+            "main.ts",
+            "export function main(): void {}",
+        )];
+        let hir = subscript_compiler::check_program(&files).expect("module checks");
+        let lir = crate::lir::lower_module(&hir).expect("module lowers");
+        for (reserved, request, fits) in [
+            (65_536, 131_072, false),
+            (131_072, 131_072, true),
+            (RESERVATION_LIMIT, RESERVATION_LIMIT + 1, false),
+        ] {
+            let mut builder =
+                JITBuilder::new(cranelift_module::default_libcall_names()).expect("builder");
+            let exhausted =
+                install_reservation(&mut builder, 31, &lir, reserved).expect("reservation");
+            // Exercise the same provider independently of machine-code size.
+            let arena = cranelift_jit::ArenaMemoryProvider::new_with_size(reserved).expect("arena");
+            let mut provider = super::OneReservation {
+                arena,
+                exhausted: exhausted.clone(),
+                source_bytes: 31,
+                lir_instructions: instruction_count(&lir),
+                reserved_bytes: reserved,
+                derived_bytes: reservation_bytes(31, instruction_count(&lir)),
+            };
+            let result = provider.allocate_readexec(request, 1);
+            assert_eq!(result.is_ok(), fits);
+            assert_eq!(exhausted.load(Ordering::Relaxed), !fits);
+            if reserved == 65_536 {
+                assert_eq!(next_reservation(reserved), Some(131_072));
+            }
+            if reserved == RESERVATION_LIMIT {
+                assert_eq!(next_reservation(reserved), None);
+                let message = result.expect_err("limit fails").to_string();
+                assert!(message.contains("the reservation of one dev-JIT module ran out"));
+                assert!(message.contains("source 31 bytes"));
+                assert!(message.contains("LIR"));
+                assert!(message.contains("reservation 1073741824 bytes"));
+                assert!(message.contains("request 1073741825 bytes"));
+                assert!(message.contains("reservation limit 1073741824 bytes"));
+                assert!(message.contains(&format!(
+                    "derived first reservation {} bytes",
+                    reservation_bytes(31, instruction_count(&lir))
+                )));
+                assert!(!message.contains("too small"));
+            }
+            // SAFETY: no pointer escaped or executed.
+            unsafe { provider.free_memory() };
+        }
+        assert_eq!(
+            next_reservation(RESERVATION_LIMIT - 1),
+            Some(RESERVATION_LIMIT)
+        );
+        assert_eq!(reservation_bytes(usize::MAX, usize::MAX), RESERVATION_LIMIT);
+        eprintln!("compiler.md §404 doubling and limit: {:?}", start.elapsed());
+    }
 
     /// §110 rule 2: the displacement between two items of one finished
     /// module is inside that module's reservation.
     ///
     /// The two addresses come from the finished module, and the bound
-    /// comes from the derivation of §110 rule 3.
+    /// comes from the derivation of compiler.md §404 rule 1.
     ///
-    /// The literal holds one mebibyte, so the module's read-only data
-    /// is too large for the mapping that holds the code. A module
-    /// built with no reservation therefore puts the two items in two
-    /// mappings. The measured displacement of that form on the x86-64
-    /// Linux host is 67,952,640 to 128,765,952 bytes unoptimized, over
-    /// 6 runs of this module. Each run passes
-    /// `reservation_bytes(source.len())`, which is 4,875,498 bytes, so
-    /// the assertion below fails without the reservation. The
-    /// reservation is the bound this test reads.
-    ///
-    /// §110's problem is the 2,147,483,648 bytes a 32-bit displacement
-    /// carries, and the compile thread's 8 GiB stack produced that
-    /// distance. §114 removed that stack (§114.2 rule 4), so this test
-    /// no longer witnesses that distance.
+    /// Without the reservation, this mebibyte literal exceeds the signed 32-bit displacement
+    /// in the measured Linux runs; a short literal does not trigger the failure.
+    /// The literal holds one mebibyte. The finished module supplies both addresses.
+    /// The source bytes and LIR instruction count supply the bound (§404 rule 2).
     #[test]
     fn two_items_of_one_module_are_inside_that_modules_reservation() {
         let literal = "a".repeat(1 << 20);
         let source = format!("export function main(): void {{\n  print(\"{literal}\");\n}}\n");
         let source = source.as_str();
         let files = [SourceFile::entry("main.ts", source)];
+        let hir = subscript_compiler::check_program(&files).expect("the module checks");
+        let lir = crate::lir::lower_module(&hir).expect("the module lowers");
+        let count = instruction_count(&lir);
         let (module, lowered) = compile_jit(&files, &[]).expect("the dev JIT compiles the module");
         let main = lowered.main_id().expect("the module exports `main`");
         let code = module.get_finalized_function(main) as usize;
@@ -173,7 +266,7 @@ mod tests {
         unsafe { module.free_memory() };
 
         let displacement = code.abs_diff(data);
-        let reservation = reservation_bytes(source.len());
+        let reservation = reservation_bytes(source.len(), count);
         assert!(
             displacement < reservation,
             "the code-to-data displacement is {displacement} bytes, \
@@ -184,7 +277,8 @@ mod tests {
     /// The derivation is the floor plus the slope, times the margin.
     #[test]
     fn the_reservation_is_the_floor_plus_the_slope_times_the_margin() {
-        assert_eq!(reservation_bytes(0), 294_912);
-        assert_eq!(reservation_bytes(131_072), 884_736);
+        assert_eq!(reservation_bytes(0, 0), 294_912);
+        assert_eq!(reservation_bytes(100, 0), 295_362);
+        assert_eq!(reservation_bytes(100, 10), 296_097);
     }
 }

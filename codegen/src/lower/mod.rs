@@ -49,10 +49,7 @@ use cranelift_module::{DataDescription, DataId, FuncId, Linkage, Module};
 use subscript_compiler::hir as front_end;
 use subscript_compiler::{lir, ClassId, Pos, StringAliasId, Type};
 
-use front_end::{
-    ArrFn, JsonFn, MapFn, MathFn, Module as HirModule, NumFn, RegexFn, SetFn, StrFn, StrParam,
-    StrRet,
-};
+use front_end::{ArrFn, JsonFn, MapFn, MathFn, NumFn, RegexFn, SetFn, StrFn, StrParam, StrRet};
 
 use crate::layout::{
     checked_add_size as checked_layout_add, checked_mul_size as checked_layout_mul,
@@ -1270,19 +1267,21 @@ pub(crate) fn dev_flags() -> Result<cranelift_codegen::settings::Flags, String> 
 mod host_entries;
 use host_entries::*;
 
+#[cfg(test)]
 /// Lowers a checked program into `module`.
 pub(crate) fn lower_module_with<M: Module>(
     module: &mut M,
-    hirm: &HirModule,
+    hirm: &front_end::Module,
     opts: LowerOptions,
 ) -> Result<Lowered, String> {
     lower_module_with_positions(module, hirm, opts, PositionTable::new())
 }
 
+#[cfg(test)]
 /// Lowers a generation with the position ids that its session already owns.
 pub(crate) fn lower_module_with_positions<M: Module>(
     module: &mut M,
-    hirm: &HirModule,
+    hirm: &front_end::Module,
     opts: LowerOptions,
     positions: PositionTable,
 ) -> Result<Lowered, String> {
@@ -1297,8 +1296,6 @@ pub(crate) fn lower_module_with_positions<M: Module>(
     lower_lir_module_with_positions(module, &lirm, opts, positions, HashMap::new())
 }
 
-pub(crate) use host_entries::lower_module_with_slots;
-
 #[cfg(test)]
 fn lower_lir_module_with<M: Module>(
     module: &mut M,
@@ -1308,7 +1305,7 @@ fn lower_lir_module_with<M: Module>(
     lower_lir_module_with_positions(module, lirm, opts, PositionTable::new(), HashMap::new())
 }
 
-fn lower_lir_module_with_positions<M: Module>(
+pub(crate) fn lower_lir_module_with_positions<M: Module>(
     module: &mut M,
     lirm: &lir::Module,
     opts: LowerOptions,

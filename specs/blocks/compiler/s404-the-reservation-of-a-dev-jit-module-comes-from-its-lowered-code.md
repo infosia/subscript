@@ -90,3 +90,69 @@ tier).
 - 300 callbacks in one function stop Cranelift with `CodeTooLarge`,
   and 1,000 run for more than 2 minutes in the compile. One function of
   that size is not the case of this section.
+
+### 404.5 Phase Review
+
+Form.
+
+- `reservation_bytes` (`codegen/src/jit/memory.rs`) gives
+  `(196,608 + 3 × source bytes + 49 × LIR instructions) × 1.5`, at most
+  1 GiB. The floor is the §110 floor (`a338-counted-array-holders`); the
+  slope 49 is the worst `(bytes used − floor − 3 × source bytes) / LIR
+  instructions` over 2,646 modules of the debug tests (48.794036,
+  `array_alias_measurement_rows_and_zero_controls_release_every_task`).
+- One helper builds a module for the JIT runner and for each reload
+  generation (`codegen/src/jit/compile.rs`, `codegen/src/reload.rs`). The
+  LIR is lowered one time. If a define runs out of the arena (a flag of
+  the reservation, not a message text), the partial module is released
+  with `free_memory()` and the module is built again with two times the
+  reservation. A failed attempt calls no Context, installs no table
+  entry, and registers no root. An error that is not exhaustion is not
+  retried.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| 100 functions with one `forEach` callback each, at the contract pin | "the reservation of one dev-JIT module ran out" |
+| The same now, development tier | Prints the value checked by hand; 3 builds (432,208, 864,416, 1,728,832 bytes); 24.9 s |
+| The same through a reload session with one edit | The swap runs and prints the new value |
+| The gate test of rule 1a: one page as the first reservation | At least 2 builds, the right output; 0.04 s |
+| The codegen suite with no other work | 346.6 and 374.0 s before; 345.6 and 346.5 s after |
+| The gate (debug tests) | 634 s at the previous gate, 675 s now |
+
+The rounds ran on codex. The first form had a floor of 1,064,962 bytes
+that a 1 MiB string literal set, and a test of 185 s; the contract kept
+the source term for the data. A round measured that no count before the
+code bounds the code, and the contract added rule 1a.
+
+Phase Review (a subagent with no context): no CRITICAL, 1 MAJOR, 6
+MINOR.
+
+- MAJOR, fixed. The test of rule 1a asserted exactly 2 builds with a
+  first reservation of 16,384 bytes; that is one page on arm64 macOS and
+  four pages on a host of 4 KiB pages, where the module fits one build.
+  The test takes one page of the host now.
+- MINOR, fixed: two copies of the retry loop, and no test of the reload
+  copy; no test that an error that is not exhaustion is not retried; the
+  message at the limit named the constant; documentation of the
+  constants.
+- MINOR, open: items 1 and 2 of §404.6.
+- The fixes have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 799d09354c97d35f846d3ce4db58bf2f522854c7 dirty:9 debug 4572/0/10 release 4549/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 404.6 Open
+
+1. The first reservation of a module of many callbacks is too small, so
+   the module is built two or three times: 26.7 s against 12.0 s when the
+   first reservation holds it (backlog item 67, an owner decision).
+2. One build of the development tier is far slower than linear in the
+   count of functions (backlog item 68).
+3. The items of §404.4.

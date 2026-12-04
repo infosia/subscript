@@ -8,7 +8,7 @@ use subscript_compiler::{Diagnostic, Pos};
 use subscript_runtime::TrapKind;
 
 mod bench;
-mod compile;
+pub(crate) mod compile;
 mod entry;
 #[cfg(unix)]
 mod isolation;
@@ -27,7 +27,8 @@ pub use self::bench::{
 #[cfg(unix)]
 #[doc(hidden)]
 pub use self::isolation::dev_run_thread_count;
-pub(crate) use self::memory::install_reservation;
+#[cfg(test)]
+pub(crate) use self::memory::{install_reservation, instruction_count, reservation_bytes};
 #[cfg(test)]
 pub(crate) use self::probe::{
     allocation_attribution_after_run, live_allocations_after_main_calls,
@@ -38,6 +39,7 @@ pub use self::run::{
     run_jit_with_freed_handle_diagnostics_and_native_libraries, run_jit_with_memory_accounting,
     run_jit_with_memory_accounting_and_native_libraries, run_jit_with_native_libraries,
 };
+#[cfg(test)]
 pub(crate) use self::symbols::register_runtime;
 
 /// Optional environment-variable override naming an existing parent-owned

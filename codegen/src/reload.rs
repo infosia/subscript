@@ -62,14 +62,13 @@ use std::alloc::{alloc_zeroed, dealloc, Layout};
 use std::collections::HashMap;
 use std::ffi::c_void;
 
-use cranelift_jit::{JITBuilder, JITModule};
+use cranelift_jit::JITModule;
 use cranelift_module::FuncId;
 use subscript_compiler::{hir, Diagnostic, SourceFile, Type};
 use subscript_runtime::Context;
 
-use crate::jit::{install_reservation, register_runtime, RunError, TrapReport};
-use crate::lower::{dev_flags, internal, lower_module_with_slots};
-use crate::native::{missing_symbol, register_symbols};
+use crate::jit::{RunError, TrapReport};
+use crate::lower::{internal, LowerOptions};
 use crate::position_table::PositionTable;
 use crate::NativeLibrary;
 
@@ -708,44 +707,19 @@ fn compile(
     positions: PositionTable,
     slot_keys: HashMap<String, u32>,
 ) -> Result<Generation, RunError> {
-    let flags = dev_flags().map_err(RunError::Internal)?;
-    let isa = cranelift_native::builder()
-        .map_err(|e| RunError::Internal(internal(format!("host ISA: {e}"))))
-        .and_then(|b| {
-            b.finish(flags)
-                .map_err(|e| RunError::Internal(internal(format!("ISA flags: {e}"))))
-        })?;
-    let mut builder = JITBuilder::with_isa(isa, cranelift_module::default_libcall_names());
-    // §110 rule 1: each generation is one module, and each module gets
-    // one reservation of its own.
-    install_reservation(&mut builder, hirm.source_bytes).map_err(RunError::Internal)?;
-    register_runtime(&mut builder);
-    register_symbols(&mut builder, libraries);
-    let mut module = JITModule::new(builder);
-
-    // A failure past this point must release the module's code pages:
-    // a dropped `JITModule` frees nothing by itself.
-    let lowered = match lower_module_with_slots(&mut module, hirm, positions, slot_keys) {
-        Ok(l) => l,
-        Err(e) => {
-            // SAFETY: nothing ran and no pointer into this module
-            // escaped; the partially built module is unreachable.
-            unsafe { module.free_memory() };
-            return Err(RunError::Internal(e));
-        }
-    };
-    if let Some(name) = missing_symbol(&lowered.foreign_symbols, libraries) {
-        // SAFETY: lowering has not finalized or executed the module and no
-        // code or data pointer escaped.
-        unsafe { module.free_memory() };
-        return Err(RunError::UnresolvedForeignSymbol(name.to_string()));
-    }
-    if let Err(e) = module.finalize_definitions() {
-        // SAFETY: finalization failed before any generated entry was
-        // exposed or executed.
-        unsafe { module.free_memory() };
-        return Err(RunError::Internal(internal(format!("finalize: {e}"))));
-    }
+    let lirm = crate::lir::lower_module_for_reload(hirm, true)
+        .map_err(|e| RunError::Internal(internal(format!("LIR construction failed: {e}"))))?;
+    let (module, lowered) = crate::jit::compile::compile_lowered(
+        hirm.source_bytes,
+        &lirm,
+        libraries,
+        LowerOptions {
+            reload: true,
+            require_main: false,
+        },
+        positions,
+        slot_keys,
+    )?;
 
     let slot_index =
         |id: FuncId, slots: &[Option<FuncId>]| slots.iter().position(|s| *s == Some(id));

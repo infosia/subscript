@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§403 by 2026-12-04. It
+those of §371–§404 by 2026-12-04. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -91,14 +91,18 @@ No item is open in this group.
 
 ## 3. Gate and test infrastructure
 
-63. The reservation of a dev-JIT module (§110) runs out for a module
-    with many lambdas: 100 to 150 small lambdas in one module stop
-    the development tier ("the reservation of one dev-JIT module ran
-    out"), at the pin of §387 too. Each small lambda needs about
-    4.5 KB, against a slope of 3 bytes for each source byte. The
-    floor is not the constant to move; the derivation needs a fact
-    that grows with the count of functions. Realistic for a module
-    of many callbacks; medium.
+67. Development tier: the first reservation of a module of many
+    callbacks is too small (the slope of the corpus, 49 bytes for each
+    LIR instruction; such a module needs about 350), so the module is
+    built two or three times: 100 functions with one callback each take
+    26.7 s, and 12.0 s when the first reservation holds them (§404.5
+    item 1). A reservation costs address space only (§110.2). Owner
+    decision: how the first reservation reaches a module of this shape.
+68. Development tier: one build is far slower than linear in the count
+    of functions: 10 functions 0.2 s, 30 functions 1.08 s, 100 functions
+    12.0 s (debug CLI). The time is in the lowering to CLIF, the register
+    allocation, and a map iteration (§404.5 item 2). Not measured at the
+    pin of §404. Medium.
 
 20. Platform runs not recorded: §298.4 item 1 (`cl`), §280.4 item 3
     (Windows), §226.4 items 1–3 (x86-64), §225.4 item 1, C4029 (§183),

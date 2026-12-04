@@ -288,27 +288,6 @@ pub(super) fn define_host_alias<M: Module>(
     Ok(())
 }
 
-/// Lowers a reload generation with the session's slot identities (compiler.md §393 rule 3).
-pub(crate) fn lower_module_with_slots<M: Module>(
-    module: &mut M,
-    hirm: &HirModule,
-    positions: PositionTable,
-    slot_keys: HashMap<String, u32>,
-) -> Result<Lowered, String> {
-    let lirm = crate::lir::lower_module_for_reload(hirm, true)
-        .map_err(|error| internal(format!("LIR construction failed: {error}")))?;
-    super::lower_lir_module_with_positions(
-        module,
-        &lirm,
-        LowerOptions {
-            reload: true,
-            require_main: false,
-        },
-        positions,
-        slot_keys,
-    )
-}
-
 impl<M: Module> ModLower<'_, M> {
     /// Reuses the session slot or reserves the next slot (compiler.md §393 rule 3).
     fn reserve_slot(&mut self, key: FnKey, stable: String) {
