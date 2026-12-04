@@ -444,3 +444,4 @@ Every section, with its status:
 | §401 | A null store in a `try` with a `finally` holds after the statement | active | [`s401-a-null-store-in-a-try-with-a-finally-holds-after-the-statement.md`](compiler/s401-a-null-store-in-a-try-with-a-finally-holds-after-the-statement.md) |
 | §402 | A value that `tsc` types as `never` flows through an expression | active | [`s402-a-value-that-tsc-types-as-never-flows-through-an-expression.md`](compiler/s402-a-value-that-tsc-types-as-never-flows-through-an-expression.md) |
 | §403 | A null test gives the null fact | active | [`s403-a-null-test-gives-the-null-fact.md`](compiler/s403-a-null-test-gives-the-null-fact.md) |
+| §404 | The reservation of a dev-JIT module comes from its lowered code | active | [`s404-the-reservation-of-a-dev-jit-module-comes-from-its-lowered-code.md`](compiler/s404-the-reservation-of-a-dev-jit-module-comes-from-its-lowered-code.md) |
