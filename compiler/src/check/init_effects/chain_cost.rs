@@ -1,7 +1,15 @@
-//! Checks for compiler.md §382 rules 1 to 4.
+//! Checks for compiler.md §382, §400, and §405.
 
 thread_local! {
     static VISITS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+thread_local! {
+    static ROUTE_VISITS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+pub(super) fn route_visit() {
+    ROUTE_VISITS.with(|count| count.set(count.get() + 1));
 }
 
 pub(super) fn visit() {
@@ -44,6 +52,91 @@ mod tests {
             source.push_str(&format!("const k{index}: i32 = {value};\n"));
         }
         source
+    }
+
+    fn lambda_chain(count: usize) -> String {
+        let mut source =
+            "function invoke(f: () => i32): i32 { return f(); }\nconst k0: i32 = 1;\n".to_string();
+        for index in 1..count {
+            source.push_str(&format!(
+                "const k{index}: i32 = k{} + invoke((): i32 => {index});\n",
+                index - 1
+            ));
+        }
+        source
+    }
+
+    #[test]
+    fn lambda_chain_has_linear_route_cost() {
+        // compiler.md §405 rule 1: two driver checks cover 300 constants.
+        fn visits(count: usize) -> usize {
+            super::ROUTE_VISITS.with(|value| value.set(0));
+            super::VISITS.with(|value| value.set(0));
+            crate::check_program(&[crate::SourceFile::entry(
+                "main.ts",
+                lambda_chain(count) + "export function main(): void {}",
+            )])
+            .expect("valid lambda chain");
+            eprintln!(
+                "lambda flow visits: {count}={}",
+                super::VISITS.with(|value| value.get())
+            );
+            super::ROUTE_VISITS.with(|value| value.get())
+        }
+        let small = visits(100);
+        let large = visits(200);
+        eprintln!("lambda route visits: 100={small}, 200={large}");
+        assert!(small > 0);
+        assert!(large * 10 <= small * 22);
+    }
+
+    #[test]
+    fn lambda_chain_keeps_parameter_call_diagnostic() {
+        // compiler.md §405 rules 2 and 3: four checks cover at most 50 constants each.
+        let tail = "const result: i32 = invoke((): i32 => LATER);\nconst LATER: i32 = 7;\nexport function main(): void {}";
+        let mut baseline = None;
+        for count in [0, 50] {
+            let prefix = lambda_chain(count.max(1));
+            let lines = prefix.lines().count() as u32;
+            let errors =
+                crate::check_program(&[crate::SourceFile::entry("main.ts", prefix.clone() + tail)])
+                    .expect_err("later read");
+            assert_eq!(errors.len(), 1);
+            let error = &errors[0];
+            assert_eq!(error.code, crate::RuleCode::S100);
+            let diagnostic = (
+                error.code,
+                error.pos.line - lines,
+                error.pos.col,
+                error.message.clone(),
+            );
+            if let Some(expected) = &baseline {
+                assert_eq!(&diagnostic, expected);
+            } else {
+                assert!(error.message.contains("indirect call"));
+                baseline = Some(diagnostic);
+            }
+            let control = "const LATER: i32 = 7;\n".to_string()
+                + &tail.replace("const LATER: i32 = 7;\n", "");
+            crate::check_program(&[crate::SourceFile::entry("main.ts", prefix + &control)])
+                .expect("earlier read");
+        }
+    }
+
+    #[test]
+    fn retained_lambda_keeps_call_order_diagnostic() {
+        // compiler.md §405 rule 2: one driver check covers two calls and a retained lambda.
+        let source = "function invoke(f: () => i32): i32 { return f(); }\nconst held: () => i32 = (): i32 => LATER;\nconst a: i32 = invoke((): i32 => 1);\nconst b: i32 = invoke(held);\nconst LATER: i32 = 7;\nexport function main(): void {}";
+        let errors = crate::check_program(&[crate::SourceFile::entry("main.ts", source)])
+            .expect_err("retained lambda reads later global");
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].code, crate::RuleCode::S100);
+        assert_eq!(errors[0].pos.line, 4);
+        assert_eq!(errors[0].pos.col, 16);
+        assert_eq!(
+            errors[0].message,
+            "`LATER` is accessed before its declaration, through `invoke` -> an indirect call"
+        );
     }
 
     #[test]

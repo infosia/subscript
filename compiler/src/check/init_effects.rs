@@ -1001,6 +1001,23 @@ impl<'a> ModuleItemScan<'a> {
     }
 }
 
+// compiler.md §405 rule 1: an empty lambda contributes no route or flow effect.
+fn route_inert(unit: &ModuleFunction, summaries: &HashMap<ModuleFunction, ModuleEffects>) -> bool {
+    matches!(unit, ModuleFunction::Lambda(_))
+        && summaries.get(unit).is_some_and(|s| {
+            s.accesses.is_empty()
+                && s.calls.is_empty()
+                && s.made.is_empty()
+                && s.indirect.is_empty()
+                && s.call_sources.is_empty()
+                && s.arguments.is_empty()
+                && s.escapes.iter().all(ModuleValues::is_empty)
+                && s.parameters.is_empty()
+                && s.assigned_parameters.is_empty()
+                && s.lambdas.is_empty()
+        })
+}
+
 #[derive(Default)]
 struct ModuleRouteScan {
     made: HashSet<ModuleFunction>,
@@ -1036,11 +1053,15 @@ impl ModuleRouteScan {
                 #[cfg(test)]
                 {
                     item.reads.queue_pops += 1;
+                    chain_cost::route_visit();
                 }
                 for name in &summary.accesses {
                     item.reads.accesses.entry(name.clone()).or_insert(route);
                 }
                 for unit in &summary.made {
+                    if route_inert(unit, summaries) {
+                        continue;
+                    }
                     if self.made.insert(unit.clone()) {
                         self.made_order.push(unit.clone());
                     }
@@ -1078,9 +1099,11 @@ impl ModuleRouteScan {
                 self.flow.solve(summaries);
             }
             for (sources, parent) in &indirect {
-                let values = self.flow.values(sources);
+                let values = self.flow.route_values(sources);
                 // compiler.md §332 rule 4: each source is limited to M(k), in made order.
                 for unit in &self.made_order {
+                    #[cfg(test)]
+                    chain_cost::route_visit();
                     if values.contains(unit) {
                         item.enqueue(unit, *parent, None)?;
                     }

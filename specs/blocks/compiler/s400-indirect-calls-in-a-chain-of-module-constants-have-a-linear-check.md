@@ -116,7 +116,7 @@ gate full ea8b4adf091e3d986596636bec00996c09fce5d7 dirty:2 debug 4561/0/10 relea
 
 ### 400.5 Open
 
-1. A chain where each constant passes a new lambda to a function value
+1. *(Narrowed by §405, 2026-12-04: a lambda with no parameter and no effect is excluded; the chain of such lambdas is linear.)* A chain where each constant passes a new lambda to a function value
    is about quadratic: 0.32, 1.11, and 4.11 s for 250, 500, and 1,000
    constants (the pin: 2.2, 8.8, and 35.1 s; the plain chain of 1,000:
    0.11 s). Each route reads each lambda that reaches the parameter

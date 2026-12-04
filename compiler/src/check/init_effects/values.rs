@@ -22,6 +22,10 @@ pub(super) enum ModuleCallSource {
 }
 
 impl ModuleValues {
+    pub(super) fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     pub(super) fn made(unit: ModuleFunction) -> Self {
         Self(vec![ModuleValueSource::Made(unit)])
     }
@@ -238,6 +242,8 @@ impl ModuleEffectScanner<'_> {
 pub(super) struct ModuleValueFlow {
     pub(super) globals: HashMap<hir::Symbol, ModuleValues>,
     dirty: bool,
+    inert: HashSet<ModuleFunction>,
+    route_classified: bool,
     work: Work,
     #[cfg(test)]
     pub(super) source_visits: usize,
@@ -407,12 +413,24 @@ impl ModuleValueFlow {
         self.source_values(&self.expand(sources, &mut HashSet::new()))
     }
 
+    // compiler.md §405 rule 1: read only targets that can affect a route.
+    pub(super) fn route_values(&self, sources: &ModuleValues) -> HashSet<ModuleFunction> {
+        let values = self.values(sources);
+        #[cfg(test)]
+        for _ in &values {
+            super::chain_cost::route_visit();
+        }
+        values
+    }
+
     fn source_values(&self, sources: &[ModuleValueSource]) -> HashSet<ModuleFunction> {
         let mut result = HashSet::new();
         for source in sources {
             match source {
                 ModuleValueSource::Made(unit) => {
-                    result.insert(unit.clone());
+                    if !self.inert.contains(unit) {
+                        result.insert(unit.clone());
+                    }
                 }
                 ModuleValueSource::Parameter(unit, index) => {
                     self.work.observe(Key::Parameter((unit.clone(), *index)));
@@ -471,6 +489,16 @@ impl ModuleValueFlow {
 
     // compiler.md §332 rules 2 and 3: known calls and escapes form one fixed point.
     pub(super) fn solve(&mut self, summaries: &HashMap<ModuleFunction, ModuleEffects>) {
+        // compiler.md §405 rule 1: classify the summaries once, before their flow transfers.
+        if !self.route_classified {
+            self.route_classified = true;
+            self.inert.extend(
+                summaries
+                    .keys()
+                    .filter(|unit| route_inert(unit, summaries))
+                    .cloned(),
+            );
+        }
         if !self.dirty {
             return;
         }
@@ -573,6 +601,9 @@ impl ModuleValueFlow {
     }
 
     fn escape_unit(&mut self, unit: ModuleFunction) -> bool {
+        if self.inert.contains(&unit) {
+            return false;
+        }
         if !self.escaped.insert(unit.clone()) {
             return false;
         }

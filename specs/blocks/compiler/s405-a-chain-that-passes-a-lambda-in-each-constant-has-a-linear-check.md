@@ -65,3 +65,68 @@ length gives about 3.6 times the time.
 ### 405.3 Sections this one amends
 
 - §400.5 item 1 closes.
+
+### 405.4 Phase Review
+
+Form.
+
+- `route_inert` (`compiler/src/check/init_effects.rs`) holds for a lambda
+  whose summary has each of its ten fields empty (no access, call, made
+  value, indirect call, call source, argument, escape, parameter,
+  assigned parameter, or lambda). The flow (`init_effects/values.rs`)
+  classifies such lambdas before the early return of a solve and keeps
+  them out of the sources, the registration, and the route targets.
+
+Measured. The cause: each route read each lambda that reaches the
+parameter of `invoke` (49,898 route visits for 100 constants, 199,798
+for 200).
+
+| Program | Constants | Pin | Now |
+|---|---:|---:|---:|
+| `const kI: i32 = kI-1 + invoke((): i32 => I);` | 250 | 0.343 s | 0.100 s |
+| the same | 500 | 1.160 s | 0.213 s |
+| the same | 1,000 | 4.224 s | 0.495 s |
+| `const kI: i32 = invoke((): i32 => kI-1 + 1);` | 1,000 | 5.670 s | 5.679 s |
+| the plain chain | 1,000 | 0.162 s | 0.163 s |
+
+| Item | Result |
+|---|---|
+| The count test, 100 and 200 constants | 398 and 798 route visits; with the exclusion removed, 49,898 and 199,798, and the test fails |
+| The review: 75 programs where a lambda reaches a later global (a read, a call, a method, a getter, a constructor, a static field, an enum, a nested or a returned lambda, a capture, two modules) | The diagnostics of the pin, byte for byte |
+| 1,363 `.ts` files under `corpus/` and `examples/` against the pin | No difference |
+
+The rounds ran on codex. The first round preloaded the effects of the
+roots and gave a diagnostic that the pin does not give; it stopped, and
+the second round removed the preload.
+
+Phase Review (a subagent with no context): no CRITICAL, 1 MAJOR, 4
+MINOR.
+
+- MAJOR, fixed in the contract. Rule 1 said that the check is linear for
+  a chain that passes a new lambda in each constant; the form excludes
+  only a lambda with no parameter and no effect. Rule 1 now states the
+  exclusion; the other lambdas are §405.5 item 1.
+- MINOR, fixed: the comments of the exclusion; a second filter of each
+  route (5 to 9 percent slower on a chain of lambdas with an effect);
+  the module documentation of the cost tests.
+- MINOR, open: item 2 of §405.5.
+- The fixes have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 2fa803cca4ed34bebae2ddf288905a01ed875164 dirty:3 debug 4575/0/10 release 4552/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+
+[exited with code 0]
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 405.5 Open
+
+1. A chain where each constant passes a lambda with a parameter or an
+   effect stays about quadratic: 5.7 s for 1,000 constants, and 11.5 s
+   with a callback with a parameter (backlog item 44).
+2. A chain of direct calls with no lambda grows faster than linear above
+   1,000 constants: 0.23, 0.63, and 1.94 s for 1,000, 2,000, and 4,000;
+   the pin gives the same.
