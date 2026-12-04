@@ -180,12 +180,16 @@ impl<'p> Checker<'p> {
                     .cloned();
                 if inferred_null.is_some()
                     && self.apparent_type(&value.ty) != Type::Null
-                    && crate::check::narrowing::null_copy_line(&value, fx).is_none()
+                    && crate::check::narrowing::null_copy_source(&value, fx).is_none()
                     && self.apparent_type(&value.ty) != Type::Error
                 {
-                    if let Some((source, line)) = inferred_null {
-                        self.reject_subset(RejectionSite::InferredNullStore,
-                            format!("TypeScript infers `null` for `{name}` after the null store to `{source}` at line {line}. Add a type annotation to the binding, or write `null as T | null` in that source store."), pos.clone());
+                    if let Some((source, origin)) = inferred_null {
+                        let message = match origin {
+                            crate::check::narrowing_fact::NullSource::Test(line) => format!("TypeScript infers `null` for `{name}` after the null test of `{source}` at line {line}. Add a type annotation to the binding, or read the source before the test."),
+                            crate::check::narrowing_fact::NullSource::Store(line) =>
+                        format!("TypeScript infers `null` for `{name}` after the null store to `{source}` at line {line}. Add a type annotation to the binding, or write `null as T | null` in that source store."),
+                        };
+                        self.reject_subset(RejectionSite::InferredNullStore, message, pos.clone());
                     }
                 }
             }

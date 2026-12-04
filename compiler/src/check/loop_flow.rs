@@ -412,7 +412,7 @@ impl<'p> Checker<'p> {
         let (then_extra, else_extra) = self.narrowing_paths(&cond, fx);
         let mut false_exit = fx.narrowed.clone();
         if !then_extra.is_empty() {
-            false_exit.retain(|key| !then_extra.contains(key));
+            false_exit.retain(|key| key.null_place().is_some() || !then_extra.contains(key));
         }
         if !else_extra.is_empty() {
             false_exit.extend_facts(else_extra);
@@ -474,7 +474,7 @@ impl<'p> Checker<'p> {
         let (then_extra, else_extra) = self.narrowing_paths(&cond, fx);
         let mut false_exit = fx.narrowed.clone();
         if !then_extra.is_empty() {
-            false_exit.retain(|key| !then_extra.contains(key));
+            false_exit.retain(|key| key.null_place().is_some() || !then_extra.contains(key));
         }
         if !else_extra.is_empty() {
             false_exit.extend_facts(else_extra);
@@ -573,7 +573,7 @@ impl<'p> Checker<'p> {
             .unwrap_or_default();
         let mut false_exit = fx.narrowed.clone();
         if !then_extra.is_empty() {
-            false_exit.retain(|key| !then_extra.contains(key));
+            false_exit.retain(|key| key.null_place().is_some() || !then_extra.contains(key));
         }
         if !else_extra.is_empty() {
             false_exit.extend_facts(else_extra);

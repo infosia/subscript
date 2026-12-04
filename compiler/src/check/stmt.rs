@@ -596,7 +596,7 @@ impl<'p> Checker<'p> {
                     .and_then(|source| self.inferred_function_required(source, &init, fx))
             };
             let inferred_null = (mutable && pattern_type_ann(d).is_none())
-                .then(|| super::narrowing::null_copy_line(&init, fx))
+                .then(|| super::narrowing::null_copy_source(&init, fx))
                 .flatten();
             self.declare_local(
                 &name,
@@ -661,15 +661,15 @@ impl<'p> Checker<'p> {
                 d.init.as_ref().map(super::expr::unparen_expr),
                 Some(ast::Expression::NullLiteral(_))
             ) {
-                Some(pos.line)
+                Some(super::narrowing_fact::NullSource::Store(pos.line))
             } else {
-                super::narrowing::null_copy_line(&init, fx)
+                super::narrowing::null_copy_source(&init, fx)
             };
             if let Some(line) =
                 null_line.filter(|_| matches!(self.apparent_type(&ty), Type::Nullable(_, _)))
             {
                 fx.narrowed
-                    .replace_fact(super::NarrowingFact::null(&name, line));
+                    .replace_fact(super::NarrowingFact::null_source(&name, line));
             }
             out.push(hir::Stmt::Let {
                 name,
@@ -1618,7 +1618,7 @@ mod tests {
         );
         let (when_true, when_false) = narrow_paths(&cond, Clone::clone);
         assert_eq!(when_true, vec!["p".to_string()]);
-        assert!(when_false.is_empty());
+        assert_eq!(when_false, vec![crate::check::NarrowingFact::null_key("p")]);
 
         let cond_eq = expr(
             ExprKind::Binary {
@@ -1632,7 +1632,7 @@ mod tests {
             Type::Bool,
         );
         let (when_true, when_false) = narrow_paths(&cond_eq, Clone::clone);
-        assert!(when_true.is_empty());
+        assert_eq!(when_true, vec![crate::check::NarrowingFact::null_key("p")]);
         assert_eq!(when_false, vec!["p".to_string()]);
     }
 

@@ -130,7 +130,7 @@ gate full efd9f81973163d503e5430c30132496caccc132c dirty:8 debug 4490/0/10 relea
    the tutorial has no line break; two rows of the test have two
    spaces; the controls of the two return rows have the shape of a
    member read.
-4. Forms that the checker accepts and `tsc` rejects, older than
+4. *(Closed by §403, 2026-12-04, for the null of a test; a loop that stores only null is accepted by `tsc` too.)* Forms that the checker accepts and `tsc` rejects, older than
    this section: a lambda after a loop whose body stores only null,
    and a null that comes from a test (`if (v !== null) { return; }`
    and then a lambda). The same holds with no lambda.

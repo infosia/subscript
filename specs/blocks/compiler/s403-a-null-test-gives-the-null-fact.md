@@ -68,3 +68,58 @@ stores a new `A` to `h.a`.
 ### 403.3 Sections this one amends
 
 - §378 (a source of the null fact); §384.6 item 4 closes.
+
+### 403.4 Phase Review
+
+Form.
+
+- The null fact carries its source, `Store(line)` or `Test(line)`
+  (`compiler/src/check/narrowing_fact.rs`), in a fact, a place, the
+  inferred null of a binding, and a copy and a join.
+- The facts of a null test (each branch of `===`, `!==`, `==`, `!=`, the
+  code after an `if` whose other branch cannot complete, the exit of a
+  `while`, `do…while`, and `for` loop whose condition is `p !== null`,
+  not an exit by `break`) are in `compiler/src/check/narrowing/null_test.rs`
+  and `compiler/src/check/loop_flow.rs`.
+- A message for a fact of a test names the test and its line, and a
+  form that works there; a message for a store keeps its text.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `r634`–`r638` at the contract pin | Accepted; `tsc` TS2339 each |
+| `r634`–`r638` now | S011 |
+| `a548`: interpreter, development tier, ship tier, `node` | Equal, 4 lines, each checked by hand |
+| `compiler/tests/null_fact_of_a_test.rs` | Each rejection asserts its code and line; each row has a control |
+| The review: 82 programs (`break` and `return` in loops, `\|\|` and `&&`, `switch`, a test in a lambda, `try`, the top level, the fixed point of §398) | No program newly rejected that `tsc` accepts; no program newly accepted |
+| 1,363 `.ts` files under `corpus/` and `examples/` against the pin | Only `r634`–`r638` differ |
+
+The rounds ran on codex. The third round started after a stop: the
+form had no source of a null fact, and rule 3a was added.
+
+Phase Review (a subagent with no context): no CRITICAL, no MAJOR, 4
+MINOR.
+
+- MINOR, fixed: a message for a fact of a test named a null store and
+  its form; a doc comment; no test of the exit of `do…while` and
+  `for`; the line test had the test and the read on one line.
+- MINOR, open: item 1 of §403.5.
+- The fixes have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 00d462610eb2255b704a4857ab87f503896e6bc4 dirty:20 debug 4568/0/10 release 4545/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+`tools/hygiene.sh`: exit 0.
+
+### 403.5 Open
+
+1. A condition held in a binding gives no fact:
+   `const isNull = v === null; if (isNull) { if (v !== null) { v.x } }`
+   is accepted; `tsc` gives TS2339. Older than this section.
+2. *(contrived)* In a branch where a test gives the fact,
+   `let q: A | null = v; let r = true ? q : v; r = new A();` is
+   rejected (the inferred copy keeps the fact, rule 3a); `tsc` accepts.

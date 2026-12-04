@@ -636,7 +636,7 @@ pub(crate) struct Scope<'p> {
         Option<hir::LambdaDefaults>,
     )>,
     /// Bindings with the inferred null type (compiler.md §398 rule 1).
-    pub inferred_null: HashMap<String, (String, u32)>,
+    pub inferred_null: HashMap<String, (String, narrowing_fact::NullSource)>,
     pub result_sources: HashMap<String, Option<Vec<(oxc_span::Span, bool)>>>,
     pub lambda_groups: HashMap<oxc_span::Span, Vec<lambda_group::Member<'p>>>,
     pub group_members: HashMap<String, lambda_group::Member<'p>>,
@@ -1022,7 +1022,7 @@ pub(crate) struct FnCtx<'p> {
     pub scopes: Shared<Vec<Scope<'p>>>,
     pub narrowed: NarrowingFacts,
     /// Expression facts of compiler.md §402 rules 1 and 2.
-    pub never_values: HashMap<Pos, u32>,
+    pub never_values: HashMap<Pos, narrowing_fact::NullSource>,
     /// Scope indices that contain hidden path facts.
     pub shadowed_narrowing_scopes: Shared<std::collections::BTreeSet<usize>>,
     pub ended_shared_narrowing: NarrowingFacts,

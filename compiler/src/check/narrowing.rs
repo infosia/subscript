@@ -56,7 +56,7 @@ impl Checker<'_> {
                 if matches!(op, BinOp::Eq | BinOp::Ne | BinOp::StrEq | BinOp::StrNe)
                     && [left, right].into_iter().any(|value| {
                         path_key(value).is_some_and(|path| {
-                            null_copy_line(value, fx).is_some()
+                            null_copy_source(value, fx).is_some()
                                 && fx
                                     .narrowed
                                     .get(path.as_str())
@@ -114,7 +114,7 @@ impl Checker<'_> {
         let null_line = match &expression.kind {
             hir::ExprKind::Assign {
                 op: None, value, ..
-            } => null_value_line(value, expression.pos.line, fx),
+            } => null_value_source(value, expression.pos.line, fx),
             _ => None,
         };
         self.apply_operation_effects(expression, fx);
@@ -170,7 +170,8 @@ impl Checker<'_> {
                 crate::types::Type::Nullable(_, _)
             ) {
                 if let (Some(key), Some(line)) = (path_key(target), null_line) {
-                    fx.narrowed.replace_fact(NarrowingFact::null(&key, line));
+                    fx.narrowed
+                        .replace_fact(NarrowingFact::null_source(&key, line));
                 }
             }
         }
@@ -216,9 +217,9 @@ impl Checker<'_> {
     ) {
         let nullable = matches!(self.apparent_type(declared), Type::Nullable(_, _));
         let null_line = if literal_null {
-            Some(line)
+            Some(super::narrowing_fact::NullSource::Store(line))
         } else {
-            null_copy_line(init, fx)
+            null_copy_source(init, fx)
         };
         if fx.has_narrowing_facts() {
             self.apply_narrowing_effects(
@@ -239,7 +240,8 @@ impl Checker<'_> {
             fx.ended_shared_narrowing.remove(key);
         }
         if let Some(line) = null_line.filter(|_| nullable) {
-            fx.narrowed.replace_fact(NarrowingFact::null(key, line));
+            fx.narrowed
+                .replace_fact(NarrowingFact::null_source(key, line));
         }
     }
 
@@ -1031,11 +1033,13 @@ impl<'p> FnCtx<'p> {
         }
     }
 
-    /// Removes each fact of `facts` from the flow facts. The set is not
+    /// compiler.md §403 rule 2: an opposite arm keeps a null fact.
+    /// Removes each other fact of `facts` from the flow facts. The set is not
     /// written when it holds none of them.
     pub(super) fn remove_facts(&mut self, facts: &[NarrowingFact]) {
         if facts.iter().any(|fact| self.narrowed.contains(fact)) {
-            self.narrowed.retain(|key| !facts.contains(key));
+            self.narrowed
+                .retain(|key| key.null_place().is_some() || !facts.contains(key));
         }
     }
 
@@ -1215,14 +1219,16 @@ fn ended_null_facts(
     ended
 }
 
-/// The line of the store of `null` that `value` holds: the `null` literal,
-/// stored at `line`, or a place that has the null fact (compiler.md §378
-/// rule 2).
-fn null_value_line(value: &hir::Expr, line: u32, fx: &FnCtx) -> Option<u32> {
+/// The null source of a literal or a copied fact (compiler.md §403 rule 3a).
+fn null_value_source(
+    value: &hir::Expr,
+    line: u32,
+    fx: &FnCtx,
+) -> Option<super::narrowing_fact::NullSource> {
     if matches!(value.kind, ExprKind::Null) {
-        return Some(line);
+        return Some(super::narrowing_fact::NullSource::Store(line));
     }
-    if let Some(line) = null_copy_line(value, fx) {
+    if let Some(line) = null_copy_source(value, fx) {
         return Some(line);
     }
     // compiler.md §398 rule 2: a member path of a never read stays never.
@@ -1234,7 +1240,7 @@ fn null_value_line(value: &hir::Expr, line: u32, fx: &FnCtx) -> Option<u32> {
                 .get(path.as_str())
                 .is_some_and(NarrowingFact::narrows_type)
         }) {
-            if let Some(line) = null_copy_line(root, fx) {
+            if let Some(line) = null_copy_source(root, fx) {
                 return Some(line);
             }
         }
@@ -1242,16 +1248,18 @@ fn null_value_line(value: &hir::Expr, line: u32, fx: &FnCtx) -> Option<u32> {
     None
 }
 
-/// The line of the store of `null` of the place `value`, if the place has
-/// the null fact (compiler.md §378 rule 2).
-pub(super) fn null_copy_line(value: &hir::Expr, fx: &FnCtx) -> Option<u32> {
+/// The source of a copied null fact (compiler.md §403 rule 3a).
+pub(super) fn null_copy_source(
+    value: &hir::Expr,
+    fx: &FnCtx,
+) -> Option<super::narrowing_fact::NullSource> {
     // compiler.md §402 rules 1 and 2: a never operand adds no fact.
     if let Some(line) = fx.never_values.get(&value.pos) {
         return Some(*line);
     }
     if let ExprKind::Cond { then, els, .. } = &value.kind {
-        let left = null_copy_line(then, fx);
-        let right = null_copy_line(els, fx);
+        let left = null_copy_source(then, fx);
+        let right = null_copy_source(els, fx);
         return match (
             fx.never_values.contains_key(&then.pos),
             fx.never_values.contains_key(&els.pos),
@@ -1265,7 +1273,7 @@ pub(super) fn null_copy_line(value: &hir::Expr, fx: &FnCtx) -> Option<u32> {
     fx.narrowed
         .get(NarrowingFact::null_key(&source).as_str())
         .and_then(NarrowingFact::null_place)
-        .map(|place| place.line)
+        .map(|place| place.source)
 }
 
 /// compiler.md §162 rule 3 keeps a whole-local fact through a non-null store.
@@ -1350,137 +1358,19 @@ fn has_no_absence(ty: &Type, apparent_type: &impl Fn(&Type) -> Type) -> bool {
 fn facts_on_both_arms(left: Vec<NarrowingFact>, right: &[NarrowingFact]) -> Vec<NarrowingFact> {
     left.into_iter()
         .filter_map(|mut fact| {
-            let other = right
-                .iter()
-                .find(|other| other.key == fact.key && other.kind == fact.kind)?;
+            let other = right.iter().find(|other| {
+                other.key == fact.key
+                    && (other.kind == fact.kind
+                        || (other.null_place().is_some() && fact.null_place().is_some()))
+            })?;
             fact.shared |= other.shared;
             Some(fact)
         })
         .collect()
 }
 
-/// Narrowing facts derived from a checked leaf condition: paths known
-/// non-null or known present when the condition is true / false.
-/// `Checker::narrowing_paths` splits `&&` and `||` and applies the kills
-/// of compiler.md §124 before it reaches a leaf.
-pub(super) fn leaf_paths(
-    cond: &hir::Expr,
-    apparent_type: impl Fn(&Type) -> Type,
-    classes: &[hir::ClassDef],
-) -> (Vec<NarrowingFact>, Vec<NarrowingFact>) {
-    fn const_bindings(value: &hir::Expr) -> Vec<(String, String)> {
-        let mut bindings = Vec::new();
-        let mut receiver = value;
-        loop {
-            match &receiver.kind {
-                ExprKind::Index {
-                    obj,
-                    index,
-                    element_key,
-                    ..
-                } => {
-                    if let (ExprKind::Local(name, _, _), Some(identity)) =
-                        (&index.kind, element_key)
-                    {
-                        if identity.starts_with("const:") {
-                            bindings.push((name.clone(), identity.clone()));
-                        }
-                    }
-                    receiver = obj;
-                }
-                ExprKind::Field { obj, .. } => receiver = obj,
-                _ => break,
-            }
-        }
-        bindings
-    }
-    let fact = |value: &hir::Expr| {
-        let key = path_key(value)?;
-        let kind = match &value.kind {
-            ExprKind::Index {
-                obj,
-                element_key: Some(element),
-                ..
-            } => crate::check::narrowing_fact::FactKind::ElementCheck {
-                receiver: path_key(obj)?,
-                key: element.clone(),
-                const_bindings: const_bindings(value),
-            },
-            _ => crate::check::narrowing_fact::FactKind::Narrowing,
-        };
-        Some(NarrowingFact {
-            key,
-            kind,
-            shared: value.is_shared_location(classes),
-        })
-    };
-    if let Some(value) = super::exception::instanceof_narrowed_value(cond) {
-        return (fact(value).into_iter().collect(), Vec::new());
-    }
-    if let ExprKind::AbsenceTest { value, negated } = &cond.kind {
-        if let Some(key) = fact(value) {
-            return if *negated {
-                (vec![key], Vec::new())
-            } else {
-                (Vec::new(), vec![key])
-            };
-        }
-        return (Vec::new(), Vec::new());
-    }
-    if let ExprKind::Binary { op, left, right } = &cond.kind {
-        // The fact of `operand` when `operand` can be absent.
-        let nullable_fact = |operand: &hir::Expr| {
-            let target = assignment_target(operand);
-            let compared_type = if matches!(target.kind, ExprKind::Index { .. }) {
-                &target.ty
-            } else {
-                &operand.ty
-            };
-            matches!(apparent_type(compared_type), Type::Nullable(_, _))
-                .then(|| fact(target))
-                .flatten()
-        };
-        let equal = matches!(op, BinOp::Eq | BinOp::StrEq);
-        match op {
-            BinOp::Eq | BinOp::Ne | BinOp::StrEq | BinOp::StrNe => {
-                let null_test = if matches!(left.kind, ExprKind::Null) {
-                    Some(right)
-                } else if matches!(right.kind, ExprKind::Null) {
-                    Some(left)
-                } else {
-                    None
-                };
-                if let Some(tested) = null_test {
-                    return match nullable_fact(tested) {
-                        // `p === null` → p is non-null when false.
-                        Some(key) if equal => (Vec::new(), vec![key]),
-                        // `p !== null` → p is non-null when true.
-                        Some(key) => (vec![key], Vec::new()),
-                        None => (Vec::new(), Vec::new()),
-                    };
-                }
-                // §219.1 rule 4: equality with a value that has no absence
-                // shows that the other operand is present.
-                let present = |value: &hir::Expr| has_no_absence(&value.ty, &apparent_type);
-                let tested = if present(right) {
-                    nullable_fact(left)
-                } else if present(left) {
-                    nullable_fact(right)
-                } else {
-                    None
-                };
-                match tested {
-                    Some(key) if equal => (vec![key], Vec::new()),
-                    Some(key) => (Vec::new(), vec![key]),
-                    None => (Vec::new(), Vec::new()),
-                }
-            }
-            _ => (Vec::new(), Vec::new()),
-        }
-    } else {
-        (Vec::new(), Vec::new())
-    }
-}
+mod null_test;
+pub(super) use null_test::leaf_paths;
 
 impl Checker<'_> {
     /// Records each synthesized helper once, when the checker creates it.
@@ -1727,7 +1617,10 @@ mod tests {
                 ty: Type::Null,
                 pos: Pos::new("test.ts", 9, 1),
             };
-            assert_eq!(null_value_line(&value, 9, &fx), Some(7));
+            assert_eq!(
+                null_value_source(&value, 9, &fx),
+                Some(super::super::narrowing_fact::NullSource::Store(7))
+            );
             for field in ["next", "next"] {
                 value = hir::Expr {
                     pending_work: None,
@@ -1738,7 +1631,10 @@ mod tests {
                     ty: Type::Null,
                     pos: Pos::new("test.ts", 9, 1),
                 };
-                assert_eq!(null_value_line(&value, 9, &fx), non_null.then_some(7));
+                assert_eq!(
+                    null_value_source(&value, 9, &fx),
+                    non_null.then_some(super::super::narrowing_fact::NullSource::Store(7))
+                );
             }
         }
     }

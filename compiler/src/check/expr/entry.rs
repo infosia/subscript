@@ -358,7 +358,7 @@ impl<'p> Checker<'p> {
                 fx.narrowed
                     .get(path.as_str())
                     .filter(|fact| fact.narrows_type())?;
-                super::super::narrowing::null_copy_line(&checked, fx)
+                super::super::narrowing::null_copy_source(&checked, fx)
             }),
         };
         if let Some(line) = never_line {

@@ -61,7 +61,7 @@ The prototype is reverted.
    global, and a static field.
 2. **A store of the `null` literal to a place gives the fact.** A
    store of a place that has the fact gives the fact, and a
-   declaration with such an initializer gives it to the local.
+   declaration with such an initializer gives it to the local. *(Amended by §403.)* A null test gives the fact too.
 3. **The fact follows the narrowing flow of §162**: it holds at a
    point if it holds on each path to the point.
 4. **A store to the place or to a prefix of its path ends the

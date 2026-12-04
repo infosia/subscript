@@ -18,9 +18,9 @@ pub(crate) enum FactKind {
     Narrowing,
     /// The place holds the `null` literal (compiler.md §374 rule 16, §378
     /// rules 1 and 2). The key is [`NarrowingFact::null_key`] of the place,
-    /// and `line` is the line of the store of `null`.
+    /// and `source` holds the store or test (compiler.md §403 rule 3a).
     Null {
-        line: u32,
+        source: NullSource,
     },
     ElementCheck {
         receiver: String,
@@ -55,23 +55,28 @@ impl NarrowingFact {
         format!("{}{path}", Self::NULL_KEY_PREFIX)
     }
 
-    /// The null fact of the place with the path key `path`, from a store
-    /// of `null` at `line` (compiler.md §378 rules 1 and 2).
+    /// The null fact from a store of `null` (compiler.md §378 rule 2).
+    #[cfg(test)]
     pub(super) fn null(path: &str, line: u32) -> Self {
+        Self::null_source(path, NullSource::Store(line))
+    }
+
+    /// The null fact from a store or test (compiler.md §403 rule 3a).
+    pub(super) fn null_source(path: &str, source: NullSource) -> Self {
         Self {
             key: Self::null_key(path),
             shared: false,
-            kind: FactKind::Null { line },
+            kind: FactKind::Null { source },
         }
     }
 
     /// The place of a null fact.
     pub(super) fn null_place(&self) -> Option<NullPlace<'_>> {
-        let FactKind::Null { line } = self.kind else {
+        let FactKind::Null { source } = self.kind else {
             return None;
         };
         let path = self.key.strip_prefix(Self::NULL_KEY_PREFIX)?;
-        Some(NullPlace { path, line })
+        Some(NullPlace { path, source })
     }
 
     /// True when the two kinds are one class of fact. Two null facts of
@@ -84,14 +89,21 @@ impl NarrowingFact {
     }
 }
 
+/// The source of a null fact (compiler.md §403 rule 3a).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum NullSource {
+    Store(u32),
+    Test(u32),
+}
+
 /// The place of a null fact (compiler.md §378 rule 1): a local, a field
 /// path, a module global, or a static field. The path is the path key of
 /// the place.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct NullPlace<'a> {
     pub path: &'a str,
-    /// The line of the store of `null`.
-    pub line: u32,
+    /// The store or test with its line (compiler.md §403 rule 3a).
+    pub source: NullSource,
 }
 
 impl NullPlace<'_> {

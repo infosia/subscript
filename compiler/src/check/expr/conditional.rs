@@ -158,7 +158,7 @@ impl<'p> Checker<'p> {
         };
         fx.narrowed = base
             .iter()
-            .filter(|key| !second_extra.contains(key))
+            .filter(|key| key.null_place().is_some() || !second_extra.contains(key))
             .cloned()
             .chain(first_extra.clone())
             .collect();
@@ -209,7 +209,7 @@ impl<'p> Checker<'p> {
         fx.ended_shared_narrowing = initial_notes;
         fx.narrowed = base
             .iter()
-            .filter(|key| !first_extra.contains(key))
+            .filter(|key| key.null_place().is_some() || !first_extra.contains(key))
             .cloned()
             .chain(second_extra)
             .collect();

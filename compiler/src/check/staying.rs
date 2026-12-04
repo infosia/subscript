@@ -314,7 +314,7 @@ impl<'p> Checker<'p> {
             _ if non_null => RejectionSite::NullFactRead,
             _ => return,
         };
-        let message = null_fact_message(&place_name(read), place.line);
+        let message = null_fact_message(&place_name(read), place.source);
         self.reject_subset(site, message, read.pos.clone());
     }
 
@@ -386,11 +386,21 @@ impl<'p> Checker<'p> {
 
 /// The message of a read of a place that TypeScript reads as `null`
 /// (compiler.md §378 rule 9).
-pub(super) fn null_fact_message(place: &str, line: u32) -> String {
+pub(super) fn null_fact_message(place: &str, source: super::narrowing_fact::NullSource) -> String {
+    let (origin, remedy) = match source {
+        super::narrowing_fact::NullSource::Store(line) => (
+            format!("store at line {line}"),
+            "Write `null as T | null` in that store.",
+        ),
+        super::narrowing_fact::NullSource::Test(line) => (
+            format!("test at line {line}"),
+            "Read the value before the null test.",
+        ),
+    };
     format!(
-        "TypeScript keeps the null fact for `{place}` from the store at line {line}. \
+        "TypeScript keeps the null fact for `{place}` from the {origin}. \
          Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. \
-         Write `null as T | null` in that store."
+         {remedy}"
     )
 }
 

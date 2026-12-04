@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§402 by 2026-12-04. It
+those of §371–§403 by 2026-12-04. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -30,12 +30,11 @@ No item is open in this group.
     a union type, an argument of a generic call whose result type is
     not its type parameter (§402.5). Each errs toward rejection; the
     checker has no type `never`. Small each.
-55. Forms of the null fact that the checker accepts and `tsc`
-    rejects: a lambda that reads a global or a field with the fact
-    (§384.4); a null that comes
-    from a test or from a loop that stores only null (§384.6 item
-    4). The diagnostic of a copy in the branch has the class of a
-    form that `tsc` accepts (§378.4). Small each.
+55. Forms of the null fact: a condition held in a binding
+    (`const isNull = v === null; if (isNull) …`) gives no fact, and the
+    read is accepted where `tsc` gives TS2339 (§403.5 item 1). The
+    diagnostic of a copy in the branch has the class of a form that
+    `tsc` accepts (§378.4). Small each.
 59. An initializer of a global with no type annotation has no fact
     of the top-level flow: `gt = new A(); const v = gt.x;` is S011
     (§380.4), and `const v = gt !== null ? gt.x : 0;` after a null
@@ -222,6 +221,7 @@ tier alone ranks below groups 2 to 5a.
 - The null exit of a lambda called at once: §397.5 item 2.
 - A cursor that `tsc` types as `null`: §398.5 items 1, 2.
 - A null store in a `try` with a `finally`: §401.5 items 1, 2.
+- A null test gives the null fact: §403.5 item 2.
 - The receiver of a value class in a staying lambda: §385.6 items
   1–3, §385.4 (a constructor, an async method, a generator
   method).
