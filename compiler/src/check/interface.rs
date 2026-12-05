@@ -231,7 +231,12 @@ impl<'p> Checker<'p> {
                                 ast::BindingPattern::BindingIdentifier(_)
                             ) =>
                         {
-                            self.resolve_param_pat(parameter).ty().clone()
+                            self.resolve_param_pat_kind(
+                                parameter,
+                                super::OptionalPlace::InterfaceMethod,
+                            )
+                            .ty()
+                            .clone()
                         }
                         _ => Type::Error,
                     })

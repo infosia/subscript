@@ -175,6 +175,7 @@ impl Checker<'_> {
                 }
             }
         }
+        self.give_optional_parameter_fact(expression, fx);
     }
 
     /// Ends each null fact of a field path, a global, or a static field

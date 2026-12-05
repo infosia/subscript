@@ -175,6 +175,7 @@ impl<'p> Checker<'p> {
                             name: binding.name.to_string(),
                             state: crate::check::initializer::TypeState::decided(resolved.clone()),
                             initializer: None,
+                            optional: false,
                             has_default: false,
                         }
                     } else if let Some(b) = unannotated_ident {
@@ -184,6 +185,7 @@ impl<'p> Checker<'p> {
                                 name: b.name.to_string(),
                                 state: crate::check::initializer::TypeState::decided(t.clone()),
                                 initializer: None,
+                                optional: false,
                                 has_default: false,
                             }
                         } else {
@@ -205,6 +207,7 @@ impl<'p> Checker<'p> {
                     name: String::new(),
                     state: crate::check::initializer::TypeState::Rejected,
                     initializer: None,
+                    optional: false,
                     has_default: false,
                 });
             }

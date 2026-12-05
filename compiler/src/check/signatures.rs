@@ -590,7 +590,16 @@ impl<'p> Checker<'p> {
     pub(crate) fn resolve_fn_sig(&mut self, f: &ast::Function, pos: Pos) -> FnSig<'p> {
         let saved = self.task_group_parameters;
         self.task_group_parameters = !f.r#async && !f.generator && !self.in_boundary;
-        let params = self.resolve_params(&f.params, f.this_param.as_deref());
+        // compiler.md §406 rules 1 and 8: a function, a method, and a
+        // constructor can declare an optional parameter.
+        let place = if self.in_boundary {
+            OptionalPlace::Mirror
+        } else if self.index_accessor_method {
+            OptionalPlace::IndexAccessor
+        } else {
+            OptionalPlace::Function
+        };
+        let params = self.resolve_params(&f.params, f.this_param.as_deref(), place);
         self.task_group_parameters = saved;
         let mut sig = self.resolve_fn_result(f, pos);
         sig.params = params;
@@ -707,11 +716,12 @@ impl<'p> Checker<'p> {
         &mut self,
         params: &oxc_ast::ast::FormalParameters<'_>,
         this_param: Option<&oxc_ast::ast::TSThisParameter<'_>>,
+        place: OptionalPlace,
     ) -> Vec<ParamSig<'p>> {
         let mut resolved: Vec<_> =
             super::formal_parameters(this_param, params, self.prog.allocator)
                 .iter()
-                .map(|parameter| self.resolve_param_pat(parameter))
+                .map(|parameter| self.resolve_param_pat_kind(parameter, place))
                 .collect();
         if let Some(rest) = &params.rest {
             self.reject_subset(
@@ -724,6 +734,7 @@ impl<'p> Checker<'p> {
                 name: String::new(),
                 state: TypeState::Rejected,
                 initializer: None,
+                optional: false,
                 has_default: false,
             });
         }
@@ -736,9 +747,42 @@ impl<'p> Checker<'p> {
         format!("[[pattern#{id}.parameter]]")
     }
 
+    /// True for the type of an optional parameter: an integer, a float,
+    /// `boolean`, an enum, a string-literal alias, or a `@ValueType`
+    /// class (compiler.md §406 rule 1).
+    pub(crate) fn is_optional_parameter_type(&self, ty: &Type) -> bool {
+        matches!(
+            self.apparent_type(ty),
+            Type::I8
+                | Type::U8
+                | Type::I16
+                | Type::U16
+                | Type::I32
+                | Type::U32
+                | Type::I64
+                | Type::U64
+                | Type::F16
+                | Type::F32
+                | Type::F64
+                | Type::Bool
+                | Type::Enum(_)
+                | Type::StringAlias(_)
+        ) || self.is_value_class(ty)
+    }
+
     pub(crate) fn resolve_param_pat(
         &mut self,
         pat: &oxc_ast::ast::FormalParameter<'_>,
+    ) -> ParamSig<'p> {
+        self.resolve_param_pat_kind(pat, OptionalPlace::Lambda)
+    }
+
+    /// Resolves one parameter of a declaration at `place` (compiler.md
+    /// §406 rules 1 and 8).
+    pub(crate) fn resolve_param_pat_kind(
+        &mut self,
+        pat: &oxc_ast::ast::FormalParameter<'_>,
+        place: OptionalPlace,
     ) -> ParamSig<'p> {
         if let Some(initializer) = &pat.initializer {
             let infer_name = if pat.type_annotation.is_none() {
@@ -763,29 +807,27 @@ impl<'p> Checker<'p> {
                     name,
                     state: TypeState::Undecided,
                     initializer: None,
+                    optional: false,
                     has_default: true,
                 }
             } else {
-                self.resolve_parameter_binding(pat)
+                self.resolve_parameter_binding(pat, place)
             };
             inner.initializer = Some(self.initializer(initializer, None));
             inner.has_default = true;
             return inner;
         }
-        self.resolve_parameter_binding(pat)
+        self.resolve_parameter_binding(pat, place)
     }
 
-    fn resolve_parameter_binding(&mut self, parameter: &ast::FormalParameter<'_>) -> ParamSig<'p> {
+    fn resolve_parameter_binding(
+        &mut self,
+        parameter: &ast::FormalParameter<'_>,
+        place: OptionalPlace,
+    ) -> ParamSig<'p> {
         let annotation = parameter.type_annotation.as_deref();
         match &parameter.pattern {
             ast::BindingPattern::BindingIdentifier(binding) => {
-                if parameter.optional {
-                    self.reject_subset(
-                        RejectionSite::OptionalParameter,
-                        "optional parameters imply `undefined`; use a default value or `T | null`",
-                        self.pos(binding.span),
-                    );
-                }
                 let ty = if let Some(annotation) = annotation {
                     let saved = self.task_group_type;
                     self.task_group_type = self.task_group_parameters
@@ -806,12 +848,28 @@ impl<'p> Checker<'p> {
                     );
                     Type::Error
                 };
+                // §406 rule 1: an optional parameter of a function, a method, or
+                // a constructor has a value type.
+                let optional = parameter.optional
+                    && place == OptionalPlace::Function
+                    && parameter.initializer.is_none()
+                    && self.is_optional_parameter_type(&ty);
+                if parameter.optional && !optional {
+                    self.reject_optional_place(
+                        place,
+                        &binding.name,
+                        &ty,
+                        annotation.map(|annotation| &annotation.type_annotation),
+                        self.pos(binding.span),
+                    );
+                }
                 ParamSig {
                     annotated: annotation
                         .is_some_and(|annotation| self.written_type(&annotation.type_annotation)),
                     name: binding.name.to_string(),
                     state: TypeState::decided(ty),
                     initializer: None,
+                    optional,
                     has_default: false,
                 }
             }
@@ -839,6 +897,7 @@ impl<'p> Checker<'p> {
                     name,
                     state: TypeState::decided(ty),
                     initializer: None,
+                    optional: false,
                     has_default: false,
                 }
             }
@@ -857,6 +916,7 @@ impl<'p> Checker<'p> {
                     name: String::new(),
                     state: TypeState::Rejected,
                     initializer: None,
+                    optional: false,
                     has_default: false,
                 }
             }

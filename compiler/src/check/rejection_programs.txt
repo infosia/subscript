@@ -2813,7 +2813,7 @@ END FILE
 END PROGRAM
 PROGRAM	optional-parameter			0
 FILE	E	target/s154/forms/optional-parameter/main.ts
-function f(x?:i32):void {}
+function f(x?:string):void {}
 export function main(): void {  }
 END FILE
 END PROGRAM
@@ -10425,5 +10425,124 @@ END PROGRAM
 PROGRAM	s398-inferred-null-store	TS2322		0
 FILE	E	main.ts
 class N { v: i32 = 1; } export function main(): void { let head: N | null = null; let cur = head; cur = new N(); }
+END FILE
+END PROGRAM
+PROGRAM	s406-optional-class			0
+FILE	E	main.ts
+class Box { v: i32 = 1; }
+function f(b?: Box): i32 { return 0; }
+export function main(): void { print(`${f(new Box())}`); }
+END FILE
+END PROGRAM
+PROGRAM	s406-optional-type-parameter			0
+FILE	E	main.ts
+function f<T>(x?: T): i32 { return 0; }
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s406-optional-function-type			0
+FILE	E	main.ts
+function f(g?: () => i32): i32 { return 0; }
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s406-lambda			0
+FILE	E	main.ts
+export function main(): void { const g = (x?: i32): i32 => 0; print(`${g(1)}`); }
+END FILE
+END PROGRAM
+PROGRAM	s406-interface-method			0
+FILE	E	main.ts
+interface I { m(x?: i32): i32; }
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s406-mirror			0
+FILE	E	main.ts
+export function main(): void {}
+END FILE
+FILE	A	mirror.d.ts
+// @subscript-c-header include="probe.h"
+declare function take(x?: i32): void;
+END FILE
+END PROGRAM
+PROGRAM	s406-parameter-property			0
+FILE	E	main.ts
+class C { constructor(public x?: i32) {} }
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s406-index-accessor			0
+FILE	E	main.ts
+class C { [index: i32]: i32; get(index?: i32): i32 { return 0; } set(index: i32, value: i32): void {} }
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s406-host-entry			0
+FILE	E	main.ts
+export function tick(x?: i32): void {}
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s406-worker-entry			0
+FILE	E	main.ts
+class M { v: i32 = 0; }
+function w(i: Inbox<M>, o: Outbox<M>, n?: i32): void {}
+export function main(): void { const a = Worker.spawn<M, M>(w); a.close(); a.join(); }
+END FILE
+END PROGRAM
+PROGRAM	s406-function-value			0
+FILE	E	main.ts
+function f(x?: i32): i32 { return 0; }
+export function main(): void { const g = f; print(`${g(1)}`); }
+END FILE
+END PROGRAM
+PROGRAM	s406-static-method-value			0
+FILE	E	main.ts
+class C { static f(x?: i32): i32 { return 0; } }
+export function main(): void { const g = C.f; print(`${g(1)}`); }
+END FILE
+END PROGRAM
+PROGRAM	s406-function-argument			0
+FILE	E	main.ts
+function f(x?: i32): i32 { return 0; }
+function apply(g: (x: i32) => i32): i32 { return g(1); }
+export function main(): void { print(`${apply(f)}`); }
+END FILE
+END PROGRAM
+PROGRAM	s406-test-in-lambda			0
+FILE	E	main.ts
+function f(x?: i32): boolean { const g = (): boolean => x === undefined; return g(); }
+export function main(): void { print(`${f()}`); }
+END FILE
+END PROGRAM
+PROGRAM	s406-read-template			0
+FILE	E	main.ts
+function f(x?: i32): string { return `${x}`; }
+export function main(): void { print(f()); }
+END FILE
+END PROGRAM
+PROGRAM	s406-read-return	TS2322		0
+FILE	E	main.ts
+function f(x?: i32): i32 { return x; }
+export function main(): void { print(`${f()}`); }
+END FILE
+END PROGRAM
+PROGRAM	s406-null-test			0
+FILE	E	main.ts
+function f(x?: i32): boolean { return x === null; }
+export function main(): void { print(`${f()}`); }
+END FILE
+END PROGRAM
+PROGRAM	s406-loose-null-test			0
+FILE	E	main.ts
+function f(x?: i32): boolean { return null == x; }
+export function main(): void { print(`${f()}`); }
+END FILE
+END PROGRAM
+PROGRAM	s406-undefined-store			0
+FILE	E	main.ts
+function f(x?: i32): i32 { x = undefined; return 0; }
+export function main(): void { print(`${f()}`); }
 END FILE
 END PROGRAM

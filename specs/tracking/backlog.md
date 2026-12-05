@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§405 by 2026-12-04. It
+those of §371–§406 by 2026-12-05. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -88,6 +88,14 @@ No item is open in this group.
 53. A default value of a parameter that assigns another parameter
     has no effect, in each tier (§376.6 item 2). Contrived; a
     defect that the tiers share.
+
+69. An optional parameter of a value type (§406) has forms that
+    `tsc` accepts and the checker rejects: a call that passes an
+    absence on (`g(size)` with no fact, an `undefined` argument), `x ??
+    d` and `x ??= d`, a method `m(a?: u64)` for an interface member
+    `m()`, and an optional parameter of a reference type, a lambda, or
+    a function type (§406.5 items 1 to 4). A message for an optional
+    field names `T | null` for a value type (§406.5 item 5).
 
 ## 3. Gate and test infrastructure
 

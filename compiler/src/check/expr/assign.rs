@@ -27,6 +27,13 @@ impl<'p> Checker<'p> {
         if let Some(logical) = super::logical_assign::LogicalAssign::of(a.operator) {
             return self.check_logical_assign_value(a, logical, fx, pos);
         }
+        if a.operator == A::Assign {
+            if let Some(rejected) =
+                self.reject_optional_parameter_undefined_store(a, fx, pos.clone())
+            {
+                return rejected;
+            }
+        }
         let mut length_place = None;
         if let Some(member) = a.left.as_member_expression() {
             let view = super::member_view(member);
@@ -546,7 +553,7 @@ impl<'p> Checker<'p> {
             pos,
         };
         self.end_shared_narrowing(&assigned, fx);
-        assigned
+        self.finish_optional_parameter_store(assigned, fx)
     }
 
     /// `arithmetic` is true for the target of a compound assignment, an
@@ -587,6 +594,10 @@ impl<'p> Checker<'p> {
         let place = self.check_assign_target_inner(target, fx, pos);
         if let Place::Field(path) | Place::Index(path) = &place {
             self.reject_write_through_value_temporary(path);
+        }
+        // compiler.md §406 rule 4: a compound assignment and an increment are reads.
+        if let (true, Place::Local(local)) = (arithmetic, &place) {
+            self.reject_optional_parameter_read(local, fx);
         }
         fx.arithmetic_write = previous_arithmetic;
         if let Some(context) = &mut fx.field_initializer {

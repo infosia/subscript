@@ -105,6 +105,13 @@ impl<'p> Checker<'p> {
             _ => PlaceSource::Unsupported,
         };
         let place = self.check_assign_target(source, false, fx, &pos);
+        // compiler.md §406 rule 4: a logical assignment reads its target.
+        // The read diagnostic is the only one of the expression.
+        if let Place::Local(local) = &place {
+            if self.reject_optional_parameter_read(local, fx) {
+                return Checked::Expr(self.err_expr(pos));
+            }
+        }
         match place {
             Place::IndexSignature { .. } | Place::Accessor { .. } => match prefix {
                 Some(prefix) => self.check_logical_call_write(a, op, place, fx, pos, prefix),

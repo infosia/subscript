@@ -88,6 +88,7 @@ impl<'p> Checker<'p> {
                         name: String::new(),
                         state: TypeState::Rejected,
                         initializer: None,
+                        optional: false,
                         has_default: false,
                     });
                 }

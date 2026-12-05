@@ -143,6 +143,7 @@ impl<'p> Checker<'p> {
             name: String::new(),
             state: crate::check::initializer::TypeState::decided(Type::I32),
             initializer: None,
+            optional: false,
             has_default: optional,
         }];
         let mut checked = self.check_args(
@@ -223,6 +224,7 @@ impl<'p> Checker<'p> {
                     hir::StrParam::I32 => Type::I32,
                 }),
                 initializer: None,
+                optional: false,
                 has_default: optional_slice
                     || (i == 1
                         && (optional_zero_position || optional_end_position || optional_pad)),
@@ -501,6 +503,7 @@ impl<'p> Checker<'p> {
                         name: String::new(),
                         state: crate::check::initializer::TypeState::decided(Type::I32),
                         initializer: None,
+                        optional: false,
                         has_default: true,
                     },
                 ];
@@ -561,6 +564,7 @@ impl<'p> Checker<'p> {
                     name: String::new(),
                     state: crate::check::initializer::TypeState::decided(Type::Str),
                     initializer: None,
+                    optional: false,
                     has_default: true,
                 }];
                 let mut checked = self.check_args(
@@ -590,6 +594,7 @@ impl<'p> Checker<'p> {
                         name: String::new(),
                         state: crate::check::initializer::TypeState::decided(Type::I32),
                         initializer: None,
+                        optional: false,
                         has_default: true,
                     },
                     ParamSig {
@@ -597,6 +602,7 @@ impl<'p> Checker<'p> {
                         name: String::new(),
                         state: crate::check::initializer::TypeState::decided(Type::I32),
                         initializer: None,
+                        optional: false,
                         has_default: true,
                     },
                 ];
@@ -626,6 +632,7 @@ impl<'p> Checker<'p> {
                         name: String::new(),
                         state: crate::check::initializer::TypeState::decided(Type::I32),
                         initializer: None,
+                        optional: false,
                         has_default: true,
                     },
                     ParamSig {
@@ -633,6 +640,7 @@ impl<'p> Checker<'p> {
                         name: String::new(),
                         state: crate::check::initializer::TypeState::decided(Type::I32),
                         initializer: None,
+                        optional: false,
                         has_default: true,
                     },
                 ];
@@ -708,6 +716,7 @@ impl<'p> Checker<'p> {
                         name: String::new(),
                         state: crate::check::initializer::TypeState::decided(Type::I32),
                         initializer: None,
+                        optional: false,
                         has_default: true,
                     },
                 ];
@@ -792,6 +801,7 @@ impl<'p> Checker<'p> {
                         name: String::new(),
                         state: crate::check::initializer::TypeState::decided(Type::I32),
                         initializer: None,
+                        optional: false,
                         has_default: true,
                     },
                 ];

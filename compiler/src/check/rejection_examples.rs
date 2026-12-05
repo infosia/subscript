@@ -7,6 +7,7 @@ mod api;
 mod declarations;
 mod expressions;
 mod forms;
+mod optional_parameters;
 mod related;
 
 impl RejectionSite {
@@ -16,5 +17,6 @@ impl RejectionSite {
             .or_else(|| api::example(self))
             .or_else(|| expressions::example(self))
             .or_else(|| declarations::example(self))
+            .or_else(|| optional_parameters::example(self))
     }
 }

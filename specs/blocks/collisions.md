@@ -259,8 +259,11 @@ reference class, opaque handle, function type, boundary struct pointer,
 an array with no counted element (`compiler.md` §217), or a string
 (`compiler.md` §218).
 General unions (`i32 | string`), value-class-with-null, and every use of
-`undefined` (including optional properties `x?: T` and optional parameters
-without defaults) are rejected.
+`undefined` (including optional properties `x?: T`) are rejected. An
+optional parameter `x?: T` is legal for a value type `T` on a function
+declaration, a method, and a constructor: a call can omit it, and a
+read needs the test `x !== undefined` first (`compiler.md` §406;
+`a549`, `r639`–`r645`). Each other optional parameter is rejected.
 
 At the C boundary two additional null forms exist; neither is available
 to general declarations:

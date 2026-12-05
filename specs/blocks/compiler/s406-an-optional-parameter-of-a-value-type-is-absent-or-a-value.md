@@ -166,3 +166,76 @@ Red first, at the pin, for each item that states it.
    `undefined` argument, are rejected. `tsc` accepts each.
 2. An optional parameter of a reference type, of a lambda, and of a
    function type stays rejected.
+3. `x ?? d` and `x ??= d` on an optional parameter with no fact are
+   rejected with the read diagnostic. `tsc` accepts each. The accepted
+   form is `x !== undefined ? x : d`.
+4. A class method `m(a?: u64)` does not implement an interface member
+   `m()` with fewer parameters (S100, a type mismatch). `tsc` accepts
+   it. The message does not show the `?`.
+5. A message for an optional field (`x?: i32` in a class) names
+   `T | null` for a value type, which S011 rejects.
+
+### 406.6 Phase Review
+
+Form.
+
+- `compiler/src/check/optional_parameter.rs` holds the rules. Each
+  optional parameter `x` has a second HIR parameter `[[present#x]]` of
+  type `boolean` directly after it. The value parameter has the default
+  `Zero` of `T`, and the presence parameter has the default `false`.
+- A call gives `true` after each passed argument. It gives a zero and
+  `false` for each omitted optional parameter that directly follows the
+  last passed argument. The default lowering of §256 fills each later
+  parameter.
+- The presence test lowers to a read of `[[present#x]]`. A store to the
+  parameter also stores `true` to it. The fact has the path key of the
+  parameter, and each read without it is the site
+  `OptionalParameterRead`.
+- Each place of rule 8 has a site of its own, with the class
+  `Diverges(OptionalParameter)` and an example block. `codegen/src/` has
+  no change.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a549` at a build of the pin | S012 at the first optional parameter; 25 errors |
+| `a549` | equal in the three tiers and under `node`; `tsc` accepts it |
+| `writeBuffer(bufferOffset, data, dataOffset?, size?)` as a method, with 0, 1, and 2 optional arguments and with `size` 0 | `1000 103 100 1632` on the dev tier and the ship tier |
+| `r639`–`r645` | each `tsc: accepts`, measured; S100 for the read, S012 for the others |
+| `check` of 1,371 `.ts` files under `corpus/` and `examples/` against the pin | 11 differ: `a549`, `r639`–`r645`, and the example blocks of `r349`, `r427`, `r459` |
+| The LIR text snapshot | grows by the `a549` block (660 lines); no other block moves |
+| The LIR control test | 0.03 s |
+| The tests of `optional_parameter_tests.rs` | 87 checker calls |
+
+Rounds. Three starts on codex ended in less than eight minutes with no
+blocker: two with no change, one at a compile error of its own edit.
+The rounds then ran on an Opus subagent: the accepted form, the
+rejections and the tables, and the fixes of the review.
+
+Phase Review (a subagent with no context): no CRITICAL, 1 MAJOR, 6
+MINOR. Each is realistic.
+
+- MAJOR, fixed. The S012 message of an optional parameter of a
+  function type gave `x: ((u64, string) => void) | null = null`, and
+  `tsc` rejects that form (TS7051). The message now prints the source
+  text of the annotation. A test writes the form of each message in a
+  program and checks it.
+- MINOR, fixed: the second diagnostic of `x ??= d`; the cost lines of
+  the tests.
+- MINOR, fixed in the contract: rule 3 names the default of a later
+  parameter; §406.3 item 4 names the test that exists; §406.4 named
+  §103, which holds no such message.
+- MINOR, open: items 3 and 4 of §406.5.
+- The review found no read of an absent parameter that the checker
+  accepts. It did not run the interpreter, a hot reload with a changed
+  signature, or a method of a mirror class.
+- The fixes have no second review.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full 8a081da332934352f97c2e5d16e9aba4724916f9 dirty:55 debug 4582/0/10 release 4559/0/10 skips 2/0 clippy 5/10/13 goldens-moved 1 exit 0
+```
+
+The moved golden is the LIR text snapshot. `tools/hygiene.sh`: exit 0.

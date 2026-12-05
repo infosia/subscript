@@ -85,6 +85,19 @@ pub(super) fn populate(
                     .iter()
                     .find(|f| f.symbol.full_text() == symbol)
                 {
+                    // compiler.md §406 rule 8: the C ABI has no omitted argument.
+                    if let Some((parameter, presence)) =
+                        function.params.iter().find_map(|parameter| {
+                            presence_parameter(&parameter.name).map(|name| (name, parameter))
+                        })
+                    {
+                        errors.push(diagnostic(
+                            RejectionSite::OptionalHostEntryParameter,
+                            optional_parameter::host_entry_message(&name, parameter),
+                            presence.pos.clone(),
+                        ));
+                        continue;
+                    }
                     let reason = if function.is_generator {
                         Some("generators cannot be host entries")
                     } else if function.is_async && !function.params.is_empty() {

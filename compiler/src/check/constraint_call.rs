@@ -212,6 +212,11 @@ impl<'p> Checker<'p> {
         for (argument, parameter) in args.iter_mut().zip(&signature.params) {
             self.require_expr_assignable(argument, parameter.ty(), fx, "the argument");
         }
+        // compiler.md §406 rule 9: the call passes the argument of each
+        // optional parameter of the method.
+        if signature.params.iter().any(|parameter| parameter.optional) {
+            args = crate::check::expr::presence_arguments(&signature.params, args, pos);
+        }
         let receiver = Box::new(self.apparent_expr(receiver.clone()));
         let (kind, actual, target) = if signature.is_async {
             let callee = hir::AsyncCallee::Method {

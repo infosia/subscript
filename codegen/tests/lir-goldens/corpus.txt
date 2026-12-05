@@ -101409,6 +101409,666 @@ fn f13 "<module initializer>" kind=ModuleInitializer exported=false generator=fa
     StoreGlobal(GlobalId(0))(%0) @ a542-a-getter-call-through-a-constraint.ts:6:5
     StoreGlobal(GlobalId(1))(Integer(0):I32) @ a542-a-getter-call-through-a-constraint.ts:7:5
     -> Return { value: None, pos: Pos { file: "a542-a-getter-call-through-a-constraint.ts", line: 6, col: 5 } }
+===== a549-an-optional-value-parameter =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "Span" value=true descriptor=false boundary=false align=None @ a549-an-optional-value-parameter.ts:16:7
+  field d3 "start": I32 defaulted=false absence=false foreign=None @ a549-an-optional-value-parameter.ts:17:3
+  field d4 "end": I32 defaulted=false absence=false foreign=None @ a549-an-optional-value-parameter.ts:18:3
+  method m1 "constructor" -> f1
+class c2 "Gauge" value=false descriptor=false boundary=false align=None @ a549-an-optional-value-parameter.ts:55:7
+  field d5 "label": Str defaulted=false absence=false foreign=None @ a549-an-optional-value-parameter.ts:56:3
+  method m2 "constructor" -> f2
+  method m3 "scale" -> f3
+enum e0 "Mode" [("Fast", 0), ("Slow", 1)] @ a549-an-optional-value-parameter.ts:10:6
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "constructor" kind=Constructor { class: ClassId(1), method: MethodId(1) } exported=false generator=false async=false -> Void entry=b0 @ a549-an-optional-value-parameter.ts:20:3
+  param %0 "this": Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) kind=Receiver storage=None @ a549-an-optional-value-parameter.ts:20:3
+  param %1 "start": Data(I32) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:20:15
+  param %2 "end": Data(I32) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:20:27
+  value %0: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=Some("this")
+  value %1: Data(I32) name=Some("start")
+  value %2: Data(I32) name=Some("end")
+  value %3: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %4: Address(AddressType { pointee: I32, array_base: None }) name=None
+  b0 Some("entry"):
+    %3: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) @ a549-an-optional-value-parameter.ts:21:10
+    StoreAddress(%3, %1) @ a549-an-optional-value-parameter.ts:21:10
+    %4: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(4)))(%0) @ a549-an-optional-value-parameter.ts:22:10
+    StoreAddress(%4, %2) @ a549-an-optional-value-parameter.ts:22:10
+    -> Return { value: None, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 20, col: 3 } }
+fn f2 "constructor" kind=Constructor { class: ClassId(2), method: MethodId(2) } exported=false generator=false async=false -> Void entry=b0 @ a549-an-optional-value-parameter.ts:58:3
+  param %0 "this": Data(Class(ClassId(2))) kind=Receiver storage=None @ a549-an-optional-value-parameter.ts:58:3
+  param %1 "label": Data(Str) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:58:15
+  param %2 "loud": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:58:30
+  param %3 "[[present#loud]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:58:30
+  value %0: Data(Class(ClassId(2))) name=Some("this")
+  value %1: Data(Str) name=Some("label")
+  value %2: Data(Bool) name=Some("loud")
+  value %3: Data(Bool) name=Some("[[present#loud]]")
+  value %4: Data(Bool) name=None
+  value %5: Data(Class(ClassId(2))) name=None
+  value %6: Data(Str) name=None
+  value %7: Data(Bool) name=None
+  value %8: Data(Bool) name=None
+  value %9: Data(Str) name=None
+  value %10: Data(Class(ClassId(2))) name=None
+  value %11: Data(Str) name=None
+  value %12: Data(Bool) name=None
+  value %13: Data(Bool) name=None
+  value %14: Data(Str) name=None
+  value %15: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(0)), Value(ValueId(1)), Value(ValueId(2)), Value(ValueId(3))], ownership: [false, false, false, false, false] } }
+  b1 Some("logic.rhs"):
+    -> Branch(BlockTarget { block: BlockId(2), arguments: [Value(ValueId(2)), Value(ValueId(0)), Value(ValueId(1)), Value(ValueId(2)), Value(ValueId(3))], ownership: [false, false, false, false, false] })
+  b2(%4: Data(Bool), %5: Data(Class(ClassId(2))), %6: Data(Str), %7: Data(Bool), %8: Data(Bool)) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(4)), then_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] } }
+  b3 Some("cond.then"):
+    %14: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: String, operation: 14, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: Some(Data(Str)) })(%6) traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 59, col: 47 } }] @ a549-an-optional-value-parameter.ts:59:47
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(14)), Value(ValueId(5)), Value(ValueId(6)), Value(ValueId(7)), Value(ValueId(8))], ownership: [false, false, false, false, false] })
+  b4 Some("cond.else"):
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(6)), Value(ValueId(5)), Value(ValueId(6)), Value(ValueId(7)), Value(ValueId(8))], ownership: [false, false, false, false, false] })
+  b5(%9: Data(Str), %10: Data(Class(ClassId(2))), %11: Data(Str), %12: Data(Bool), %13: Data(Bool)) Some("cond.merge"):
+    %15: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(5)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 59, col: 5 } }] @ a549-an-optional-value-parameter.ts:59:10
+    StoreAddress(%15, %9) @ a549-an-optional-value-parameter.ts:59:10
+    -> Return { value: None, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 58, col: 3 } }
+fn f3 "scale" kind=Method { class: ClassId(2), method: MethodId(3) } exported=false generator=false async=false -> F64 entry=b0 @ a549-an-optional-value-parameter.ts:62:3
+  param %0 "this": Data(Class(ClassId(2))) kind=Receiver storage=None @ a549-an-optional-value-parameter.ts:62:3
+  param %1 "factor": Data(F64) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:62:9
+  param %2 "[[present#factor]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:62:9
+  value %0: Data(Class(ClassId(2))) name=Some("this")
+  value %1: Data(F64) name=Some("factor")
+  value %2: Data(Bool) name=Some("[[present#factor]]")
+  value %3: Data(Bool) name=None
+  value %4: Data(Class(ClassId(2))) name=None
+  value %5: Data(F64) name=None
+  value %6: Data(Bool) name=None
+  value %7: Data(F64) name=None
+  b0 Some("entry"):
+    %3: Data(Bool) = Unary(Not)(%2) @ a549-an-optional-value-parameter.ts:63:9
+    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    -> Return { value: Some(Constant(Constant { ty: F64, kind: FloatBits(4609434218613702656) })), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 64, col: 7 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1)), Value(ValueId(2))], ownership: [false, false, false] })
+  b3(%4: Data(Class(ClassId(2))), %5: Data(F64), %6: Data(Bool)) Some("if.join"):
+    %7: Data(F64) = Binary(Mul)(%5, FloatBits(4611686018427387904):F64) @ a549-an-optional-value-parameter.ts:66:12
+    -> Return { value: Some(Value(ValueId(7))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 66, col: 5 } }
+fn f4 "w" kind=Free exported=false generator=false async=false -> Str entry=b0 @ a549-an-optional-value-parameter.ts:30:10
+  param %0 "data": Data(Array(U8)) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:12
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:24
+  param %2 "dataOffset": Data(U64) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:36
+  param %3 "[[present#dataOffset]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:36
+  param %4 "size": Data(U64) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  param %5 "[[present#size]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  value %0: Data(Array(U8)) name=Some("data")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(U64) name=Some("dataOffset")
+  value %3: Data(Bool) name=Some("[[present#dataOffset]]")
+  value %4: Data(U64) name=Some("size")
+  value %5: Data(Bool) name=Some("[[present#size]]")
+  value %6: Data(I32) name=None
+  value %7: Data(I32) name=None
+  value %8: Data(U64) name=None
+  value %9: Data(Bool) name=None
+  value %10: Data(Bool) name=None
+  value %11: Data(Array(U8)) name=None
+  value %12: Data(I32) name=None
+  value %13: Data(U64) name=None
+  value %14: Data(Bool) name=None
+  value %15: Data(U64) name=None
+  value %16: Data(Bool) name=None
+  value %17: Data(Bool) name=None
+  value %18: Data(Str) name=None
+  value %19: Data(Array(U8)) name=None
+  value %20: Data(I32) name=None
+  value %21: Data(U64) name=None
+  value %22: Data(Bool) name=None
+  value %23: Data(U64) name=None
+  value %24: Data(Bool) name=None
+  value %25: Data(U64) name=None
+  value %26: Data(Array(U8)) name=None
+  value %27: Data(I32) name=None
+  value %28: Data(U64) name=None
+  value %29: Data(Bool) name=None
+  value %30: Data(U64) name=None
+  value %31: Data(Bool) name=None
+  value %32: Data(Bool) name=None
+  value %33: Data(Str) name=None
+  value %34: Data(Array(U8)) name=None
+  value %35: Data(I32) name=None
+  value %36: Data(U64) name=None
+  value %37: Data(Bool) name=None
+  value %38: Data(U64) name=None
+  value %39: Data(Bool) name=None
+  value %40: Data(Str) name=None
+  b0 Some("entry"):
+    %6: Data(I32) = Length(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 31, col: 22 } }] @ a549-an-optional-value-parameter.ts:31:27
+    %7: Data(I32) = Binary(Add)(%6, %1) @ a549-an-optional-value-parameter.ts:31:22
+    %8: Data(U64) = Cast(%7) @ a549-an-optional-value-parameter.ts:31:21
+    %9: Data(Bool) = Unary(Not)(%3) @ a549-an-optional-value-parameter.ts:32:7
+    -> ConditionalBranch { condition: Value(ValueId(9)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(0)), Value(ValueId(1)), Value(ValueId(2)), Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false, false, false, false, false] } }
+  b1 Some("logic.rhs"):
+    %17: Data(Bool) = Unary(Not)(%5) @ a549-an-optional-value-parameter.ts:32:35
+    -> Branch(BlockTarget { block: BlockId(2), arguments: [Value(ValueId(17)), Value(ValueId(0)), Value(ValueId(1)), Value(ValueId(2)), Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false, false, false, false, false] })
+  b2(%10: Data(Bool), %11: Data(Array(U8)), %12: Data(I32), %13: Data(U64), %14: Data(Bool), %15: Data(U64), %16: Data(Bool)) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(10)), then_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] } }
+  b3 Some("if.then"):
+    %18: Data(Str) = Template([Text("none "), Operand { index: 0, format: U64 }])(%8) traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 33, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 33, col: 20 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 33, col: 12 } }] @ a549-an-optional-value-parameter.ts:33:12
+    -> Return { value: Some(Value(ValueId(18))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 33, col: 5 } }
+  b4 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(11)), Value(ValueId(12)), Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(15)), Value(ValueId(16))], ownership: [false, false, false, false, false, false] })
+  b5(%19: Data(Array(U8)), %20: Data(I32), %21: Data(U64), %22: Data(Bool), %23: Data(U64), %24: Data(Bool)) Some("if.join"):
+    -> ConditionalBranch { condition: Value(ValueId(22)), then_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(7), arguments: [], ownership: [] } }
+  b6 Some("cond.then"):
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(21)), Value(ValueId(19)), Value(ValueId(20)), Value(ValueId(21)), Value(ValueId(22)), Value(ValueId(23)), Value(ValueId(24))], ownership: [false, false, false, false, false, false, false] })
+  b7 Some("cond.else"):
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Constant(Constant { ty: U64, kind: Integer(0) }), Value(ValueId(19)), Value(ValueId(20)), Value(ValueId(21)), Value(ValueId(22)), Value(ValueId(23)), Value(ValueId(24))], ownership: [false, false, false, false, false, false, false] })
+  b8(%25: Data(U64), %26: Data(Array(U8)), %27: Data(I32), %28: Data(U64), %29: Data(Bool), %30: Data(U64), %31: Data(Bool)) Some("cond.merge"):
+    %32: Data(Bool) = Unary(Not)(%31) @ a549-an-optional-value-parameter.ts:36:7
+    -> ConditionalBranch { condition: Value(ValueId(32)), then_target: BlockTarget { block: BlockId(9), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(10), arguments: [], ownership: [] } }
+  b9 Some("if.then"):
+    %33: Data(Str) = Template([Text("offset "), Operand { index: 0, format: U64 }])(%25) traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 37, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 37, col: 22 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 37, col: 12 } }] @ a549-an-optional-value-parameter.ts:37:12
+    -> Return { value: Some(Value(ValueId(33))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 37, col: 5 } }
+  b10 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [Value(ValueId(26)), Value(ValueId(27)), Value(ValueId(28)), Value(ValueId(29)), Value(ValueId(30)), Value(ValueId(31))], ownership: [false, false, false, false, false, false] })
+  b11(%34: Data(Array(U8)), %35: Data(I32), %36: Data(U64), %37: Data(Bool), %38: Data(U64), %39: Data(Bool)) Some("if.join"):
+    %40: Data(Str) = Template([Text("both "), Operand { index: 0, format: U64 }, Text(" "), Operand { index: 1, format: U64 }])(%25, %38) traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 39, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 39, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 39, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 39, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 39, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 39, col: 28 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 39, col: 10 } }] @ a549-an-optional-value-parameter.ts:39:10
+    -> Return { value: Some(Value(ValueId(40))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 39, col: 3 } }
+fn f5 "assign" kind=Free exported=false generator=false async=false -> U64 entry=b0 @ a549-an-optional-value-parameter.ts:42:10
+  param %0 "n": Data(U64) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:42:17
+  param %1 "[[present#n]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:42:17
+  value %0: Data(U64) name=Some("n")
+  value %1: Data(Bool) name=Some("[[present#n]]")
+  value %2: Data(U64) name=None
+  b0 Some("entry"):
+    %2: Data(U64) = Binary(Add)(Integer(4):U64, Integer(1):U64) @ a549-an-optional-value-parameter.ts:44:3
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 45, col: 3 } }
+fn f6 "describe" kind=Free exported=false generator=false async=false -> Str entry=b0 @ a549-an-optional-value-parameter.ts:48:10
+  param %0 "mode": Data(Enum(EnumId(0))) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:48:19
+  param %1 "[[present#mode]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:48:19
+  value %0: Data(Enum(EnumId(0))) name=Some("mode")
+  value %1: Data(Bool) name=Some("[[present#mode]]")
+  value %2: Data(Bool) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Enum(EnumId(0))) name=None
+  value %5: Data(Bool) name=None
+  value %6: Data(Bool) name=None
+  value %7: Data(Str) name=None
+  value %8: Data(Enum(EnumId(0))) name=None
+  value %9: Data(Bool) name=None
+  value %10: Data(Str) name=None
+  value %11: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Bool) = Unary(Not)(%1) @ a549-an-optional-value-parameter.ts:49:7
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %3: Data(Str) = StringLiteral("mode absent")() traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 50, col: 12 } }] @ a549-an-optional-value-parameter.ts:50:12
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 50, col: 5 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b3(%4: Data(Enum(EnumId(0))), %5: Data(Bool)) Some("if.join"):
+    %6: Data(Bool) = Binary(Eq)(%4, Integer(0):Enum(EnumId(0))) @ a549-an-optional-value-parameter.ts:52:10
+    -> ConditionalBranch { condition: Value(ValueId(6)), then_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
+  b4 Some("cond.then"):
+    %10: Data(Str) = StringLiteral("mode fast")() traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 52, col: 31 } }] @ a549-an-optional-value-parameter.ts:52:31
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(10)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b5 Some("cond.else"):
+    %11: Data(Str) = StringLiteral("mode slow")() traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 52, col: 45 } }] @ a549-an-optional-value-parameter.ts:52:45
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(11)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b6(%7: Data(Str), %8: Data(Enum(EnumId(0))), %9: Data(Bool)) Some("cond.merge"):
+    -> Return { value: Some(Value(ValueId(7))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 52, col: 3 } }
+fn f7 "Gauge.width" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a549-an-optional-value-parameter.ts:69:10
+  param %0 "span": Data(Class(ClassId(1))) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:69:16
+  param %1 "[[present#span]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:69:16
+  value %0: Data(Class(ClassId(1))) name=Some("span")
+  value %1: Data(Bool) name=Some("[[present#span]]")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(Class(ClassId(1))) name=None
+  value %6: Data(Bool) name=None
+  b0 Some("entry"):
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %2: Data(I32) = LoadField(Class(FieldId(4)))(%0) @ a549-an-optional-value-parameter.ts:71:19
+    %3: Data(I32) = LoadField(Class(FieldId(3)))(%0) @ a549-an-optional-value-parameter.ts:71:30
+    %4: Data(I32) = Binary(Sub)(%2, %3) @ a549-an-optional-value-parameter.ts:71:14
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 71, col: 7 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b3(%5: Data(Class(ClassId(1))), %6: Data(Bool)) Some("if.join"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(-1) })), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 73, col: 5 } }
+fn f8 "count" kind=Free exported=false generator=false async=true -> Str entry=b0 @ a549-an-optional-value-parameter.ts:81:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 81, col: 16 } }]
+  param %0 "limit": Data(U64) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:81:22
+  param %1 "[[present#limit]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:81:22
+  value %0: Data(U64) name=Some("limit")
+  value %1: Data(Bool) name=Some("[[present#limit]]")
+  value %2: Data(Bool) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(U64) name=None
+  value %5: Data(Bool) name=None
+  value %6: Data(Str) name=None
+  value %7: Data(U64) name=Some("limit")
+  value %8: Data(Bool) name=Some("[[present#limit]]")
+  b0 Some("entry"):
+    CollectionPoll() @ a549-an-optional-value-parameter.ts:81:16
+    -> Suspend { kind: Async, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 82, col: 3 }, successor: BlockId(1), resume_value: None, arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false], invalidates: [], traps: [] }
+  b1(%7: Data(U64), %8: Data(Bool)) Some("async.resume"):
+    %2: Data(Bool) = Unary(Not)(%8) @ a549-an-optional-value-parameter.ts:83:7
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] } }
+  b2 Some("if.then"):
+    %3: Data(Str) = StringLiteral("count absent")() traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 84, col: 12 } }] @ a549-an-optional-value-parameter.ts:84:12
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 84, col: 5 } }
+  b3 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(4), arguments: [Value(ValueId(7)), Value(ValueId(8))], ownership: [false, false] })
+  b4(%4: Data(U64), %5: Data(Bool)) Some("if.join"):
+    %6: Data(Str) = Template([Text("count "), Operand { index: 0, format: U64 }])(%4) traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 86, col: 10 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 86, col: 19 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 86, col: 10 } }] @ a549-an-optional-value-parameter.ts:86:10
+    -> Return { value: Some(Value(ValueId(6))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 86, col: 3 } }
+fn f9 "viaInterface<Gauge>" kind=Free exported=false generator=false async=false -> F64 entry=b0 @ a549-an-optional-value-parameter.ts:100:60
+  param %0 "scaler": Data(Class(ClassId(2))) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:77:41
+  value %0: Data(Class(ClassId(2))) name=Some("scaler")
+  value %1: Data(F64) name=None
+  b0 Some("entry"):
+    %1: Data(F64) = Call(CallTarget { kind: Method(MethodId(3)), parameter_types: [Data(Class(ClassId(2))), Data(F64), Data(Bool)], return_type: Some(Data(F64)) })(%0, FloatBits(4616189618054758400):F64, Boolean(true):Bool) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 78, col: 10 } }, Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 78, col: 10 } }] @ a549-an-optional-value-parameter.ts:78:10
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 78, col: 3 } }
+fn f10 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a549-an-optional-value-parameter.ts:89:23
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 89, col: 23 } }]
+  value %0: Data(Array(U8)) name=None
+  value %1: Data(I32) name=None
+  value %2: Data(U64) name=None
+  value %3: Data(Bool) name=None
+  value %4: Data(U64) name=None
+  value %5: Data(Bool) name=None
+  value %6: Data(Str) name=None
+  value %7: Data(U64) name=None
+  value %8: Data(Str) name=None
+  value %9: Data(Str) name=None
+  value %10: Data(Str) name=None
+  value %11: Data(U64) name=None
+  value %12: Data(U64) name=None
+  value %13: Data(U64) name=None
+  value %14: Data(Str) name=None
+  value %15: Data(Enum(EnumId(0))) name=None
+  value %16: Data(Str) name=None
+  value %17: Data(Str) name=None
+  value %18: Data(Str) name=None
+  value %19: Data(Str) name=None
+  value %20: Data(Class(ClassId(2))) name=None
+  value %21: Data(Str) name=None
+  value %22: Data(Bool) name=None
+  value %23: Data(Class(ClassId(2))) name=None
+  value %24: Data(Str) name=None
+  value %25: Data(Str) name=None
+  value %26: Data(Str) name=None
+  value %27: Data(F64) name=None
+  value %28: Data(F64) name=None
+  value %29: Data(F64) name=None
+  value %30: Data(Str) name=None
+  value %31: Data(Class(ClassId(1))) name=None
+  value %32: Data(I32) name=None
+  value %33: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %34: Data(Class(ClassId(1))) name=None
+  value %35: Data(I32) name=None
+  value %36: Data(F64) name=None
+  value %37: Data(Str) name=None
+  value %38: Data(U64) name=None
+  value %39: Data(Bool) name=None
+  value %40: Data(Str) name=None
+  value %41: Data(U64) name=None
+  value %42: Data(Bool) name=None
+  value %43: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a549-an-optional-value-parameter.ts:89:23
+    %0: Data(Array(U8)) = ArrayLiteral(Integer(1):U8, Integer(2):U8, Integer(3):U8) traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 90, col: 19 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 90, col: 20 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 90, col: 23 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 90, col: 26 } }] @ a549-an-optional-value-parameter.ts:90:19
+    %1: Data(I32) = Call(CallTarget { kind: Function(FunctionId(11)), parameter_types: [Data(Array(U8))], return_type: Some(Data(I32)) })(%0) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 33 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 33 } }] @ a549-an-optional-value-parameter.ts:30:33
+    %2: Data(U64) = Call(CallTarget { kind: Function(FunctionId(12)), parameter_types: [Data(Array(U8)), Data(I32)], return_type: Some(Data(U64)) })(%0, %1) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 36 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 36 } }] @ a549-an-optional-value-parameter.ts:30:36
+    %3: Data(Bool) = Call(CallTarget { kind: Function(FunctionId(13)), parameter_types: [Data(Array(U8)), Data(I32), Data(U64)], return_type: Some(Data(Bool)) })(%0, %1, %2) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 36 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 36 } }] @ a549-an-optional-value-parameter.ts:30:36
+    %4: Data(U64) = Call(CallTarget { kind: Function(FunctionId(14)), parameter_types: [Data(Array(U8)), Data(I32), Data(U64), Data(Bool)], return_type: Some(Data(U64)) })(%0, %1, %2, %3) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 54 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 54 } }] @ a549-an-optional-value-parameter.ts:30:54
+    %5: Data(Bool) = Call(CallTarget { kind: Function(FunctionId(15)), parameter_types: [Data(Array(U8)), Data(I32), Data(U64), Data(Bool), Data(U64)], return_type: Some(Data(Bool)) })(%0, %1, %2, %3, %4) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 54 } }, Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 54 } }] @ a549-an-optional-value-parameter.ts:30:54
+    %6: Data(Str) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Array(U8)), Data(I32), Data(U64), Data(Bool), Data(U64), Data(Bool)], return_type: Some(Data(Str)) })(%0, %1, %2, %3, %4, %5) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 91, col: 9 } }] @ a549-an-optional-value-parameter.ts:91:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%6) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:91:3
+    %7: Data(U64) = Zero() @ a549-an-optional-value-parameter.ts:92:9
+    %8: Data(Str) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Array(U8)), Data(I32), Data(U64), Data(Bool), Data(U64), Data(Bool)], return_type: Some(Data(Str)) })(%0, Integer(1):I32, Integer(16):U64, Boolean(true):Bool, %7, Boolean(false):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 92, col: 9 } }] @ a549-an-optional-value-parameter.ts:92:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%8) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:92:3
+    %9: Data(Str) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Array(U8)), Data(I32), Data(U64), Data(Bool), Data(U64), Data(Bool)], return_type: Some(Data(Str)) })(%0, Integer(1):I32, Integer(16):U64, Boolean(true):Bool, Integer(32):U64, Boolean(true):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 93, col: 9 } }] @ a549-an-optional-value-parameter.ts:93:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%9) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:93:3
+    %10: Data(Str) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [Data(Array(U8)), Data(I32), Data(U64), Data(Bool), Data(U64), Data(Bool)], return_type: Some(Data(Str)) })(%0, Integer(1):I32, Integer(0):U64, Boolean(true):Bool, Integer(0):U64, Boolean(true):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 94, col: 9 } }] @ a549-an-optional-value-parameter.ts:94:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%10) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:94:3
+    %11: Data(U64) = Zero() @ a549-an-optional-value-parameter.ts:95:12
+    %12: Data(U64) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [Data(U64), Data(Bool)], return_type: Some(Data(U64)) })(%11, Boolean(false):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 95, col: 12 } }] @ a549-an-optional-value-parameter.ts:95:12
+    %13: Data(U64) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [Data(U64), Data(Bool)], return_type: Some(Data(U64)) })(Integer(9):U64, Boolean(true):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 95, col: 24 } }] @ a549-an-optional-value-parameter.ts:95:24
+    %14: Data(Str) = Template([Operand { index: 0, format: U64 }, Text(" "), Operand { index: 1, format: U64 }])(%12, %13) traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 95, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 95, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 95, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 95, col: 24 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 95, col: 9 } }] @ a549-an-optional-value-parameter.ts:95:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%14) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:95:3
+    %15: Data(Enum(EnumId(0))) = Zero() @ a549-an-optional-value-parameter.ts:96:12
+    %16: Data(Str) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(Enum(EnumId(0))), Data(Bool)], return_type: Some(Data(Str)) })(%15, Boolean(false):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 96, col: 12 } }] @ a549-an-optional-value-parameter.ts:96:12
+    %17: Data(Str) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(Enum(EnumId(0))), Data(Bool)], return_type: Some(Data(Str)) })(Integer(0):Enum(EnumId(0)), Boolean(true):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 96, col: 26 } }] @ a549-an-optional-value-parameter.ts:96:26
+    %18: Data(Str) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(Enum(EnumId(0))), Data(Bool)], return_type: Some(Data(Str)) })(Integer(1):Enum(EnumId(0)), Boolean(true):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 96, col: 49 } }] @ a549-an-optional-value-parameter.ts:96:49
+    %19: Data(Str) = Template([Operand { index: 0, format: Str }, Text(" "), Operand { index: 1, format: Str }, Text(" "), Operand { index: 2, format: Str }])(%16, %17, %18) traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 96, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 96, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 96, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 96, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 96, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 96, col: 9 } }] @ a549-an-optional-value-parameter.ts:96:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%19) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:96:3
+    %20: Data(Class(ClassId(2))) = AllocateClass(ClassId(2))() traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 97, col: 17 } }] @ a549-an-optional-value-parameter.ts:97:17
+    %21: Data(Str) = StringLiteral("gauge")() traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 97, col: 27 } }] @ a549-an-optional-value-parameter.ts:97:27
+    %22: Data(Bool) = Zero() @ a549-an-optional-value-parameter.ts:97:17
+    Call(CallTarget { kind: Method(MethodId(2)), parameter_types: [Data(Class(ClassId(2))), Data(Str), Data(Bool), Data(Bool)], return_type: None })(%20, %21, %22, Boolean(false):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 97, col: 17 } }] @ a549-an-optional-value-parameter.ts:97:17
+    %23: Data(Class(ClassId(2))) = AllocateClass(ClassId(2))() traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 98, col: 16 } }] @ a549-an-optional-value-parameter.ts:98:16
+    %24: Data(Str) = StringLiteral("gauge")() traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 98, col: 26 } }] @ a549-an-optional-value-parameter.ts:98:26
+    Call(CallTarget { kind: Method(MethodId(2)), parameter_types: [Data(Class(ClassId(2))), Data(Str), Data(Bool), Data(Bool)], return_type: None })(%23, %24, Boolean(true):Bool, Boolean(true):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 98, col: 16 } }] @ a549-an-optional-value-parameter.ts:98:16
+    %25: Data(Str) = LoadField(Class(FieldId(5)))(%20) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 12 } }] @ a549-an-optional-value-parameter.ts:99:18
+    %26: Data(Str) = LoadField(Class(FieldId(5)))(%23) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 27 } }] @ a549-an-optional-value-parameter.ts:99:32
+    %27: Data(F64) = Zero() @ a549-an-optional-value-parameter.ts:99:41
+    %28: Data(F64) = Call(CallTarget { kind: Method(MethodId(3)), parameter_types: [Data(Class(ClassId(2))), Data(F64), Data(Bool)], return_type: Some(Data(F64)) })(%20, %27, Boolean(false):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 41 } }, Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 41 } }] @ a549-an-optional-value-parameter.ts:99:41
+    %29: Data(F64) = Call(CallTarget { kind: Method(MethodId(3)), parameter_types: [Data(Class(ClassId(2))), Data(F64), Data(Bool)], return_type: Some(Data(F64)) })(%20, FloatBits(0):F64, Boolean(true):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 58 } }, Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 58 } }] @ a549-an-optional-value-parameter.ts:99:58
+    %30: Data(Str) = Template([Operand { index: 0, format: Str }, Text(" "), Operand { index: 1, format: Str }, Text(" "), Operand { index: 2, format: F64 }, Text(" "), Operand { index: 3, format: F64 }])(%25, %26, %28, %29) traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 41 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 58 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 99, col: 9 } }] @ a549-an-optional-value-parameter.ts:99:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%30) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:99:3
+    %31: Data(Class(ClassId(1))) = Zero() @ a549-an-optional-value-parameter.ts:100:12
+    %32: Data(I32) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [Data(Class(ClassId(1))), Data(Bool)], return_type: Some(Data(I32)) })(%31, Boolean(false):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 12 } }] @ a549-an-optional-value-parameter.ts:100:12
+    %33: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = AllocateClass(ClassId(1))() @ a549-an-optional-value-parameter.ts:100:41
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Address(AddressType { pointee: Class(ClassId(1)), array_base: None }), Data(I32), Data(I32)], return_type: None })(%33, Integer(2):I32, Integer(7):I32) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 41 } }] @ a549-an-optional-value-parameter.ts:100:41
+    %34: Data(Class(ClassId(1))) = LoadAddress(%33) @ a549-an-optional-value-parameter.ts:100:41
+    %35: Data(I32) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [Data(Class(ClassId(1))), Data(Bool)], return_type: Some(Data(I32)) })(%34, Boolean(true):Bool) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 29 } }] @ a549-an-optional-value-parameter.ts:100:29
+    %36: Data(F64) = Call(CallTarget { kind: Function(FunctionId(9)), parameter_types: [Data(Class(ClassId(2)))], return_type: Some(Data(F64)) })(%23) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 60 } }] @ a549-an-optional-value-parameter.ts:100:60
+    %37: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }, Text(" "), Operand { index: 2, format: F64 }])(%32, %35, %36) traps=[Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 12 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 29 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 9 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 60 } }, Trap { kind: Allocation, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 100, col: 9 } }] @ a549-an-optional-value-parameter.ts:100:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%37) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:100:3
+    %38: Data(U64) = Zero() @ a549-an-optional-value-parameter.ts:101:9
+    %39: Data(Bool) = Copy(Boolean(false):Bool) @ a549-an-optional-value-parameter.ts:101:9
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(U64), Data(Bool)], return_type: Some(Data(Str)) }, operands: [ValueId(38), ValueId(39)] }, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 101, col: 9 }, successor: BlockId(1), resume_value: Some(ValueId(40)), arguments: [], ownership: [], invalidates: [ValueId(0)], traps: [Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 101, col: 9 } }] }
+  b1(%40: Data(Str)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a549-an-optional-value-parameter.ts:101:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%40) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:101:3
+    %41: Data(U64) = Copy(Integer(0):U64) @ a549-an-optional-value-parameter.ts:102:9
+    %42: Data(Bool) = Copy(Boolean(true):Bool) @ a549-an-optional-value-parameter.ts:102:9
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(U64), Data(Bool)], return_type: Some(Data(Str)) }, operands: [ValueId(41), ValueId(42)] }, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 102, col: 9 }, successor: BlockId(2), resume_value: Some(ValueId(43)), arguments: [], ownership: [], invalidates: [ValueId(0)], traps: [Trap { kind: Call, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 102, col: 9 } }] }
+  b2(%43: Data(Str)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a549-an-optional-value-parameter.ts:102:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%43) invalidates=[ValueId(0)] @ a549-an-optional-value-parameter.ts:102:3
+    -> Return { value: None, pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 89, col: 23 } }
+fn f11 "<default a549-an-optional-value-parameter.ts:30:33>" kind=SynthesizedHelper exported=false generator=false async=false -> I32 entry=b0 @ a549-an-optional-value-parameter.ts:30:33
+  param %0 "data": Data(Array(U8)) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:33
+  value %0: Data(Array(U8)) name=Some("data")
+  b0 Some("entry"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(2) })), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 33 } }
+fn f12 "<default a549-an-optional-value-parameter.ts:30:36>" kind=SynthesizedHelper exported=false generator=false async=false -> U64 entry=b0 @ a549-an-optional-value-parameter.ts:30:36
+  param %0 "data": Data(Array(U8)) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:36
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:36
+  value %0: Data(Array(U8)) name=Some("data")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(U64) name=None
+  b0 Some("entry"):
+    %2: Data(U64) = Zero() @ a549-an-optional-value-parameter.ts:30:36
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 36 } }
+fn f13 "<default a549-an-optional-value-parameter.ts:30:36>" kind=SynthesizedHelper exported=false generator=false async=false -> Bool entry=b0 @ a549-an-optional-value-parameter.ts:30:36
+  param %0 "data": Data(Array(U8)) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:36
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:36
+  param %2 "dataOffset": Data(U64) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:36
+  value %0: Data(Array(U8)) name=Some("data")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(U64) name=Some("dataOffset")
+  b0 Some("entry"):
+    -> Return { value: Some(Constant(Constant { ty: Bool, kind: Boolean(false) })), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 36 } }
+fn f14 "<default a549-an-optional-value-parameter.ts:30:54>" kind=SynthesizedHelper exported=false generator=false async=false -> U64 entry=b0 @ a549-an-optional-value-parameter.ts:30:54
+  param %0 "data": Data(Array(U8)) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  param %2 "dataOffset": Data(U64) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  param %3 "[[present#dataOffset]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  value %0: Data(Array(U8)) name=Some("data")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(U64) name=Some("dataOffset")
+  value %3: Data(Bool) name=Some("[[present#dataOffset]]")
+  value %4: Data(U64) name=None
+  b0 Some("entry"):
+    %4: Data(U64) = Zero() @ a549-an-optional-value-parameter.ts:30:54
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 54 } }
+fn f15 "<default a549-an-optional-value-parameter.ts:30:54>" kind=SynthesizedHelper exported=false generator=false async=false -> Bool entry=b0 @ a549-an-optional-value-parameter.ts:30:54
+  param %0 "data": Data(Array(U8)) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  param %1 "k": Data(I32) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  param %2 "dataOffset": Data(U64) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  param %3 "[[present#dataOffset]]": Data(Bool) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  param %4 "size": Data(U64) kind=Explicit storage=None @ a549-an-optional-value-parameter.ts:30:54
+  value %0: Data(Array(U8)) name=Some("data")
+  value %1: Data(I32) name=Some("k")
+  value %2: Data(U64) name=Some("dataOffset")
+  value %3: Data(Bool) name=Some("[[present#dataOffset]]")
+  value %4: Data(U64) name=Some("size")
+  b0 Some("entry"):
+    -> Return { value: Some(Constant(Constant { ty: Bool, kind: Boolean(false) })), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 54 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

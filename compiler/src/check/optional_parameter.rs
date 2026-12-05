@@ -1,0 +1,364 @@
+//! compiler.md §406: an optional parameter of a value type is absent or a value.
+use super::*;
+use crate::check::rejection::RejectionSite;
+use crate::hir::ExprKind;
+
+/// The name of the hidden presence parameter of the optional parameter
+/// `name` (compiler.md §406 rule 6). The source cannot write it.
+pub(crate) fn presence_name(name: &str) -> String {
+    format!("[[present#{name}]]")
+}
+
+/// The optional parameter of the presence parameter `hidden`
+/// (compiler.md §406 rule 6).
+pub(crate) fn presence_parameter(hidden: &str) -> Option<&str> {
+    hidden.strip_prefix("[[present#")?.strip_suffix("]]")
+}
+
+/// A place where a parameter can carry `?` (compiler.md §406 rules 1
+/// and 8). Each place other than `Function` keeps the rejection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum OptionalPlace {
+    /// A function declaration, a method, or a constructor (rule 1).
+    Function,
+    /// A parameter of a lambda.
+    Lambda,
+    /// A parameter of an interface method.
+    InterfaceMethod,
+    /// A parameter of a mirror declaration.
+    Mirror,
+    /// A parameter property (§198).
+    ParameterProperty,
+    /// A parameter of the `get` or `set` of an index signature.
+    IndexAccessor,
+}
+
+/// The site and the message of `?` on the parameter `name` of the type
+/// `ty` at `place` (compiler.md §406 rule 8). `ty` is the source text of
+/// the annotation, so the suggested form checks when a program writes it.
+/// `wrap` is true when `ty` needs parentheses before `| null`, as a
+/// function type does. `nullable` is true when `ty | null` is an accepted
+/// type.
+pub(crate) fn place_rejection(
+    place: OptionalPlace,
+    name: &str,
+    ty: &str,
+    wrap: bool,
+    nullable: bool,
+) -> (RejectionSite, String) {
+    match place {
+        OptionalPlace::Function if nullable => {
+            let member = if wrap {
+                format!("({ty})")
+            } else {
+                ty.to_string()
+            };
+            (
+                RejectionSite::OptionalParameter,
+                format!("an optional parameter of type `{ty}` implies `undefined`; write `{name}: {member} | null = null`"),
+            )
+        }
+        OptionalPlace::Function => (
+            RejectionSite::OptionalParameter,
+            format!("an optional parameter needs a value type, and `{ty}` is not one; give `{name}` a default value"),
+        ),
+        OptionalPlace::Lambda => (
+            RejectionSite::OptionalLambdaParameter,
+            format!("a lambda cannot declare the optional parameter `{name}`; give it a default value, or declare a function"),
+        ),
+        OptionalPlace::InterfaceMethod => (
+            RejectionSite::OptionalInterfaceMethodParameter,
+            format!("an interface method cannot declare the optional parameter `{name}`; declare it without `?`, and a class method that implements it can declare it optional"),
+        ),
+        OptionalPlace::Mirror => (
+            RejectionSite::OptionalMirrorParameter,
+            format!("a mirror declaration crosses the C ABI, which has no omitted argument; declare `{name}` without `?`"),
+        ),
+        OptionalPlace::ParameterProperty => (
+            RejectionSite::OptionalParameterProperty,
+            format!("the parameter property `{name}` cannot be optional; declare the field in the class body, and assign it from an optional constructor parameter"),
+        ),
+        OptionalPlace::IndexAccessor => (
+            RejectionSite::OptionalIndexAccessorParameter,
+            format!("the `get` and `set` of an index signature cannot declare the optional parameter `{name}`; declare it without `?`"),
+        ),
+    }
+}
+
+/// The message of a function that the host calls, with the optional
+/// parameter `name` (compiler.md §406 rule 8).
+pub(crate) fn host_entry_message(function: &str, name: &str) -> String {
+    format!("the host calls `{function}`, and the C ABI has no omitted argument; declare `{name}` without `?`")
+}
+
+/// The message of a `Worker.spawn` entry with the optional parameter
+/// `name` (compiler.md §406 rule 8).
+pub(crate) fn worker_entry_message(function: &str, name: &str) -> String {
+    format!("the `Worker.spawn` entry `{function}` crosses the C ABI, which has no omitted argument; declare `{name}` without `?`")
+}
+
+/// The message of a function with an optional parameter, read as a value
+/// (compiler.md §406 rule 8).
+pub(crate) fn function_value_message(function: &str) -> String {
+    format!("`{function}` has an optional parameter, so it can only be called; pass a lambda that calls `{function}`")
+}
+
+/// The binding of an optional parameter that a name reads.
+pub(crate) struct PresenceBinding {
+    /// The name of the presence parameter.
+    pub hidden: String,
+    /// True when the read is in a lambda in the body.
+    pub in_lambda: bool,
+}
+
+impl<'p> Checker<'p> {
+    /// Rejects `?` on the parameter `name` of the type `ty` at `place`
+    /// (compiler.md §406 rule 8). `written` is the annotation; the message
+    /// prints its source text. A type that already has a diagnostic gets
+    /// no second one at a function.
+    pub(crate) fn reject_optional_place(
+        &mut self,
+        place: OptionalPlace,
+        name: &str,
+        ty: &Type,
+        written: Option<&ast::TSType<'_>>,
+        pos: Pos,
+    ) {
+        let apparent = self.apparent_type(ty);
+        if place == OptionalPlace::Function && apparent == Type::Error {
+            return;
+        }
+        let nullable =
+            !matches!(apparent, Type::TypeParameter(_) | Type::Error) && self.allows_nullable(ty);
+        let text = written
+            .and_then(|written| self.prog.snippet(written.span()))
+            .unwrap_or_else(|| self.type_name(ty));
+        // A function type takes parentheses before `| null`.
+        let wrap = matches!(
+            written,
+            Some(ast::TSType::TSFunctionType(_) | ast::TSType::TSConstructorType(_))
+        );
+        let (site, message) = place_rejection(place, name, &text, wrap, nullable);
+        self.reject_subset(site, message, pos);
+    }
+
+    /// Rejects a comparison of an optional parameter with `null`
+    /// (compiler.md §406 rule 5). Answers the error expression.
+    pub(crate) fn reject_optional_parameter_null_test(
+        &mut self,
+        binary: &ast::BinaryExpression,
+        fx: &FnCtx<'p>,
+        pos: Pos,
+    ) -> Option<hir::Expr> {
+        let operand = match (
+            expr::unparen_expr(&binary.left),
+            expr::unparen_expr(&binary.right),
+        ) {
+            (ast::Expression::NullLiteral(_), ast::Expression::Identifier(name))
+            | (ast::Expression::Identifier(name), ast::Expression::NullLiteral(_)) => name,
+            _ => return None,
+        };
+        self.optional_parameter_binding(&operand.name, fx)?;
+        let name = operand.name.as_str();
+        self.reject_subset(
+            RejectionSite::OptionalParameterNullTest,
+            format!("the optional parameter `{name}` is absent or a value, never `null`; test it with `{name} === undefined`"),
+            self.pos(operand.span),
+        );
+        Some(self.err_expr(pos))
+    }
+
+    /// Rejects an assignment of `undefined` to an optional parameter
+    /// (compiler.md §406 rule 5). Answers the error expression.
+    pub(crate) fn reject_optional_parameter_undefined_store(
+        &mut self,
+        assignment: &ast::AssignmentExpression,
+        fx: &FnCtx<'p>,
+        pos: Pos,
+    ) -> Option<hir::Expr> {
+        let ast::AssignmentTarget::AssignmentTargetIdentifier(target) = &assignment.left else {
+            return None;
+        };
+        if !self.is_undefined_token(&assignment.right, fx) {
+            return None;
+        }
+        self.optional_parameter_binding(&target.name, fx)?;
+        let name = target.name.as_str();
+        self.reject_subset(
+            RejectionSite::OptionalParameterUndefinedStore,
+            format!("the optional parameter `{name}` becomes absent only when a call omits its argument; assign a value, or test it with `{name} === undefined`"),
+            self.pos(assignment.right.span()),
+        );
+        Some(self.err_expr(pos))
+    }
+
+    /// The presence binding of `name` when `name` reads an optional
+    /// parameter (compiler.md §406 rule 3). The scope that owns `name`
+    /// records it as an optional parameter; a shadow is not one.
+    pub(crate) fn optional_parameter_binding(
+        &self,
+        name: &str,
+        fx: &FnCtx<'_>,
+    ) -> Option<PresenceBinding> {
+        let index = fx.scopes.iter().rposition(|scope| scope.owns(name))?;
+        fx.scopes[index]
+            .optional_parameters
+            .contains(name)
+            .then(|| PresenceBinding {
+                hidden: presence_name(name),
+                in_lambda: fx.scopes[index + 1..].iter().any(|scope| scope.fn_boundary),
+            })
+    }
+
+    /// Rejects a read of an optional parameter with no presence fact
+    /// (compiler.md §406 rule 4). Answers true for a rejection.
+    pub(crate) fn reject_optional_parameter_read(
+        &mut self,
+        expr: &hir::Expr,
+        fx: &FnCtx<'p>,
+    ) -> bool {
+        let ExprKind::Local(name, _, _) = &expr.kind else {
+            return false;
+        };
+        if self.optional_parameter_binding(name, fx).is_none()
+            || fx
+                .narrowed
+                .get(name.as_str())
+                .is_some_and(|fact| fact.narrows_type())
+        {
+            return false;
+        }
+        let name = crate::hir::source_name(name);
+        self.reject_subset(
+            RejectionSite::OptionalParameterRead,
+            format!("`{name}` is an optional parameter, so a read needs the presence fact; read it where `{name} !== undefined` holds"),
+            expr.pos.clone(),
+        );
+        true
+    }
+
+    /// Checks a presence test of an optional parameter (compiler.md §406
+    /// rule 3). The test is a read of the presence parameter, so the LIR
+    /// reads no fact of the optional parameter (rule 6). Answers `None`
+    /// when `operand` does not name an optional parameter.
+    pub(crate) fn check_presence_test(
+        &mut self,
+        operand: &ast::Expression,
+        negated: bool,
+        fx: &mut FnCtx<'p>,
+        pos: Pos,
+    ) -> Option<hir::Expr> {
+        let ast::Expression::Identifier(identifier) = expr::unparen_expr(operand) else {
+            return None;
+        };
+        let binding = self.optional_parameter_binding(&identifier.name, fx)?;
+        if binding.in_lambda {
+            // §406 rule 8: a lambda reads the parameter where the fact holds.
+            let name = identifier.name.as_str();
+            self.reject_subset(
+                RejectionSite::OptionalParameterTestInLambda,
+                format!("a lambda cannot test the optional parameter `{name}`; test `{name} !== undefined` in the body of the function, and read `{name}` in a lambda where the test holds"),
+                self.pos(identifier.span),
+            );
+            return Some(self.err_expr(pos));
+        }
+        let present = hir::Expr {
+            pending_work: None,
+            kind: ExprKind::Local(binding.hidden, Type::Bool, true),
+            ty: Type::Bool,
+            pos: pos.clone(),
+        };
+        Some(if negated {
+            present
+        } else {
+            hir::Expr {
+                pending_work: None,
+                kind: ExprKind::Unary {
+                    op: hir::UnOp::Not,
+                    operand: Box::new(present),
+                },
+                ty: Type::Bool,
+                pos,
+            }
+        })
+    }
+
+    /// Gives the presence fact at a store to an optional parameter: an
+    /// assignment, a compound assignment, or an increment (compiler.md
+    /// §406 rule 4). The effects of the store end the fact first.
+    pub(crate) fn give_optional_parameter_fact(&self, expression: &hir::Expr, fx: &mut FnCtx<'_>) {
+        let ExprKind::Assign { target, .. } = &expression.kind else {
+            return;
+        };
+        let ExprKind::Local(name, _, _) = &target.kind else {
+            return;
+        };
+        if self.apparent_type(&expression.ty) == Type::Error
+            || self.optional_parameter_binding(name, fx).is_none()
+        {
+            return;
+        }
+        fx.narrowed.replace_fact(NarrowingFact {
+            kind: narrowing_fact::FactKind::Narrowing,
+            key: name.clone(),
+            shared: false,
+        });
+    }
+
+    /// Finishes an assignment to an optional parameter: it also stores
+    /// `true` to the presence parameter (compiler.md §406 rule 6).
+    pub(crate) fn finish_optional_parameter_store(
+        &mut self,
+        assigned: hir::Expr,
+        fx: &mut FnCtx<'p>,
+    ) -> hir::Expr {
+        let ExprKind::Assign {
+            op: None, target, ..
+        } = &assigned.kind
+        else {
+            return assigned;
+        };
+        let ExprKind::Local(name, ty, annotated) = &target.kind else {
+            return assigned;
+        };
+        if self.apparent_type(&assigned.ty) == Type::Error {
+            return assigned;
+        }
+        let Some(binding) = self.optional_parameter_binding(name, fx) else {
+            return assigned;
+        };
+        // The presence parameter is a binding of its own, so a lambda
+        // that assigns the parameter captures it too.
+        let hidden_pos = target.pos.clone();
+        let _ = self.lookup_local_for_write(&binding.hidden, &hidden_pos, fx);
+        let read = hir::Expr {
+            pending_work: None,
+            kind: ExprKind::Local(name.clone(), ty.clone(), *annotated),
+            ty: ty.clone(),
+            pos: assigned.pos.clone(),
+        };
+        let flag = |kind: ExprKind| hir::Expr {
+            pending_work: None,
+            kind,
+            ty: Type::Bool,
+            pos: hidden_pos.clone(),
+        };
+        let store = flag(ExprKind::Assign {
+            update: None,
+            op: None,
+            target: Box::new(flag(ExprKind::Local(binding.hidden, Type::Bool, true))),
+            value: Box::new(flag(ExprKind::Bool(true))),
+        });
+        let pos = assigned.pos.clone();
+        let ty = ty.clone();
+        hir::Expr {
+            pending_work: None,
+            kind: ExprKind::Seq {
+                effects: vec![assigned, store],
+                value: Box::new(read),
+            },
+            ty,
+            pos,
+        }
+    }
+}

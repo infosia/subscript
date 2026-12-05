@@ -585,6 +585,16 @@ impl<'p> Checker<'p> {
         if self.undefined_result_value(&sig.ret, &pos) {
             return self.err_expr(pos);
         }
+        // compiler.md §406 rule 8: a lambda that calls the function is the
+        // accepted form of a value.
+        if sig.params.iter().any(|parameter| parameter.optional) {
+            self.reject_subset(
+                RejectionSite::OptionalParameterFunctionValue,
+                crate::check::optional_parameter::function_value_message(&hir::source_name(&f)),
+                pos.clone(),
+            );
+            return self.err_expr(pos);
+        }
         let result = if sig.is_async {
             Type::AsyncHandle(Box::new(sig.ret))
         } else {
@@ -671,6 +681,10 @@ impl<'p> Checker<'p> {
             self.apply_narrowing(&mut expr, fx);
             let typed_use = self.typed_use_at(id.span);
             self.reject_null_fact_read(&expr, typed_use, fx);
+            // compiler.md §406 rule 4: a read needs the presence fact.
+            if self.reject_optional_parameter_read(&expr, fx) {
+                expr.ty = Type::Error;
+            }
             return expr;
         }
         if matches!(

@@ -1234,6 +1234,7 @@ impl<'p> Checker<'p> {
                             name: "message".to_string(),
                             state: crate::check::initializer::TypeState::decided((*input).clone()),
                             initializer: None,
+                            optional: false,
                             has_default: false,
                         }],
                         Type::Void,
@@ -1350,6 +1351,7 @@ impl<'p> Checker<'p> {
                     name: "message".to_string(),
                     state: crate::check::initializer::TypeState::decided((*message).clone()),
                     initializer: None,
+                    optional: false,
                     has_default: false,
                 }];
                 let mut args = vec![recv];
@@ -1723,9 +1725,10 @@ impl<'p> Checker<'p> {
             return slots;
         }
         let mut checked = checked.unwrap_or_default().into_iter();
+        // §406 rule 2: an optional parameter counts as a parameter with a default.
         let required = params
             .iter()
-            .rposition(|p| !p.has_default)
+            .rposition(|p| !p.has_default && !p.optional)
             .map_or(0, |i| i + 1);
         if params
             .iter()
@@ -1794,6 +1797,51 @@ impl<'p> Checker<'p> {
             }
             out.push(checked);
         }
+        if params.iter().any(|parameter| parameter.optional) {
+            out = presence_arguments(params, out, pos);
+        }
         out
     }
+}
+
+/// The HIR arguments of a call to a function with an optional parameter
+/// (compiler.md §406 rule 6). A passed argument of an optional parameter
+/// is followed by `true`. Each omitted optional parameter before the first
+/// omitted parameter with a source default gets a zero value and `false`.
+/// The LIR fills each later omitted parameter from its HIR default.
+pub(in crate::check) fn presence_arguments(
+    params: &[ParamSig<'_>],
+    passed: Vec<hir::Expr>,
+    pos: &Pos,
+) -> Vec<hir::Expr> {
+    let flag = |value: bool| hir::Expr {
+        pending_work: None,
+        kind: ExprKind::Bool(value),
+        ty: Type::Bool,
+        pos: pos.clone(),
+    };
+    let count = passed.len();
+    let mut out = Vec::with_capacity(params.len() * 2);
+    for (index, value) in passed.into_iter().enumerate() {
+        out.push(value);
+        if params
+            .get(index)
+            .is_some_and(|parameter| parameter.optional)
+        {
+            out.push(flag(true));
+        }
+    }
+    for parameter in params.iter().skip(count) {
+        if !parameter.optional {
+            break;
+        }
+        out.push(hir::Expr {
+            pending_work: None,
+            kind: ExprKind::Zero,
+            ty: parameter.ty().clone(),
+            pos: pos.clone(),
+        });
+        out.push(flag(false));
+    }
+    out
 }

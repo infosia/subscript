@@ -844,6 +844,18 @@ impl<'p> Checker<'p> {
         } else {
             None
         };
+        // compiler.md §406 rule 8: the C ABI has no omitted argument.
+        if let Some(optional) = sig.params.iter().find(|parameter| parameter.optional) {
+            self.reject_subset(
+                RejectionSite::OptionalWorkerEntryParameter,
+                crate::check::optional_parameter::worker_entry_message(
+                    ident.name.as_str(),
+                    &optional.name,
+                ),
+                self.pos(ident.span),
+            );
+            return self.err_expr(pos);
+        }
         if let Some(site) = rejected_shape {
             self.reject_subset(site, shape_message, self.pos(ident.span));
             return self.err_expr(pos);
@@ -974,6 +986,7 @@ impl<'p> Checker<'p> {
                 name: "pattern".to_string(),
                 state: crate::check::initializer::TypeState::decided(Type::Str),
                 initializer: None,
+                optional: false,
                 has_default: false,
             },
             ParamSig {
@@ -981,6 +994,7 @@ impl<'p> Checker<'p> {
                 name: "flags".to_string(),
                 state: crate::check::initializer::TypeState::decided(Type::Str),
                 initializer: None,
+                optional: false,
                 has_default: true,
             },
         ];
@@ -1324,6 +1338,7 @@ impl<'p> Checker<'p> {
                         name: String::new(),
                         state: crate::check::initializer::TypeState::decided(Type::I32),
                         initializer: None,
+                        optional: false,
                         has_default: i >= 1,
                     })
                     .collect();

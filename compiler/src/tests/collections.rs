@@ -976,9 +976,13 @@ fn enum_casts_to_integer_but_not_the_reverse() {
     assert_eq!(err[0].code, RuleCode::S100);
 }
 
+/// compiler.md §406 rules 1 and 8: an optional parameter of a value type
+/// is accepted, and one of a `string` stays S012.
 #[test]
-fn optional_parameters_are_s012() {
-    let err = check_one("function f(x?: i32): void {}\nexport function main(): void { f(); }\n")
+fn optional_parameters_of_a_value_type_only() {
+    check_one("function f(x?: i32): void {}\nexport function main(): void { f(); }\n")
+        .unwrap_or_else(|errors| panic!("{errors:?}"));
+    let err = check_one("function f(x?: string): void {}\nexport function main(): void { f(); }\n")
         .unwrap_err();
     assert_eq!(err[0].code, RuleCode::S012);
 }

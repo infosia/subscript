@@ -1,0 +1,10 @@
+none 5
+offset 16
+both 16 32
+both 0 0
+5 5
+mode absent mode fast mode slow
+gauge GAUGE 1.5 0
+-1 5 8
+count absent
+count 0

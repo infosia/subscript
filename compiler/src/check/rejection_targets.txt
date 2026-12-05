@@ -273,7 +273,7 @@ WorkerEndpointModuleGlobal	worker-endpoint-module-global	S100	Worker, Inbox, and
 AsyncGeneratorFunction	async-generator-function	S100	a function cannot be both async and a generator
 AsyncReturnAnnotationMissing	async-return-annotation-missing	S100	async functions require an explicit `Promise<T>` return annotation
 FunctionReturnAnnotationMissing	function-return-annotation-missing	S100	function return types must be annotated
-OptionalParameter	optional-parameter	S012	optional parameters imply `undefined`; use a default value or `T | null`
+OptionalParameter	optional-parameter	S012	an optional parameter of type `string` implies `undefined`; write `x: string | null = null`
 NamedParameterAnnotationMissing	named-parameter-annotation-missing	S100	parameters require a type annotation
 PatternParameterAnnotationMissing	pattern-parameter-annotation-missing	S100	parameters require a type annotation
 AsyncReturnNotPromise	c-async-keyword	S100	async functions must return an explicitly annotated builtin `Promise<T>`
@@ -374,8 +374,8 @@ OptionalComputedMember	a-s219	S100	an optional chain cannot use `?.[i]`; narrow 
 OptionalMethodCall	a-s220	S100	an optional call through `?.()` is not in the decided surface
 OptionalFunctionCall	a-s221	S100	an optional call through `?.()` is not in the decided surface
 OptionalPrivateMember	a-s222	S100	an optional chain cannot contain a private name
-UndefinedEqualityPair	a-s224	S012	`undefined` is legal only as a result `T | undefined`, as a result `void`, and in an absence comparison; compare it with a nullable value or an absence-capable descriptor member
-UndefinedEqualityNonMember	a-s225	S012	`undefined` is legal only as a result `T | undefined`, as a result `void`, and in an absence comparison; compare it with a nullable value or an absence-capable descriptor member
+UndefinedEqualityPair	a-s224	S012	`undefined` is legal only as a result `T | undefined`, as a result `void`, and in an absence comparison; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter
+UndefinedEqualityNonMember	a-s225	S012	`undefined` is legal only as a result `T | undefined`, as a result `void`, and in an absence comparison; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter
 BinaryMixedNumericTypes	a-s227	S007	mixed-type arithmetic (`i64` and `i32`) requires an explicit `as` conversion
 ConditionalNonBooleanCondition	a-s229	S100	condition must be boolean, got `i32`
 AsyncGeneratorYield	async-generator-function	S100	`yield` is only available inside a `function*` coroutine
@@ -1203,7 +1203,7 @@ FieldAssignmentNestedEveryNormalExit	field-assignment-nested-every-normal-exit-w
 FieldAssignmentNestedUnassignedExit	field-assignment-nested-unassigned-exit-witness-2	S100	field `x` of `C` is assigned inside a nested statement of the constructor, not at its top level; write `x: i32 = …`, or assign `this.x = …` at the top level of the constructor
 NullableMember	nullable-member	S011	`C | null` may be null here; narrow with a null check first
 EnumStringValue	enum-string-value	S100	enum members must have integer literal values
-OptionalParameter	optional-parameter-witness-2	S012	optional parameters imply `undefined`; use a default value or `T | null`
+OptionalParameter	optional-parameter-witness-2	S012	an optional parameter of type `string` implies `undefined`; write `b: string | null = null`
 DefaultExportDeclaration	default-export-declaration-witness-2	S100	the module surface requires named exports
 DefaultImport	default-export-declaration-witness-2	S100	only named imports are in the decided surface
 ExportAllDeclaration	default-export-declaration-witness-3	S100	the module surface requires named exports
@@ -1228,7 +1228,7 @@ FieldAssignmentNestedEveryNormalExit	field-assignment-nested-every-normal-exit-w
 FieldAssignmentNestedUnassignedExit	field-assignment-nested-unassigned-exit-witness-3	S100	field `x` of `C` is assigned inside a nested statement of the constructor, not at its top level; write `x: i32 = …`, or assign `this.x = …` at the top level of the constructor
 NullableMember	nullable-member-witness-2	S011	`C | null` may be null here; narrow with a null check first
 EnumStringValue	enum-string-value-witness-2	S100	enum members must have integer literal values
-OptionalParameter	optional-parameter-witness-3	S012	optional parameters imply `undefined`; use a default value or `T | null`
+OptionalParameter	optional-parameter-witness-3	S012	an optional parameter of type `string` implies `undefined`; write `b: string | null = null`
 DefaultExportDeclaration	default-export-declaration-witness-4	S100	the module surface requires named exports
 DefaultImport	default-export-declaration-witness-4	S100	only named imports are in the decided surface
 ExportAllDeclaration	default-export-declaration-witness-5	S100	the module surface requires named exports
@@ -1253,7 +1253,7 @@ FieldAssignmentNestedEveryNormalExit	field-assignment-nested-every-normal-exit-w
 FieldAssignmentNestedUnassignedExit	field-assignment-nested-unassigned-exit-witness-4	S100	field `x` of `C` is assigned inside a nested statement of the constructor, not at its top level; write `x: i32 = …`, or assign `this.x = …` at the top level of the constructor
 NullableMember	nullable-member-witness-3	S011	`C | null` may be null here; narrow with a null check first
 EnumStringValue	enum-string-value-witness-3	S100	enum members must have integer literal values
-OptionalParameter	optional-parameter-witness-4	S012	optional parameters imply `undefined`; use a default value or `T | null`
+OptionalParameter	optional-parameter-witness-4	S012	an optional parameter of type `string` implies `undefined`; write `b: string | null = null`
 DefaultExportDeclaration	default-export-declaration-witness-6	S100	the module surface requires named exports
 DefaultImport	default-export-declaration-witness-6	S100	only named imports are in the decided surface
 ExportAllDeclaration	default-export-declaration-witness-7	S100	the module surface requires named exports
@@ -1278,7 +1278,7 @@ FieldAssignmentNestedEveryNormalExit	field-assignment-nested-every-normal-exit-w
 FieldAssignmentNestedUnassignedExit	field-assignment-nested-unassigned-exit-witness-5	S100	field `x` of `C` is assigned inside a nested statement of the constructor, not at its top level; write `x: i32 = …`, or assign `this.x = …` at the top level of the constructor
 NullableMember	nullable-member-witness-4	S011	`C | null` may be null here; narrow with a null check first
 EnumStringValue	enum-string-value-witness-4	S100	enum members must have integer literal values
-OptionalParameter	optional-parameter-witness-5	S012	optional parameters imply `undefined`; use a default value or `T | null`
+OptionalParameter	optional-parameter-witness-5	S012	an optional parameter of type `string` implies `undefined`; write `b: string | null = null`
 DefaultExportDeclaration	default-export-declaration-witness-8	S100	the module surface requires named exports
 DefaultImport	default-export-declaration-witness-8	S100	only named imports are in the decided surface
 ExportAllDeclaration	default-export-declaration-witness-9	S100	the module surface requires named exports
@@ -1615,3 +1615,22 @@ WorkerEntryCapture	worker-entry-capture	S100	`Worker.spawn` entry captures `n`; 
 WorkerEntryGenericBody	worker-entry-generic-body	S100	a `Worker.spawn` arrow entry in a generic function has no instance of its own; name a module-level function
 ShadowedCalledLambda	s387-shadowed-call	S009	call writes outer binding `n`, but an inner declaration at line 1 hides it; use another name for the inner declaration
 InferredNullStore	s398-inferred-null-store	S011	TypeScript infers `null` for `cur` after the null store to `head` at line 1. Add a type annotation to the binding, or write `null as T | null` in that source store.
+OptionalParameter	s406-optional-class	S012	an optional parameter of type `Box` implies `undefined`; write `b: Box | null = null`
+OptionalParameter	s406-optional-type-parameter	S012	an optional parameter needs a value type, and `T` is not one; give `x` a default value
+OptionalParameter	s406-optional-function-type	S012	an optional parameter of type `() => i32` implies `undefined`; write `g: (() => i32) | null = null`
+OptionalLambdaParameter	s406-lambda	S012	a lambda cannot declare the optional parameter `x`; give it a default value, or declare a function
+OptionalInterfaceMethodParameter	s406-interface-method	S012	an interface method cannot declare the optional parameter `x`; declare it without `?`, and a class method that implements it can declare it optional
+OptionalMirrorParameter	s406-mirror	S012	a mirror declaration crosses the C ABI, which has no omitted argument; declare `x` without `?`
+OptionalParameterProperty	s406-parameter-property	S012	the parameter property `x` cannot be optional; declare the field in the class body, and assign it from an optional constructor parameter
+OptionalIndexAccessorParameter	s406-index-accessor	S012	the `get` and `set` of an index signature cannot declare the optional parameter `index`; declare it without `?`
+OptionalHostEntryParameter	s406-host-entry	S012	the host calls `tick`, and the C ABI has no omitted argument; declare `x` without `?`
+OptionalWorkerEntryParameter	s406-worker-entry	S012	the `Worker.spawn` entry `w` crosses the C ABI, which has no omitted argument; declare `n` without `?`
+OptionalParameterFunctionValue	s406-function-value	S012	`f` has an optional parameter, so it can only be called; pass a lambda that calls `f`
+OptionalParameterFunctionValue	s406-static-method-value	S012	`C.f` has an optional parameter, so it can only be called; pass a lambda that calls `C.f`
+OptionalParameterFunctionValue	s406-function-argument	S012	`f` has an optional parameter, so it can only be called; pass a lambda that calls `f`
+OptionalParameterTestInLambda	s406-test-in-lambda	S012	a lambda cannot test the optional parameter `x`; test `x !== undefined` in the body of the function, and read `x` in a lambda where the test holds
+OptionalParameterRead	s406-read-template	S100	`x` is an optional parameter, so a read needs the presence fact; read it where `x !== undefined` holds
+OptionalParameterRead	s406-read-return	S100	`x` is an optional parameter, so a read needs the presence fact; read it where `x !== undefined` holds
+OptionalParameterNullTest	s406-null-test	S012	the optional parameter `x` is absent or a value, never `null`; test it with `x === undefined`
+OptionalParameterNullTest	s406-loose-null-test	S012	the optional parameter `x` is absent or a value, never `null`; test it with `x === undefined`
+OptionalParameterUndefinedStore	s406-undefined-store	S012	the optional parameter `x` becomes absent only when a call omits its argument; assign a value, or test it with `x === undefined`

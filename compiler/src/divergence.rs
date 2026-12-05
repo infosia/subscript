@@ -430,9 +430,9 @@ pub enum Divergence {
     UndefinedResultFunctionValue,
     /// On a nullable value or element, a search result needs both `null` and `undefined`, and the two share one representation (compiler.md §195.5 rule 3).
     NullableElementSearch,
-    /// The undefined token is a `T | undefined` or `void` result, or an absence comparison with a nullable value or an absence-capable descriptor member.
+    /// The undefined token is a `T | undefined` or `void` result, or compares a nullable value, a descriptor member, or an optional parameter.
     UndefinedEqualityPair,
-    /// The undefined token is a `T | undefined` or `void` result, or an absence comparison with a nullable value or an absence-capable descriptor member.
+    /// The undefined token is a `T | undefined` or `void` result, or compares a nullable value, a descriptor member, or an optional parameter.
     UndefinedEqualityNonMember,
     /// A bare yield has no value; a nullable reference yield type can represent an absent numeric value.
     BareYieldNonVoid,
@@ -657,7 +657,7 @@ pub enum Divergence {
     AsyncGeneratorFunction,
     /// An async function must declare its suspendable return view with an explicit Promise<T> annotation.
     AsyncReturnAnnotationMissing,
-    /// An optional parameter implies undefined, which has no language value.
+    /// An optional parameter implies undefined. Only a function declaration, a method, or a constructor can declare one, of a value type.
     OptionalParameter,
     /// An Error message must be a string; a nominal literal alias needs explicit formatting.
     ErrorMessageType,

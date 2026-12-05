@@ -339,6 +339,7 @@ impl<'p> Checker<'p> {
                         self.resolve_type(&annotation.type_annotation),
                     ),
                     initializer: None,
+                    optional: false,
                     has_default: false,
                 }],
                 ret: Type::Void,
@@ -683,7 +684,8 @@ impl<'p> Checker<'p> {
                                 );
                             }
                         }
-                    } else if prop.optional {
+                    } else if prop.optional && !parameter_property {
+                        // §406 rule 8: the parameter reports a parameter property.
                         let pos = self.pos(prop.span);
                         self.reject_subset(
                             RejectionSite::InstanceFieldOptional,
@@ -875,7 +877,21 @@ impl<'p> Checker<'p> {
                             self.task_group_parameters = !self.in_boundary;
                             let diagnostics_before = self.diags.len();
                             let instances_before = self.instance_diagnostic_ranges.len();
-                            let resolved = self.resolve_param_pat(param);
+                            // compiler.md §406 rules 1 and 8: a parameter
+                            // property keeps the rejection of `?`. The parser
+                            // gives it a field with the span of the parameter.
+                            let property = class.body.body.iter().any(|member| {
+                                matches!(member, ast::ClassElement::PropertyDefinition(field)
+                                    if field.span == param.span)
+                            });
+                            let place = if self.in_boundary {
+                                OptionalPlace::Mirror
+                            } else if property {
+                                OptionalPlace::ParameterProperty
+                            } else {
+                                OptionalPlace::Function
+                            };
+                            let resolved = self.resolve_param_pat_kind(param, place);
                             // §198.1 rule 5a: a diagnostic that the field already
                             // gave for the shared annotation reports once. A new
                             // instance range indexes these diagnostics, so none
@@ -910,6 +926,7 @@ impl<'p> Checker<'p> {
                             name: String::new(),
                             state: TypeState::Rejected,
                             initializer: None,
+                            optional: false,
                             has_default: false,
                         });
                     }
@@ -917,7 +934,16 @@ impl<'p> Checker<'p> {
                 }
                 ast::ClassElement::MethodDefinition(method) => {
                     let diagnostics_before = self.diags.len();
+                    self.index_accessor_method = matches!(
+                        &method.key,
+                        ast::PropertyKey::StaticIdentifier(key) if matches!(key.name.as_str(), "get" | "set")
+                    ) && class
+                        .body
+                        .body
+                        .iter()
+                        .any(|member| matches!(member, ast::ClassElement::TSIndexSignature(_)));
                     self.resolve_class_method(id, method, declared, &mut write_accessors);
+                    self.index_accessor_method = false;
                     // §93 rule 12: every collection rejection preserves a
                     // template, including exits before normal collection.
                     if self.diags.len() != diagnostics_before {

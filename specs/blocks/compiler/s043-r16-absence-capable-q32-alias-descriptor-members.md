@@ -30,7 +30,8 @@ Reads go through presence narrowing only: `expr.m !== undefined` /
 `expr.m === undefined` on an absence-capable member is the **single
 legal appearance of the `undefined` token in the language** (C7's
 ban stands everywhere else — r13 unchanged; collisions C7 note
-amended). The test narrows exactly as `!== null` narrows nullable
+amended). *(§406 adds the presence test of an optional
+parameter of a value type.)* The test narrows exactly as `!== null` narrows nullable
 references — inside the presence arm the member reads as `A`; an
 unnarrowed read rejects (r118 — `tsc`-clean, template positions
 accept `undefined`).

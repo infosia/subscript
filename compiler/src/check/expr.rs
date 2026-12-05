@@ -7,6 +7,7 @@ mod array_of_and_map_copy;
 mod assign;
 mod await_handle;
 mod call;
+pub(in crate::check) use call::presence_arguments;
 mod callback_shape;
 mod conditional;
 mod construction;

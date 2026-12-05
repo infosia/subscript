@@ -469,6 +469,51 @@ impl<'p> Checker<'p> {
         }
     }
 
+    /// Binds the presence parameter of the optional parameter `parameter`
+    /// directly after it (compiler.md §406 rule 6). The two HIR defaults
+    /// are a zero value and `false`, so an omitted argument is absent.
+    fn bind_presence_parameter(
+        &mut self,
+        parameter: &ParamSig<'p>,
+        pos: &Pos,
+        fx: &mut FnCtx<'p>,
+        out: &mut Vec<hir::Param>,
+    ) {
+        if !parameter.optional {
+            return;
+        }
+        let constant = |kind: hir::ExprKind, ty: Type| hir::Expr {
+            pending_work: None,
+            kind,
+            ty,
+            pos: pos.clone(),
+        };
+        if let Some(value) = out.last_mut() {
+            value.default = Some(constant(hir::ExprKind::Zero, value.ty.clone()));
+        }
+        let name = super::presence_name(&parameter.name);
+        self.declare_local(
+            &name,
+            Local {
+                annotated: true,
+                ty: Type::Bool,
+                mutable: true,
+                async_origins: Default::default(),
+                caught: false,
+                function_value_required: None,
+                assignment: Default::default(),
+            },
+            pos.clone(),
+            fx,
+        );
+        if let Some(scope) = fx.scopes.last_mut() {
+            scope.optional_parameters.insert(parameter.name.clone());
+        }
+        let mut presence = hir::Param::new(name, Type::Bool, pos.clone());
+        presence.default = Some(constant(hir::ExprKind::Bool(false), Type::Bool));
+        out.push(presence);
+    }
+
     /// Declares parameters as locals and checks default values. Answers
     /// with the parameters and the statements that bind every pattern
     /// parameter at entry (§107.2).
@@ -531,8 +576,9 @@ impl<'p> Checker<'p> {
                 ty: ps.ty().clone(),
                 default,
                 foreign_provenance: None,
-                pos,
+                pos: pos.clone(),
             });
+            self.bind_presence_parameter(ps, &pos, fx, &mut out);
             patterns.push((ps.clone(), p.pattern.clone_in(self.prog.allocator)));
         }
         fx.parameter_default = saved_default;
@@ -788,8 +834,9 @@ impl<'p> Checker<'p> {
                             ty: ps.ty().clone(),
                             default,
                             foreign_provenance: None,
-                            pos: param_pos,
+                            pos: param_pos.clone(),
                         });
+                        self.bind_presence_parameter(ps, &param_pos, &mut fx, &mut hir_params);
                         patterns.push((ps.clone(), param.pattern.clone_in(self.prog.allocator)));
                     }
                     fx.parameter_default = false;

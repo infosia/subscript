@@ -329,6 +329,7 @@ fn run_with_effects(
         defer_instance_shapes: false,
         pending_instance_shapes: Default::default(),
         in_boundary: false,
+        index_accessor_method: false,
         undefined_result: false,
         allow_wire_alias_boundary: false,
         in_assoc_key: false,

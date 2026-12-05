@@ -91,6 +91,10 @@ mod static_readonly_tests;
 mod transaction;
 use narrowing_fact::{FactSet, NarrowingFact};
 mod opaque;
+pub(crate) mod optional_parameter;
+#[cfg(test)]
+mod optional_parameter_tests;
+pub(crate) use optional_parameter::{presence_name, presence_parameter, OptionalPlace};
 mod pipeline;
 pub(crate) use pipeline::run;
 mod literal_operand;
@@ -347,6 +351,8 @@ pub(crate) struct ParamSig<'p> {
     pub name: String,
     pub state: TypeState,
     pub initializer: Option<Initializer<'p>>,
+    /// An optional parameter of a value type (compiler.md §406 rule 1).
+    pub optional: bool,
     pub has_default: bool,
 }
 
@@ -360,6 +366,7 @@ impl<'p> ParamSig<'p> {
             name: String::new(),
             state: TypeState::decided(ty),
             initializer: None,
+            optional: false,
             has_default: false,
         }
     }
@@ -627,6 +634,8 @@ pub(crate) struct Local {
 pub(crate) struct Scope<'p> {
     /// Source parameter names select the form-specific example (§312 rule 1).
     pub parameter_names: Shared<HashSet<String>>,
+    /// The optional parameters that this scope declares (compiler.md §406 rule 1).
+    pub optional_parameters: Shared<HashSet<String>>,
     /// The running lambda binding and its decided signature (§284).
     pub self_call: Option<(
         String,
@@ -1597,6 +1606,9 @@ pub(crate) struct Checker<'p> {
     /// (`Struct | null`, `object`/`object | null`) are legal here and
     /// rejected elsewhere (C7).
     pub in_boundary: bool,
+    /// True while the checker resolves the `get` or `set` method of a class
+    /// with an index signature: `?` keeps its rejection (compiler.md §406 rule 8).
+    pub index_accessor_method: bool,
     /// True while the next resolved annotation is the declared result of a
     /// module-level function declaration or a class method, the one
     /// position of `T | undefined` (compiler.md §195.1 rule 4). The type

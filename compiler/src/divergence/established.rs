@@ -478,9 +478,9 @@ pub(super) const ASYNCRETURNANNOTATIONMISSING: DivergenceEntry = DivergenceEntry
             };
 
 pub(super) const OPTIONALPARAMETER: DivergenceEntry = DivergenceEntry {
-    ts: "function f(x?:i32):void {}\nfunction apply(cb:(x?:i32)=>void):void { cb(); }\nexport function main(): void {  }",
-    subscript: "function f(x: i32 = 0): void {}\nfunction apply(cb: (x: i32) => void): void { cb(0); }",
-    why: "An optional parameter implies undefined, which has no language value.",
+    ts: "function apply(cb:(x?:i32)=>void):void { cb(); }\nexport function main(): void {  }",
+    subscript: "function apply(cb: (x: i32) => void): void { cb(0); }",
+    why: "An optional parameter implies undefined. Only a function declaration, a method, or a constructor can declare one, of a value type.",
     collision: "C7",
 };
 
@@ -717,7 +717,7 @@ pub(super) const BOUNDARYLITERALALIAS: DivergenceEntry = DivergenceEntry {
 
 pub(super) const NULLABLENONREFERENCE: DivergenceEntry = DivergenceEntry {
                 ts: "function f(x: i32 | null): void {}\nexport function main(): void {}",
-                subscript: "class Cell { value: i32 = 0; }\nfunction f(x: Cell | null): void {}",
+                subscript: "class Cell { value: i32 = 0; }\nfunction f(x: Cell | null): void {}\nfunction g(x?: i32): void {}",
                 why: "Only reference classes, opaque handles, function types, boundary pointers, strings, and arrays with no counted element have a nullable representation.",
                 collision: "C7",
             };

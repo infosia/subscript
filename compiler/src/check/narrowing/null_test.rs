@@ -59,6 +59,18 @@ pub(in crate::check) fn leaf_paths(
     if let Some(value) = crate::check::exception::instanceof_narrowed_value(cond) {
         return (fact(value).into_iter().collect(), Vec::new());
     }
+    // compiler.md §406 rule 4: a read of a presence parameter is the
+    // presence test of its optional parameter.
+    if let ExprKind::Local(name, _, _) = &cond.kind {
+        if let Some(parameter) = crate::check::presence_parameter(name) {
+            let fact = NarrowingFact {
+                key: parameter.to_string(),
+                kind: crate::check::narrowing_fact::FactKind::Narrowing,
+                shared: false,
+            };
+            return (vec![fact], Vec::new());
+        }
+    }
     if let ExprKind::AbsenceTest { value, negated } = &cond.kind {
         if let Some(key) = fact(value) {
             return if *negated {

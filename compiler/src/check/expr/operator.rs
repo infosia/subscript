@@ -328,6 +328,9 @@ impl<'p> Checker<'p> {
             if let Some(presence) = self.check_absence_presence_comparison(b, fx, pos.clone()) {
                 return presence;
             }
+            if let Some(rejected) = self.reject_optional_parameter_null_test(b, fx, pos.clone()) {
+                return rejected;
+            }
         }
         match b.operator {
             B::Instanceof => self.check_instanceof(b, fx, pos),
@@ -1114,7 +1117,7 @@ impl<'p> Checker<'p> {
             self.reject_subset(
                 RejectionSite::UndefinedEqualityPair,
                 format!(
-                    "{}; compare it with a nullable value or an absence-capable descriptor member",
+                    "{}; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter",
                     crate::check::diagnostic_text::UNDEFINED_PLACES
                 ),
                 self.pos(undefined_source.span()),
@@ -1127,6 +1130,14 @@ impl<'p> Checker<'p> {
         } else {
             &binary.left
         };
+        let negated = matches!(
+            binary.operator,
+            ast::BinaryOperator::Inequality | ast::BinaryOperator::StrictInequality
+        );
+        // compiler.md §406 rule 3: the presence test of an optional parameter.
+        if let Some(test) = self.check_presence_test(member_source, negated, fx, pos.clone()) {
+            return Some(test);
+        }
         let checked = match unparen_expr(member_source) {
             expression if expression.as_member_expression().is_some() => {
                 match expression.as_member_expression() {
@@ -1150,10 +1161,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::AbsenceTest {
                 value: Box::new(checked),
-                negated: matches!(
-                    binary.operator,
-                    ast::BinaryOperator::Inequality | ast::BinaryOperator::StrictInequality
-                ),
+                negated,
             },
             ty: Type::Bool,
             pos,
@@ -1179,7 +1187,7 @@ impl<'p> Checker<'p> {
             Type::Null => crate::types::Absence::Null,
             Type::Nullable(_, spelling) => spelling,
             _ => {
-                self.reject_subset(RejectionSite::UndefinedEqualityNonMember, format!("{}; compare it with a nullable value or an absence-capable descriptor member", crate::check::diagnostic_text::UNDEFINED_PLACES), token_pos);
+                self.reject_subset(RejectionSite::UndefinedEqualityNonMember, format!("{}; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter", crate::check::diagnostic_text::UNDEFINED_PLACES), token_pos);
                 return self.err_expr(pos);
             }
         };

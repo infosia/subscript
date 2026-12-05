@@ -33,6 +33,7 @@ fn param(ty: Type, has_default: bool) -> ParamSig<'static> {
         name: String::new(),
         state: TypeState::decided(ty),
         initializer: None,
+        optional: false,
         has_default,
     }
 }

@@ -15,6 +15,8 @@ mod lir_facts;
 mod local_lambda_self_call;
 #[path = "support/native_fixture.rs"]
 mod native_fixture;
+#[path = "lir/optional_parameter.rs"]
+mod optional_parameter;
 #[path = "support/pool.rs"]
 mod pool;
 #[path = "lir/promise_race.rs"]

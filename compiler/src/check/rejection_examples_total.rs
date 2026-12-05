@@ -55,6 +55,7 @@ pub(super) const FORM_B_SITES: &[RejectionSite] = &[
     RejectionSite::AggregateAnnotationLimit,
     RejectionSite::LocalAggregateFrameLimit,
     RejectionSite::ThisStaticField,
+    RejectionSite::OptionalParameterUndefinedStore,
 ];
 
 // §182 record spellings remain fixed when the example moves to its site.
