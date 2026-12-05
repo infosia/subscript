@@ -67,7 +67,8 @@ falls to the pointer form.
    result, a mirror field, and a callback signature cannot have
    `string | null`. §217.1 rule 3 applies. The C ABI of a `string` is a
    view, which has no null form.
-10. A string-literal alias `L | null` stays rejected.
+10. A string-literal alias `L | null` stays rejected. *(§407 makes
+    this form legal.)*
 11. The form has no run-time cost beyond the null test in the string
     compare, which the runtime compare does.
 12. No value other than an `Address` holds an address. A `FixedArray`
