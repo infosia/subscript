@@ -1069,6 +1069,10 @@ cost: about 440 lines total, no external dependency, pure computation.
   Note the argument is **required** here, unlike JS, where the
   no-argument form is `ToString` — the same arity rule again.
 
+With `digits` given, the decimal exponent and the digits of
+`toExponential` and `toPrecision` come from the exact value of the
+double, not from its shortest text (`compiler.md` §408).
+
 `NaN` and `±Infinity` format as in §11.4 for all three.
 
 One implementation behind `subscript_rt_num_*` on both tiers (§0.2), never

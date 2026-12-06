@@ -448,3 +448,4 @@ Every section, with its status:
 | §405 | A chain that passes a lambda in each constant has a linear check | active | [`s405-a-chain-that-passes-a-lambda-in-each-constant-has-a-linear-check.md`](compiler/s405-a-chain-that-passes-a-lambda-in-each-constant-has-a-linear-check.md) |
 | §406 | An optional parameter of a value type is absent or a value | active | [`s406-an-optional-parameter-of-a-value-type-is-absent-or-a-value.md`](compiler/s406-an-optional-parameter-of-a-value-type-is-absent-or-a-value.md) |
 | §407 | A string-literal alias has a nullable form | active | [`s407-a-string-literal-alias-has-a-nullable-form.md`](compiler/s407-a-string-literal-alias-has-a-nullable-form.md) |
+| §408 | A fixed-digit number text takes its exponent from the exact value | active | [`s408-a-fixed-digit-number-text-takes-its-exponent-from-the-exact-value.md`](compiler/s408-a-fixed-digit-number-text-takes-its-exponent-from-the-exact-value.md) |
