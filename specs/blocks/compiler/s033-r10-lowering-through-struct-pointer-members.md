@@ -155,6 +155,10 @@ the fix has no per-transcriber site.
 
 ### 33.5 The script-side representation is a managed box
 
+*(Amended by §409.)* The box is the nullable form of each value
+class, a source `@ValueType` class too. Rules 3, 9, and 10 stay
+boundary-only.
+
 *(Owner, 2026-08-29; the box design was confirmed after the
 recursion measurement.)*
 

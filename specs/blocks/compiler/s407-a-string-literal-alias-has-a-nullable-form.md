@@ -123,8 +123,8 @@ C layout of an `i32` (invariant 1). An integer has no such value, so
 
 ### 407.2 What does not change
 
-- `T | null` for an integer, a float, `boolean`, an enum, and a
-  `@ValueType` class stays S011.
+- `T | null` for an integer, a float, `boolean`, and an enum stays
+  S011. A `@ValueType` class has the form of §409.
 - A value of `A` has no null test and no reserved discriminant in a
   read.
 - §43 and §406: the `?` forms keep the `undefined` test.

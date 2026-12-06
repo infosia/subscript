@@ -262,7 +262,9 @@ an array with no counted element (`compiler.md` §217), or a string
 a field, a parameter, a local, and a result, and not as an array
 element or a type argument (`compiler.md` §407; `a550`,
 `r646`–`r651`).
-General unions (`i32 | string`), value-class-with-null, and every use of
+A value class `V` has the form `V | null`: a box that holds a copy
+(`compiler.md` §409, §33.5).
+General unions (`i32 | string`), a scalar with `null`, and every use of
 `undefined` (including optional properties `x?: T`) are rejected. An
 optional parameter `x?: T` is legal for a value type `T` on a function
 declaration, a method, and a constructor: a call can omit it, and a

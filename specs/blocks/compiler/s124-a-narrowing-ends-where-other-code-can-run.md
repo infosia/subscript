@@ -41,7 +41,7 @@ header).
    a local. A field of a value held in a local (an `IterResult` from
    `next()`, a by-value struct copy) is a local: no other name reaches
    that value. A boundary box is not a by-value copy: the storage of a
-   `V | null` where `V` is a boundary value class is a box that
+   `V | null` where `V` is a value class (§409) is a box that
    `const t2 = t` aliases, so a field of a boxed value is shared
    wherever the box is held (a local, a field, a global). The HIR local
    carries its declared storage type, so the predicate tells a box from
