@@ -103,7 +103,7 @@ Clippy preflight library counts are compiler 3, runtime 18, and codegen 13, with
 - `codegen/tests/corpus/mod.rs`, `codegen/tests/support/lir_facts/iteration.rs`, `cli/tests/commands.rs`: shared readers and independent LIR checks.
 - `corpus/node/run-js-corpus.cjs`, `corpus/accept/a19-modules/main.ts`: sibling loading and the measured comparison header.
 - `corpus/accept/a278-*` through `a285-*`, their new goldens, and `corpus/reject/r267-duplicate-host-entry/`: required executable cases.
-- `generated-docs/corpus-index.md`: regenerated corpus index.
+- `docs/generated/corpus-index.md`: regenerated corpus index.
 - `specs/tracking/s125-global-names.md`: implementation and measurement record.
 
 The final all-target build has zero warnings. Hygiene and `git diff --check` pass.
@@ -219,7 +219,7 @@ The final all-target build is warning-free. The full gate follows with no other 
 - `compiler/tests/corpus/mod.rs`, `codegen/tests/corpus/mod.rs`: callback-alias mirror detection.
 - `codegen/src/cemit.rs`, `codegen/tests/module_global_names.rs`: allocation labels, worker execution, and metadata controls.
 - `corpus/accept/a286-mirror-type-alias-shadow/` and its new golden: module class and sibling mirror alias.
-- `generated-docs/corpus-index.md`: generator output for a286.
+- `docs/generated/corpus-index.md`: generator output for a286.
 - `specs/tracking/s125-global-names.md`: audit, costs, Red results, and validation.
 
 ### Review-fix full gate

@@ -52,4 +52,4 @@ component; goldens by the standard capture path.
    field is a collapsed pair and every accepted string-field
    position has a lowering, at any depth.
 4. No existing golden moves; full gate, `tsc` gate, zero-warning
-   sweep, and the generated-docs gates green.
+   sweep, and the docs/generated gates green.

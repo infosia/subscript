@@ -579,7 +579,7 @@ The only warning site in a changed Rust file is the existing `repeat().take()` i
 - `corpus/trap/t103-dropped-generator-break.expected`
 - `corpus/trap/t104-dropped-generator-local.ts`
 - `corpus/trap/t104-dropped-generator-local.expected`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s176-count-measurement.md`
 
 ## Round 3: count semantics for an element replacement
@@ -763,7 +763,7 @@ The final file set contains these 13 files:
 - `corpus/trap/t103-dropped-generator-break.expected`
 - `corpus/trap/t104-dropped-generator-local.ts`
 - `corpus/trap/t104-dropped-generator-local.expected`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s176-count-measurement.md`
 
 `tools/hygiene.sh` passes with exit 0.
@@ -1071,7 +1071,7 @@ This list includes the preserved round 5 implementation and the round 6 fixes.
 - `corpus/trap/t105-dropped-generator-break.ts`
 - `corpus/trap/t106-dropped-generator-local.expected`
 - `corpus/trap/t106-dropped-generator-local.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `runtime/src/context/async_scheduler.rs`
 - `runtime/src/context/counted.rs`
 - `runtime/src/generator_layout.rs`

@@ -49,7 +49,7 @@ async, so the LIR text snapshot grows by the `a431` block only.
 - `corpus/accept/a431-nested-then-takes-the-context-of-its-adoption.ts`
   and `.expected`
 - `codegen/tests/lir-goldens/corpus.txt` (the `a431` block)
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 
 ## Gate
 

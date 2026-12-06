@@ -35,7 +35,7 @@ stopping at `Type::Class`, never unwrapping `Nullable`).
    `subscript run`.
 5. Gate 48 harnesses, 845 passed, 0 failed, exit 0 read directly;
    `tsc` exit 0; no existing golden moved; zero-warning (118 accept
-   sources) and generated-docs gates green.
+   sources) and docs/generated gates green.
 
 ## Recorded for future corpus authors
 

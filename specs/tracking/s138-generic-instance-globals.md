@@ -40,7 +40,7 @@ The generic-function twin calls `peek<i32>` from a global initializer before `m`
 The corpus interpreter harness compares the new entry output with the new golden.
 The dedicated module-initializer test does not run the same entry again.
 The corpus loaders derive the entry set from the corpus directory; no entry table needs an edit.
-The document generator adds the new entry to `generated-docs/corpus-index.md`.
+The document generator adds the new entry to `docs/generated/corpus-index.md`.
 No existing `.expected` file changes.
 
 ## Pre-gate verification

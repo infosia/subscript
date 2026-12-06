@@ -25,7 +25,7 @@ its evidence, resolved by the contracted generalization:
    the innermost absorbed member.
 4. No existing golden moved (105-entry differential gate green);
    gate 48 harnesses, 788 passed, exit 0, read directly; `tsc`
-   exit 0; generated-docs gates green.
+   exit 0; docs/generated gates green.
 
 ## Implementer decisions recorded
 

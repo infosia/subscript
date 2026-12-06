@@ -130,7 +130,7 @@ The cancellation catch tests the message against `cancelled`, prints `work cance
 The documentation test checks 22 program fences.
 Q34 describes the lexical group, reactions, join task, lifetime, and all eight corpus ids.
 `cargo run --offline -p subscript-compiler --bin generate-api-reference` generates the documentation.
-The changed generated files are `generated-docs/language-reference.md` and `generated-docs/corpus-index.md`.
+The changed generated files are `docs/generated/language-reference.md` and `docs/generated/corpus-index.md`.
 The generated API reference stays byte-identical.
 The LIR capture adds the new accept entry to `codegen/tests/lir-goldens/corpus.txt`.
 No existing `.expected` golden changes.
@@ -191,8 +191,8 @@ The checks run offline with the locked dependency set.
 - `compiler/tests/task_group.rs`
 - `corpus/reject/r386-task-group-generator-body.ts`
 - `docs/tutorial-typescript.md`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `runtime/src/context/task_group_tests.rs`
 - `specs/tracking/s170-task-group.md`
 
@@ -281,8 +281,8 @@ The checks run offline with the locked dependency set.
 - `corpus/trap/t86-add-to-closed-task-group.expected`
 - `corpus/trap/t86-add-to-closed-task-group.ts`
 - `docs/tutorial-typescript.md`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `prelude/lang.d.ts`
 - `runtime/include/subscript_runtime.h`
 - `runtime/src/context.rs`

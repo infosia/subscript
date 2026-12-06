@@ -55,10 +55,10 @@ The remaining compiler integration tests do not run after that failure.
 
 ## Required scope change
 
-Regenerate `generated-docs/corpus-index.md` to add the a326 corpus row.
-The handoff permits changes to generators only under `generated-docs/`.
+Regenerate `docs/generated/corpus-index.md` to add the a326 corpus row.
+The handoff permits changes to generators only under `docs/generated/`.
 It requires a stop when another file needs a change.
-The orchestrator regenerated `generated-docs/corpus-index.md` through `generate-api-reference`; it adds the `a326` row.
+The orchestrator regenerated `docs/generated/corpus-index.md` through `generate-api-reference`; it adds the `a326` row.
 
 ## Landing gate
 

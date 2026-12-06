@@ -94,7 +94,7 @@ row is removed. `Divergence::UsingDeclaration` keeps its variant for
   binding's hook call in the null guard; the switch-storage path
   applies rule 7's two tests in that order.
 - `compiler/src/divergence.rs`: the `UsingDeclaration` text.
-- `compiler/src/language_reference.rs` and `generated-docs/`.
+- `compiler/src/language_reference.rs` and `docs/generated/`.
 
 ### 97.4 Corpus and gate (pre-registered exit criteria)
 

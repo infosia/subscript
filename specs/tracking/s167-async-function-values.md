@@ -175,8 +175,8 @@ Its corpus list includes `a336`, `r379`, `r380`, `r381`, and `r382`.
 Q34 also states the expression-body return rule and its explicit-await form.
 The tutorial states §167 rules 2 and 5.
 
-The generator changes `generated-docs/corpus-index.md` and `generated-docs/language-reference.md`.
-`generated-docs/api-reference.md` has identical bytes.
+The generator changes `docs/generated/corpus-index.md` and `docs/generated/language-reference.md`.
+`docs/generated/api-reference.md` has identical bytes.
 The LIR text golden adds `a336`.
 No existing `.expected` file changes.
 
@@ -232,8 +232,8 @@ No existing `.expected` file changes.
 | `corpus/reject/r381-async-arrow-result-annotation.ts` | Added |
 | `corpus/reject/r382-async-arrow-handle-body.ts` | Added |
 | `docs/tutorial-typescript.md` | Modified |
-| `generated-docs/corpus-index.md` | Modified |
-| `generated-docs/language-reference.md` | Modified |
+| `docs/generated/corpus-index.md` | Modified |
+| `docs/generated/language-reference.md` | Modified |
 | `specs/tracking/s167-async-function-values.md` | Added |
 
 ## Phase Review and gate

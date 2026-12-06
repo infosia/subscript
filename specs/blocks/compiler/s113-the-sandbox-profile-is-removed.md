@@ -21,7 +21,7 @@ Problem, in two parts.
    nothing the host lacks.
 2. **The profile costs more than any other section.** Measured at
    `8f0a0c2`: 97 tracked files name it. Outside `specs/`, `docs/`,
-   `generated-docs/`, `README.md`, `llms.txt`, and `CLAUDE.md`, 641
+   `docs/generated/`, `README.md`, `llms.txt`, and `CLAUDE.md`, 641
    lines in 74 files name it. §109 is 786 lines and
    records five Phase Reviews. Three files exist for it alone:
    `cli/src/compile_child.rs` (1,287 lines, three host families),
@@ -162,8 +162,8 @@ because §109 no longer states it.
    intrinsic lines in each of its 43 entries, 86 lines. With those
    lines and the intrinsic ids normalised, no other line moves.
 2. `runtime/include/subscript_runtime.h`,
-   `generated-docs/language-reference.md`, and
-   `generated-docs/corpus-index.md` move through their generators.
+   `docs/generated/language-reference.md`, and
+   `docs/generated/corpus-index.md` move through their generators.
 3. The deleted `.expected` files and `examples/sandbox/expected.txt`
    appear in the gate's moved-golden list (§85). The list holds no
    other path, except a golden that prints a renamed fixture function

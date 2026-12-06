@@ -90,7 +90,7 @@ does not move.
   `compiler/tests/type_only_assignability.rs`
 - `corpus/accept/a428-value-lambda-and-conditional-take-a-void-result-place.ts`
   and `.expected`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 
 ## Gate
 

@@ -5,7 +5,7 @@ Status: **landed and verified 2026-08-01** against `compiler.md` §29.
 ## §29.4 evidence (reviewer-run)
 
 1. One offline command (`generate-api-reference`) regenerates all of
-   `generated-docs/`; the gate byte-compares all three files
+   `docs/generated/`; the gate byte-compares all three files
    (`generated_ai_references_are_byte_identical` beside the §17.4
    API-reference gate).
 2. `language-reference.md` (404 lines): all 15 S-codes and 3 W-codes

@@ -50,7 +50,7 @@ rg -U -n \
   -e 'promises are not storable values,\s+so\s+there is nothing to collect' \
   -e 'every pending entry once\s+\(start order, deterministic\)' \
   -e 'polls each root pending at entry once' \
-  README.md llms.txt docs generated-docs runtime/include
+  README.md llms.txt docs docs/generated runtime/include
 ```
 
 Result: no matches; exit 1.
@@ -63,7 +63,7 @@ Result: no matches; exit 1.
 | `cargo test --offline --locked -p subscript-compiler language_reference` | 2 language-reference tests passed; 0 failed. |
 | `cargo fmt --check` | Exit 0. |
 | `cargo run --offline -p subscript-compiler --bin generate-api-reference` | Exit 0. All generated files match their SHA-256 values from before this regeneration. |
-| Generated files against HEAD | Only `generated-docs/language-reference.md` differs. |
+| Generated files against HEAD | Only `docs/generated/language-reference.md` differs. |
 | `.expected` files against HEAD | No changes. |
 
 Compiler, runtime, and corpus behaviour stays unchanged.
@@ -105,7 +105,7 @@ No new TypeScript fence changes the count of 20 in `codegen/tests/docs.rs`.
 | `cargo run --offline -p subscript-compiler --bin generate-api-reference` | Exit 0; a second regeneration preserves all generated file SHA-256 values. |
 | `sh tools/hygiene.sh` | Exit 0. |
 | `git diff --check` | Exit 0. |
-| Generated files against HEAD | Only `generated-docs/language-reference.md` differs. |
+| Generated files against HEAD | Only `docs/generated/language-reference.md` differs. |
 | `.expected` files against HEAD | No changes. |
 
 The stale-text search uses the listed replacement sites and permits a line break in the trap-count text:
@@ -120,7 +120,7 @@ rg -U -n \
   -e 'kinds 1 through 27 at\s+this commit' \
   codegen/src/reload.rs runtime/src/context.rs \
   docs/tutorial-typescript.md docs/tutorial-c-cpp.md \
-  compiler/src/language_reference.rs generated-docs/language-reference.md
+  compiler/src/language_reference.rs docs/generated/language-reference.md
 ```
 
 Result: no matches; exit 1.

@@ -126,7 +126,7 @@ program is rejected today, and each one names the wrong rule.
   deleted.
 - `compiler/src/language_reference.rs`: the Q34 text names the fourth
   await form; the corpus list replaces r181 with a187 and r186;
-  `generated-docs/` regenerates.
+  `docs/generated/` regenerates.
 - `codegen/tests/cemit.rs`: the async two-instance assertion sits
   beside the sync one,
   `generic_method_instances_hold_distinct_hir_names_and_lir_ids`.
@@ -175,7 +175,7 @@ on this host with exit 1.
    (rule 11), beside a sync control that keeps the
    `BodilessDeclareGenericMethod` block.
 6. Counts: accept `.ts` 184 → 185, `.expected` 185 → 186; reject
-   `.ts` 174 → 175. The §88 index and `generated-docs/` regenerate
+   `.ts` 174 → 175. The §88 index and `docs/generated/` regenerate
    and agree.
 7. Gates: `tools/gate.sh full` green in both profiles; clippy at the
    7/18/13 baseline; `cargo fmt --check`; the `tsc` gate; every

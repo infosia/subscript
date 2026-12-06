@@ -123,7 +123,7 @@ rule code is not recycled: no later rule takes S019's number.
 - `compiler/tests/string_literal_limit.rs`: rewritten around
   acceptance.
 - `compiler/src/language_reference.rs`, `docs/`, and
-  `generated-docs/`.
+  `docs/generated/`.
 
 ### 99.5 Corpus and gate (pre-registered exit criteria)
 

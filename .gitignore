@@ -5,7 +5,7 @@ tools/hygiene.local
 
 target/
 node_modules/
-spike/mobile-link/out/
+benchmarks/mobile-link/out/
 codegen/out/
 .claude/
 *.transcript.md

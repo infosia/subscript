@@ -547,7 +547,7 @@ Collection cost and async-cost ratios remain unmeasured.
 - `corpus/trap/t97-counted-field-collect.ts`
 - `corpus/trap/t98-counted-field-task-order.expected`
 - `corpus/trap/t98-counted-field-task-order.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `runtime/src/assoc_copy.rs`
 - `runtime/src/assoc_counted.rs`
 - `runtime/src/assocops.rs`
@@ -783,7 +783,7 @@ The contrived native sort receiver-mutation case above remains MINOR.
 - `corpus/trap/t97-counted-field-collect.ts`
 - `corpus/trap/t98-counted-field-task-order.expected`
 - `corpus/trap/t98-counted-field-task-order.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `runtime/src/assoc_copy.rs`
 - `runtime/src/assoc_counted.rs`
 - `runtime/src/assocops.rs`
@@ -1008,7 +1008,7 @@ The following list includes the preserved implementation and the round 6 changes
 - `corpus/trap/t97-counted-field-collect.ts`
 - `corpus/trap/t98-counted-field-task-order.expected`
 - `corpus/trap/t98-counted-field-task-order.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `runtime/src/assoc_copy.rs`
 - `runtime/src/assoc_counted.rs`
 - `runtime/src/assocops.rs`
@@ -1183,7 +1183,7 @@ The generated documentation comes only from `generate-api-reference`.
 - `codegen/tests/lir.rs`
 - `corpus/trap/t99-loop-result-collect.expected`
 - `corpus/trap/t99-loop-result-collect.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s172-reference-holders.md`
 
 ### Complete changed-file inventory
@@ -1235,7 +1235,7 @@ This inventory includes the preserved implementation and rounds 7 and 8.
 - `compiler/src/lir.rs`
 - `compiler/src/lir_text.rs`
 - `compiler/tests/corpus_reject.rs`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `runtime/src/assoc_copy.rs`
 - `runtime/src/assocops.rs`
 - `runtime/src/context.rs`
@@ -1357,7 +1357,7 @@ The t99 header now records the current result: all three tiers trap at the secon
 - `corpus/trap/t100-conditional-await-collect.expected`
 - `corpus/trap/t100-conditional-await-collect.ts`
 - `corpus/trap/t99-loop-result-collect.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s172-reference-holders.md`
 
 ### Interpreter corpus cost
@@ -1619,7 +1619,7 @@ It includes the preserved implementation and the round 9 changes.
 - `corpus/trap/t98-counted-field-task-order.ts`
 - `corpus/trap/t99-loop-result-collect.expected`
 - `corpus/trap/t99-loop-result-collect.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `runtime/src/assoc_copy.rs`
 - `runtime/src/assoc_counted.rs`
 - `runtime/src/assocops.rs`
@@ -1862,7 +1862,7 @@ The complete working tree differs from `f44126aa` in 108 files.
 - `corpus/trap/t98-counted-field-task-order.ts`
 - `corpus/trap/t99-loop-result-collect.expected`
 - `corpus/trap/t99-loop-result-collect.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `runtime/src/assoc_copy.rs`
 - `runtime/src/assoc_counted.rs`
 - `runtime/src/assocops.rs`

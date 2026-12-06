@@ -47,7 +47,7 @@ One fresh review: one MAJOR and six MINOR findings; see §288.3.
   accepts. Three tests failed on it: `corpus_reject.rs` (two) and
   `retired_reasons.rs`. The entry now uses `let h`, the form of rule 4,
   and cites §288 rule 4. `tsc` accepts it, and the checker gives the
-  S100 of its header at line 10. `generated-docs/corpus-index.md` is
+  S100 of its header at line 10. `docs/generated/corpus-index.md` is
   regenerated for its questions column.
 - `gate full 0de7979b dirty:45 debug 3419/0/5 release 3400/0/5 skips 1/0 clippy 4/10/13 goldens-moved 1 exit 0`.
   The moved golden is the LIR text snapshot, which grows by the `a453`

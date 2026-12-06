@@ -134,7 +134,7 @@ No existing test expectation and no golden changed.
 ## Other changes
 
 - `compiler/tests/corpus_reject.rs`: row `("r281-affine-new-map.ts", RuleCode::S100, 13)`.
-- `compiler/src/language_reference.rs`: r281 in the Q35 feature list; `generated-docs/` regenerated.
+- `compiler/src/language_reference.rs`: r281 in the Q35 feature list; `docs/generated/` regenerated.
 - `corpus/reject/r281-affine-new-map.ts`: the `exercises:` tag is `function-local-affinity`; the entry holds a function-local `Map`, not a module global.
 - No `.expected` golden moves. No Rust file passes 2,000 lines (largest touched: `compiler/src/tests/collections.rs`, 1,874).
 

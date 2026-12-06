@@ -78,8 +78,8 @@ Round 2 stopped at the untyped result store; rule 12 now excludes an async handl
 | `git diff --check` | Pass |
 | `tools/hygiene.sh` | Pass |
 
-`generated-docs/corpus-index.md` contains one new row for each new entry.
-`generated-docs/api-reference.md` and `generated-docs/language-reference.md` match the pin byte for byte.
+`docs/generated/corpus-index.md` contains one new row for each new entry.
+`docs/generated/api-reference.md` and `docs/generated/language-reference.md` match the pin byte for byte.
 
 ## Collision references
 
@@ -149,8 +149,8 @@ Each selected ratio is below 1.05. Each driver run stays below the 20% noise lim
 
 The §154 inventory has 1,608 witnesses and 471 variants.
 The Node v24.18.0 output still matches the `a335` golden byte for byte.
-The generator changes `generated-docs/corpus-index.md` and `generated-docs/language-reference.md`.
-The generator leaves `generated-docs/api-reference.md` unchanged.
+The generator changes `docs/generated/corpus-index.md` and `docs/generated/language-reference.md`.
+The generator leaves `docs/generated/api-reference.md` unchanged.
 The LIR capture adds `a335` and records the explicit await ownership flag.
 The independent Phase Review finds no CRITICAL or MAJOR issue.
 Its MINOR finding identifies missing ownership files in this note's manifest; the manifest now lists them.
@@ -210,8 +210,8 @@ Its MINOR finding identifies missing ownership files in this note's manifest; th
 - `corpus/reject/r378-promise-all-non-handle-array.ts`
 - `corpus/trap/t83-unobserved-aggregate-exception.expected`
 - `corpus/trap/t83-unobserved-aggregate-exception.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `runtime/src/context.rs`
 - `runtime/src/context/async_all_tests.rs`
 - `runtime/src/context/async_scheduler.rs`

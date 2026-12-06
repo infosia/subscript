@@ -53,9 +53,9 @@ entries (`a174`, `r170`, `r171`).
 
 The round stopped once on the corpus inventory assertions
 (`golden.rs`, `corpus_accept.rs`, `corpus_reject.rs`, `corpus_warn.rs`,
-`js_corpus.rs`, `lir.rs`, `generated-docs/`), which the handoff did
+`js_corpus.rs`, `lir.rs`, `docs/generated/`), which the handoff did
 not name. Rule: a corpus addition updates every inventory assertion and
-regenerates `generated-docs/` in the same commit as the entry.
+regenerates `docs/generated/` in the same commit as the entry.
 
 ## Round 2 — integer literals, enum widening, one HIR walk (landed `ea92d8a`)
 

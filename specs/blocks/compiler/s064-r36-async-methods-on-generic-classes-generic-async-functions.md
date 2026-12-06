@@ -89,7 +89,7 @@ Measurements at the pin, on this host:
   imports is unchanged.
 - `compiler/src/language_reference.rs`: the Q34 prose drops
   "non-generic" and names the two new forms; the corpus list
-  replaces r104 with a143 and r140; `generated-docs/` regenerates.
+  replaces r104 with a143 and r140; `docs/generated/` regenerates.
 - No change in `codegen/`: the instance is an ordinary async
   function or method in HIR. Rule 5 removes the instance from the
   export and root sets through the `exported` flag.

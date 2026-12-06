@@ -64,7 +64,7 @@ corpus/
   2026-09-05, `compiler.md` §88. The first text required an exact
   count assertion per directory; five suites then pinned a numeric
   total each, and one new entry edited six files.)*
-  `generated-docs/corpus-index.md` is rendered from every entry
+  `docs/generated/corpus-index.md` is rendered from every entry
   header and compared byte-for-byte against a fresh render by a
   test, so an entry cannot be added or deleted without failing that
   test. A suite does not pin a count of entries.

@@ -11,7 +11,7 @@ measured.
 
 A foreign call can build a scratch copy of a struct, write members back
 after the call, and bind a callback. The call site does not show which
-of these it does. The pass decision of §187 (`boundary/src/pass.rs`)
+of these it does. The pass decision of §187 (`compiler/boundary/src/pass.rs`)
 decides it. No command prints that decision. Core principle 16 rejects
 the hidden costs; this command shows the declared ones.
 
@@ -85,8 +85,8 @@ calls, with the same arguments.
 
 Changes (all reverted):
 
-- `boundary/src/pass.rs`: `scratch_members` (26 lines), exported from
-  `boundary/src/lib.rs`.
+- `compiler/boundary/src/pass.rs`: `scratch_members` (26 lines), exported from
+  `compiler/boundary/src/lib.rs`.
 - `cli/Cargo.toml`: `subscript-boundary` moves from dev-dependencies to
   dependencies.
 - `cli/src/lib.rs`: subcommand `boundary`, with the arguments of
@@ -366,7 +366,7 @@ Contract pin: `88f19be0`. Apple arm64.
 | Plan cache, one plan per callee | `crossing::Plans::get` |
 | Site walk (instructions and suspension terminators) | `crossing::call_sites` |
 | Format and closed word set | `compiler/src/crossing/render.rs` (`Word`, `report`, `render_site`) |
-| Members that make a struct a scratch struct | `subscript_boundary::scratch_members` (`boundary/src/pass.rs`), with the predicate of `struct_pass` |
+| Members that make a struct a scratch struct | `subscript_boundary::scratch_members` (`compiler/boundary/src/pass.rs`), with the predicate of `struct_pass` |
 
 The plan is in `subscript-compiler` because the LIR types are there, and
 both `subscript-codegen` and `subscript-cli` depend on that crate.

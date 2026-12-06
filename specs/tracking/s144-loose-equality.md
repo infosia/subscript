@@ -65,7 +65,7 @@ The temporary a308 corpus probe passes on both tiers in 0.90 seconds.
 The HIR comment, descriptor-read diagnostic, and language-reference generator name all four equality operators.
 Updated diagnostic-fragment tests: `language::absence_capable_member_read_in_absent_arm_is_rejected` and `language::absence_capable_member_reassignment_invalidates_narrowing`.
 The generator refreshes the language reference and corpus index.
-`cargo test --offline --locked -p subscript-compiler` passes, including the JS corpus, measured tsc headers, and generated-docs checks.
+`cargo test --offline --locked -p subscript-compiler` passes, including the JS corpus, measured tsc headers, and docs/generated checks.
 `cargo fmt --check` and `git diff --check` pass. `tools/gate.sh` does not run. No commit occurs.
 
 ## Phase Review fix round landing gate
@@ -86,7 +86,7 @@ a309 tests `done` and `value == null` after a `Generator<Box | null>` finishes.
 Node, dev JIT, and ship C AOT each match its 10-byte golden: `true\ntrue\n`.
 The C22 divergence reason includes finished nullable-reference generators.
 The generator refreshes the API reference and corpus index.
-The compiler suite passes, including all 362 library tests, measured tsc headers, JS corpus, and generated-docs checks.
+The compiler suite passes, including all 362 library tests, measured tsc headers, JS corpus, and docs/generated checks.
 The tier corpus sweep compares 299 entries without skips; the API-reference test passes.
 `cargo fmt --check` and `git diff --check` pass. `tools/gate.sh` does not run. No commit occurs.
 

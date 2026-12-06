@@ -9,9 +9,9 @@ derived documents beside the §17 API reference — generated, never
 hand-edited, with the same regeneration gate — plus one small
 hand-written entry point.
 
-### 29.1 `generated-docs/language-reference.md`
+### 29.1 `docs/generated/language-reference.md`
 
-One generator command produces the whole `generated-docs/` set. The
+One generator command produces the whole `docs/generated/` set. The
 language reference contains, in order: a compact current-state
 surface summary (curated prose blocks embedded in the generator
 source — single-sourced and code-reviewed, the §17.1 discipline);
@@ -25,7 +25,7 @@ literal unions, Q34 async, modules, coroutines, the memory model)
 each linking its corpus entries. Codes with multiple pinned entries
 pick the first; a code with no corpus pin fails the generator loud.
 
-### 29.2 `generated-docs/corpus-index.md`
+### 29.2 `docs/generated/corpus-index.md`
 
 A generated table per corpus arm (accept, reject, warn, trap) from
 the entries' structured header comments — name, `purpose:`,

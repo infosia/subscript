@@ -49,7 +49,7 @@ S100: the value lookup runs first and a poisoned item ends the target.
 
 All edited Rust files stay below 2,000 lines. No split was required.
 The largest edited file, `compiler/src/check/mod.rs`, has 1,755 lines.
-`generated-docs/corpus-index.md` gains the r282 rows.
+`docs/generated/corpus-index.md` gains the r282 rows.
 
 ## Red
 

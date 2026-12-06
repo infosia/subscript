@@ -107,8 +107,8 @@ accept `.expected` 212 → 216, reject `.ts` 182 → 188.
 **What moved:** `codegen/tests/lir-goldens/corpus.txt` +1050 lines,
 none removed — the test collects every accept entry that declares a
 generator, and `a215`, `a216` and `a217` each do.
-`generated-docs/corpus-index.md` +10 rows;
-`generated-docs/api-reference.md` one accepted row and the rejected
+`docs/generated/corpus-index.md` +10 rows;
+`docs/generated/api-reference.md` one accepted row and the rejected
 rows. Debug test count 1392 → 1393, the one new unit test. No
 `.expected` of an existing entry moved, and no other golden moved.
 

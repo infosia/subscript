@@ -111,7 +111,7 @@ The gate record shows the failure at 1,579 s, before that bound, because the chi
    |---|---|
    | `see cstruct` appended to `README.md` | fails, `README.md:440` |
    | enumeration limited to `compiler/` | fails, `prelude/lang.d.ts` not read |
-   | enumeration without `generated-docs/` | fails, no unexcepted hit in `generated-docs/corpus-index.md` |
+   | enumeration without `docs/generated/` | fails, no unexcepted hit in `docs/generated/corpus-index.md` |
 
 3. MINOR. `@CStruct({ align: 8 })` gave the general decorator message. `is_former_value_decorator` matches the bare
    and the call form, and both give S100 `` `@CStruct` was renamed to `@ValueType` ``.
@@ -128,7 +128,7 @@ The owner removed the dedicated rule 2 message. The former decorator is now an u
    Both forms fall to the general S100 `` the only decided decorators are the ambient `@ValueType` and `@Descriptor` ``.
 2. `corpus/reject/r280-cstruct-renamed.ts` is deleted, and its row leaves `EXPECTED` in `compiler/tests/corpus_reject.rs`.
    The id `r280` stays unused. No collision cited r280, so `collisions.md` needs no `retired:` record.
-   `generated-docs/corpus-index.md` loses the r280 row.
+   `docs/generated/corpus-index.md` loses the r280 row.
 3. `compiler/tests/corpus_reject.rs`: `former_value_decorator_is_an_unknown_decorator` replaces the two rename tests.
    It checks the bare form and the `({ align: 8 })` form: one S100 at 1:1 with the general message.
    The control checks that `@ValueType` and `@ValueType({ align: 8 })` on the same class are accepted.

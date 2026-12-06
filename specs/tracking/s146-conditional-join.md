@@ -12,7 +12,7 @@ These files pinned the old rejection:
 - `corpus/reject/r119-conditional-without-context.ts` (deleted, unstaged).
 - `compiler/tests/corpus_reject.rs` (the r119 row).
 - `compiler/src/tests/language.rs` (the directional-rule unit test).
-- `generated-docs/corpus-index.md` (the generated r119 row).
+- `docs/generated/corpus-index.md` (the generated r119 row).
 
 The old diagnostic explanation also appeared in `compiler/src/divergence.rs`; its unused topic was removed.
 No file outside the handoff file set needed a change.
@@ -61,7 +61,7 @@ The optional `SUBSCRIPT_MATRIX_VERDICTS` output records each cell verdict for th
 
 The a314 golden matched the interpreter, dev JIT, and ship C AOT.
 The JS corpus suite passed all 11 tests.
-The generators rebuilt `generated-docs/`; only the corpus index changed.
+The generators rebuilt `docs/generated/`; only the corpus index changed.
 
 The focused checker test covers opaque handles, null, and nullable handle operands in both orders.
 The full compiler test suite and all 14 generic matrix tests passed.

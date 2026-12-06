@@ -68,6 +68,6 @@ are the forms of the branch in `call.rs` that keeps the block.
   `compiler/tests/corpus_reject.rs`,
   `compiler/tests/initializer_inference.rs`
 - `corpus/reject/r498-a-lambda-in-a-type-parameter-place-names-no-typescript-form.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/blocks/compiler/s249-an-element-hint-gives-no-parameter-types-to-a-lambda.md`
   (§249.4 item 5 closed)

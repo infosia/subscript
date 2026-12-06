@@ -85,7 +85,7 @@ on one probe per form:
 - `corpus/accept/a435-a-void-function-returns-undefined.ts` and
   `.expected`
 - `codegen/tests/lir-goldens/corpus.txt` (the `a435` block),
-  `generated-docs/corpus-index.md`
+  `docs/generated/corpus-index.md`
 - `docs/tutorial-typescript.md`
 - `specs/blocks/compiler/s237-a-void-function-returns-a-void-operand.md`
   (§237.4 item 3 closed),

@@ -223,7 +223,7 @@ of `t118` by hand.
 | Acceptance 2 named the figures of G7, and the test compares two counts | the text states what the test compares |
 
 The first run of the full gate on this section failed on one test:
-`generated-docs/corpus-index.md` did not hold the six new entries.
+`docs/generated/corpus-index.md` did not hold the six new entries.
 The generator wrote it, and the run after that:
 
 ```text

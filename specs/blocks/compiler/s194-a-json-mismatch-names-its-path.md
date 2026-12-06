@@ -101,7 +101,7 @@ The three engines call the same runtime functions for each `JsonFn`.
 
 - §115.7 rule 5: the message text. The failure classes do not change.
 - The goldens `a255` and `e05`, the two witnesses in
-  `compiler/src/api_reference.rs`, `generated-docs/api-reference.md`
+  `compiler/src/api_reference.rs`, `docs/generated/api-reference.md`
   (regenerated, never edited), and `docs/tutorial-typescript.md`.
 - `compiler/tests/exceptions.rs`: the root wrapper no longer holds the
   whole message as a literal, so the assertion reads the new form.

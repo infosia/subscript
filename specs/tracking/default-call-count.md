@@ -99,4 +99,4 @@ no native build.
 - `corpus/accept/a440-a-default-call-takes-its-own-count-of-each-argument.ts`
   and `.expected`
 - `codegen/tests/lir-goldens/corpus.txt` (the `a440` block),
-  `generated-docs/corpus-index.md`
+  `docs/generated/corpus-index.md`

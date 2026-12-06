@@ -1783,7 +1783,7 @@ original bytes.
 Arrays (growable `T[]` and `FixedArray<T, N>`), strings, `Map`, `Set`,
 `Math`, `Number`, `Date`, typed `JSON`, and regular expressions are
 available. Their divergences from JavaScript are documented one by one
-in [`generated-docs/api-reference.md`](../generated-docs/api-reference.md),
+in [`docs/generated/api-reference.md`](generated/api-reference.md),
 with the subscript result and the Node result beside each other.
 
 Two properties drive most of the differences.
@@ -1855,7 +1855,7 @@ segments, the root is that many directories higher. Thus, when
 
 Every rejection carries a stable code. The full text of each, with a
 pinned corpus example, is in
-[`generated-docs/language-reference.md`](../generated-docs/language-reference.md).
+[`docs/generated/language-reference.md`](generated/language-reference.md).
 
 | Code | Rejected |
 |---|---|
@@ -2011,7 +2011,7 @@ subscript link-flags                 # what a host links against
   from the host's side, with the embedding walkthrough.
 - [`docs/tutorial-rust.md`](tutorial-rust.md) — embedding from a Rust
   host, where the JIT and hot reload live in your process.
-- [`generated-docs/api-reference.md`](../generated-docs/api-reference.md)
+- [`docs/generated/api-reference.md`](generated/api-reference.md)
   — the accepted standard-library surface, and every divergence from
   ECMA with both results shown.
 - [`specs/blocks/collisions.md`](../specs/blocks/collisions.md) — the

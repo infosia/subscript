@@ -84,7 +84,7 @@ All three tiers match the hand-stated output of that test.
 The reject corpus test registry adds r508, r509, and r510.
 That registry must name every reject entry and its diagnostic line.
 No rejection-site registry changes, and no entry moves.
-The document generator changes only `generated-docs/corpus-index.md`.
+The document generator changes only `docs/generated/corpus-index.md`.
 The snapshot tool adds 641 lines for a449 to `codegen/tests/lir-goldens/corpus.txt`.
 A block comparison checks that every existing snapshot entry stays byte-identical.
 The only new output golden is the 40-line a449 capture.
@@ -186,7 +186,7 @@ The required clippy command completes with exit 0.
 - `corpus/reject/r508-nested-lambda-calls-outer-name.ts`
 - `corpus/reject/r509-local-lambda-self-value.ts`
 - `corpus/reject/r510-mutually-recursive-local-lambdas.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/local-lambda-self-call.md`
 
 ## Result
@@ -278,7 +278,7 @@ The development tier, ship tier, and LIR interpreter equal the a450 golden.
 Node equals that golden too.
 
 The document generator rewrites the three generated documents.
-Only `generated-docs/corpus-index.md` changes, with one a450 row.
+Only `docs/generated/corpus-index.md` changes, with one a450 row.
 The LIR snapshot tool adds 369 lines for a450.
 A block comparison finds no change to any existing snapshot entry.
 Moved entries: a450 is new; no existing entry moves.
@@ -347,7 +347,7 @@ No lint suppression was added.
 - `corpus/accept/a450-a-local-lambda-takes-its-self-call-type-from-the-const-annotation.ts`
 - `corpus/accept/a450-a-local-lambda-takes-its-self-call-type-from-the-const-annotation.expected`
 - `codegen/tests/lir-goldens/corpus.txt`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/local-lambda-self-call.md`
 
 The changed Rust files contain 598 and 88 lines.

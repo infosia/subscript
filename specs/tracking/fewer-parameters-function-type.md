@@ -61,7 +61,7 @@ not move.
   `compiler/tests/type_only_assignability.rs`
 - `corpus/accept/a429-function-with-fewer-parameters-takes-a-function-type.ts`
   and `.expected`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 
 ## Gate
 

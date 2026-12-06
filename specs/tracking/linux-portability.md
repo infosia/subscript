@@ -291,7 +291,7 @@ Gates on that host, both profiles, after the fix:
 - release: 66 suites, 1,230 passed, 0 failed, 1 ignored, 136 s.
 - Zero-warning build in both profiles; `cargo fmt --check` and
   `tools/hygiene.sh` exit 0; clippy 7 / 18 / 13, the recorded baseline.
-- `generated-docs/` regenerates with no diff.
+- `docs/generated/` regenerates with no diff.
 
 `cargo test -p subscript-codegen --test cemit` links the emitted C with
 MSVC `cl`, so the run proves the canonical list links on this host.

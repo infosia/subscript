@@ -42,7 +42,7 @@ checker rejected an async method on a generic class template (r104,
   the export symbol and the root kick in both tiers.
 - `language_reference.rs`: the Q34 prose names the two generic
   forms; the corpus list replaces r104 with a143 and r140;
-  `generated-docs/` regenerated.
+  `docs/generated/` regenerated.
 - Corpus: `a143-async-generic` (accept; `Box<T>.read`, `first<T>`,
   and `export async function tick<T>()` with `u32` and a `@CStruct`
   `Vec2`; the golden shows `tick` once), `r140-async-lambda`

@@ -214,7 +214,7 @@ That task stopped before completion.
 - `corpus/accept/a304-constant-instance-chain.ts`
 - `corpus/accept/a304-constant-instance-chain.expected`
 - `specs/blocks/collisions.md` (C19 only)
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s140-growing-instance-chain.md`
 
 ## Corpus measurement with the category loaders

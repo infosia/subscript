@@ -1,11 +1,11 @@
-//! Writes every checker- and corpus-derived document under generated-docs.
+//! Writes every checker- and corpus-derived document under docs/generated.
 
 use std::fs;
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let repository_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let generated = repository_root.join("generated-docs");
+    let generated = repository_root.join("docs").join("generated");
     fs::create_dir_all(&generated)?;
 
     let documents = [

@@ -22,4 +22,4 @@ spellings; (2) the evidence signature mirrors
 `(encoder: ..., group: SGPUBindGroup | null)` — unit-tested;
 (3) the §31 fail-loud suite still passes with the updated message;
 (4) no existing golden moves; full gate, `tsc`, zero-warning, and
-generated-docs gates green.
+docs/generated gates green.

@@ -55,7 +55,7 @@ TypeScript 5.9.2 measures these headers with strict ES2022 checks and the reposi
 - Namespace, local-shadow, and module-cycle corpus entries pass on all supported engines.
 - Unit tests cover host exports, import writes, missing members, missing modules, and discovery poison.
 - The default-import diagnostic and its existing test stay unchanged.
-- The document generator updates `generated-docs/corpus-index.md`. Other generated documents stay unchanged.
+- The document generator updates `docs/generated/corpus-index.md`. Other generated documents stay unchanged.
 - The LIR snapshot adds only the new async entry `a319`; existing snapshot sections stay unchanged.
 - No existing `.expected` golden changes. The tutorial edit remains orchestrator-owned.
 - `cargo fmt --check`, `git diff --check`, and `tools/hygiene.sh` pass.

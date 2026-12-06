@@ -1123,7 +1123,7 @@ no ship-row regression.
 ## 12. P18 — the Q27 sweep groups: corpus and gate (pre-registered)
 
 **Status: complete — six stages, all implemented 2026-07-26.**
-`generated-docs/api-reference.md` and this contract now agree; where
+`docs/generated/api-reference.md` and this contract now agree; where
 they ever differ, §17.1 makes the generated document the present
 tense.
 
@@ -2394,7 +2394,7 @@ the rejection for `a135` and `r127` before the implementation.
   `symbol()` call line.
 - Counts: accept single files 133 → 134; accept source files
   135 → 136; rejects 122 → 123; goldens 134 → 135.
-  `generated-docs/corpus-index.md` and the API reference
+  `docs/generated/corpus-index.md` and the API reference
   regenerate byte-exact.
 - Gates: `cargo test --offline --workspace` in both profiles;
   zero-warning `cargo build --offline --workspace --all-targets`;

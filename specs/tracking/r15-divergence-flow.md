@@ -31,7 +31,7 @@ generated code; trap kind 23 under C6.
    statement".
 5. Gate 48 harnesses, 842 passed, 0 failed, exit 0 read directly;
    `tsc` exit 0; accept differential 116 entries, 0 skipped; no
-   existing golden moved; zero-warning and generated-docs gates
+   existing golden moved; zero-warning and docs/generated gates
    green.
 
 ## Implementer decisions recorded

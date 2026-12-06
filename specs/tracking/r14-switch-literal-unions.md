@@ -31,7 +31,7 @@ Q35 prelude `Worker`.
    \"pending\"") — the generator-facing guarantee R14 asked for.
 5. Gate 48 harnesses, 834 passed, 0 failed, exit 0 read directly;
    `tsc` exit 0; differential sweep 115 entries; zero-warning and
-   generated-docs gates green; only a115's golden is new.
+   docs/generated gates green; only a115's golden is new.
 
 ## Implementer decisions recorded
 

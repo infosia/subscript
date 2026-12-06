@@ -15,7 +15,7 @@ Status: **landed and verified 2026-08-01** against `compiler.md`
    fields, boundary-struct pointer fields, handle parameters), and
    the §31 fail-loud suite passes with the updated text.
 4. No existing golden moved; gate 48 harnesses, 801 passed, exit 0,
-   read directly; `tsc` exit 0; generated-docs gates green.
+   read directly; `tsc` exit 0; docs/generated gates green.
 
 ## Implementer decisions recorded
 

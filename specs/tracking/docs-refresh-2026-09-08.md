@@ -31,8 +31,8 @@ the committed mirror, and `cargo run -p subscript-example-rust-host`.
 
 A fresh reviewer executed 25 programs from the pages plus 18 of its
 own, and checked about 130 claims against
-`generated-docs/language-reference.md`,
-`generated-docs/api-reference.md`, `prelude/lang.d.ts`, and 36
+`docs/generated/language-reference.md`,
+`docs/generated/api-reference.md`, `prelude/lang.d.ts`, and 36
 contract citations. It found 5 false claims and 10 imprecisions, all
 fixed:
 

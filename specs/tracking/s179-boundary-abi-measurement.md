@@ -630,7 +630,7 @@ The corpus contains 336 accept entries. The record has twelve scalar kinds.
 
 | Files | Reason |
 |---|---|
-| `boundary/Cargo.toml`, `boundary/src/lib.rs`, `boundary/tests/kinds.rs` | Add the dependency-free record and its contract and C compiler tests. |
+| `compiler/boundary/Cargo.toml`, `compiler/boundary/src/lib.rs`, `compiler/boundary/tests/kinds.rs` | Add the dependency-free record and its contract and C compiler tests. |
 | `Cargo.toml`, `Cargo.lock` | Register and resolve the shared workspace crate. |
 | `bindgen/Cargo.toml`, `bindgen/src/emit.rs` | Read the record during C scalar mapping. |
 | `compiler/Cargo.toml`, `compiler/src/types.rs` | Share semantic kind mapping and storage layout facts. |
@@ -918,8 +918,8 @@ The measurements do not establish the cause of these costs. No replacement sampl
 ### Goldens and verification
 
 `cargo run --release -p subscript-compiler --bin generate-api-reference` regenerates the documentation.
-Only `generated-docs/corpus-index.md` changes. It adds the a348 row.
-`generated-docs/api-reference.md` and `generated-docs/language-reference.md` remain byte-identical.
+Only `docs/generated/corpus-index.md` changes. It adds the a348 row.
+`docs/generated/api-reference.md` and `docs/generated/language-reference.md` remain byte-identical.
 The LIR text golden remains byte-identical. The new corpus entry has no async or generator function.
 The new a348 expected file is the only added `.expected` file. No existing `.expected` file changes.
 
@@ -943,9 +943,9 @@ The new a348 expected file is the only added `.expected` file. No existing `.exp
 - `bindgen/src/completion.rs`
 - `bindgen/src/emit.rs`
 - `bindgen/tests/regen.rs`
-- `boundary/Cargo.toml`
-- `boundary/src/lib.rs`
-- `boundary/tests/kinds.rs`
+- `compiler/boundary/Cargo.toml`
+- `compiler/boundary/src/lib.rs`
+- `compiler/boundary/tests/kinds.rs`
 - `cli/tests/bind_completion.rs`
 - `codegen/Cargo.toml`
 - `codegen/examples/abi_wide.rs`
@@ -977,7 +977,7 @@ The new a348 expected file is the only added `.expected` file. No existing `.exp
 - `corpus/interop/boundary-values.c`
 - `corpus/interop/boundary-values.generated.d.ts`
 - `corpus/interop/boundary-values.h`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s179-boundary-abi-measurement.md`
 
 ### Interpreter corpus cost

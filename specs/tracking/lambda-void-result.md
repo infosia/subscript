@@ -103,7 +103,7 @@ each lambda of lines 11 to 15 (`h`, `a`, `z`, `rec`, `nested`).
   carries `inferred_void`, so a deferred body (§239) applies the same
   rule.
 - `a451` output, checked by hand: `v h w1 a v r2 r1 v inner=7 v`.
-- `generated-docs/corpus-index.md` gains the `a451` row.
+- `docs/generated/corpus-index.md` gains the `a451` row.
 
 ### Phase Review
 
@@ -143,7 +143,7 @@ lines 10 and 11, and "the initializer expects `Promise<void>`, got
   `adopt_returned_handle`, the path of a `return` in an async lambda
   annotated `Promise<void>`.
 - `a452` output, checked by hand: `w1 g w1 w1`.
-- `generated-docs/corpus-index.md` gains the `a452` row.
+- `docs/generated/corpus-index.md` gains the `a452` row.
 
 ### Phase Review
 

@@ -535,7 +535,7 @@ mod tests {
 
     #[test]
     fn generated_reference_is_byte_identical() {
-        let committed = include_str!("../../generated-docs/api-reference.md");
+        let committed = include_str!("../../docs/generated/api-reference.md");
         assert_eq!(render_markdown().as_bytes(), committed.as_bytes());
     }
 

@@ -149,8 +149,8 @@ No background task remains.
 - `corpus/reject/r247-generator-parameter-stored.ts`
 - `corpus/reject/r248-capture-through-indirect-call.ts`
 - `corpus/reject/r502-a-capturing-lambda-is-not-a-c-callback.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `specs/tracking/escaping-lambda-environment.md`
 
 ## Round 3 Step 0
@@ -446,8 +446,8 @@ No commit or push occurs.
 - `corpus/reject/r505-c-callback-through-indirect.ts`
 - `corpus/reject/r506-c-callback-through-array.ts`
 - `corpus/reject/r507-c-callback-through-method.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `specs/blocks/collisions.md`
 - `specs/tracking/escaping-lambda-environment.md`
 
@@ -629,8 +629,8 @@ The API reference generator updates the generated references after the initial b
 | Final workspace clippy, all targets | Passed with warnings outside changed files; wall time | 2.54 |
 
 Files changed in this round: compiler/src/types.rs, compiler/tests/escaping_lambda_c_callback.rs,
-codegen/tests/lir-goldens/corpus.txt, generated-docs/language-reference.md, and this tracking note.
-The generator also writes generated-docs/corpus-index.md; its contents stay as in round 7.
+codegen/tests/lir-goldens/corpus.txt, docs/generated/language-reference.md, and this tracking note.
+The generator also writes docs/generated/corpus-index.md; its contents stay as in round 7.
 Prepared round 7 repairs remain in the working tree.
 
 Open failure: `divergence_blocks_match_every_reject_entry_tsc_header` reports r502 through r507.

@@ -202,7 +202,7 @@ The unit test pins the operator rows as rule 4 controls.
 - `corpus/reject/r497-an-element-hint-gives-no-parameter-types-to-a-lambda.ts`
 - `corpus/accept/a434-a-generic-argument-takes-the-type-that-other-arguments-fix.ts`
   and `.expected`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/blocks/compiler/s248-a-context-free-list-of-functions-takes-the-type-that-each-fits.md`
   (§248.4 item 3 closed),
   `specs/blocks/compiler/s249-an-element-hint-gives-no-parameter-types-to-a-lambda.md`

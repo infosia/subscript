@@ -61,6 +61,6 @@ line. `main` is not async, so the LIR text snapshot does not change.
 - `corpus/reject/r499-a-binding-named-undefined-is-a-binding.ts`
 - `corpus/accept/a437-a-binding-named-undefined-is-a-binding.ts` and
   `.expected`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/blocks/compiler/s250-a-void-function-returns-undefined.md`
   (§250.4 item 1 closed)

@@ -1998,9 +1998,9 @@ binds your header goes through `subscript build` (Step 7).
 
 - [`examples/README.md`](../examples/README.md) — twelve single-concept
   examples with expected output, and the two C host programs.
-- [`generated-docs/language-reference.md`](../generated-docs/language-reference.md)
+- [`docs/generated/language-reference.md`](generated/language-reference.md)
   — every rejection rule with its pinned corpus entry.
-- [`generated-docs/api-reference.md`](../generated-docs/api-reference.md)
+- [`docs/generated/api-reference.md`](generated/api-reference.md)
   — the accepted standard-library surface, and the ES members the
   checker rejects.
 - [`specs/blocks/compiler.md`](../specs/blocks/compiler.md) §18 — the

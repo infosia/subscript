@@ -65,5 +65,5 @@ clean), `r118-unnarrowed-absence-read` (`tsc` status recorded).
    member invalidates the narrowing (the null-narrowing precedent);
    `undefined` outside a presence test keeps r13's rejection.
 4. Full gate green; `tsc` gate green with `a118` included; no
-   existing golden moves; zero-warning sweep green; generated-docs
+   existing golden moves; zero-warning sweep green; docs/generated
    byte-compare gates green.

@@ -169,7 +169,7 @@ subscript calls the declared method.
   `x.name--` report the rule 7 message.
 - `codegen/src/cemit.rs` (`sanitize`): the rule 10 escapes.
 - `compiler/src/language_reference.rs`: one feature entry for the
-  accessor; `generated-docs/` regenerates.
+  accessor; `docs/generated/` regenerates.
 - No runtime, prelude, or lowering change.
 
 ### 65.3 Corpus and gate (pre-registered exit criteria)

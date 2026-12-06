@@ -390,7 +390,7 @@ The pinned formatter check and offline locked workspace all-target build pass wi
 - `corpus/trap/t73-boxed-local-narrowing-call.ts`
 - `corpus/trap/t74-boxed-local-narrowing-alias-store.expected`
 - `corpus/trap/t74-boxed-local-narrowing-alias-store.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s124-narrowing-kill.md`
 
 ## Full gate

@@ -97,7 +97,7 @@ semantic test of the same shape.
   site; nothing else validates a shift count.
 - `specs/blocks/collisions.md` Q18, and every diagnostic explanation
   that equates an over-shift with integer representability.
-- `compiler/src/language_reference.rs` and `generated-docs/`.
+- `compiler/src/language_reference.rs` and `docs/generated/`.
 
 ### 98.4 Corpus and gate (pre-registered exit criteria)
 

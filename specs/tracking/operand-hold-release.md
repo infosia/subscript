@@ -174,6 +174,6 @@ by the `a439` block only (1,421 lines added, none removed).
 - `corpus/accept/a439-an-operand-hold-is-a-release-owner.ts` and
   `.expected`
 - `codegen/tests/lir-goldens/corpus.txt` (the `a439` block),
-  `generated-docs/corpus-index.md`
+  `docs/generated/corpus-index.md`
 - `specs/blocks/compiler/s236-an-async-return-adopts-a-handle.md`
   (§236.4 item 4 closed)

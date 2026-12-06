@@ -214,5 +214,5 @@ The full gate at `a15d3f94` reports debug 2371/0/3, release 2368/0/3, goldens-mo
 - `corpus/accept/a334-exit-predicate.ts`
 - `corpus/reject/r375-default-before-required.ts`
 - `corpus/reject/r376-function-value-default.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s164-exit-predicate-and-arguments.md`

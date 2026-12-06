@@ -16,7 +16,7 @@ the allocation quota, the stack budget, and
 | Fact | Value |
 |---|---|
 | Tracked files that name the profile | 97 |
-| Lines that name it, outside `specs/`, `docs/`, `generated-docs/`, `README.md`, `llms.txt`, `CLAUDE.md` | 641 in 74 files |
+| Lines that name it, outside `specs/`, `docs/`, `docs/generated/`, `README.md`, `llms.txt`, `CLAUDE.md` | 641 in 74 files |
 | `cli/src/compile_child.rs` | 1,287 lines |
 | `compiler/src/check/profile.rs` | 1,010 lines |
 | `runtime/tests/quota_peak.rs` | 1,493 lines |

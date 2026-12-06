@@ -100,7 +100,7 @@ Each is a call argument place under section 259 rule 1.
 The apparent-type allowlist records the nullable inner match in place_value.
 The target comes from apparent_type, which resolves the nested nullable type.
 
-The reference generator adds a443 and r501 at generated-docs/corpus-index.md lines 430 and 941.
+The reference generator adds a443 and r501 at docs/generated/corpus-index.md lines 430 and 941.
 The other generated reference files stay byte-identical.
 
 ## Validation

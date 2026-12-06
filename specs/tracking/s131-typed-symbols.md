@@ -74,7 +74,7 @@ A lookup miss is now a finding (malformed HIR), not a skip. See "Phase Review fi
    `module_global_names::class_symbols_are_unique_for_one_source_name_in_two_modules` checks two `@ValueType class RandomF32` and two `Box<f32>` instances in two modules.
    Its control asserts that the two classes of each pair have one source name.
 3. See the full gate below.
-4. `generated-docs/` did not change. `generate-api-reference` projects the ambient script API from `crate::ambient`, and it has no row for a Rust HIR type.
+4. `docs/generated/` did not change. `generate-api-reference` projects the ambient script API from `crate::ambient`, and it has no row for a Rust HIR type.
    `cargo doc` lists `hir::Symbol` and `ClassDef::symbol` from their `///` docs.
 
 ## Verification

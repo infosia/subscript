@@ -1,5 +1,7 @@
 # Cross-language benchmarks — captured results
 
+`mobile-link/` contains the P0.5 mobile link measurement.
+
 Snapshot captured 2026-11-21. Measured live by the runner (`benchmarks/src/bin/cross-language.rs`), never hardcoded; re-run with `cargo run --offline --release -p subscript-benchmarks --bin cross-language`. Contract: `specs/blocks/benchmarks.md`.
 
 ## Machine

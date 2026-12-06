@@ -109,4 +109,4 @@ into a const local, or write a lambda that calls it" at 15:7. `tsc`
   and `.expected`,
   `corpus/reject/r495-a-parameter-function-value-takes-no-adapter.ts`
 - `codegen/tests/lir-goldens/corpus.txt` (the `a432` block),
-  `generated-docs/corpus-index.md`
+  `docs/generated/corpus-index.md`

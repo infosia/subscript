@@ -55,7 +55,7 @@ The focused compiler tests passed: 39 reject tests, two literal-flag tests, and 
 Both codegen accessor tests passed in 0.52 seconds, with one ship-C program compile.
 The control output was `true u\ntrue v\n` on all three engines.
 TypeScript 5.9.2 accepted the controls with the project's compiler options and prelude; exit 0.
-The document generator added the reject entry to `generated-docs/corpus-index.md`.
+The document generator added the reject entry to `docs/generated/corpus-index.md`.
 The pinned `cargo fmt --check` passed. The all-target workspace build passed with zero warnings.
 Clippy exited 0 with no diagnostics in changed files. Compiler/runtime/codegen library warning counts were 3/18/13.
 Full gate: `gate full 70fd503930463c8275e194503a4acbd1d7268d89 dirty:8 debug 2131/0/3 release 2128/0/3 skips 2/0 clippy 3/18/13 goldens-moved 0 exit 0`.

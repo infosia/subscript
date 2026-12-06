@@ -753,8 +753,8 @@ The generator supplies both generated document changes.
 - `corpus/reject/r392-abstract-property.ts`
 - `corpus/reject/r393-static-arrow-this.ts`
 - `corpus/reject/r394-tsc-rejected-reverse-cost.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `specs/blocks/collisions.md` — Claude edited this file.
 - `specs/blocks/stdlib.md` — Claude edited this file.
 - `specs/tracking/s173-tsc-rejects-instances.md`

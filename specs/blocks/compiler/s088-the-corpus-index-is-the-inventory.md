@@ -6,7 +6,7 @@
 2026-09-05 (`specs/tracking/development-cost-review-2026-09-05.md`,
 finding 4).
 
-Measured at `3677d1f`. `generated-docs/corpus-index.md` is rendered
+Measured at `3677d1f`. `docs/generated/corpus-index.md` is rendered
 from every entry header, committed, and compared byte-for-byte
 against a fresh render by
 `generated_ai_references_are_byte_identical`
@@ -25,7 +25,7 @@ entries), the second being the complement of one cost exclusion.
 ### 88.1 Rule
 
 1. **The committed index is the inventory.** The completeness check
-   is the byte-identity of `generated-docs/corpus-index.md` with a
+   is the byte-identity of `docs/generated/corpus-index.md` with a
    fresh render. A suite does not pin a count of entries. `corpus.md`
    §1's exact-count sentence is replaced by this rule.
 2. **A per-entry fact is a header line.** Two header keys are added
@@ -66,7 +66,7 @@ entries), the second being the complement of one cost exclusion.
 - `specs/blocks/corpus.md` §1 (this section's rules 1–2; orchestrator).
 - `compiler/src/language_reference.rs`: header parsing for the two
   keys, the column.
-- `generated-docs/corpus-index.md`: regenerated.
+- `docs/generated/corpus-index.md`: regenerated.
 - `corpus/accept/*.ts`, `corpus/trap/*.ts`: the header line on the 56
   excluded entries and on a22.
 - `codegen/tests/lir.rs`: derive; delete the tables and counts.

@@ -19,7 +19,7 @@ R7.2 misleading-mirror class at parameter position.
    loud as input-only; the audit is now
    `every_emitted_array_position_is_a_collapsed_pair_at_any_depth`.
 4. No existing golden moved; gate 48 harnesses, 797 passed, exit 0,
-   read directly; `tsc` exit 0; generated-docs gates green.
+   read directly; `tsc` exit 0; docs/generated gates green.
 
 ## Implementer decisions recorded
 

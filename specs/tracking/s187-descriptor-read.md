@@ -55,7 +55,7 @@ contract keeps the §30 fill (rule 4).
 
 ### The predicate
 
-`subscript_boundary::member_read` (`boundary/src/read.rs`) decides one
+`subscript_boundary::member_read` (`compiler/boundary/src/read.rs`) decides one
 member from its lowering class, the read root, and the depth. The
 binder (`bindgen/src/read_lowering.rs`, `member_kind`) derives the class
 from the registry `Kind` and the pair recognizer `embedded_array_pairs`.
@@ -516,7 +516,7 @@ requires the tiers to write back the same members.
 
 #### The one pass decision
 
-`boundary/src/pass.rs` decides how a call passes each struct and each
+`compiler/boundary/src/pass.rs` decides how a call passes each struct and each
 pointer. The boundary crate is the leaf crate: the binder, the compiler
 (checker), and code generation each depend on it, and it depends on
 none of them. Each consumer gives its structs through the trait
@@ -647,7 +647,7 @@ fifth test calls `boundary_passes`, which the pin does not have.
 
 #### Rule 7: the call writes back every scratch copy
 
-`boundary/src/pass.rs` has no `ScratchNotWrittenBack` outcome. The
+`compiler/boundary/src/pass.rs` has no `ScratchNotWrittenBack` outcome. The
 variant is removed. `member_pass` gives `ScratchWrittenBack` for every
 target that builds a scratch struct, and `element_pass` gives it for
 pair elements that build a scratch array. The copy-back of a pointer
@@ -686,7 +686,7 @@ and 12 bytes): 3025 - 70 × 20 = 1625. The stdout golden does not move.
 
 #### The one walk (rule 3)
 
-`boundary/src/read.rs` has the trait `ReadView` (`name`, `members`) and
+`compiler/boundary/src/read.rs` has the trait `ReadView` (`name`, `members`) and
 the one walk `first_unreadable(view, s, root, reach)`. It visits
 embedded structs, pair elements, and pointer targets, and decides each
 member with `member_read`. `ReadRoot` is `Value` (a result, a completion

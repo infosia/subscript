@@ -446,7 +446,7 @@ Validation:
 - Clippy exits zero. The compiler library has two warnings; `tools/gate.sh` permits seven.
 - The test targets have 13 distinct warnings. All 15 distinct warnings precede this change.
 - The change added one identical-branch warning in `generic_tsc_matrix/api.rs`. The combined condition removes it.
-- The API-reference generator runs with `--offline --locked`. `generated-docs/api-reference.md` and `generated-docs/corpus-index.md` change.
+- The API-reference generator runs with `--offline --locked`. `docs/generated/api-reference.md` and `docs/generated/corpus-index.md` change.
 - No accept golden changes. No commit or `tools/gate.sh` run occurs.
 
 Changed files:
@@ -484,8 +484,8 @@ Changed files:
 - Deleted: `corpus/reject/r76-return-keys-view.ts`
 - Deleted: `corpus/reject/r77-pass-keys-view.ts`
 - `corpus/reject/r78-call-spread-variadic.ts`
-- `generated-docs/api-reference.md`
-- `generated-docs/corpus-index.md`
+- `docs/generated/api-reference.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s153-rejection-tsc-class.md`
 
 ## Landing gate
@@ -579,8 +579,8 @@ Changed files for this implementation round:
 - `compiler/tests/corpus_reject.rs`
 - Deleted: `corpus/reject/r53-set-algebra-nonset.ts`
 - Deleted: `corpus/reject/r72-for-of-user-class.ts`
-- `generated-docs/api-reference.md`
-- `generated-docs/corpus-index.md`
+- `docs/generated/api-reference.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s153-rejection-tsc-class.md`
 
 Fix-round gate:
@@ -687,8 +687,8 @@ Changed files:
 - `compiler/src/check/rejection_witnesses.txt`
 - `compiler/src/divergence.rs`
 - `compiler/tests/corpus_reject.rs`
-- `generated-docs/api-reference.md`
-- `generated-docs/corpus-index.md`
+- `docs/generated/api-reference.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s153-rejection-tsc-class.md`
 
 Deleted files:

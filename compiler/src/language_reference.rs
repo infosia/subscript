@@ -1199,7 +1199,7 @@ mod tests {
     #[test]
     fn generated_ai_references_are_byte_identical() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-        let generated = root.join("generated-docs");
+        let generated = root.join("docs").join("generated");
         let language = render_language_reference(&root).expect("render language reference");
         let corpus = render_corpus_index(&root).expect("render corpus index");
         let committed_language =

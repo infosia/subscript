@@ -463,7 +463,7 @@ in a signature position.
    count and the wall time.
 7. `tools/downstream.sh` runs green against the working tree, or
    its red run yields a corpus entry (§82.6 item 6).
-8. `generated-docs/` regenerates.
+8. `docs/generated/` regenerates.
 
 ### 82.9 Review round 1, 2026-09-02
 

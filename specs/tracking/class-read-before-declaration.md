@@ -73,7 +73,7 @@ descriptor field default.
   `compiler/tests/corpus_reject.rs`
 - `corpus/reject/r493-class-read-before-its-declaration.ts`,
   `corpus/reject/r494-enum-read-before-its-declaration.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 
 ## Gate
 

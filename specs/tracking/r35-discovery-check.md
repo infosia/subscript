@@ -55,7 +55,7 @@ type-argument diagnostics through a poisoned name),
   failed, 1 ignored, in both profiles.
 - `cargo build --offline --workspace --all-targets`: 0 warnings.
 - `cargo fmt --check`: exit 0. `tsc` gate: exit 0.
-- No corpus, golden, `.expected`, or generated-docs change.
+- No corpus, golden, `.expected`, or docs/generated change.
 
 ## Review (fresh no-context subagent)
 

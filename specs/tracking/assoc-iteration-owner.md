@@ -191,7 +191,7 @@ a444 passes its expected bytes in the interpreter, JIT, C AOT, and Node.
 No existing output golden changes.
 
 `generate-api-reference` regenerates all three reference documents.
-Only `generated-docs/corpus-index.md` changes: it gains the a444 row.
+Only `docs/generated/corpus-index.md` changes: it gains the a444 row.
 The generated language and API references remain byte-identical.
 
 Acceptance item 6 uses source comparison against HEAD, rather than a new allocation benchmark.
@@ -253,7 +253,7 @@ The task does not run `tools/gate.sh`.
 - codegen/tests/lir-goldens/corpus.txt
 - codegen/tests/support/lir_facts_release.rs
 - compiler/src/lir.rs
-- generated-docs/corpus-index.md
+- docs/generated/corpus-index.md
 - runtime/src/assocops.rs
 - runtime/src/context/counted.rs
 - runtime/src/ffi/associations.rs

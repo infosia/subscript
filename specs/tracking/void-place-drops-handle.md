@@ -110,7 +110,7 @@ of the declaration.
   `compiler/tests/named_function_void_place.rs`,
   `compiler/tests/value_lambda_void_place.rs`
 - `corpus/reject/r496-a-void-result-place-names-the-handle-it-drops.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/blocks/compiler/s240-a-named-function-takes-a-void-result-place.md`
   (§240.4 item 2 closed),
   `specs/blocks/compiler/s247-a-void-result-place-names-the-handle-it-drops.md`

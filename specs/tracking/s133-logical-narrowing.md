@@ -77,7 +77,7 @@ A statement condition adds one more pass over the whole chain. No chain in the c
 ## Goldens (acceptance 3)
 
 No existing `.expected` golden moves. The new entry is neither async nor a generator, so the LIR text snapshot does not select it.
-`generated-docs/corpus-index.md` gains the a298 row.
+`docs/generated/corpus-index.md` gains the a298 row.
 
 ## Gate
 

@@ -546,7 +546,7 @@ The diagnostic points to line 8. The same command accepts r352 with exit 0.
 - `tools/hygiene.sh` and `git diff --check`: passed.
 
 No existing `.expected` golden changes. All changed Rust files remain below 2,000 lines.
-The generator changes only `generated-docs/corpus-index.md`.
+The generator changes only `docs/generated/corpus-index.md`.
 No contract rule requires another owner decision. No commit is made.
 
 

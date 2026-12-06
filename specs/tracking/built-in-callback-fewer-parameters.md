@@ -95,7 +95,7 @@ not move.
   `compiler/tests/type_only_assignability.rs`
 - `corpus/accept/a430-built-in-callback-takes-a-function-with-fewer-parameters.ts`
   and `.expected`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 
 ## Gate
 

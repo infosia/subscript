@@ -21,7 +21,7 @@ Status: **landed and verified 2026-08-01** against `compiler.md`
    Invalid through typedef sugar, so the frontend reads the cursor
    token stream plus type spelling — no valid spelling is invisible.
 5. No existing golden moved (100/100 SHA match); gate 48 harnesses,
-   781 passed, exit 0, read directly; `tsc` exit 0; generated-docs
+   781 passed, exit 0, read directly; `tsc` exit 0; docs/generated
    gates green.
 
 ## Implementer decisions recorded

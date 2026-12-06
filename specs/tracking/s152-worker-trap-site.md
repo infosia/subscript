@@ -34,7 +34,7 @@ No new test repeats the entry outside the corpus sweep.
 ## Validation
 
 `cargo run --offline --locked -p subscript-compiler --bin generate-api-reference` regenerates the API documents.
-Only `generated-docs/corpus-index.md` changes; it adds the t82 row.
+Only `docs/generated/corpus-index.md` changes; it adds the t82 row.
 `cargo fmt --check` passes.
 
 `cargo test --offline --locked -p subscript-runtime` passes.

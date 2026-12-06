@@ -80,7 +80,7 @@ Entry r195 names a nullable local, so its header remains unchanged.
 The new entries r373 and r374 keep their copy-message headers.
 The reject test table adds both entries.
 
-The reference generator changes only `generated-docs/corpus-index.md`.
+The reference generator changes only `docs/generated/corpus-index.md`.
 The API reference and the language reference remain byte-identical.
 No existing `.expected` golden changes.
 

@@ -130,7 +130,7 @@ because a closure cannot return a `Result`.
   `codegen/tests/async_cleared_trap.rs:51: §100.2: pass the C host body
   directly to host_entry before compilation`. The file was restored and
   the check passes again.
-- Nothing under `corpus/`, `generated-docs/`, or any `.expected` moved.
+- Nothing under `corpus/`, `docs/generated/`, or any `.expected` moved.
 
 ### The check reads the tree, not a list
 

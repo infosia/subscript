@@ -65,7 +65,7 @@ The CLI reject check reports one S016 at `main.ts:8:10`, with the imported name 
 ## Gate
 
 The first full gate failed: `generated_ai_references_are_byte_identical`
-(debug and release), because `generated-docs/corpus-index.md` was not
+(debug and release), because `docs/generated/corpus-index.md` was not
 regenerated. After `generate-api-reference`, one re-run:
 
 ```text

@@ -113,7 +113,7 @@ the representation choice, and §95.3 rule 6 depends on it.
 - `compiler/src/api_reference.rs`: `q21-pad-start-empty`,
   `q21-pad-end-empty`, `q21-split-empty`, `q21-replace-all-empty` and
   `q14-negative-zero` retire. One witness is added for the
-  supplementary-character split. `generated-docs/` regenerates.
+  supplementary-character split. `docs/generated/` regenerates.
 
 ### 95.6 Corpus and gate (pre-registered exit criteria)
 

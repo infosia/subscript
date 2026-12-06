@@ -37,7 +37,7 @@ compatibility.
 4. Gate 48 harnesses, 851 passed, 0 failed, exit 0 read directly;
    `tsc` exit 0; 118 goldens byte-identical across both tiers; no
    existing golden moved; zero-warning (119 accept sources) and
-   generated-docs gates green.
+   docs/generated gates green.
 
 ## Implementer decisions recorded
 

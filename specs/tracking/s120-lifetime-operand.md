@@ -333,7 +333,7 @@ The reload executable's signal was not isolated to one test.
 - `compiler/tests/support/lifetime_sites.rs`
 - `corpus/accept/a270-numeric-container-copy.expected`
 - `corpus/accept/a270-numeric-container-copy.ts`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `runtime/src/context.rs`
 - `runtime/src/trap.rs`
 - `specs/tracking/s120-lifetime-operand.md`

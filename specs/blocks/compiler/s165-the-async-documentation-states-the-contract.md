@@ -39,12 +39,12 @@ and the language reference (Q34) does not state exception delivery.
    program output that the §91 test checks.
 4. The language reference Q34 entry, from
    `compiler/src/language_reference.rs`, states §116 rules 1 to 4 in one
-   paragraph. `generated-docs/language-reference.md` is regenerated.
+   paragraph. `docs/generated/language-reference.md` is regenerated.
 5. No compiler, runtime, or corpus behaviour changes.
 
 ### 165.2 Acceptance
 
-1. A search of `README.md`, `llms.txt`, `docs/`, `generated-docs/`, and
+1. A search of `README.md`, `llms.txt`, `docs/`, `docs/generated/`, and
    `runtime/include/` for the texts of the table finds none. The
    tracking note lists the search and each replaced text.
 2. The §91 documentation test passes, and runs the two new fences of

@@ -4,9 +4,9 @@ subscript is a deterministic, TypeScript-shaped embedded language with a closed 
 
 ## Read order
 
-1. `generated-docs/language-reference.md` — current language rules, diagnostics, warnings, and feature guide.
-2. `generated-docs/api-reference.md` — accepted and rejected standard-library surface and divergences.
-3. `generated-docs/corpus-index.md` — executable accept, reject, warning, and trap examples.
+1. `docs/generated/language-reference.md` — current language rules, diagnostics, warnings, and feature guide.
+2. `docs/generated/api-reference.md` — accepted and rejected standard-library surface and divergences.
+3. `docs/generated/corpus-index.md` — executable accept, reject, warning, and trap examples.
 
 ## Working loop
 

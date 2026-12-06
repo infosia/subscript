@@ -77,6 +77,6 @@ same type.
 - `compiler/tests/context_free_function_list.rs` (new)
 - `corpus/accept/a433-a-context-free-list-of-functions-takes-the-type-that-each-fits.ts`
   and `.expected`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/blocks/compiler/s240-a-named-function-takes-a-void-result-place.md`
   (§240.4 item 5 closed)

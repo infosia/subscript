@@ -19,7 +19,7 @@ archive builder with `--target-dir`; it did not cover the CLI.
 These scripts build with `cargo build` and then read a fixed path under
 `target/`, with the same defect: `examples/host/build.sh`,
 `examples/context-per-scene/build.sh`, `examples/hot-reload/run.sh`,
-`codegen/device-link.sh`, and `spike/mobile-link/link.sh`.
+`codegen/device-link.sh`, and `benchmarks/mobile-link/link.sh`.
 
 ### 262.1 Rules
 
@@ -59,7 +59,7 @@ These scripts build with `cargo build` and then read a fixed path under
 
 One fresh review of the implementation. No CRITICAL finding.
 
-1. MAJOR, realistic, fixed: `spike/mobile-link/link.sh` builds three
+1. MAJOR, realistic, fixed: `benchmarks/mobile-link/link.sh` builds three
    packages with no `--target-dir` and reads them under its
    `TARGET_DIR`. The problem list missed it.
 2. MAJOR, realistic, fixed: the text test read a fixed list of four

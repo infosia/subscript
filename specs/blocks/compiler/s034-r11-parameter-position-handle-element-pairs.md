@@ -37,4 +37,4 @@ handle parameter pair fails loud; the extended audit.
 3. The parameter-position audit holds; a mutable handle pair at
    parameter position fails loud.
 4. No existing golden moves; full gate, `tsc` gate, zero-warning
-   sweep, and the generated-docs gates green.
+   sweep, and the docs/generated gates green.

@@ -87,7 +87,7 @@ it on `$TMPDIR` copies:
   `compiler/tests/generic_tsc_matrix/api.rs`
 - `corpus/accept/a438-each-fixedarray-type-has-a-c-form.ts` and
   `.expected`, `corpus/reject/r500-a-fixedarray-length-is-at-least-one.ts`
-- `generated-docs/corpus-index.md`, `specs/blocks/collisions.md` (Q3)
+- `docs/generated/corpus-index.md`, `specs/blocks/collisions.md` (Q3)
 - `specs/blocks/compiler/s218-a-nullable-string.md` (§218.4 item 2
   closed), `specs/blocks/compiler/s220-a-fixed-array-traversal-reads-its-place.md`
   (§220.4 item 2 closed)

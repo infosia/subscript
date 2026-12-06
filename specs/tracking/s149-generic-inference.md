@@ -53,7 +53,7 @@ Both package suites passed with `cargo test --offline --locked`: compiler and co
 The new corpus passed interpreter, JIT, and C AOT. The JS corpus and measured tsc headers passed.
 `cargo fmt --check` and `git diff --check` passed.
 
-The document generator regenerated `generated-docs/`. The LIR generator added only the a324 section: 528 lines, 46,917 bytes.
+The document generator regenerated `docs/generated/`. The LIR generator added only the a324 section: 528 lines, 46,917 bytes.
 Every existing LIR section remains byte-identical. No existing `.expected` file changed. No commit was made.
 
 ## Landing gate

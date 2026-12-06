@@ -56,6 +56,6 @@ change:
   `compiler/tests/element_hint_lambda_parameters.rs`
 - `corpus/accept/a436-a-nullable-function-type-gives-a-lambda-its-parameter-types.ts`
   and `.expected`
-- `generated-docs/corpus-index.md`
+- `docs/generated/corpus-index.md`
 - `specs/blocks/compiler/s249-an-element-hint-gives-no-parameter-types-to-a-lambda.md`
   (§249.4 item 3 closed)

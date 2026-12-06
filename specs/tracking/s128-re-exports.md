@@ -30,7 +30,7 @@ Changed Rust files:
 Corpus additions: `a288-re-export-kinds`, `a289-local-re-exports`, `a290-re-export-module-cycle`, and their new goldens.
 Reject additions: `r270-re-export-missing`, `r271-re-export-alias-cycle`, `r272-re-export-duplicate`, and `r273-export-star`.
 Each reject has a row in `compiler/tests/corpus_reject.rs`.
-The generator updated `generated-docs/corpus-index.md`.
+The generator updated `docs/generated/corpus-index.md`.
 
 No pure-move split was required. The oversized `compiler/src/lib.rs` changes one existing re-export line and adds no lines.
 

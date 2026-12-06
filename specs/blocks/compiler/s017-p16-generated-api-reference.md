@@ -30,7 +30,7 @@ the table in the checker, not in a parallel file.
 ### 17.2 Output
 
 One generated document (Markdown; path the implementer's choice under
-a generated-docs directory), carrying a do-not-edit header naming the
+a docs/generated directory), carrying a do-not-edit header naming the
 generator, with three parts:
 
 1. **Accepted surface** — every ambient function, namespace member and

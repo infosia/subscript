@@ -3,7 +3,7 @@ resolver = "2"
 members = [
     "benchmarks",
     "bindgen",
-    "boundary",
+    "compiler/boundary",
     "cli",
     "compiler",
     "runtime",
@@ -12,8 +12,8 @@ members = [
     "codegen/tests/native-fixture",
     "examples",
     "examples/rust-host",
-    "spike/mobile-link",
-    "spike/mobile-link/runtime-stub",
+    "benchmarks/mobile-link",
+    "benchmarks/mobile-link/runtime-stub",
 ]
 
 # compiler.md §85.1 rule 7a: loose .rcgu.o files in target/debug/deps

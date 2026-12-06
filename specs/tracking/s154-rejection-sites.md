@@ -1210,7 +1210,7 @@ This list includes the preserved round 1 changes and every round 2 change.
 - `corpus/reject/r154-namespace-read-before-declaration.ts`
 - `corpus/reject/r155-class-read-before-declaration.ts`
 - `corpus/reject/r62-valuetype-fixed-array-layout-too-large.ts`
-- `generated-docs/language-reference.md`
+- `docs/generated/language-reference.md`
 - `compiler/src/check/rejection_programs.rs`
 - `compiler/src/check/rejection_programs_s154.txt`
 - `compiler/src/check/rejection_sites.rs`
@@ -1543,8 +1543,8 @@ This list includes the preserved round 1 and round 2 changes and every round 3 c
 - `corpus/reject/r292-generic-uninitialized-field.ts`
 - `corpus/reject/r62-valuetype-fixed-array-layout-too-large.ts`
 - `corpus/reject/r94-descriptor-method.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `compiler/src/check/rejection_programs.rs`
 - `compiler/src/check/rejection_programs_s154.txt`
 - `compiler/src/check/rejection_sites.rs`
@@ -1963,8 +1963,8 @@ The following list reports the complete working-tree change set relative to HEAD
 - `corpus/reject/r292-generic-uninitialized-field.ts`
 - `corpus/reject/r62-valuetype-fixed-array-layout-too-large.ts`
 - `corpus/reject/r94-descriptor-method.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `compiler/src/check/rejection_programs.rs`
 - `compiler/src/check/rejection_programs_s154.txt`
 - `compiler/src/check/rejection_sites.rs`
@@ -2493,8 +2493,8 @@ The list includes the preserved rounds 1–4 base and every round 5 change. Gene
 - `corpus/reject/r292-generic-uninitialized-field.ts`
 - `corpus/reject/r62-valuetype-fixed-array-layout-too-large.ts`
 - `corpus/reject/r94-descriptor-method.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `compiler/src/ambient/lib_names.rs`
 - `compiler/src/check/rejection_programs.rs`
 - `compiler/src/check/rejection_programs_s154.txt`
@@ -3354,8 +3354,8 @@ The following list includes preserved round 1–5 files, round 6 edits and gener
 - `corpus/reject/r344-type-parameter-default.ts`
 - `corpus/reject/r62-valuetype-fixed-array-layout-too-large.ts`
 - `corpus/reject/r94-descriptor-method.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `specs/blocks/collisions.md` (caller edit, preserved)
 - `specs/tracking/s154-rejection-sites.md`
 
@@ -3540,8 +3540,8 @@ The collision-table change belongs to the caller. The restored r148 file equals 
 - `corpus/reject/r344-type-parameter-default.ts`
 - `corpus/reject/r62-valuetype-fixed-array-layout-too-large.ts`
 - `corpus/reject/r94-descriptor-method.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `specs/blocks/collisions.md`
 - `specs/tracking/s154-rejection-sites.md`
 
@@ -3827,8 +3827,8 @@ The collision-table path below is the preserved owner edit.
 - `corpus/reject/r344-type-parameter-default.ts`
 - `corpus/reject/r62-valuetype-fixed-array-layout-too-large.ts`
 - `corpus/reject/r94-descriptor-method.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `specs/blocks/collisions.md`
 - `specs/tracking/s154-rejection-sites.md`
 
@@ -4017,8 +4017,8 @@ The files below include the preserved base. The collision-table change is the pr
 - `corpus/reject/r344-type-parameter-default.ts`
 - `corpus/reject/r62-valuetype-fixed-array-layout-too-large.ts`
 - `corpus/reject/r94-descriptor-method.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `specs/blocks/collisions.md`
 - `specs/tracking/s154-rejection-sites.md`
 

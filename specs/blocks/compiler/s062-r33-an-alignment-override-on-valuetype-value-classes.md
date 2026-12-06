@@ -97,7 +97,7 @@ Measurements at the pin, on this host:
   the probe source; `corpus/interop/interop.h` does not change (rule
   8).
 - `compiler/src/language_reference.rs`: one sentence on the override
-  in the value-class entry; `generated-docs/` regenerates.
+  in the value-class entry; `docs/generated/` regenerates.
 
 ### 62.3 Corpus and gate (pre-registered exit criteria)
 

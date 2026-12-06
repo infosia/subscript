@@ -42,7 +42,7 @@ Goldens by the standard capture path.
 3. The audits hold over the pointer-reachable set (extended
    `..._at_any_depth` coverage).
 4. No existing golden moves; full gate, `tsc` gate, zero-warning
-   sweep, and the generated-docs gates green.
+   sweep, and the docs/generated gates green.
 
 ### 33.4 The escape rule was written and withdrawn
 

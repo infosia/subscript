@@ -124,8 +124,8 @@ Every changed Rust file stays below 2,000 lines.
 - `corpus/reject/r395-array-length-store.ts`
 - `corpus/trap/t102-zero-length-store.expected`
 - `corpus/trap/t102-zero-length-store.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `runtime/src/context/counted.rs`
 - `runtime/src/ffi/async_frames.rs`
 - `runtime/tests/zero_length_store.rs`

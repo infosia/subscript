@@ -76,7 +76,7 @@ translation minimum, which clang and gcc do not enforce.
   beside it.
 - `corpus/accept/a183-long-string-literal.ts` + `.expected`.
 - `codegen/tests/cemit.rs`: one test that reads the emitted C of a183.
-- `generated-docs/corpus-index.md`: regenerated.
+- `docs/generated/corpus-index.md`: regenerated.
 
 ### 89.3 Corpus and gate (pre-registered exit criteria)
 

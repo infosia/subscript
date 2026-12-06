@@ -561,7 +561,7 @@ and the retired rejection deletion.
 | `corpus/accept/a350-finally-async.expected` | Acceptance source or exact output. |
 | `corpus/accept/a350-finally-async.ts` | Acceptance source or exact output. |
 | `corpus/reject/r233-finally.ts` | Delete retired r233 finally rejection. |
-| `generated-docs/corpus-index.md` | Generated corpus inventory from the documentation generator. |
+| `docs/generated/corpus-index.md` | Generated corpus inventory from the documentation generator. |
 | `runtime/src/exception.rs` | Frame snapshot/restore ABI, original report/position preservation, runtime test. |
 | `specs/blocks/collisions.md` | C6 finally acceptance and retired r233 mapping. |
 | `specs/tracking/s180-finally-measurement.md` | Implementation evidence, costs, limitations, and complete changed-file inventory. |
@@ -890,7 +890,7 @@ The complete working-tree inventory includes the retained earlier rounds and the
 | `corpus/reject/r233-finally.ts` | Deleted |
 | `corpus/trap/t109-generator-close-throws.expected` | Added |
 | `corpus/trap/t109-generator-close-throws.ts` | Added |
-| `generated-docs/corpus-index.md` | Modified |
+| `docs/generated/corpus-index.md` | Modified |
 | `runtime/src/exception.rs` | Modified |
 | `runtime/src/generator_layout.rs` | Modified |
 | `specs/blocks/collisions.md` | Modified |

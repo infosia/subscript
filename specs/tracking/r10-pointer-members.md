@@ -23,7 +23,7 @@ the last blocker of its pipeline area.
 4. Audits extended over the pointer-reachable set
    (`..._at_any_depth` both); no existing golden moved (162/162
    hashes); gate 48 harnesses, 794 passed, exit 0, read directly;
-   `tsc` exit 0; generated-docs gates green.
+   `tsc` exit 0; docs/generated gates green.
 
 ## Implementer decisions recorded
 

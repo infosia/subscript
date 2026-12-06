@@ -5,7 +5,7 @@ Contract pin: `b8d10e21`. Implementation round: 1. No commit.
 
 ## Source search
 
-Before the change, a multiline search covered `corpus/`, `examples/`, `docs/`, `generated-docs/`, and compiler/codegen tests.
+Before the change, a multiline search covered `corpus/`, `examples/`, `docs/`, `docs/generated/`, and compiler/codegen tests.
 
 The only bare `yield;` was `corpus/reject/r70-generator-frame-layout-too-large.ts:11`.
 Its declared element type is `void`. No non-void site required a stop.
@@ -68,7 +68,7 @@ The existing corpus tests provide execution parity. No added test repeats the co
 
 The LIR snapshot adds only the `a327-void-generator` section: 459 lines, 34,458 bytes.
 Removing that section reproduces the previous snapshot byte for byte. No existing `.expected` file changed.
-The API reference command regenerated `generated-docs/`; only the two new corpus index rows changed.
+The API reference command regenerated `docs/generated/`; only the two new corpus index rows changed.
 No runtime file or C runtime header required a change.
 
 ## Verification

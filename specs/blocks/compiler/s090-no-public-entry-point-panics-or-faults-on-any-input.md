@@ -90,7 +90,7 @@ line, and a malformed argument list.
   `compiler/Cargo.toml`, `Cargo.lock`.
 - `compiler/tests/robustness.rs` (new), `corpus/reject/r185-…`,
   `compiler/tests/corpus_reject.rs` (the row),
-  `generated-docs/corpus-index.md` (regenerated).
+  `docs/generated/corpus-index.md` (regenerated).
 
 ### 90.3 Corpus and gate (pre-registered exit criteria)
 

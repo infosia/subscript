@@ -51,4 +51,4 @@ handle-pair collapse; `_Nullable` handle field mirrors `H | null`;
 3. `_Nullable` anywhere unsupported fails loud (unit-tested); the
    §30 audit still holds (every array field a collapsed pair).
 4. No existing golden moves; full gate, `tsc` gate, zero-warning
-   sweep, and the generated-docs gates green.
+   sweep, and the docs/generated gates green.

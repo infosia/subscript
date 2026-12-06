@@ -80,7 +80,7 @@ Measured at `f4c296c` on this host, after `git pull`:
 66 suites, 1,228 passed, 1 failed, 1 ignored. The debug profile
 reports 66 suites, 1,231 passed, 0 failed, 1 ignored, 615 s. Fmt,
 hygiene, and the zero-warning build exit 0. Clippy is 7 / 18 / 13.
-`generated-docs/` regenerates with no diff.
+`docs/generated/` regenerates with no diff.
 
 The one failure is
 `worker::tests::post_two_string_slots_matches_a_hand_written_record`
@@ -123,7 +123,7 @@ Gates on this host at the fix:
 - debug: 66 suites, 1,231 passed, 0 failed, 1 ignored, 674 s.
 - release: 66 suites, 1,229 passed, 0 failed, 1 ignored, 167 s.
 - Zero-warning build in both profiles; fmt and hygiene exit 0; clippy
-  7 / 18 / 13; `generated-docs/` regenerates with no diff.
+  7 / 18 / 13; `docs/generated/` regenerates with no diff.
 - No corpus entry, golden, or `.expected` moved.
 
 Review round 1 on the diff raised one MINOR: a 107-column comment

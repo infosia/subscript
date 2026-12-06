@@ -85,7 +85,7 @@ The environment copy paths include block parameters and coroutine storage.
 - `codegen/src/cemit.rs`: the nullable function managed-word expectation changes from one to zero.
 - `corpus/accept/a271-nullable-function-value.ts`: the new source entry.
 - `corpus/accept/a271-nullable-function-value.expected`: the new eight-line output.
-- `generated-docs/corpus-index.md`: the generator adds the a271 row.
+- `docs/generated/corpus-index.md`: the generator adds the a271 row.
 - `specs/tracking/s122-nullable-function.md`: this measurement record.
 
 ## Pre-gate checks

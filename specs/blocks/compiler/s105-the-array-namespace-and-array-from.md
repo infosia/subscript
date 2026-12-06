@@ -75,7 +75,7 @@ rows names the measurement that decides it. Neither is refused.
 language.** A row says "a round decides it after it inspects the
 runtime classification", because a contract addresses this project. A
 shipped message names the **measurement**, never this project's
-schedule: a script author reading `generated-docs/api-reference.md`
+schedule: a script author reading `docs/generated/api-reference.md`
 has no rounds. *(Recorded 2026-09-10 after a round copied three of
 these sentences into shipped messages.)*
 

@@ -46,7 +46,7 @@ asks for padding and receives none; the trap reports it.
 
 **1. Empty pad returns the receiver.** `specs/blocks/stdlib.md` §8;
 `collisions.md` Q21; two witnesses in `compiler/src/api_reference.rs`;
-`generated-docs/api-reference.md`; `runtime/src/ffi.rs` `str_pad` and
+`docs/generated/api-reference.md`; `runtime/src/ffi.rs` `str_pad` and
 its unit test `ffi_str_pad_truncation_no_op_copy_and_empty_pad_trap`;
 one new accept corpus entry. No existing golden moves, because no
 corpus program pads with an empty fill.

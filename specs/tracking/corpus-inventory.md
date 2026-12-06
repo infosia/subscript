@@ -18,7 +18,7 @@ entry addition edits all five.
 | `codegen/tests/golden.rs` | the golden count and the groups |
 | `codegen/tests/lir.rs` | the release and debug runnable counts |
 
-`generated-docs/corpus-index.md` also follows the corpus, and it is
+`docs/generated/corpus-index.md` also follows the corpus, and it is
 generated, so it is not part of this finding.
 
 ## Evidence

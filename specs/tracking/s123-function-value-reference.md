@@ -162,8 +162,8 @@ The cumulative working tree contains these 21 changed or new files:
 - `corpus/reject/r250-map-generator-get.ts`
 - `corpus/reject/r251-map-boundary-struct-get.ts`
 - `corpus/reject/r252-boundary-function-field-call.ts`
-- `generated-docs/api-reference.md`
-- `generated-docs/corpus-index.md`
+- `docs/generated/api-reference.md`
+- `docs/generated/corpus-index.md`
 - `specs/tracking/s123-function-value-reference.md`
 
 
@@ -302,7 +302,7 @@ The r250 header contains the representation reason; the reject target and genera
 Files changed in this addendum:
 - `compiler/tests/function_value_reference.rs`: deleted the mailbox acceptance test.
 - `codegen/tests/function_value_reference.rs`: configured the native fixture for both boundary tests.
-- `generated-docs/api-reference.md` and `generated-docs/corpus-index.md`: regenerated the references.
+- `docs/generated/api-reference.md` and `docs/generated/corpus-index.md`: regenerated the references.
 - `codegen/tests/lir-goldens/corpus.txt`: copied the inspected capture.
 - `specs/tracking/s123-function-value-reference.md`: recorded these measurements.
 

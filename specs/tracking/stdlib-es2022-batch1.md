@@ -5,7 +5,7 @@ Date: 2026-09-27. Host: arm64 macOS.
 
 ## Origin
 
-An inventory of the ES2022 lib against `generated-docs/api-reference.md`
+An inventory of the ES2022 lib against `docs/generated/api-reference.md`
 listed the missing members by cost. The owner chose five batches and
 four design answers on 2026-09-27: an `at` miss traps; a negative
 `split` limit follows JS; a new Error class does not turn an existing

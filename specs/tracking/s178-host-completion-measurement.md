@@ -1056,8 +1056,8 @@ All 120 invocations report a stable checksum. Noise-invalid invocations: 0.
 | `runtime/src/context/host_operation.rs` | Correct the endpoint identity documentation before C word substitution. |
 | `runtime/src/ffi.rs` | Document the UTF-8 message copy. |
 | `runtime/include/subscript_runtime.h` | Regenerate the public C header. |
-| `generated-docs/corpus-index.md` | Regenerate the corpus index with the final pin. |
-| `generated-docs/language-reference.md` | Regenerate the language reference with the final corpus source. |
+| `docs/generated/corpus-index.md` | Regenerate the corpus index with the final pin. |
+| `docs/generated/language-reference.md` | Regenerate the language reference with the final corpus source. |
 | `specs/tracking/s178-host-completion-measurement.md` | Remove stale process statements and record review evidence. |
 
 
@@ -1175,8 +1175,8 @@ Separate generated C sources prevent the result gate from compiling the pressure
 | `corpus/accept/a347-host-operation-completes.ts` | Change only the contract pin hash. |
 | `corpus/trap/t108-host-operation-dropped-error.ts` | Change only the contract pin hash. |
 | `corpus/reject/r397-foreign-promise-without-completion.ts` | Change only the contract pin hash. |
-| `generated-docs/corpus-index.md` | Regenerate the corpus pin references. |
-| `generated-docs/language-reference.md` | Regenerate the corpus pin references. |
+| `docs/generated/corpus-index.md` | Regenerate the corpus pin references. |
+| `docs/generated/language-reference.md` | Regenerate the corpus pin references. |
 | `specs/tracking/s178-host-completion-measurement.md` | Record the class rules, sweeps, costs, target rules, and external-struct limitation. |
 
 ## Implementation: result-size class
@@ -1261,8 +1261,8 @@ The pin JIT and CLI C AOT runs each produce empty stdout.
 | `corpus/accept/a347-host-operation-completes.ts` | Change only the contract pin hash. |
 | `corpus/trap/t108-host-operation-dropped-error.ts` | Change only the contract pin hash. |
 | `corpus/reject/r397-foreign-promise-without-completion.ts` | Change only the contract pin hash. |
-| `generated-docs/corpus-index.md` | Regenerate the corpus pin references. |
-| `generated-docs/language-reference.md` | Regenerate the corpus pin references. |
+| `docs/generated/corpus-index.md` | Regenerate the corpus pin references. |
+| `docs/generated/language-reference.md` | Regenerate the corpus pin references. |
 | `specs/tracking/s178-host-completion-measurement.md` | Record result sizes, controls, sweep costs, and verification. |
 
 

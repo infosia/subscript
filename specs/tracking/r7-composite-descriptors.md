@@ -24,7 +24,7 @@ impossible to emit.
    plus the §28 audit covering plain embedded aggregates; fail-loud
    unit tests for non-adjacent and name-mismatched pairs.
 4. No existing golden moved; gate 48 harnesses, 769 passed, exit 0,
-   read directly; `tsc` exit 0; generated-docs regeneration gates
+   read directly; `tsc` exit 0; docs/generated regeneration gates
    green (corpus index includes a99/a100).
 
 ## Implementer decisions recorded

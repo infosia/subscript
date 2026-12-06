@@ -5,7 +5,7 @@
 *(Added 2026-11-13.)* Origin: a code review of 2026-11-13, finding R10.
 Selected by the owner on 2026-11-13.
 
-Problem, read at `eebed2d0`. `builds_cycle` (`boundary/src/pass.rs`) finds
+Problem, read at `eebed2d0`. `builds_cycle` (`compiler/boundary/src/pass.rs`) finds
 whether the scratch build of a struct reaches a struct that is on the
 build path. It keeps the active path only. When a call returns, it
 removes the struct from the path and keeps no record that the struct

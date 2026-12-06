@@ -27,4 +27,4 @@ not see it.
    references for matching definitions — the defect class, not the
    instance.
 5. No existing golden moved; gate 48 harnesses, 802 passed, exit 0,
-   read directly; `tsc` exit 0; generated-docs gates green.
+   read directly; `tsc` exit 0; docs/generated gates green.

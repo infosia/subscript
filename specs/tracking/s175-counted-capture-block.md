@@ -126,6 +126,6 @@ Add these entries to the C5 reject list:
 - `corpus/reject/r396-counted-capture-direct.ts`
 - `corpus/reject/r396-counted-capture-loop.ts`
 - `corpus/reject/r396-counted-capture-transitive.ts`
-- `generated-docs/corpus-index.md`
-- `generated-docs/language-reference.md`
+- `docs/generated/corpus-index.md`
+- `docs/generated/language-reference.md`
 - `specs/tracking/s175-counted-capture-block.md`

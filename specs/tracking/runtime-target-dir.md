@@ -61,7 +61,7 @@ All commands started for this task completed.
 | Command | Result | Wall time |
 | --- | --- | --- |
 | `cargo test -p subscript-cli --test script_target_dir -- --nocapture` | 1 passed; 1 failed; test time 0.02 s; missing flag in `tools/gate.sh:289` | 1.298303 s |
-| `sh -n spike/mobile-link/link.sh` | Passed | 0.006063 s |
+| `sh -n benchmarks/mobile-link/link.sh` | Passed | 0.006063 s |
 | `cargo fmt --check` | Passed | 2.121490 s |
 
 
@@ -92,9 +92,9 @@ codegen/device-link.sh: build #5: cargo build --target-dir $TARGET_DIR --offline
 examples/context-per-scene/build.sh: build #1: cargo build --target-dir $REPO_ROOT/target --offline --release -p subscript-cli 1>
 examples/host/build.sh: build #1: cargo build --target-dir $REPO_ROOT/target --offline --release -p subscript-cli 1>
 examples/hot-reload/run.sh: build #1: cargo build --target-dir $REPO_ROOT/target --offline -p subscript-cli 1>
-spike/mobile-link/link.sh: build #1: cargo build --target-dir $TARGET_DIR --offline --release --manifest-path $SPIKE_DIR/Cargo.toml
-spike/mobile-link/link.sh: build #2: cargo build --target-dir $TARGET_DIR --offline --release --target aarch64-linux-android
-spike/mobile-link/link.sh: build #3: cargo build --target-dir $TARGET_DIR --offline --release --target aarch64-apple-ios
+benchmarks/mobile-link/link.sh: build #1: cargo build --target-dir $TARGET_DIR --offline --release --manifest-path $SPIKE_DIR/Cargo.toml
+benchmarks/mobile-link/link.sh: build #2: cargo build --target-dir $TARGET_DIR --offline --release --target aarch64-linux-android
+benchmarks/mobile-link/link.sh: build #3: cargo build --target-dir $TARGET_DIR --offline --release --target aarch64-apple-ios
 tools/gate.sh: build #1: run build $CARGO build --offline --locked --workspace --all-targets
 ```
 

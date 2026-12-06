@@ -129,7 +129,7 @@ pointers. `bind` now rejects a parameter or a struct field that is an
 array of pointers ("an array of pointers has no mirror type"). Three
 MINOR findings are fixed: the operand type derivation was written
 twice, no test held a `FixedArray` local in an async or generator
-frame, and an item order in `boundary/src/lib.rs`.
+frame, and an item order in `compiler/boundary/src/lib.rs`.
 
 ### 324.4 Open
 

@@ -15,7 +15,7 @@ subscript-codegen = { path = "../codegen" }
 subscript-compiler = { path = "../compiler" }
 
 [dev-dependencies]
-subscript-boundary = { path = "../boundary" }
+subscript-boundary = { path = "../compiler/boundary" }
 
 # The interop fixture's build script compiles `_Float16` sources that MSVC
 # `cl` cannot compile; mirrors `codegen/Cargo.toml` (compiler.md §11c).

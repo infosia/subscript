@@ -228,7 +228,7 @@ Files: `compiler/src/check/init_order.rs`, `compiler/src/check/pipeline.rs`,
 The first full gate at `a906f990` exited 1 with two failures in both profiles.
 The LIR fact test found an allocation and a call from `a300` in HIR but absent from LIR.
 The generated reference test found that the corpus index did not include the new entries.
-The reference generator updated `generated-docs/corpus-index.md`.
+The reference generator updated `docs/generated/corpus-index.md`.
 
 Rule 3a makes `hir::Global::init` optional. The checker still checks each
 source initializer, then removes the initializers and top-level statements
@@ -348,7 +348,7 @@ The three engines reproduce this golden.
 The node corpus runner reports `0\tok\t747275650a` with node v24.18.0 and TypeScript 5.9.2.
 The corpus test tables derive their entry set from files; no fixed accept table needs an update.
 The C18 Accept line includes `a301`.
-The reference generator updates `generated-docs/corpus-index.md`.
+The reference generator updates `docs/generated/corpus-index.md`.
 
 The complete measurement includes 415 non-ambient source files in 384 programs.
 The repeat after the final regex form change reports zero rejected programs in 1.65 seconds.
@@ -396,7 +396,7 @@ corpus/accept/a300-type-only-module/b.ts
 corpus/accept/a300-type-only-module/main.ts
 corpus/accept/a301-regex-before-module.expected
 corpus/accept/a301-regex-before-module.ts
-generated-docs/corpus-index.md
+docs/generated/corpus-index.md
 specs/blocks/collisions.md
 specs/tracking/module-init-order.md
 ```
@@ -614,10 +614,10 @@ rejected corpus or example source. No source or test is changed after
 this measurement. Only this tracking record is updated.
 
 Pending at the stop: the a300 three-engine golden update, header
-canonicalization, generated-docs regeneration, pinned `cargo fmt
+canonicalization, docs/generated regeneration, pinned `cargo fmt
 --check`, the all-target zero-warning build, the changed-file Clippy
 check, hygiene, and the full gate. The a300 headers were changed before
-the measurement to mark the C18 divergence; generated-docs is still the
+the measurement to mark the C18 divergence; docs/generated is still the
 previous round's output, and its golden has not been regenerated.
 There is no gate verdict line for this round because no gate runs.
 
@@ -644,7 +644,7 @@ this round. Its changed files are:
 - `corpus/accept/a299-module-post-order/{main,a,b,c}.ts` and its `.expected` (new)
 - `corpus/accept/a300-type-only-module/{main,a,b}.ts` and its `.expected` (new)
 - `corpus/accept/a301-regex-before-module.ts` and its `.expected` (new)
-- `generated-docs/corpus-index.md` (previous generated output)
+- `docs/generated/corpus-index.md` (previous generated output)
 - `specs/blocks/collisions.md` (owner paragraph and previous Accept id line)
 - `specs/tracking/module-init-order.md`
 
@@ -755,7 +755,7 @@ a300 interpreter/JIT/C: "a init\nb init\n2\n"
 ```
 
 The a300 headers use `js-comparable: no C18: Type-only imports run
-module initializers.` The generated-docs generator runs and writes
+module initializers.` The docs/generated generator runs and writes
 all three derived documents; only `corpus-index.md` has a diff.
 No existing tracked golden changes. The C18 paragraph written by the
 owner is unchanged. The previous Accept id additions remain.
@@ -772,7 +772,7 @@ listed in the preceding round remain at their HEAD text.
 
 This round changes `compiler/src/check/init_effects.rs`,
 `codegen/tests/module_init_routes.rs`, the three a300 source headers,
-the a300 golden, `generated-docs/corpus-index.md`, and this note.
+the a300 golden, `docs/generated/corpus-index.md`, and this note.
 The complete working-tree file list in the preceding round still
 applies. No commit or git write is made. The indirect-call precision
 gap of 137.3 remains open; resolving lambda literals or general stored
@@ -921,14 +921,14 @@ The 384 programs have no rejection; the stop condition does not fire.
 The harness, executable, and temporary pin archive are deleted. The
 three-engine equality check writes the a300 golden. Its entry now
 prints at top level; its header keeps the C18 non-comparable claim.
-The generated-docs generator writes all three derived documents.
+The docs/generated generator writes all three derived documents.
 Only the corpus index retains a diff from HEAD. No existing tracked
 golden changes.
 
 The round changes `compiler/src/check/init_effects.rs`,
 `codegen/tests/module_init_order.rs`, `codegen/tests/module_init_routes.rs`,
 `corpus/accept/a300-type-only-module/main.ts`, its `.expected`, and this
-note. It regenerates generated-docs; the complete working-tree file
+note. It regenerates docs/generated; the complete working-tree file
 list in the second-review record still applies. The owner C18 paragraph
 is unchanged and no git write or commit is made.
 
@@ -1013,7 +1013,7 @@ The round stops at the handoff's form condition. It does not change the
 HIR or production code under an inferred identity rule, and it does
 not proceed with the separate assertion and lowering-range fixes.
 No new test or Red run is made. No corpus measurement is run. The
-pinned format check, all-target build, Clippy, generated-docs, hygiene,
+pinned format check, all-target build, Clippy, docs/generated, hygiene,
 and full gate are not run in this stopped round. There is no new gate
 verdict line. The previous successful verdict belongs to the third
 round and is not a verdict for this contract.
@@ -1164,7 +1164,7 @@ prove acceptance of the complete corpus input.
 The round follows the handoff stop condition after the rejection. It
 does not change the harness and repeat the measurement. It deletes the
 harness, executable, and temporary sort sources. It does not run node
-for the sort comparison, generated-docs, pinned `fmt --check`, the
+for the sort comparison, docs/generated, pinned `fmt --check`, the
 all-target build, Clippy, hygiene, or the full gate. The pinned formatter
 ran for the focused tests, and the compiler library build passed with
 no warnings. These checks do not replace the pending pre-gate checks.
@@ -1218,7 +1218,7 @@ probe uses the existing node runner and reports `0\tok\t310a`.
 Node prints `1\n`, equal to the interpreter, JIT, and ship-C tests.
 The temporary sort sources are deleted.
 
-The generated-docs generator writes all three derived documents. Only
+The docs/generated generator writes all three derived documents. Only
 the existing corpus-index diff remains. Pinned
 `cargo +1.95.0 fmt --check` passes. The final locked, offline, all-target
 workspace build passes with zero warnings.

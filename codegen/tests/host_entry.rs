@@ -449,7 +449,7 @@ fn every_new_source_directory_reports_an_injected_body_in_a_scratch_copy() {
         "runtime/src",
         "bindgen/src",
         "cli/src",
-        "spike/mobile-link/src",
+        "benchmarks/mobile-link/src",
         "codegen",
     ] {
         assert!(
