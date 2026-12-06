@@ -365,11 +365,15 @@ fn rule_9_each_boundary_rejects_the_form() {
 }
 
 #[test]
-fn rule_10_a_string_literal_alias_stays_rejected() {
-    let diagnostics = check_one(&with_function(
+fn rule_10_a_string_literal_alias_has_a_nullable_form() {
+    // compiler.md §407 rule 1 amends this rule for a string-literal alias.
+    check_one(&with_function(
         "type L = \"a\" | \"b\";\nfunction f(a: L | null): void {}",
     ))
-    .expect_err("a literal alias");
+    .expect("a literal alias");
+    // Control: an integer has no nullable form.
+    let diagnostics =
+        check_one(&with_function("function f(a: i32 | null): void {}")).expect_err("an integer");
     assert_eq!(diagnostics[0].code, RuleCode::S011);
     assert_eq!(
         diagnostics[0].divergence,

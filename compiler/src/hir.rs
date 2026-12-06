@@ -9,6 +9,8 @@
 mod standard_host;
 pub use standard_host::StandardHostOperation;
 mod names;
+pub(crate) mod nullable_alias;
+pub(crate) mod nullable_alias_flow;
 pub use names::{declaration_label, source_name, Symbol, INSTANCE_IDENTITY_PREFIX};
 
 mod allocation;

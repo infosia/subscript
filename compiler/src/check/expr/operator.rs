@@ -1460,9 +1460,12 @@ impl<'p> Checker<'p> {
                         || matches!(lt, Type::StringAlias(_))
                         || self.is_reference_class(&lt));
                 // §219.1 rule 4: a `C | null` compares with a `C` by identity.
+                // compiler.md §407 rule 4: an `A | null` compares with an `A`.
                 let admits_value = |nullable: &Type, value: &Type| {
                     matches!(self.apparent_type(nullable), Type::Nullable(inner, _)
-                        if self.apparent_type(&inner) == *value && self.is_reference_class(value))
+                        if self.apparent_type(&inner) == *value
+                            && (self.is_reference_class(value)
+                                || matches!(self.apparent_type(value), Type::StringAlias(_))))
                 };
                 let nullable_and_value = admits_value(&lt, &rt) || admits_value(&rt, &lt);
                 // §228.1 rule 1: if `T | null` compares with `T`, two
@@ -1661,7 +1664,7 @@ impl<'p> Checker<'p> {
                         let fix = if op == B::Addition {
                             self.null_test_fix(&[&lt, &rt])
                         } else {
-                            ""
+                            String::new()
                         };
                         format!("operator not defined for `{ln}` and `{rn}`{fix}")
                     },
@@ -1897,6 +1900,25 @@ impl<'p> Checker<'p> {
         if !ok {
             let from_n = self.type_name(&src);
             let to_n = self.type_name(&target);
+            // compiler.md §407 rule 6: a conversion of `A | null` to
+            // `string` or to `A`, and of `string | null` to `string`,
+            // states the null test.
+            let nullable_string = matches!(
+                (&self.apparent_type(&src), &self.apparent_type(&target)),
+                (Type::Nullable(inner, _), Type::Str) if self.apparent_type(inner) == Type::Str
+            ) || match (
+                self.nullable_alias_context(&src),
+                self.apparent_type(&target),
+            ) {
+                (Some(_), Type::Str) => true,
+                (Some(alias), Type::StringAlias(place)) => alias == place,
+                _ => false,
+            };
+            let fix = if nullable_string {
+                self.null_test_fix(&[&src])
+            } else {
+                String::new()
+            };
             self.reject_subset(
                 if src == target {
                     RejectionSite::IdentityAssertion
@@ -1913,13 +1935,15 @@ impl<'p> Checker<'p> {
                     && matches!(self.apparent_type(&target), Type::StringAlias(_))
                 {
                     RejectionSite::StringAliasAssertion
+                } else if nullable_string {
+                    RejectionSite::NullableStringAssertion
                 } else {
                     RejectionSite::InvalidAssertion
                 },
                 format!(
                     "`as` converts between sized numerics, enum to integer, or narrows \
-                     `object | null` to a class; cannot convert `{}` to `{}`",
-                    from_n, to_n
+                     `object | null` to a class; cannot convert `{}` to `{}`{}",
+                    from_n, to_n, fix
                 ),
                 pos.clone(),
             );

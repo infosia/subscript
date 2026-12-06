@@ -132,6 +132,8 @@ pub enum Divergence {
     StringAliasAssertion,
     /// The admitted surface excludes this source form.
     NullableClassAssertion,
+    /// An assertion does not test a null; a null test first gives the `string` or the alias.
+    NullableStringAssertion,
     /// An integer assertion cannot prove membership in an enum; a named member has enum identity.
     IntegerEnumAssertion,
     /// A value already has its nominal type; an identity assertion adds no conversion.
@@ -726,7 +728,7 @@ pub enum Divergence {
     WorkerMessagePlainClass,
     /// A string-literal alias has no C wire representation for a mirror signature.
     BoundaryLiteralAlias,
-    /// Only reference classes, opaque handles, function types, and boundary pointers have a nullable representation.
+    /// Only reference classes, opaque handles, function types, boundary pointers, strings, string-literal aliases, and arrays with no counted element have a nullable form.
     NullableNonReference,
     /// A value class stores its fields inline and has no nullable pointer representation.
     NullableValueClassAssignment,
@@ -918,6 +920,8 @@ pub enum Divergence {
     OptionalChainIndex,
     /// An inline literal union, and assignment across two aliases.
     LiteralUnionAlias,
+    /// An inline literal set has no identity; a named string-literal alias `A` has the nullable form `A | null`.
+    NullableLiteralUnion,
     /// An optional descriptor member, its default, and its presence read.
     OptionalDescriptorMember,
     /// The boundary-opaque `object` type in a general declaration.
@@ -1117,6 +1121,7 @@ impl Divergence {
         Divergence::AngleAssertionExpression,
         Divergence::StringAliasAssertion,
         Divergence::NullableClassAssertion,
+        Divergence::NullableStringAssertion,
         Divergence::IntegerEnumAssertion,
         Divergence::IdentityAssertion,
         Divergence::BooleanRelationalOperand,
@@ -1505,6 +1510,7 @@ impl Divergence {
         Divergence::OptionalChainUnbound,
         Divergence::OptionalChainIndex,
         Divergence::LiteralUnionAlias,
+        Divergence::NullableLiteralUnion,
         Divergence::OptionalDescriptorMember,
         Divergence::BoundaryOnlyObject,
         Divergence::TaskGroupPosition,

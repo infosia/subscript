@@ -573,6 +573,16 @@ fn run_with_effects(
         crate::hir::spelling::for_each_type(&mut module, &mut |ty, _, _| *ty = ty.instance_type());
         // §195.7 rule 2: HIR carries the `null` spelling only.
         crate::hir::spelling::erase_undefined(&mut module);
+        // compiler.md §407 rules 3 and 10: no lowering reads `A | null`.
+        // The narrowing analysis reads the provisional module, so it keeps
+        // the checked types: a `null` store to `A | null` is a nullable
+        // store there, as for `C | null`.
+        if !provisional && ck.diags.is_empty() {
+            let nullable_alias = super::nullable_alias::represent(&mut module);
+            if !nullable_alias.is_empty() {
+                return Err(nullable_alias);
+            }
+        }
         if ck.diags.is_empty() {
             let host_diagnostics = host_entries::populate(&mut module, host_exports);
             if !host_diagnostics.is_empty() {

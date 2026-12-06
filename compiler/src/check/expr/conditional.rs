@@ -13,10 +13,28 @@ use crate::types::Type;
 
 impl<'p> Checker<'p> {
     // C4 and Q32: a literal can adopt a numeric or string-alias context.
+    // compiler.md §407 rule 4: `A | null` gives a member literal the alias.
     pub(super) fn literal_context(&self, ty: &Type) -> Option<Type> {
+        if let Some(alias) = self.nullable_alias_context(ty) {
+            return Some(Type::StringAlias(alias));
+        }
         (self.apparent_type(ty).is_numeric()
             || matches!(self.apparent_type(ty), Type::StringAlias(_)))
         .then(|| ty.clone())
+    }
+
+    /// The alias `A` of a context `A | null` (compiler.md §407 rule 2).
+    pub(in crate::check) fn nullable_alias_context(
+        &self,
+        ty: &Type,
+    ) -> Option<crate::types::StringAliasId> {
+        let Type::Nullable(inner, _) = self.apparent_type(ty) else {
+            return None;
+        };
+        match self.apparent_type(&inner) {
+            Type::StringAlias(alias) => Some(alias),
+            _ => None,
+        }
     }
 
     /// Whether one operand has the `null` spelling and the other has the

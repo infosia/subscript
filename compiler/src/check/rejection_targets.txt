@@ -257,7 +257,7 @@ InitializerRouteRead	c-root-initializer-callback	S100	`y` is accessed before its
 ContextAffineArrayElement	c-worker-array	S100	Worker, Inbox, and Outbox values may not be array elements
 UriCodecTypeArguments	c-uri-generic	S100	`encodeURI` is not generic
 WireAliasNestedForeignParameter	wire-alias-nested-foreign-parameter	S100	wire-mapped aliases are supported only as direct foreign-function parameters or array-descriptor elements; `x` nests one inside another boundary type
-WireAliasNestedForeignReturn	wire-alias-nested-foreign-return	S100	wire-mapped aliases are supported only as direct foreign-function returns
+WireAliasNestedForeignReturn	wire-alias-nested-foreign-return	S100	wire-mapped aliases are supported only as direct foreign-function returns; the result of `f_signatures_60` nests one inside another boundary type
 ForeignDirectCallback	foreign-direct-callback	S100	mirror `target/s154/forms/foreign-direct-callback/mirror.d.ts` foreign function `f_signatures_79` parameter `cb` is a direct callback; callbacks are supported only as fields of mirrored boundary structs
 ForeignReturnProvenance	foreign-return-provenance	S100	mirror `target/s154/forms/foreign-return-provenance/mirror.d.ts` foreign function `f_signatures_106` returns a string view; foreign string-view, descriptor, and callback returns are unsupported because return provenance cannot be represented by the boundary vocabulary
 TypeOnlyNamespaceImport	type-only-namespace-import	S100	`import type * as` is outside the decided surface
@@ -336,9 +336,9 @@ TypeNameUnknown	c-unknown-type	S016	unknown type name `Missing`
 IntersectionTypeAnnotation	intersection-type-annotation	S100	intersection types are not in the decided surface
 IntersectionTypeAnnotation	c-intersection	S100	intersection types are not in the decided surface
 UndefinedUnionMember	c-undefined-union	S012	`T | undefined` is legal only as the result type of a function declaration or a class method
-NullableNonReference	nullable-non-reference	S011	unions are limited to `Ref | null`; `i32 | null` is not a reference type union
-NullableNonReference	c-nullable-scalar	S011	unions are limited to `Ref | null`; `i32 | null` is not a reference type union
-NullableNonReference	c-value-nullable-array-reject	S011	unions are limited to `Ref | null`; `Promise<void>[] | null` is not a reference type union
+NullableNonReference	nullable-non-reference	S011	unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `i32 | null` is neither
+NullableNonReference	c-nullable-scalar	S011	unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `i32 | null` is neither
+NullableNonReference	c-value-nullable-array-reject	S011	unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `Promise<void>[] | null` is neither
 MirrorNullableView	mirror-nullable-array	S100	mirror `target/s154/forms/mirror-nullable-array/mirror.d.ts` declaration `OnValues` has `(i32[] | null) => void`; the C ABI gives a nullable array or string no layout
 MirrorNullableView	mirror-nullable-array	S100	mirror `target/s154/forms/mirror-nullable-array/mirror.d.ts` declaration `Slot.values` has `i32[] | null`; the C ABI gives a nullable array or string no layout
 MirrorNullableView	mirror-nullable-array	S100	mirror `target/s154/forms/mirror-nullable-array/mirror.d.ts` declaration `Slot.constructor.values` has `i32[] | null`; the C ABI gives a nullable array or string no layout
@@ -657,6 +657,7 @@ NullishReceiverNonNullable	c-corpus-r177-nullish-non-nullable-left	S100	the left
 ConditionalJoinSizedOperandWidths	c-corpus-r304-conditional-numeric-widths	S100	conditional branches have no common type: `i32` and `f64`
 ConditionalJoinGeneralUnionAndUndefined	a-s230	S100	conditional branches have no common type: `i32` and `string`
 UnionLiteralUnionAlias	c-corpus-r88-literal-union-inline	S011	unions are limited to `Ref | null`
+UnionNullableLiteralUnion	nullable-literal-union	S011	unions are limited to `Ref | null` and the `A | null` of a named string-literal alias `A`; an inline literal set has no nullable form, so name the set with `type A = ...` and write `A | null`
 UnionGeneralUnionAndUndefined	c-general-union	S011	unions are limited to `Ref | null`
 UnionUnknownTypeMember	c-union-unknown-rejected	S011	unions are limited to `Ref | null`
 AggregateAnnotationLimit	c-fixed-layout-pattern	S100	`FixedArray` byte size exceeds the supported aggregate limit of 2147483647 bytes
@@ -889,6 +890,9 @@ ArraySliceArgumentCount	ArraySliceArgumentCount	S100	`slice` expects 2 argument(
 ArrayAtArgumentCount	ArrayAtArgumentCount	S100	`at` expects 1 argument(s) (1 required), got 2
 InOperator	InOperator	S100	operator outside the decided surface
 NullableClassAssertion	NullableClassAssertion	S100	`as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `C | null` to `C`
+NullableStringAssertion	NullableStringAssertion	S100	`as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `A | null` to `string`; a null test first gives the alias `A`
+NullableStringAssertion	nullable-string-assertion-witness-2	S100	`as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `string | null` to `string`; a null test first gives a `string`
+NullableStringAssertion	nullable-string-assertion-witness-3	S100	`as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `A | null` to `A`; a null test first gives the alias `A`
 AngleAssertionExpression	AngleAssertionExpression	S100	expression form outside the decided surface
 InboxWaitArgumentCount	InboxWaitArgumentCount	S100	`post` expects 1 argument(s) (1 required), got 2
 AssignmentTypeMismatch	c-assign-rejected	S100	type mismatch: the initializer expects `string`, got `i32`
@@ -1634,3 +1638,18 @@ OptionalParameterRead	s406-read-return	S100	`x` is an optional parameter, so a r
 OptionalParameterNullTest	s406-null-test	S012	the optional parameter `x` is absent or a value, never `null`; test it with `x === undefined`
 OptionalParameterNullTest	s406-loose-null-test	S012	the optional parameter `x` is absent or a value, never `null`; test it with `x === undefined`
 OptionalParameterUndefinedStore	s406-undefined-store	S012	the optional parameter `x` becomes absent only when a call omits its argument; assign a value, or test it with `x === undefined`
+TemplateInterpolationKind	s407-template	S100	type `A | null` cannot be interpolated into a template; a null test first gives the alias `A`
+BinaryStringOperand	s407-string-operand	S100	operator not defined for `string` and `A | null`; a null test first gives the alias `A`
+CompoundStringOperand	s407-compound-string-operand	S100	operator `+=` is not defined for `string` and `A | null`; a null test first gives the alias `A`
+SwitchDiscriminantKind	s407-switch	S100	switch discriminants are integers, enums, strings, or string-literal union aliases; got `A | null`; a null test first gives the alias `A`
+AssignmentTypeMismatch	s407-print	S100	type mismatch: the argument expects `string`, got `A | null`; a null test first gives the alias `A`
+AssignmentTypeMismatch	s407-alias-argument	S100	type mismatch: the argument expects `A`, got `A | null`; a null test first gives the alias `A`
+NullableNonReference	s407-array-element	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as an array element
+NullableNonReference	s407-type-argument	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as a type argument
+NullableNonReference	s407-map-value	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as a `Map` value
+NullableNonReference	s407-fixed-array-element	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as a `FixedArray` element
+NullableNonReference	s407-async-result	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as the result of an async function
+NullableNonReference	s407-generator-result	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as the result of a generator
+NullableNonReference	s407-descriptor-field	S011	unions are limited to `Ref | null`; the field `m` of `D` crosses the C boundary, and `A | null` of a string-literal alias has no C form
+NullableNonReference	s407-worker-entry	S011	unions are limited to `Ref | null`; the parameter `n` of the `Worker.spawn` entry `w` crosses the C boundary, and `A | null` of a string-literal alias has no C form
+WireAliasNestedForeignReturn	s407-mirror-result	S100	wire-mapped aliases are supported only as direct foreign-function returns; the result of `give` nests one inside another boundary type

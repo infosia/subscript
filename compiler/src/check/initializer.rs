@@ -327,7 +327,7 @@ impl<'p> Checker<'p> {
             Type::Error
         };
         let diagnostics = self.diags.len();
-        self.check_inferred_field_type(id, &ty, pos);
+        self.check_inferred_field_type(id, name, &ty, pos);
         let ty = if self.diags.len() == diagnostics {
             ty
         } else {

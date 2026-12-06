@@ -760,7 +760,11 @@ impl<'p> Checker<'p> {
         if matches!(self.apparent_type(&inner), Type::Error) {
             return Type::Error;
         }
-        if self.allows_nullable(&inner) {
+        // compiler.md §407 rule 1: the nullable form of a string-literal
+        // alias is `A | null` only.
+        if self.allows_nullable(&inner)
+            && !matches!(self.apparent_type(&inner), Type::StringAlias(_))
+        {
             return Type::nullable_spelled(inner, crate::types::Absence::Undefined);
         }
         let name = self.type_name(&inner);
@@ -775,11 +779,12 @@ impl<'p> Checker<'p> {
     }
 
     /// The shared acceptance rule for a written or inferred `T | null`.
+    /// A string-literal alias has a nullable form (compiler.md §407 rule 1).
     pub(super) fn allows_nullable(&self, inner: &Type) -> bool {
+        let apparent = self.apparent_type(inner);
         self.instance_restriction(super::opaque::InstanceRestriction::NullableShape, inner)
-            || self
-                .apparent_type(inner)
-                .is_reference_shape(&self.type_handle_classes)
+            || apparent.is_reference_shape(&self.type_handle_classes)
+            || matches!(apparent, Type::StringAlias(_))
     }
 
     fn resolve_union(&mut self, u: &ast::TSType, undefined_result: bool) -> Type {
@@ -830,9 +835,11 @@ impl<'p> Checker<'p> {
                 let name = self.type_name(&inner);
                 self.reject_subset(
                     RejectionSite::NullableNonReference,
+                    // compiler.md §407 rule 11: the text names the
+                    // nullable form of a string-literal alias.
                     format!(
-                        "unions are limited to `Ref | null`; `{} | null` is not a \
-                         reference type union",
+                        "unions are limited to `Ref | null` and the `A | null` of a \
+                         string-literal alias `A`; `{} | null` is neither",
                         name
                     ),
                     pos,
@@ -841,6 +848,30 @@ impl<'p> Checker<'p> {
             }
         }
         let pos = self.pos(union.span);
+        let string_literal = |member: &ast::TSType| {
+            matches!(
+                member,
+                ast::TSType::TSLiteralType(literal) if matches!(literal.literal, ast::TSLiteral::StringLiteral(_))
+            )
+        };
+        // compiler.md §407 rule 1: an inline literal set with `null` stays
+        // rejected; the nullable form is `A | null` of a named alias.
+        if union.types.iter().any(is_null)
+            && union.types.iter().any(string_literal)
+            && union
+                .types
+                .iter()
+                .all(|member| is_null(member) || string_literal(member))
+        {
+            self.reject_subset(
+                RejectionSite::UnionNullableLiteralUnion,
+                "unions are limited to `Ref | null` and the `A | null` of a named \
+                 string-literal alias `A`; an inline literal set has no nullable form, \
+                 so name the set with `type A = ...` and write `A | null`",
+                pos,
+            );
+            return Type::Error;
+        }
         let site = if union.types.iter().all(|member| {
             matches!(
                 member,

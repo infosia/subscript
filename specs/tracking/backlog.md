@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§406 by 2026-12-05. It
+those of §371–§407 by 2026-12-06. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -96,6 +96,14 @@ No item is open in this group.
     `m()`, and an optional parameter of a reference type, a lambda, or
     a function type (§406.5 items 1 to 4). A message for an optional
     field names `T | null` for a value type (§406.5 item 5).
+
+70. A nullable string-literal alias `A | null` (§407) has positions
+    that `tsc` accepts and the checker rejects: an array element, a
+    type argument, a `Map` or `Set` member, an async or generator
+    result, a field of a `@ValueType` class, a boundary position, a
+    JSON field, and a `switch` with `case null` (§407.5 items 1 to 3).
+    `find` on `A[]` has no result form. `Enum | null` stays S011
+    (§407.5 item 4).
 
 ## 3. Gate and test infrastructure
 

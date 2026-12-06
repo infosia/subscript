@@ -147,7 +147,8 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
     }
     // C21 excludes concrete destinations that use void outside a result type.
     // Handle parameters borrow their values (compiler.md §329 rule 1).
-    assert_eq!(omitted, 1430, "destination instance admission changed");
+    // compiler.md §407 rule 1 admits `A | null` for a string-literal alias.
+    assert_eq!(omitted, 1424, "destination instance admission changed");
     eprintln!("destination axis: 36 constrained kinds, 17 constructors, 2 directions, 3 sites, {} cells, {omitted} omitted instances", cells.len());
     cells
 }

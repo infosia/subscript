@@ -6016,6 +6016,30 @@ export {};
 class C {} function f(c: C|null): void { c as C; }
 END FILE
 END PROGRAM
+PROGRAM	nullable-literal-union			0
+FILE	E	target/s154/forms/nullable-literal-union/main.ts
+export {};
+let level: "low" | "high" | null = null;
+END FILE
+END PROGRAM
+PROGRAM	NullableStringAssertion			0
+FILE	E	target/s154/forms/NullableStringAssertion/main.ts
+export {};
+type A = "a" | "b"; function f(x: A | null): void { x as string; }
+END FILE
+END PROGRAM
+PROGRAM	nullable-string-assertion-witness-2			0
+FILE	E	target/s154/forms/nullable-string-assertion-witness-2/main.ts
+export {};
+function f(s: string | null): void { s as string; }
+END FILE
+END PROGRAM
+PROGRAM	nullable-string-assertion-witness-3			0
+FILE	E	target/s154/forms/nullable-string-assertion-witness-3/main.ts
+export {};
+type A = "a" | "b"; function f(x: A | null): void { x as A; }
+END FILE
+END PROGRAM
 PROGRAM	StringAliasAssertion			0
 FILE	E	target/s154/forms/StringAliasAssertion/main.ts
 export {};
@@ -10544,5 +10568,117 @@ PROGRAM	s406-undefined-store			0
 FILE	E	main.ts
 function f(x?: i32): i32 { x = undefined; return 0; }
 export function main(): void { print(`${f()}`); }
+END FILE
+END PROGRAM
+PROGRAM	s407-template			0
+FILE	E	main.ts
+type A = "a" | "b";
+function f(x: A | null): string { return `${x}`; }
+export function main(): void { print(f(null)); }
+END FILE
+END PROGRAM
+PROGRAM	s407-string-operand			0
+FILE	E	main.ts
+type A = "a" | "b";
+function f(x: A | null): string { return "v" + x; }
+export function main(): void { print(f(null)); }
+END FILE
+END PROGRAM
+PROGRAM	s407-compound-string-operand			0
+FILE	E	main.ts
+type A = "a" | "b";
+function f(x: A | null): string { let s = "v"; s += x; return s; }
+export function main(): void { print(f(null)); }
+END FILE
+END PROGRAM
+PROGRAM	s407-switch			0
+FILE	E	main.ts
+type A = "a" | "b";
+function f(x: A | null): i32 { switch (x) { case "a": return 1; default: return 0; } }
+export function main(): void { print(`${f(null)}`); }
+END FILE
+END PROGRAM
+PROGRAM	s407-print	TS2345		0
+FILE	E	main.ts
+type A = "a" | "b";
+function f(x: A | null): void { print(x); }
+export function main(): void { f(null); }
+END FILE
+END PROGRAM
+PROGRAM	s407-alias-argument	TS2345		0
+FILE	E	main.ts
+type A = "a" | "b";
+function g(a: A): void {}
+function f(x: A | null): void { g(x); }
+export function main(): void { f(null); }
+END FILE
+END PROGRAM
+PROGRAM	s407-array-element			0
+FILE	E	main.ts
+type A = "a" | "b";
+const xs: (A | null)[] = [];
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s407-type-argument			0
+FILE	E	main.ts
+type A = "a" | "b";
+class Box<T> { constructor(readonly v: T) {} }
+function f(x: A | null): void { const b = new Box(x); }
+export function main(): void { f(null); }
+END FILE
+END PROGRAM
+PROGRAM	s407-map-value			0
+FILE	E	main.ts
+type A = "a" | "b";
+const m = new Map<i32, A | null>();
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s407-fixed-array-element			0
+FILE	E	main.ts
+type A = "a" | "b";
+function f(xs: FixedArray<A | null, 2>): void {}
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s407-async-result			0
+FILE	E	main.ts
+type A = "a" | "b";
+async function f(): Promise<A | null> { return null; }
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s407-generator-result			0
+FILE	E	main.ts
+type A = "a" | "b";
+function* f(): Generator<A | null> { yield null; }
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s407-descriptor-field			0
+FILE	E	main.ts
+type A = "a" | "b";
+@Descriptor
+class D { m?: A | null = null; }
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s407-worker-entry			0
+FILE	E	main.ts
+type A = "a" | "b";
+class M { v: i32 = 0; }
+function w(i: Inbox<M>, o: Outbox<M>, n: A | null = null): void {}
+export function main(): void { const a = Worker.spawn<M, M>(w); a.close(); a.join(); }
+END FILE
+END PROGRAM
+PROGRAM	s407-mirror-result			0
+FILE	E	main.ts
+export function main(): void {}
+END FILE
+FILE	A	mirror.d.ts
+// @subscript-c-header include="probe.h"
+type W = CEnum<{ low: 0; high: 1; }>;
+declare function give(): W | null;
 END FILE
 END PROGRAM

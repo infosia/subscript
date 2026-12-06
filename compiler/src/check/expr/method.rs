@@ -1143,8 +1143,8 @@ impl<'p> Checker<'p> {
         // context of the items, and `K` is the result of the callback.
         let explicit = self.type_arguments_of(c, 2).map(|entries| {
             (
-                self.resolve_type(&entries[0]),
-                self.resolve_type(&entries[1]),
+                self.resolve_type_argument(&entries[0]),
+                self.resolve_type_argument(&entries[1]),
             )
         });
         let items_type = explicit

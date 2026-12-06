@@ -680,6 +680,7 @@ rejection_classes! {
     Self::GenericClassTypeArgumentCount => (RuleCode::S100, TscRejects),
     Self::DeferredInstanceArgumentsMissing => (RuleCode::S100, TscRejects),
     Self::DeferredInstanceTemplateMissing => (RuleCode::S100, TscRejects),
+    Self::NullableAliasNullFlow => (RuleCode::S100, TscRejects),
     Self::MirrorHeaderMissing => {
         (RuleCode::S100, Diverges(Divergence::MirrorHeaderMissing))
     }
@@ -1182,6 +1183,9 @@ rejection_classes! {
     }
     Self::NullableClassAssertion => {
         (RuleCode::S100, Diverges(Divergence::NullableClassAssertion))
+    }
+    Self::NullableStringAssertion => {
+        (RuleCode::S100, Diverges(Divergence::NullableStringAssertion))
     }
     Self::StringAliasAssertion => {
         (RuleCode::S100, Diverges(Divergence::StringAliasAssertion))

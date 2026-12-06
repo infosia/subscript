@@ -1154,6 +1154,10 @@ impl<'p> Checker<'p> {
         }
         self.convert_string_operand(value, super::string_operand::StringOperand::Place(to));
         self.place_function_value(value, to, fx);
+        // compiler.md §407 rule 9: a `null` of `A | null` carries its alias.
+        if matches!(value.kind, hir::ExprKind::Null) && self.nullable_alias_context(to).is_some() {
+            value.ty = self.apparent_type(to);
+        }
         self.assignable(&value.ty, to)
     }
 
@@ -1276,17 +1280,24 @@ impl<'p> Checker<'p> {
         self.require_expr_assignable(from, to, fx, "the return value");
     }
 
-    /// The fix that a rejection of a `string | null` operand states
-    /// (§218.1 rule 5), or nothing for other operands.
-    pub(super) fn null_test_fix(&self, operands: &[&Type]) -> &'static str {
+    /// The fix that a rejection of a `string | null` operand (§218.1 rule
+    /// 5) or an `A | null` operand of a string-literal alias (compiler.md
+    /// §407 rule 6) states, or nothing for other operands.
+    pub(super) fn null_test_fix(&self, operands: &[&Type]) -> String {
         let nullable_string = operands.iter().any(
             |ty| matches!(self.apparent_type(ty), Type::Nullable(inner, _) if self.apparent_type(&inner) == Type::Str),
         );
         if nullable_string {
-            "; a null test first gives a `string`"
-        } else {
-            ""
+            return "; a null test first gives a `string`".to_owned();
         }
+        operands
+            .iter()
+            .find_map(|ty| self.nullable_alias_context(ty))
+            .map(|alias| {
+                let name = self.type_name(&Type::StringAlias(alias));
+                format!("; a null test first gives the alias `{name}`")
+            })
+            .unwrap_or_default()
     }
 
     /// Keeps the C17 classification at an assignment rejection.
@@ -1594,10 +1605,16 @@ impl<'p> Checker<'p> {
                 pos,
             );
         } else {
-            let fix = if self.apparent_type(to) == Type::Str {
+            // compiler.md §407 rule 6: an `A | null` for an `A` place
+            // states the same fix as for a `string` place.
+            let alias_place = matches!(
+                (self.nullable_alias_context(from), self.apparent_type(to)),
+                (Some(alias), Type::StringAlias(place)) if alias == place
+            );
+            let fix = if self.apparent_type(to) == Type::Str || alias_place {
                 self.null_test_fix(&[from])
             } else {
-                ""
+                String::new()
             };
             let message = format!(
                 "type mismatch: {} expects `{}`, got `{}`{}",

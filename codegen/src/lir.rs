@@ -53,6 +53,7 @@ mod verify_generator_counts;
 mod verify_instruction;
 mod verify_lifetime;
 mod verify_narrowing;
+mod verify_nullable_alias;
 mod verify_raise;
 mod verify_reference_capture;
 mod verify_returned_closure;
@@ -211,6 +212,7 @@ pub(crate) fn boundary_view(
 /// Returns every verifier finding in deterministic function/block order.
 pub fn verify_module(module: &l::Module) -> Result<(), Vec<VerifyError>> {
     let mut errors = Vec::new();
+    verify_nullable_alias::verify(module, &mut errors);
     verify_module_entries(module, &mut errors);
     let layouts = crate::layout::Layouts::build_lir(module);
     if let Err(message) = &layouts {

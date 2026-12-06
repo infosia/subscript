@@ -856,6 +856,23 @@ impl<'p> Checker<'p> {
             );
             return self.err_expr(pos);
         }
+        // compiler.md §407 rule 8: a Worker entry crosses the C boundary.
+        let nullable_alias = sig.params.iter().find_map(|parameter| {
+            crate::check::nullable_alias::boundary_type(parameter.ty())
+                .map(|nullable| (parameter.name.clone(), self.type_name(nullable)))
+        });
+        if let Some((parameter, name)) = nullable_alias {
+            let declaration = format!(
+                "the parameter `{parameter}` of the `Worker.spawn` entry `{}`",
+                ident.name.as_str()
+            );
+            self.reject_subset(
+                RejectionSite::NullableNonReference,
+                crate::check::nullable_alias::boundary_message(&name, &declaration),
+                self.pos(ident.span),
+            );
+            return self.err_expr(pos);
+        }
         if let Some(site) = rejected_shape {
             self.reject_subset(site, shape_message, self.pos(ident.span));
             return self.err_expr(pos);

@@ -15,6 +15,8 @@ mod lir_facts;
 mod local_lambda_self_call;
 #[path = "support/native_fixture.rs"]
 mod native_fixture;
+#[path = "lir/nullable_string_alias.rs"]
+mod nullable_string_alias;
 #[path = "lir/optional_parameter.rs"]
 mod optional_parameter;
 #[path = "support/pool.rs"]

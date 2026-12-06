@@ -717,8 +717,8 @@ pub(super) const BOUNDARYLITERALALIAS: DivergenceEntry = DivergenceEntry {
 
 pub(super) const NULLABLENONREFERENCE: DivergenceEntry = DivergenceEntry {
                 ts: "function f(x: i32 | null): void {}\nexport function main(): void {}",
-                subscript: "class Cell { value: i32 = 0; }\nfunction f(x: Cell | null): void {}\nfunction g(x?: i32): void {}",
-                why: "Only reference classes, opaque handles, function types, boundary pointers, strings, and arrays with no counted element have a nullable representation.",
+                subscript: "class Cell { value: i32 = 0; }\nfunction f(x: Cell | null): void {}\nfunction g(x?: i32): void {}\ntype L = \"a\" | \"b\";\nfunction h(x: L | null): void {}",
+                why: "Only reference classes, opaque handles, function types, boundary pointers, strings, string-literal aliases, and arrays with no counted element have a nullable form.",
                 collision: "C7",
             };
 

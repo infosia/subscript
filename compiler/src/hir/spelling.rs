@@ -129,6 +129,14 @@ fn stmt(statement: &mut Stmt, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) 
     }
 }
 
+/// Visits each type of one expression tree, as [`for_each_type`] does.
+pub(crate) fn for_each_expression_type(
+    value: &mut Expr,
+    visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos),
+) {
+    expression(value, visit);
+}
+
 fn expression(value: &mut Expr, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
     visit(&mut value.ty, TypeSlot::Expression, &value.pos);
     match &mut value.kind {

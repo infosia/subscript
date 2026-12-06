@@ -1104,7 +1104,7 @@ fn a_byte_conversion_rejects_each_other_kind_with_the_accepted_types() {
         errors
             .iter()
             .any(|(code, _, _, message)| *code == RuleCode::S011
-                && message.contains("`u32 | null` is not a reference type union")),
+                && message.contains("`u32 | null` is neither")),
         "{errors:?}"
     );
 }

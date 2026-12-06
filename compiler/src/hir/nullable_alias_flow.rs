@@ -1,0 +1,330 @@
+//! The total check of the null of a string-literal alias (compiler.md
+//! §407 rule 10).
+//!
+//! After [`super::nullable_alias::represent`], a `null` reaches an alias
+//! place only as the reserved discriminant. This check derives each flow
+//! of a value into a place from the form of the node alone: a
+//! conversion, a store, an argument, a result, an arm of a join, and an
+//! operand of an equality. It does not read the list of places that the
+//! mapping reads. A value of the type `null` that flows into a place of
+//! an alias type is a hit.
+
+use std::collections::HashMap;
+
+use super::{AsyncCallee, BinOp, Symbol};
+use super::{Callee, Expr, ExprKind, Function, Module, Param, Stmt};
+use crate::diag::Pos;
+use crate::types::Type;
+
+/// The parameter types of each declared function, method, and
+/// constructor, by symbol.
+struct Signatures<'m> {
+    module: &'m Module,
+    functions: HashMap<&'m Symbol, &'m [Param]>,
+}
+
+impl<'m> Signatures<'m> {
+    fn new(module: &'m Module) -> Self {
+        let functions = module
+            .functions
+            .iter()
+            .chain(
+                module
+                    .classes
+                    .iter()
+                    .flat_map(|class| class.methods.iter().chain(&class.ctor)),
+            )
+            .map(|declared| (&declared.symbol, declared.params.as_slice()))
+            .collect();
+        Self { module, functions }
+    }
+
+    fn function(&self, symbol: &Symbol) -> Vec<Type> {
+        self.functions
+            .get(symbol)
+            .map(|params| params.iter().map(|param| param.ty.clone()).collect())
+            .unwrap_or_default()
+    }
+
+    /// The parameter types of a call target. A standard, builtin, or
+    /// foreign operation has no alias parameter, so it gives none.
+    fn callee(&self, callee: &Callee) -> Vec<Type> {
+        match callee {
+            Callee::Func(symbol) | Callee::Method { name: symbol, .. } => self.function(symbol),
+            Callee::Value(value) | Callee::NamedLambda { value, .. } => function_params(&value.ty),
+            Callee::LambdaSelf { signature, .. } => signature.params.clone(),
+            Callee::Standard(_)
+            | Callee::Foreign(_)
+            | Callee::Ambient(_)
+            | Callee::ContextBytes { .. }
+            | Callee::Math(_)
+            | Callee::Num(_)
+            | Callee::Date(_)
+            | Callee::Json(_)
+            | Callee::Text(_)
+            | Callee::Str(_)
+            | Callee::Regex(_)
+            | Callee::Arr(_)
+            | Callee::Map(_)
+            | Callee::Set(_)
+            | Callee::Worker(_) => Vec::new(),
+        }
+    }
+
+    fn async_callee(&self, callee: &AsyncCallee) -> Vec<Type> {
+        match callee {
+            AsyncCallee::Function(symbol) | AsyncCallee::Method { name: symbol, .. } => {
+                self.function(symbol)
+            }
+        }
+    }
+
+    fn constructor(&self, class: usize) -> Vec<Type> {
+        self.module
+            .classes
+            .get(class)
+            .and_then(|class| class.ctor.as_ref())
+            .map(|ctor| ctor.params.iter().map(|param| param.ty.clone()).collect())
+            .unwrap_or_default()
+    }
+
+    fn fields(&self, class: usize) -> Vec<Type> {
+        self.module
+            .classes
+            .get(class)
+            .map(|class| class.fields.iter().map(|field| field.ty.clone()).collect())
+            .unwrap_or_default()
+    }
+}
+
+fn function_params(ty: &Type) -> Vec<Type> {
+    match ty {
+        Type::Func(signature) => signature.params.clone(),
+        Type::Nullable(inner, _) => function_params(inner),
+        _ => Vec::new(),
+    }
+}
+
+fn element(ty: &Type) -> Option<Type> {
+    match ty {
+        Type::Array(element) | Type::FixedArray(element, _) => Some(element.as_ref().clone()),
+        _ => None,
+    }
+}
+
+/// The walk: each hit is the position of a value of the type `null` in
+/// an alias place, or of a `null` literal of an alias type.
+struct Walk<'m> {
+    signatures: Signatures<'m>,
+    hits: Vec<Pos>,
+}
+
+impl Walk<'_> {
+    fn flow(&mut self, value: &Expr, place: &Type) {
+        if value.ty == Type::Null && matches!(place, Type::StringAlias(_)) {
+            self.hits.push(value.pos.clone());
+        }
+    }
+
+    fn flows<'e>(&mut self, values: impl IntoIterator<Item = &'e Expr>, places: &[Type]) {
+        for (value, place) in values.into_iter().zip(places) {
+            self.flow(value, place);
+        }
+    }
+
+    fn params(&mut self, params: &[Param]) {
+        for param in params {
+            if let Some(default) = &param.default {
+                self.flow(default, &param.ty);
+                self.expression(default, None);
+            }
+        }
+    }
+
+    /// The flows of one node into its places. The match has no wildcard,
+    /// so a new form of the HIR states its flows here.
+    fn node(&mut self, value: &Expr, ret: Option<&Type>) {
+        match &value.kind {
+            ExprKind::Int(_)
+            | ExprKind::Float(_)
+            | ExprKind::Bool(_)
+            | ExprKind::Str(_)
+            | ExprKind::This
+            | ExprKind::Local(..)
+            | ExprKind::Global(..)
+            | ExprKind::FuncRef(_)
+            | ExprKind::LambdaMember(_)
+            | ExprKind::EnumMember { .. }
+            | ExprKind::Zero
+            | ExprKind::Unassigned
+            | ExprKind::RawNew { .. }
+            | ExprKind::AsyncSuspend
+            | ExprKind::Yield(None)
+            | ExprKind::Unary { .. }
+            | ExprKind::AbsenceTest { .. }
+            | ExprKind::Field { .. }
+            | ExprKind::Length(_)
+            | ExprKind::Index { .. }
+            | ExprKind::Template(_)
+            | ExprKind::TaskGroup { .. }
+            | ExprKind::AsyncAll { .. }
+            | ExprKind::AsyncHandleAwait(_)
+            | ExprKind::AsyncHandleTransfer { .. } => {}
+            ExprKind::Null => {
+                if matches!(value.ty, Type::StringAlias(_)) {
+                    self.hits.push(value.pos.clone());
+                }
+            }
+            ExprKind::Binary { op, left, right } => {
+                if matches!(op, BinOp::Eq | BinOp::Ne | BinOp::StrEq | BinOp::StrNe) {
+                    self.flow(left, &right.ty);
+                    self.flow(right, &left.ty);
+                }
+            }
+            ExprKind::Assign {
+                op, target, value, ..
+            } => {
+                if op.is_none() {
+                    self.flow(value, &target.ty);
+                }
+            }
+            ExprKind::Cast(inner) => self.flow(inner, &value.ty),
+            ExprKind::Call { callee, args, .. } => {
+                let places = self.signatures.callee(callee);
+                self.flows(args, &places);
+                if let Some(defaults) = callee.lambda_defaults() {
+                    self.params(&defaults.params);
+                }
+            }
+            ExprKind::New { class, args } => {
+                let places = self.signatures.constructor(class.0);
+                self.flows(args, &places);
+            }
+            ExprKind::DescriptorLit { class, fields } => {
+                let places = self.signatures.fields(class.0);
+                for (field, place) in fields.iter().zip(&places) {
+                    if let Some(field) = field {
+                        self.flow(field, place);
+                    }
+                }
+            }
+            ExprKind::ArrayLit(elements) => {
+                if let Some(place) = element(&value.ty) {
+                    elements.iter().for_each(|item| self.flow(item, &place));
+                }
+            }
+            ExprKind::ArraySpreadLit(elements) => {
+                if let Some(place) = element(&value.ty) {
+                    for item in elements.iter().filter(|item| item.spread.is_none()) {
+                        self.flow(&item.expr, &place);
+                    }
+                }
+            }
+            ExprKind::Lambda { params, .. } => {
+                for param in params {
+                    if let Some(default) = &param.default {
+                        self.flow(default, &param.ty);
+                    }
+                }
+            }
+            ExprKind::Yield(Some(yielded)) => {
+                if let Some(Type::Generator(place)) = ret {
+                    self.flow(yielded, place);
+                }
+            }
+            ExprKind::AsyncCall { callee, args }
+            | ExprKind::AsyncHandleCreate { callee, args, .. } => {
+                let places = self.signatures.async_callee(callee);
+                self.flows(args, &places);
+            }
+            ExprKind::Cond { then, els, .. } => {
+                self.flow(then, &value.ty);
+                self.flow(els, &value.ty);
+            }
+            ExprKind::Seq { value: result, .. } => self.flow(result, &value.ty),
+        }
+    }
+
+    fn expression(&mut self, value: &Expr, ret: Option<&Type>) {
+        self.node(value, ret);
+        let lambda_ret = match &value.kind {
+            ExprKind::Lambda { ret, .. } => Some(ret),
+            _ => None,
+        };
+        let ret = lambda_ret.or(ret);
+        for child in value.children() {
+            match child {
+                super::HirChild::Expr(child) => self.expression(child, ret),
+                super::HirChild::Stmt(child) => self.statement(child, ret),
+            }
+        }
+    }
+
+    fn statement(&mut self, value: &Stmt, ret: Option<&Type>) {
+        match value {
+            Stmt::Let { ty, init, .. } => self.flow(init, ty),
+            Stmt::Return {
+                value: Some(result),
+                ..
+            } => {
+                if let Some(ret) = ret {
+                    self.flow(result, ret);
+                }
+            }
+            Stmt::Switch { disc, cases, .. } => {
+                for test in cases.iter().filter_map(|case| case.test.as_ref()) {
+                    self.flow(test, &disc.ty);
+                }
+            }
+            _ => {}
+        }
+        for child in value.children() {
+            match child {
+                super::HirChild::Expr(child) => self.expression(child, ret),
+                super::HirChild::Stmt(child) => self.statement(child, ret),
+            }
+        }
+    }
+
+    fn function(&mut self, declared: &Function) {
+        self.params(&declared.params);
+        for value in &declared.body {
+            self.statement(value, Some(&declared.ret));
+        }
+    }
+}
+
+/// The position of each `null` that reaches an alias place with no
+/// reserved discriminant (§407 rule 10). A module with no string-literal
+/// alias has no such place, and the walk does not run.
+pub(crate) fn null_flows(module: &Module) -> Vec<Pos> {
+    if module.string_aliases.is_empty() {
+        return Vec::new();
+    }
+    let mut walk = Walk {
+        signatures: Signatures::new(module),
+        hits: Vec::new(),
+    };
+    for class in &module.classes {
+        for field in &class.fields {
+            if let Some(init) = &field.init {
+                walk.flow(init, &field.ty);
+                walk.expression(init, None);
+            }
+        }
+        for declared in class.ctor.iter().chain(&class.methods) {
+            walk.function(declared);
+        }
+    }
+    for global in &module.globals {
+        walk.flow(&global.init, &global.ty);
+        walk.expression(&global.init, None);
+    }
+    for declared in &module.functions {
+        walk.function(declared);
+    }
+    for value in &module.top_level {
+        walk.statement(value, None);
+    }
+    walk.hits
+}

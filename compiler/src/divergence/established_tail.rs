@@ -447,6 +447,15 @@ function probe(values: Values | null): void { const value: i32 = values?.[0] ?? 
                 collision: "C7",
             };
 
+pub(super) const NULLABLELITERALUNION: DivergenceEntry = DivergenceEntry {
+    ts: "let level: \"low\" | \"high\" | null = null;",
+    subscript: "type Level = \"low\" | \"high\";\n\
+                            let level: Level | null = null;",
+    why: "An inline literal set has no identity; a named string-literal alias `A` \
+                      has the nullable form `A | null`.",
+    collision: "C7",
+};
+
 pub(super) const LITERALUNIONALIAS: DivergenceEntry = DivergenceEntry {
     ts: "type B = \"low\" | \"high\";\n\
                      function f(level: \"low\" | \"high\"): B { return level; }",

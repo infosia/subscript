@@ -481,10 +481,12 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
     }
     // compiler.md §360 admits the scalar instance of each byte-conversion
     // type parameter: 13 scalar kinds by 3 members. compiler.md §373 rule 1
-    // admits the `map` callback that returns a handle.
+    // admits the `map` callback that returns a handle. compiler.md §407
+    // rule 1 admits an `A | null` parameter for a string-literal alias, and
+    // rule 7 an `A | null` accumulator of `reduce` and `reduceRight`.
     assert_eq!(
         omissions.len(),
-        9665,
+        9660,
         "ambient instance admission changed; inspect SUBSCRIPT_API_OMISSIONS"
     );
     eprintln!(

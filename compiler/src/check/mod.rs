@@ -86,6 +86,9 @@ mod narrowing_fact;
 #[cfg(test)]
 mod non_null_stores;
 mod null_exits;
+mod nullable_alias;
+#[cfg(test)]
+mod nullable_alias_tests;
 #[cfg(test)]
 mod static_readonly_tests;
 mod transaction;

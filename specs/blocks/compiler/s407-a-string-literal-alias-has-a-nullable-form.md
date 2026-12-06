@@ -181,3 +181,103 @@ C layout of an `i32` (invariant 1). An integer has no such value, so
 3. A `switch` on `A | null` with a `case null`.
 4. `Enum | null`. An enum has declared values, so a reserved value is
    not free by construction.
+5. `find` and `findLast` on `A[]` have no result form: the result is
+   `A | undefined`.
+6. The example blocks of the sites that rule 6 shares with a class
+   and a string (a template operand, `+`, `+=`, `switch`) do not show
+   the nullable alias form. `"a" as A | null` gives no fix. The JSON
+   text names the class and not the field.
+7. A lambda that captures a binding of a rejected nested type gets the
+   diagnostic at the lambda position.
+
+### 407.6 Phase Review
+
+Form.
+
+- The checker keeps `A | null` as `Nullable(StringAlias)`. So the null
+  tests, the narrowing, the joins, `??`, and `??=` take the path of
+  `C | null`, with no second engine.
+- `compiler/src/hir/nullable_alias.rs` runs once, in the final pass of
+  the checker. It maps each `Nullable(StringAlias)` to the alias at
+  each depth, and each `null` of an alias place to the constant of the
+  reserved discriminant. A `null` test is `Eq` or `Ne` of two `i32`
+  values.
+- `compiler/src/hir/nullable_alias_flow.rs` is the total check of
+  rule 10. It reads each place that a value flows into from the form
+  of each HIR node, with no wildcard arm, and reports a value of type
+  `null` in an alias place with the site `NullableAliasNullFlow`. It
+  does not read the arguments of a built-in, a standard, or a foreign
+  callee; the checker rejects an alias argument with `null` at each.
+- `codegen/src/lir/verify_nullable_alias.rs` rejects a type that holds
+  `Nullable` of an alias, a `Null` constant of an alias type, and a
+  conversion from `Null` to an alias.
+- `codegen/src/cemit/`, `codegen/src/jit/`, and
+  `codegen/src/interpreter/` have no change.
+- New sites: `NullableAliasNullFlow`, `NullableStringAssertion`,
+  `UnionNullableLiteralUnion`. `NullableNonReference` names the
+  position of rule 7 and the declaration of rule 8.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| The accept form at `525f516d` | S011 at the field annotation |
+| `a550` (47 lines) | equal in the three tiers and under `node` 24.22.1; `tsc` 5.9.2 accepts it |
+| The reproducer of the request and its `depthKey` | `none`, `none`, `depth24plus` on the dev tier and the ship tier |
+| `r646`–`r651` | `r646`: `tsc` rejects (TS2345). The others: `tsc` accepts |
+| A null test in the LIR | `Eq x, -1` for a plain alias; `Ne x, i32::MIN` for a wire-mapped alias |
+| The total check with the `as` correction off | six hits, each an S100 at the build |
+| `nullable_alias_tests.rs` | 202 checker calls, 0.07 s |
+| `codegen/tests/lir/nullable_string_alias.rs` | 0.08 s |
+| The LIR text snapshot | no change |
+
+Rounds. Four starts on codex: one ended in 77 seconds with no change
+and no blocker; two stopped on a defect of the contract (the result
+type of `??`, the result of a constructor), and each was corrected;
+one stopped on the place where the `null` gets its alias, which the
+handoff gave to the coding agent to select. The rounds then ran on an
+Opus subagent: the form, the diagnostics and the tables, and two
+rounds of review findings.
+
+Phase Review, two reviews by subagents with no context.
+
+First review: 1 CRITICAL, 1 MAJOR, 5 MINOR. Each is realistic.
+
+- CRITICAL, fixed. `null as A | null` gave the first member on each
+  tier, and the dev tier gave an internal error for the form as an
+  argument. The mapping found a `null` by the form of its parent, and
+  a `null` under `as` kept the pointer constant 0. The correction maps
+  the form, and the total check of rule 10 makes each later member of
+  the class a diagnostic at the build.
+- MAJOR, fixed in the contract and the text. A field `A | null` of a
+  `@ValueType` class was rejected with a text that named no reason.
+  Rule 8 rejects it, and the S011 names the field and the class.
+- MINOR, fixed: the block of `x as string`; a second S011 at a read
+  in `r648`; the text of `r650`; the text of `find`; a generic
+  `T | null` with `T` = `A` in rule 1 and in `a550`.
+
+Second review: no wrong value, no difference between the tiers or
+from `node`, and no internal error on a legal program. 1 MAJOR, 6
+MINOR.
+
+- MAJOR, fixed. A loop that stores a `null` to a place with a
+  non-null fact from before the loop was S011 for `A | null`, and ran
+  for `C | null`. The mapping ran in the provisional pass too, so the
+  loop summary read the store as an integer. The mapping now runs in
+  the final pass only. A test runs seven store forms and four read
+  forms with a class, a string, and an alias, and compares the
+  results.
+- MINOR, fixed in the contract: the accumulator of `reduce` and
+  `reduceRight` (rule 7).
+- MINOR, fixed: one diagnostic for each declaration, not for each
+  line; no diagnostic at a `for…of` that reads a rejected field.
+- MINOR, open: items 6 and 7 of §407.5.
+- The corrections of the second review have no third review.
+- No review ran the interpreter from the CLI, a hot reload, or a
+  mirror in a header pipeline.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full c184c0b4edb218162403b5841a2c6337c12dedbf dirty:63 debug 4606/0/10 release 4583/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```

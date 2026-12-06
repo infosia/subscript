@@ -369,7 +369,7 @@ impl<'p> Checker<'p> {
                 }
             }
         }
-        let element = self.resolve_type(argument);
+        let element = self.resolve_type_argument(argument);
         Some(match (method, self.apparent_type(&element)) {
             (_, Type::Error) => Type::Error,
             (hir::ArrFn::FlatMap, _) => Type::array(element),

@@ -257,7 +257,11 @@ An exception that leaves a close finalizer traps at its throw (`t109`), while Ja
 In-language, the only union form is `Ref | null` where `Ref` is a
 reference class, opaque handle, function type, boundary struct pointer,
 an array with no counted element (`compiler.md` §217), or a string
-(`compiler.md` §218).
+(`compiler.md` §218). A named string-literal alias `A` has the form
+`A | null` too: its null is the reserved discriminant of the alias, in
+a field, a parameter, a local, and a result, and not as an array
+element or a type argument (`compiler.md` §407; `a550`,
+`r646`–`r651`).
 General unions (`i32 | string`), value-class-with-null, and every use of
 `undefined` (including optional properties `x?: T`) are rejected. An
 optional parameter `x?: T` is legal for a value type `T` on a function

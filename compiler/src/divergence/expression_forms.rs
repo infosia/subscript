@@ -272,6 +272,12 @@ pub(super) const NULLABLECLASSASSERTION: DivergenceEntry = DivergenceEntry {
     why: "An assertion does not check a nullable value; use a null check before member access.",
     collision: "C24", // row 18,
 };
+pub(super) const NULLABLESTRINGASSERTION: DivergenceEntry = DivergenceEntry {
+    ts: "type A = \"a\" | \"b\"; function f(x: A | null): void { x as string; }",
+    subscript: "type A = \"a\" | \"b\"; function f(x: A | null): string { if (x !== null) { return `${x}`; } return \"none\"; }",
+    why: "An assertion does not test a null; a null test first gives the `string` or the alias.",
+    collision: "C24", // row 18,
+};
 pub(super) const STRINGALIASASSERTION: DivergenceEntry = DivergenceEntry {
     ts: "type A = \"a\" | \"b\"; function f(s: string): void { s as A; }",
     subscript: "type A = \"a\" | \"b\"; function f(s: string): A { if (s === \"a\") return \"a\"; if (s === \"b\") return \"b\"; throw new Error(\"invalid A\"); }",

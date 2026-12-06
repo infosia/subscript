@@ -3,7 +3,7 @@
 // exercises: nullable-array, async-handle, counted-array
 // questions: compiler.md §217, C7
 // tsc: accepts
-// expected-error: S011, unions are limited to `Ref | null`; `Promise<void>[] | null` is not a reference type union
+// expected-error: S011, unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `Promise<void>[] | null` is neither
 function take(jobs: Promise<void>[] | null): i32 {
   return jobs === null ? 0 : jobs.length;
 }

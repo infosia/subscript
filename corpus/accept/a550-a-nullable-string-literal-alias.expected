@@ -1,0 +1,47 @@
+none
+none
+depth24plus
+depth24plus
+true/true/true/true
+false/false/false/false
+depth=depth32float
+depth32float
+picked depth24plus
+depth=depth24plus
+true/false/true/false
+false/true/false/true
+false/true/false/true
+true/false/true/false
+false/true/false/true
+true/true/true
+false/true
+true/true
+false/false
+depth=depth32float
+none
+depth24plus
+none
+none
+depth=depth24plus
+depth=depth24plus
+depth32float
+none
+none
+depth32float
+lambda none
+lambda depth32float
+wire none
+wire low
+wire high
+true/false
+none
+depth24plus
+none
+depth32float
+loop depth24plus
+loop none
+while depth32float
+depth32float
+depth32float
+depth24plus
+depth24plus

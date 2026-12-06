@@ -190,6 +190,25 @@ impl<'p> Checker<'p> {
         if args.iter().any(|ty| self.argument_has_error(ty)) {
             return false;
         }
+        // compiler.md §407 rule 7: `A | null` is not a type argument.
+        let instances: Vec<Type> = args.iter().map(Type::instance_type).collect();
+        let nested = instances.iter().enumerate().find_map(|(index, ty)| {
+            crate::hir::nullable_alias::nested_position(
+                ty,
+                Some(crate::hir::nullable_alias::TYPE_ARGUMENT),
+            )
+            .map(|(position, nullable)| (index, position, nullable))
+        });
+        if let Some((index, position, nullable)) = nested {
+            let message =
+                super::nullable_alias::nested_message(&self.type_name(nullable), position);
+            self.reject_subset(
+                RejectionSite::NullableNonReference,
+                message,
+                arguments.positions.get(index).unwrap_or(pos).clone(),
+            );
+            return false;
+        }
         let growing = self
             .instance_chain
             .iter()

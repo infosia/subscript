@@ -807,15 +807,7 @@ impl<'p> Checker<'p> {
                         && ty != Type::Error
                         && !self.value_field_ok(&ty)
                     {
-                        self.reject_subset(
-                            RejectionSite::ValueFieldOutsideWhitelist,
-                            format!(
-                                "field type `{}` is outside the value-class whitelist \
-                                 (sized numerics, boolean, value classes, FixedArray, enums)",
-                                self.type_name(&ty)
-                            ),
-                            pos.clone(),
-                        );
+                        self.reject_value_field(id, &key.name, &ty, pos.clone());
                     }
                     if prop.type_annotation.is_none() && literal_default_type.is_none() {
                         let initializer = prop
@@ -1140,7 +1132,13 @@ impl<'p> Checker<'p> {
         )
     }
 
-    pub(super) fn check_inferred_field_type(&mut self, id: ClassId, ty: &Type, pos: Pos) {
+    pub(super) fn check_inferred_field_type(
+        &mut self,
+        id: ClassId,
+        name: &str,
+        ty: &Type,
+        pos: Pos,
+    ) {
         if self.is_context_affine_type(ty) {
             self.reject_subset(
                 RejectionSite::ContextAffineInstanceField,
@@ -1152,9 +1150,32 @@ impl<'p> Checker<'p> {
             && *ty != Type::Error
             && !self.value_field_ok(ty)
         {
-            self.reject_subset(RejectionSite::ValueFieldOutsideWhitelist,
-                format!("field type `{}` is outside the value-class whitelist (sized numerics, boolean, value classes, FixedArray, enums)", self.type_name(ty)), pos);
+            self.reject_value_field(id, name, ty, pos);
         }
+    }
+
+    /// Rejects a field type of a value class outside the whitelist. An
+    /// `A | null` of a string-literal alias names the field and the class
+    /// (compiler.md §407 rule 8).
+    fn reject_value_field(&mut self, id: ClassId, name: &str, ty: &Type, pos: Pos) {
+        if let Some(alias) = self.nullable_alias_context(ty) {
+            let message = super::nullable_alias::value_field_message(
+                &self.type_name(&Type::StringAlias(alias)),
+                &crate::hir::source_name(name),
+                &crate::hir::source_name(&self.classes[id.0].name),
+            );
+            self.reject_subset(RejectionSite::NullableNonReference, message, pos);
+            return;
+        }
+        self.reject_subset(
+            RejectionSite::ValueFieldOutsideWhitelist,
+            format!(
+                "field type `{}` is outside the value-class whitelist \
+                 (sized numerics, boolean, value classes, FixedArray, enums)",
+                self.type_name(ty)
+            ),
+            pos,
+        );
     }
 
     pub(super) fn value_field_ok(&self, ty: &Type) -> bool {

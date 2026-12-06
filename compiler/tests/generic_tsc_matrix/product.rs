@@ -524,7 +524,8 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
     // The split rejection classes omit concrete forms outside their recorded restrictions.
     // §299 rule 1 admits alias casts to string and alias case labels for string subjects.
     // §299.4 records nonliteral alias case labels, so matching concrete controls enter the matrix.
-    assert_eq!(omitted.len(), 7813, "the omitted instance set changed");
+    // §407 rule 1 admits `A | null` for a string-literal alias, so its concrete controls enter the matrix.
+    assert_eq!(omitted.len(), 7807, "the omitted instance set changed");
     let additional_pairs: usize = kinds::additional()
         .iter()
         .map(|kind| 2 + usize::from(kinds::numeric(kind)))

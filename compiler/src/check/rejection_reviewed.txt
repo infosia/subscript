@@ -8,7 +8,7 @@ ArrayLengthStore	s174-length-compound,s174-length-expression,s174-length-nonzero
 ArrayMapResult	s031.ts,s171-counted-callback-result.ts,s171-counted-map-groupby-result.ts
 AsyncHandleUnawaited	a-s047,async-handle-unawaited,s186-dropped-then
 BinaryEnumOperand	BinaryEnumOperand,a-s228,enum-number-0,enum-number-1,enum-number-2,enum-number-3
-BinaryStringOperand	BinaryStringOperand,string-add-0,string-add-1,string-add-2,string-add-3
+BinaryStringOperand	BinaryStringOperand,s407-string-operand,string-add-0,string-add-1,string-add-2,string-add-3
 BindingPatternUnsupportedRoot	a-probe-array-rest,descriptor-options-witness-2,new-align-count,new-align-empty,new-align-key,new-align-method,new-align-object,new-align-spread,new-align-string,new-align-value,value-type-alignment-outside-set
 BlockNameReadBeforeDeclaration	block-name-read-before-declaration,block-name-read-before-declaration-witness-2,c-lookup-shadow-class
 BooleanMember	BooleanMember,a-s157
@@ -20,6 +20,7 @@ CatchBindingUnnarrowedUse	catch-binding-unnarrowed-use,s173-catch-template
 ClassIndexSetSignature	class-index-signature-count,class-index-signature-index-type,class-index-signature-non-reference,class-index-signature-static,index-signature-getter-mismatch
 ClassMemberNameClash	class-member-name-clash,class-member-name-clash-witness-2,class-member-name-clash-witness-3,generic-method-body-missing
 CompoundEnumOperand	CompoundEnumOperand,a-s226
+CompoundStringOperand	CompoundStringOperand,s407-compound-string-operand
 ConstructorDefiniteFieldReadBeforeAssignment	constructor-definite-field-read-before-assignment,constructor-definite-field-read-before-assignment-witness-2
 ContextBytesSpread	s009-b.ts,s309-ContextBytesSpread.ts
 CoroutineReturnOrThrowCall	GeneratorMethod,a-s059
@@ -89,6 +90,8 @@ NonNullableNullEquality	nonnull-null-equality-0,nonnull-null-equality-1,nonnull-
 NullableCallFinallyJump	s315-call-loop,s315-call-switch
 NullableMemberFinallyJump	r521-loop-break-finalizer,r522-switch-break-finalizer
 NullableNominalAssignmentFinallyJump	s315-nominal-loop,s315-nominal-switch
+NullableNonReference	c-nullable-scalar,s407-array-element,s407-async-result,s407-descriptor-field,s407-fixed-array-element,s407-generator-result,s407-map-value,s407-type-argument,s407-worker-entry
+NullableStringAssertion	NullableStringAssertion,nullable-string-assertion-witness-2,nullable-string-assertion-witness-3
 NumberGlobalValue	s020.ts,s021.ts
 NumberLiteralAnnotation	NumberLiteralAnnotation,c-annotation-literal
 ObjectLiteralWithoutDescriptorContext	a-s084,await-using-declaration
@@ -110,8 +113,9 @@ SourceNamespaceDeclaration	SourceNamespaceDeclaration,unsupported-module-declara
 StaticFieldInitializerMissing	context-affine-static-field,static-field-initializer-missing,static-field-optional
 SuperConstructorCall	reference-class-inheritance-witness-2,reference-class-inheritance-witness-3,reference-class-inheritance-witness-4,reference-class-inheritance-witness-5
 SwitchCaseClosureRead	c-lookup-switch-let-closure,switch-case-closure-read,switch-closure-0,switch-closure-1,switch-closure-2,switch-closure-3
+SwitchDiscriminantKind	s407-switch,switch-discriminant-kind
 TaggedTemplateExpression	TaggedTemplateExpression,a-s087
-TemplateInterpolationKind	a-s113,c-lookup-context-capture
+TemplateInterpolationKind	a-s113,c-lookup-context-capture,s407-template
 TextModuleImportForm	s193-bare,s193-default,s193-namespace
 TextModuleReexport	s193-reexport,s312-TextModuleReexport.ts
 ThisInParameterDefaultArrow	this-default-annotated,this-default-inferred
@@ -129,4 +133,5 @@ ValueTypeAlignmentOutsideSet	new-align-value,value-type-alignment-outside-set
 VoidExpressionValue	a-s078,s173-void-inferred
 VoidTypeOutsideResult	c-corpus-r337-void-array,c-promise-arity-alias
 WeakMapConstructor	lib-constructor,s312-WeakMapConstructor.ts
+WireAliasNestedForeignReturn	s407-mirror-result,wire-alias-nested-foreign-return
 WriteAccessorWithoutRead	a-s029,a-s032,a-s138,a-s180

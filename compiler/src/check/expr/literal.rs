@@ -135,7 +135,12 @@ impl<'p> Checker<'p> {
             ast::Expression::NumericLiteral(n) => self.check_num_lit(n, false, ctx, pos),
             ast::Expression::StringLiteral(s) => {
                 let value = s.value.to_string();
-                if let Some(Type::StringAlias(id)) = ctx.map(|ty| self.apparent_type(ty)).as_ref() {
+                // compiler.md §407 rule 2: a member literal converts to `A | null`.
+                let alias = ctx.and_then(|ty| match self.apparent_type(ty) {
+                    Type::StringAlias(id) => Some(id),
+                    _ => self.nullable_alias_context(ty),
+                });
+                if let Some(id) = alias.as_ref() {
                     if let Some(discriminant) = self.string_aliases.get(id.0).and_then(|alias| {
                         alias
                             .members

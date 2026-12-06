@@ -190,6 +190,10 @@ macro_rules! rejection_classes {
                     Self::UnionLiteralUnionAlias => {
                         (RuleCode::S011, Diverges(Divergence::LiteralUnionAlias))
                     }
+                    Self::UnionNullableLiteralUnion => (
+                        RuleCode::S011,
+                        Diverges(Divergence::NullableLiteralUnion),
+                    ),
                     Self::UnionGeneralUnionAndUndefined => (
                         RuleCode::S011,
                         Diverges(Divergence::GeneralUnionAndUndefined),

@@ -74,7 +74,7 @@ fn rule_2_rejects_a_counted_element_at_each_depth() {
         assert_eq!(
             diagnostics[0].message,
             format!(
-                "unions are limited to `Ref | null`; `{form} | null` is not a reference type union"
+                "unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `{form} | null` is neither"
             )
         );
         assert_eq!(
@@ -134,7 +134,7 @@ fn rule_2_reads_the_instance_of_a_type_parameter() {
     assert_eq!(diagnostics[0].code, RuleCode::S011);
     assert_eq!(
         diagnostics[0].message,
-        "unions are limited to `Ref | null`; `Promise<void>[] | null` is not a reference type union"
+        "unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `Promise<void>[] | null` is neither"
     );
     // Control: an uncounted instance of the same template is accepted.
     assert!(check_one(&template.replace("ELEMENT", "i32")).is_ok());

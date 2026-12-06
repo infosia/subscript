@@ -82,7 +82,10 @@ impl<'p> Checker<'p> {
                             .contains_key(&name)
                         && !matches!(sig.ret, Type::StringAlias(_))
                     {
-                        self.reject_subset(RejectionSite::WireAliasNestedForeignReturn, "wire-mapped aliases are supported only as direct foreign-function returns", pos.clone());
+                        // compiler.md §407 rule 8: the text names the declaration.
+                        self.reject_subset(RejectionSite::WireAliasNestedForeignReturn, format!(
+                                "wire-mapped aliases are supported only as direct foreign-function returns; the result of `{name}` nests one inside another boundary type"
+                            ), pos.clone());
                     }
                     let mut params = Vec::with_capacity(sig.params.len());
                     for (index, parameter) in sig.params.iter().enumerate() {
