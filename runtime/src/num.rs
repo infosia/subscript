@@ -312,22 +312,64 @@ fn finite_parts(value: f64) -> (BigUint, i32) {
     }
 }
 
-fn rounded_significand(value: f64, precision: u32) -> (String, i32) {
-    let mut exponent = decimal_exponent(value);
-    let scale = precision as i32 - 1 - exponent;
+/// The exact value of `value * 10^scale` as a fraction. The value is
+/// finite and positive.
+fn scaled_fraction(value: f64, scale: i32) -> (BigUint, BigUint) {
     let (mut numerator, binary_exponent) = finite_parts(value);
     let mut denominator = BigUint::from(1_u8);
     if binary_exponent >= 0 {
         numerator <<= binary_exponent as usize;
     } else {
-        denominator <<= (-binary_exponent) as usize;
+        denominator <<= binary_exponent.unsigned_abs() as usize;
     }
+    let power = BigUint::from(10_u8).pow(scale.unsigned_abs());
     if scale >= 0 {
-        numerator *= BigUint::from(10_u8).pow(scale as u32);
+        numerator *= power;
     } else {
-        denominator *= BigUint::from(10_u8).pow((-scale) as u32);
+        denominator *= power;
     }
+    (numerator, denominator)
+}
 
+/// The decimal exponent of the exact value (`compiler.md` §408.1 rule
+/// 1): the integer `e` with `10^e <= value < 10^(e+1)`. The value is
+/// finite and positive.
+///
+/// The shortest round-trip text does not give this exponent. The double
+/// `1e-7` is below `10^-7`, and its shortest text is `1e-7`.
+fn exact_decimal_exponent(value: f64) -> i32 {
+    let (mantissa, binary_exponent) = finite_parts(value);
+    if mantissa.bits() == 0 {
+        // Zero has no exponent, and the loop below does not end for it.
+        return 0;
+    }
+    // `2^top <= value < 2^(top+1)`.
+    let top = mantissa.bits() as i32 - 1 + binary_exponent;
+    // 1233 / 4096 is below log10(2) by less than 0.00001, so the
+    // estimate is the exponent or one from it. The loop makes it exact
+    // with integer comparisons: one branch goes down, one goes up.
+    let mut exponent = (top * 1233) >> 12;
+    loop {
+        let (numerator, denominator) = scaled_fraction(value, -exponent);
+        if numerator < denominator {
+            exponent -= 1;
+        } else if numerator >= denominator * 10_u8 {
+            exponent += 1;
+        } else {
+            return exponent;
+        }
+    }
+}
+
+/// The `precision` significant digits of a finite, positive value and
+/// its decimal exponent (`compiler.md` §408.1 rules 1, 2, and 4).
+///
+/// The exponent is that of the exact value, so the quotient has exactly
+/// `precision` digits before the rounding. A tie rounds up. If the
+/// rounding carries to one more digit, the exponent goes up by one.
+fn rounded_significand(value: f64, precision: u32) -> (String, i32) {
+    let mut exponent = exact_decimal_exponent(value);
+    let (numerator, denominator) = scaled_fraction(value, precision as i32 - 1 - exponent);
     let mut rounded = &numerator / &denominator;
     let remainder = numerator % &denominator;
     if (remainder << 1_usize) >= denominator {
@@ -336,10 +378,9 @@ fn rounded_significand(value: f64, precision: u32) -> (String, i32) {
     let mut digits = rounded.to_str_radix(10);
     let precision = precision as usize;
     if digits.len() > precision {
-        exponent += (digits.len() - precision) as i32;
+        // The carry: the digits are a 1 and zeros.
+        exponent += 1;
         digits.truncate(precision);
-    } else if digits.len() < precision {
-        digits.push_str(&"0".repeat(precision - digits.len()));
     }
     (digits, exponent)
 }
@@ -561,5 +602,137 @@ mod tests {
         assert_eq!(to_precision(9.99, 2), "10");
         assert_eq!(to_precision(f64::from_bits(1), 2), "4.9e-324");
         assert_eq!(to_precision(f64::NAN, 2), "NaN");
+    }
+
+    #[test]
+    fn a_fixed_digit_text_takes_its_exponent_from_the_exact_value() {
+        // compiler.md §408: the table.
+        assert_eq!(to_exponential(1e-7, Some(20)), "9.99999999999999954748e-8");
+        assert_eq!(to_exponential(1e-7, Some(16)), "9.9999999999999995e-8");
+        assert_eq!(to_exponential(1e23, Some(15)), "9.999999999999999e+22");
+        assert_eq!(to_exponential(1e23, Some(17)), "9.99999999999999916e+22");
+        assert_eq!(to_exponential(1e-320, Some(4)), "9.9999e-321");
+        assert_eq!(to_precision(1e-7, 21), "9.99999999999999954748e-8");
+        assert_eq!(to_precision(1e-6, 21), "9.99999999999999954748e-7");
+        assert_eq!(to_precision(1e-7, 17), "9.9999999999999995e-8");
+        // compiler.md §408.2 item 2: the controls.
+        assert_eq!(to_exponential(1e21, Some(20)), "1.00000000000000000000e+21");
+        assert_eq!(to_exponential(1e-7, Some(2)), "1.00e-7");
+        assert_eq!(to_precision(1e-7, 2), "1.0e-7");
+        assert_eq!(to_precision(123.456, 21), "123.456000000000003070");
+        // compiler.md §408.2 item 2: two more values of the class. They
+        // are not controls: each one is wrong at the contract pin.
+        assert_eq!(to_precision(1e-6, 17), "9.9999999999999995e-7");
+        assert_eq!(to_precision(1e23, 16), "9.999999999999999e+22");
+        // compiler.md §408.2 item 3: one value of the class at each limit
+        // of the range. The texts are exact decimal arithmetic on the
+        // exact value of the double.
+        assert_eq!(
+            to_precision(1e-7, 100),
+            "9.999999999999999547481118258862586856139387236908078193664550781250000000000000000000000000000000000e-8"
+        );
+        assert_eq!(
+            to_exponential(1e23, Some(100)),
+            "9.9999999999999991611392000000000000000000000000000000000000000000000000000000000000000000000000000000e+22"
+        );
+        // The smallest subnormal is 4.94065645841246544176568…e-324.
+        let least = f64::from_bits(1);
+        assert_eq!(to_exponential(least, Some(0)), "5e-324");
+        assert_eq!(to_precision(least, 1), "5e-324");
+        assert_eq!(
+            to_exponential(least, Some(19)),
+            "4.9406564584124654418e-324"
+        );
+        assert_eq!(to_precision(least, 20), "4.9406564584124654418e-324");
+    }
+
+    /// The second derivation of the §408.2 item 4 class test: the
+    /// significand and the exponent from the full decimal expansion of
+    /// the exact value. It decodes the bits itself, it does no division,
+    /// and it reads no formatted text of the value.
+    fn expanded_significand(value: f64, precision: usize) -> (String, i32) {
+        let bits = value.to_bits();
+        let raw_exponent = ((bits >> 52) & 0x7ff) as i32;
+        let fraction = bits & ((1_u64 << 52) - 1);
+        let (mantissa, binary_exponent) = if raw_exponent == 0 {
+            (fraction, -1074)
+        } else {
+            (fraction | (1_u64 << 52), raw_exponent - 1075)
+        };
+        // m * 2^b is an integer if b >= 0. If b < 0, it is
+        // m * 5^(-b) * 10^b, so the digits of m * 5^(-b) are its digits.
+        let (expansion, shift) = if binary_exponent >= 0 {
+            (BigUint::from(mantissa) << binary_exponent as usize, 0)
+        } else {
+            let five = BigUint::from(5_u8).pow((-binary_exponent) as u32);
+            (BigUint::from(mantissa) * five, binary_exponent)
+        };
+        let mut digits = expansion.to_str_radix(10).into_bytes();
+        let mut exponent = digits.len() as i32 - 1 + shift;
+        let round_up = digits.get(precision).is_some_and(|digit| *digit >= b'5');
+        digits.resize(precision, b'0');
+        if round_up {
+            let mut at = precision;
+            loop {
+                if at == 0 {
+                    // Each digit was 9: the text is 1 and zeros.
+                    digits[0] = b'1';
+                    exponent += 1;
+                    break;
+                }
+                at -= 1;
+                if digits[at] == b'9' {
+                    digits[at] = b'0';
+                } else {
+                    digits[at] += 1;
+                    break;
+                }
+            }
+        }
+        (String::from_utf8(digits).unwrap_or_default(), exponent)
+    }
+
+    // compiler.md §408.2 item 4. Cost: 3,159 values and 18,954 pairs.
+    // The wall time is 0.7 s in debug and 0.07 s in release, measured
+    // on x86_64-unknown-linux-gnu. Each pair needs one exact division,
+    // and no pass runs twice.
+    #[test]
+    fn each_double_next_to_a_power_of_ten_has_the_exact_exponent_and_digits() {
+        let mut values = 0_usize;
+        let mut pairs = 0_usize;
+        let mut failed_values = 0_usize;
+        let mut failures = Vec::new();
+        for power in -323..=308 {
+            let parsed = format!("1e{power}").parse::<f64>().unwrap_or(0.0);
+            assert!(parsed > 0.0 && parsed.is_finite(), "1e{power} is a double");
+            for step in -2_i64..=2 {
+                let value = f64::from_bits(parsed.to_bits().wrapping_add_signed(step));
+                if value == 0.0 {
+                    // Two steps below 1e-323. Zero has no exponent.
+                    continue;
+                }
+                assert!(value.is_finite(), "a neighbour of 1e{power} is finite");
+                values += 1;
+                let before = failures.len();
+                for precision in [1_u32, 2, 16, 17, 18, 21] {
+                    pairs += 1;
+                    let actual = rounded_significand(value, precision);
+                    let expected = expanded_significand(value, precision as usize);
+                    if actual != expected {
+                        failures.push(format!(
+                            "1e{power} step {step} precision {precision}: {actual:?}, expected {expected:?}"
+                        ));
+                    }
+                }
+                failed_values += usize::from(failures.len() > before);
+            }
+        }
+        assert_eq!((values, pairs), (3159, 18954));
+        assert!(
+            failures.is_empty(),
+            "{failed_values} of {values} values and {} of {pairs} pairs differ; the first are:\n{}",
+            failures.len(),
+            failures[..failures.len().min(12)].join("\n")
+        );
     }
 }
