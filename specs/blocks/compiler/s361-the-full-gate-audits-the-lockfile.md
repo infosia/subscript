@@ -50,7 +50,7 @@ Problem, measured at `facccce8` on this host:
    `src/repository/git/commit.rs`, version 0.34.0, read from the
    source).
 6. **The gate does not fetch.** The owner updates the database with
-   `cargo audit fetch` on each gate host. A stale database is a
+   `cargo audit update-db` on each gate host. A stale database is a
    failure by rule 5, so a missed update cannot pass silently.
 7. **The record names the database.** The `audit` block holds one
    line after the exit status, in this form:

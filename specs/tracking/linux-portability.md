@@ -1428,3 +1428,37 @@ The tests of §358 and §359 pass on this host in each profile:
 `runtime/tests/array_free.rs`, `codegen/tests/in_place_filter.rs`,
 `lir::in_place_filter::tests`, and
 `context::mark_cycle_tests::context_free_of_an_array_during_the_divided_scan_of_its_buffer`.
+
+## Gate state at `525f516d`, 2026-12-06
+
+Host and tools as at `573104df`, plus cargo-audit 0.23.0. The tree
+holds §361 to §406.
+
+```text
+gate full 525f516db4a07ffaac0f411b38c89ecfc5460621 clean debug 4586/0/10 release 4563/0/10 skips 2/0 clippy 5/10/13 goldens-moved 0 exit 0
+```
+
+Step wall seconds: fmt 3, build 234, debug 451, release 217, clippy
+19, tsc 1, hygiene 0, audit 0.
+
+The two debug skips are the `perf_gate` line and the
+`collection_stress_sweep` line. In the release step the sweep's test
+binary passed its three tests in 22.93 s.
+
+The passed count goes up by 319 in the debug step and by 315 in the
+release step. The ignored count stays at 10.
+
+The clippy count of `subscript-compiler` goes from 4 to 5. The
+baseline in `tools/gate.sh` is 7.
+
+This is the first run of the `audit` step of §361 on this host. The
+step exits 0. `cargo audit` loaded 1,617 advisories and found no
+vulnerability in the 169 crate dependencies of `Cargo.lock`. The
+record line is `advisory-db: <path> commit
+7720381ba9643c278c87f0a39c94c5e129d1522d age-days 1`.
+
+The host had no advisory database before this run. `cargo audit
+fetch`, the command that §361.1 rule 6 named, is not a subcommand of
+cargo-audit 0.23.0: it prints `error: unrecognized subcommand
+'fetch'`. `cargo audit update-db` made the database. Rule 6 now names
+that command.
