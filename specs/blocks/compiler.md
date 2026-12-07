@@ -450,3 +450,4 @@ Every section, with its status:
 | §407 | A string-literal alias has a nullable form | active | [`s407-a-string-literal-alias-has-a-nullable-form.md`](compiler/s407-a-string-literal-alias-has-a-nullable-form.md) |
 | §408 | A fixed-digit number text takes its exponent from the exact value | active | [`s408-a-fixed-digit-number-text-takes-its-exponent-from-the-exact-value.md`](compiler/s408-a-fixed-digit-number-text-takes-its-exponent-from-the-exact-value.md) |
 | §409 | A value class has a nullable form | active | [`s409-a-value-class-has-a-nullable-form.md`](compiler/s409-a-value-class-has-a-nullable-form.md) |
+| §410 | An array extension copies its range once | active | [`s410-an-array-extension-copies-its-range-once.md`](compiler/s410-an-array-extension-copies-its-range-once.md) |
