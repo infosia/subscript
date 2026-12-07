@@ -1,0 +1,13 @@
+maxSubpasses=4
+none=true
+true/false/true/false
+0
+false/true/false/true
+4
+false/true/false/true
+4
+shared=9
+fallback=3
+coalesce=12
+optional=13
+array=14

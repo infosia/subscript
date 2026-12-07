@@ -722,3 +722,20 @@ fn the_session_reads_and_resets_the_collection_stats() {
         subscript_runtime::CollectionStats::default()
     );
 }
+
+#[test]
+fn aligned_source_value_box_payload_address_is_a_multiple_of_sixteen() {
+    let session = ReloadSession::new(&src(
+        "@ValueType({ align: 16 }) class V { x: i32 = 3; } let box: V | null = new V(); export function main(): void {}",
+    ))
+    .expect("aligned nullable value initializes");
+    // §409 rule 5: the sole global holds the generated box handle.
+    assert_eq!(session.globals.size, std::mem::size_of::<usize>() as u32);
+    // SAFETY: initialization wrote the sole pointer-sized global, and
+    // the session owns both its global block and its box allocation.
+    let payload = unsafe { session.globals.ptr.cast::<*const i32>().read() };
+    assert!(!payload.is_null());
+    assert_eq!(payload as usize % 16, 0);
+    // SAFETY: V's first field is an initialized i32 in the live box.
+    assert_eq!(unsafe { payload.read() }, 3);
+}

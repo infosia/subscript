@@ -415,7 +415,7 @@ impl<'a> Lowering<'a> {
                 .hir
                 .operation_signatures
                 .iter()
-                .map(lower_operation_signature)
+                .filter_map(lower_operation_signature)
                 .collect::<Vec<_>>();
             for operation in &self.hir.operation_signatures {
                 if !matches!(

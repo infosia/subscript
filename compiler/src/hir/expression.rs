@@ -72,6 +72,7 @@ impl Expr {
 
         match &self.kind {
             K::Unary { operand, .. }
+            | K::BoxValue(operand)
             | K::Cast(operand)
             | K::Length(operand)
             | K::AsyncHandleAwait(operand)
@@ -175,6 +176,7 @@ impl Expr {
 
         match &mut self.kind {
             K::Unary { operand, .. }
+            | K::BoxValue(operand)
             | K::Cast(operand)
             | K::Length(operand)
             | K::AsyncHandleAwait(operand)

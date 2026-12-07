@@ -93,6 +93,7 @@ fn a_const_local_takes_an_adapter_that_captures_it() {
         kind:
             hir::ExprKind::Call {
                 reference_writes: _,
+                box_fill: _,
                 callee,
                 args,
             },
@@ -121,7 +122,8 @@ fn a_module_const_takes_an_adapter_with_no_capture() {
     assert!(captures.is_empty(), "{captures:?}");
     assert!(
         matches!(body.as_slice(), [hir::Stmt::Expr(hir::Expr {
-            kind: hir::ExprKind::Call { reference_writes: _, callee: hir::Callee::Value(value), .. }, ..
+            kind: hir::ExprKind::Call { reference_writes: _,
+                    box_fill: _, callee: hir::Callee::Value(value), .. }, ..
         })] if matches!(value.kind, hir::ExprKind::Global(_, _))),
         "{body:?}"
     );

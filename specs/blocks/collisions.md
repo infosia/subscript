@@ -263,7 +263,7 @@ a field, a parameter, a local, and a result, and not as an array
 element or a type argument (`compiler.md` §407; `a550`,
 `r646`–`r651`).
 A value class `V` has the form `V | null`: a box that holds a copy
-(`compiler.md` §409, §33.5).
+(`compiler.md` §409, §33.5; `a552`, `a553`, `a554`, `r652`–`r655`).
 General unions (`i32 | string`), a scalar with `null`, and every use of
 `undefined` (including optional properties `x?: T`) are rejected. An
 optional parameter `x?: T` is legal for a value type `T` on a function

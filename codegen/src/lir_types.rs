@@ -151,7 +151,13 @@ pub(crate) fn foreign_parameter_type_matches(
     let l::ValueType::Address(address) = actual else {
         return false;
     };
-    boundary_box_class(module, declared).is_some_and(|class| address.pointee == Type::Class(class))
+    value_box_class(module, declared).is_some_and(|class| {
+        module
+            .classes
+            .get(class.0)
+            .is_some_and(|definition| definition.is_boundary)
+            && address.pointee == Type::Class(class)
+    })
 }
 
 pub(crate) fn explicit_parameters(function: &l::Function) -> impl Iterator<Item = &l::Parameter> {
@@ -188,34 +194,34 @@ pub(crate) fn lir_class_is_value(module: &l::Module, class: ClassId) -> bool {
         .is_some_and(|definition| definition.id == class && definition.is_value)
 }
 
-pub(crate) trait BoundaryBoxModule {
-    fn is_boundary_value_class(&self, class: ClassId) -> bool;
+pub(crate) trait ValueBoxModule {
+    fn is_value_box_class(&self, class: ClassId) -> bool;
 }
 
-impl BoundaryBoxModule for l::Module {
-    fn is_boundary_value_class(&self, class: ClassId) -> bool {
-        self.classes.get(class.0).is_some_and(|definition| {
-            definition.id == class && definition.is_value && definition.is_boundary
-        })
-    }
-}
-
-impl BoundaryBoxModule for hir::Module {
-    fn is_boundary_value_class(&self, class: ClassId) -> bool {
+impl ValueBoxModule for l::Module {
+    fn is_value_box_class(&self, class: ClassId) -> bool {
         self.classes
             .get(class.0)
-            .is_some_and(|definition| definition.is_value && definition.is_boundary)
+            .is_some_and(|definition| definition.id == class && definition.is_value)
     }
 }
 
-pub(crate) fn boundary_box_class(module: &impl BoundaryBoxModule, ty: &Type) -> Option<ClassId> {
+impl ValueBoxModule for hir::Module {
+    fn is_value_box_class(&self, class: ClassId) -> bool {
+        self.classes
+            .get(class.0)
+            .is_some_and(|definition| definition.is_value)
+    }
+}
+
+pub(crate) fn value_box_class(module: &impl ValueBoxModule, ty: &Type) -> Option<ClassId> {
     let Type::Nullable(inner, _) = ty else {
         return None;
     };
     let Type::Class(class) = inner.as_ref() else {
         return None;
     };
-    module.is_boundary_value_class(*class).then_some(*class)
+    module.is_value_box_class(*class).then_some(*class)
 }
 
 /// The runtime kind of an array element: the one table of
@@ -321,6 +327,82 @@ pub(crate) fn boundary_class_contains_pointer(
     class: ClassId,
 ) -> Result<bool, String> {
     boundary_class_contains_pointer_inner(module, class, &mut HashSet::new())
+}
+
+/// Each function value whose content reaches a `Return` of `function`: a returned
+/// operand, an edge argument of a block parameter in the set, and the
+/// operand of a `Copy` whose result is in the set. A function value in the
+/// set keeps the environment that it got: a copy into storage of the frame
+/// does not outlive the return (compiler.md §371 rule 5b).
+pub(crate) fn returned_function_values(
+    function: &l::Function,
+) -> std::collections::HashSet<l::ValueId> {
+    let mut work = Vec::new();
+    for block in &function.blocks {
+        if let l::Terminator::Return {
+            value: Some(l::Operand::Value(value)),
+            ..
+        } = &block.terminator
+        {
+            work.push(*value);
+        }
+    }
+    let is_function_value = |value: l::ValueId| {
+        function.values.get(value.0 as usize).is_some_and(
+            |value| matches!(&value.ty, l::ValueType::Data(ty) if ty.function_type().is_some()),
+        )
+    };
+    work.retain(|value| is_function_value(*value));
+    function_value_sources(function, work)
+}
+
+/// The function values that reach one of `roots` through a `Copy` or a
+/// block parameter, with the roots.
+pub(crate) fn function_value_sources(
+    function: &l::Function,
+    mut work: Vec<l::ValueId>,
+) -> std::collections::HashSet<l::ValueId> {
+    let mut returned = std::collections::HashSet::new();
+    let is_function_value = |value: l::ValueId| {
+        function.values.get(value.0 as usize).is_some_and(
+            |value| matches!(&value.ty, l::ValueType::Data(ty) if ty.function_type().is_some()),
+        )
+    };
+    if work.is_empty() {
+        return returned;
+    }
+    // One pass gives the sources of each value: the operand of a `Copy`
+    // and the edge arguments of a block parameter.
+    let mut sources: std::collections::HashMap<l::ValueId, Vec<l::ValueId>> =
+        std::collections::HashMap::new();
+    for block in &function.blocks {
+        for instruction in &block.instructions {
+            if let (Some(result), l::InstructionKind::Copy, Some(l::Operand::Value(source))) = (
+                instruction.result,
+                &instruction.kind,
+                instruction.operands.first(),
+            ) {
+                sources.entry(result).or_default().push(*source);
+            }
+        }
+        for target in block.terminator.targets() {
+            let parameters = &function.blocks[target.block.0 as usize].parameters;
+            for (argument, parameter) in target.arguments.iter().zip(parameters) {
+                if let l::Operand::Value(source) = argument {
+                    sources.entry(*parameter).or_default().push(*source);
+                }
+            }
+        }
+    }
+    while let Some(value) = work.pop() {
+        if !is_function_value(value) || !returned.insert(value) {
+            continue;
+        }
+        if let Some(values) = sources.get(&value) {
+            work.extend(values.iter().copied());
+        }
+    }
+    returned
 }
 
 #[cfg(test)]
@@ -462,80 +544,4 @@ mod tests {
         assert!(!removal_gives_absent(&Type::I32, Some(&data(&Type::I32))));
         assert!(!removal_gives_absent(&class, None));
     }
-}
-
-/// Each function value whose content reaches a `Return` of `function`: a returned
-/// operand, an edge argument of a block parameter in the set, and the
-/// operand of a `Copy` whose result is in the set. A function value in the
-/// set keeps the environment that it got: a copy into storage of the frame
-/// does not outlive the return (compiler.md §371 rule 5b).
-pub(crate) fn returned_function_values(
-    function: &l::Function,
-) -> std::collections::HashSet<l::ValueId> {
-    let mut work = Vec::new();
-    for block in &function.blocks {
-        if let l::Terminator::Return {
-            value: Some(l::Operand::Value(value)),
-            ..
-        } = &block.terminator
-        {
-            work.push(*value);
-        }
-    }
-    let is_function_value = |value: l::ValueId| {
-        function.values.get(value.0 as usize).is_some_and(
-            |value| matches!(&value.ty, l::ValueType::Data(ty) if ty.function_type().is_some()),
-        )
-    };
-    work.retain(|value| is_function_value(*value));
-    function_value_sources(function, work)
-}
-
-/// The function values that reach one of `roots` through a `Copy` or a
-/// block parameter, with the roots.
-pub(crate) fn function_value_sources(
-    function: &l::Function,
-    mut work: Vec<l::ValueId>,
-) -> std::collections::HashSet<l::ValueId> {
-    let mut returned = std::collections::HashSet::new();
-    let is_function_value = |value: l::ValueId| {
-        function.values.get(value.0 as usize).is_some_and(
-            |value| matches!(&value.ty, l::ValueType::Data(ty) if ty.function_type().is_some()),
-        )
-    };
-    if work.is_empty() {
-        return returned;
-    }
-    // One pass gives the sources of each value: the operand of a `Copy`
-    // and the edge arguments of a block parameter.
-    let mut sources: std::collections::HashMap<l::ValueId, Vec<l::ValueId>> =
-        std::collections::HashMap::new();
-    for block in &function.blocks {
-        for instruction in &block.instructions {
-            if let (Some(result), l::InstructionKind::Copy, Some(l::Operand::Value(source))) = (
-                instruction.result,
-                &instruction.kind,
-                instruction.operands.first(),
-            ) {
-                sources.entry(result).or_default().push(*source);
-            }
-        }
-        for target in block.terminator.targets() {
-            let parameters = &function.blocks[target.block.0 as usize].parameters;
-            for (argument, parameter) in target.arguments.iter().zip(parameters) {
-                if let l::Operand::Value(source) = argument {
-                    sources.entry(*parameter).or_default().push(*source);
-                }
-            }
-        }
-    }
-    while let Some(value) = work.pop() {
-        if !is_function_value(value) || !returned.insert(value) {
-            continue;
-        }
-        if let Some(values) = sources.get(&value) {
-            work.extend(values.iter().copied());
-        }
-    }
-    returned
 }

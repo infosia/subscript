@@ -1345,17 +1345,15 @@ fn contextual_conditional_accepts_nominally_distinct_reference_arms() {
 }
 
 #[test]
-fn contextual_conditional_does_not_admit_script_value_class_union() {
-    let diagnostics = check_one(
+fn contextual_conditional_admits_script_value_class_union() {
+    check_one(
         "@ValueType\n\
          class V { value: i32; constructor(value: i32) { this.value = value; } }\n\
          export function main(): void {\n\
            const value: V | null = true ? new V(1) : null;\n\
          }\n",
     )
-    .expect_err("C7 keeps nullable value classes out of script declarations");
-    assert_eq!(diagnostics[0].code, RuleCode::S011);
-    assert_eq!(diagnostics[0].pos.line, 4);
+    .expect("§409 admits nullable value classes");
 }
 
 #[test]

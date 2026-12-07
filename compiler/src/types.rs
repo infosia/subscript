@@ -54,7 +54,7 @@ pub struct StringAliasId(pub usize);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum HandleClass {
-    /// A script or boundary value class.
+    /// A source value class whose nullable form uses a managed box (§409).
     Value,
     /// A boundary value class whose nullable form uses a managed box.
     BoundaryValue,
@@ -111,8 +111,8 @@ pub enum HandleKind {
     ReferenceClass,
     /// A nullable function pair with a managed environment word (compiler.md §122).
     NullableFunc,
-    /// The managed box for a nullable boundary value class.
-    BoundaryBox,
+    /// The managed box for a nullable value class (§409 rule 7).
+    ValueBox,
 }
 
 impl HandleKind {
@@ -130,7 +130,7 @@ impl HandleKind {
                 | Self::Generator
                 | Self::AsyncHandle
                 | Self::ReferenceClass
-                | Self::BoundaryBox
+                | Self::ValueBox
         )
     }
 
@@ -140,7 +140,7 @@ impl HandleKind {
     /// The runtime representation could also support `RegExp`, `Generator`,
     /// and `AsyncHandle`. Those are candidate widenings only; the corpus does
     /// not accept them. An already-nullable type is likewise not a new union
-    /// member, and a plain value class has no nullable handle.
+    /// member. Each value class has a nullable box (§409).
     #[must_use]
     pub fn supports_nullable(self) -> bool {
         matches!(
@@ -156,7 +156,7 @@ impl HandleKind {
                 | Self::Func
                 | Self::ReferenceClass
                 | Self::NullableFunc
-                | Self::BoundaryBox
+                | Self::ValueBox
         )
     }
 
@@ -186,7 +186,7 @@ impl HandleKind {
                 | Self::Generator
                 | Self::AsyncHandle
                 | Self::ReferenceClass
-                | Self::BoundaryBox
+                | Self::ValueBox
         )
     }
 
@@ -327,7 +327,7 @@ pub enum Type {
     /// Non-capturing function type `(params) => ret`.
     Func(Box<FuncType>),
     /// `Ref | null` (C7). The inner type is a reference class, `object`,
-    /// a function type, or a boxed boundary value class (§33.5).
+    /// a function type, or a boxed value class (§409, §33.5).
     ///
     /// The [`Absence`] is the absence spelling (compiler.md §195.1 rule 1):
     /// `Ref | null` or `Ref | undefined`. Type equality keeps the two
@@ -936,10 +936,10 @@ impl Type {
                 None if matches!(
                     inner.as_ref(),
                     Type::Class(id)
-                        if matches!(classes.get(id.0), Some(HandleClass::BoundaryValue))
+                        if matches!(classes.get(id.0), Some(HandleClass::Value | HandleClass::BoundaryValue))
                 ) =>
                 {
-                    Some(HandleKind::BoundaryBox)
+                    Some(HandleKind::ValueBox)
                 }
                 None => None,
             },
@@ -1059,7 +1059,7 @@ impl Type {
     ///
     /// The runtime represents `RegExp`, `Generator`, and `AsyncHandle`; the
     /// language does not accept them here. An already-nullable type is not a
-    /// union member, and a plain value class is outside this surface. A
+    /// union member. Each value class has a nullable box (§409). A
     /// counted type at any depth is outside it too: a nullable has no holder
     /// count, so the handles in it have no owner (§217.1 rule 2).
     #[must_use]
@@ -1584,8 +1584,12 @@ mod tests {
                 Some(HandleKind::NullableFunc),
             ),
             (
+                Type::Nullable(Box::new(Type::Class(ClassId(0))), Absence::Null),
+                Some(HandleKind::ValueBox),
+            ),
+            (
                 Type::Nullable(Box::new(Type::Class(ClassId(1))), Absence::Null),
-                Some(HandleKind::BoundaryBox),
+                Some(HandleKind::ValueBox),
             ),
             (
                 Type::Nullable(Box::new(Type::Class(ClassId(2))), Absence::Null),
@@ -1624,7 +1628,7 @@ mod tests {
             (HandleKind::Func, false, true, false, false, true),
             (HandleKind::ReferenceClass, true, true, true, true, true),
             (HandleKind::NullableFunc, false, true, false, false, true),
-            (HandleKind::BoundaryBox, true, true, false, true, true),
+            (HandleKind::ValueBox, true, true, false, true, true),
         ];
         for (kind, managed, nullable, identity, lifetime, contains) in cases {
             assert_eq!(kind.is_collector_managed(), managed, "{kind:?}");
@@ -1668,7 +1672,7 @@ mod tests {
             (Type::Void, false, false),
             (Type::Null, false, false),
             (Type::Object, true, false),
-            (Type::Class(ClassId(0)), false, false),
+            (Type::Class(ClassId(0)), true, false),
             (Type::Class(ClassId(1)), true, false),
             (Type::Class(ClassId(2)), true, true),
             (Type::Enum(EnumId(0)), false, false),
@@ -1696,6 +1700,11 @@ mod tests {
             (function(), true, false),
             (
                 Type::Nullable(Box::new(function()), Absence::Null),
+                false,
+                false,
+            ),
+            (
+                Type::Nullable(Box::new(Type::Class(ClassId(0))), Absence::Null),
                 false,
                 false,
             ),

@@ -188,6 +188,7 @@ impl Walk<'_> {
                     self.flow(value, &target.ty);
                 }
             }
+            ExprKind::BoxValue(_) => {}
             ExprKind::Cast(inner) => self.flow(inner, &value.ty),
             ExprKind::Call { callee, args, .. } => {
                 let places = self.signatures.callee(callee);

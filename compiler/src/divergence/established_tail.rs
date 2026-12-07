@@ -713,7 +713,7 @@ function probe(h: Holder): void { const c: Child | null = h.c; if (c !== null) {
 pub(super) const MAPNONNULLABLEGET: DivergenceEntry = DivergenceEntry {
                 ts: "const map: Map<i32, Generator<i32>> = new Map<i32, Generator<i32>>(); map.get(1);",
                 subscript: "function* fallback(): Generator<i32> { yield 1; } const map: Map<i32, Generator<i32>> = new Map<i32, Generator<i32>>(); map.getOr(1, fallback());",
-                why: "The value type has no `| null` form of the map's value representation; use a default value.",
+                why: "`Map.get` requires a shared nullable-pointer representation; use `getOr` for this value type.",
                 collision: "compiler.md §123",
             };
 

@@ -136,6 +136,7 @@ impl Place {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    box_fill: false,
                     callee: Callee::Method {
                         recv: Box::new(receiver),
                         name: hir::Symbol::from_full_text("get"),
@@ -155,6 +156,7 @@ impl Place {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    box_fill: false,
                     callee: if let Some(receiver) = receiver {
                         Callee::Method {
                             recv: Box::new(receiver),

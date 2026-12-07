@@ -210,6 +210,9 @@ impl<'p> Checker<'p> {
         }
         let mut read = again.clone();
         read.ty = inner;
+        if op == LogicalAssign::Nullish {
+            self.preserve_nullish_reference(&mut read, &storage.ty, &result_ty);
+        }
         let assigned = hir::Expr {
             pending_work: None,
             ty: value.ty.clone(),
@@ -654,6 +657,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee,
                 args,
             },

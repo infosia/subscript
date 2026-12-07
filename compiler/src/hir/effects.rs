@@ -202,6 +202,7 @@ impl Expr {
             | ExprKind::Binary { .. }
             | ExprKind::AbsenceTest { .. }
             | ExprKind::Assign { .. }
+            | ExprKind::BoxValue(_)
             | ExprKind::Cast(_)
             | ExprKind::Zero
             | ExprKind::Unassigned

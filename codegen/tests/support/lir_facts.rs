@@ -1064,6 +1064,7 @@ fn expected_call_operands(hir: &hir::Module, expr: &hir::Expr) -> Result<Option<
         | hir::ExprKind::Binary { .. }
         | hir::ExprKind::AbsenceTest { .. }
         | hir::ExprKind::Assign { .. }
+        | hir::ExprKind::BoxValue(_)
         | hir::ExprKind::Cast(_)
         | hir::ExprKind::DescriptorLit { .. }
         | hir::ExprKind::Zero
@@ -1131,7 +1132,8 @@ fn instruction_arity(
         | K::NarrowNonNull(_)
         | K::Coerce
         | K::StringOperand
-        | K::BoxBoundaryValue { .. }
+        | K::BoxValue { .. }
+        | K::BoxEmbeddedHeader { .. }
         | K::AddressOfValue
         | K::LoadAddress
         | K::LoadField(_)

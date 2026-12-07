@@ -255,19 +255,19 @@ impl AddressTaken<'_> {
                     _ => None,
                 };
                 for (index, argument) in args.iter().enumerate() {
-                    if index == 0 && is_fixed_array_callback(callee, argument) {
-                        self.place(argument);
-                    } else if matches!(callee, hir::Callee::Foreign(_))
-                        && parameter_types
-                            .as_ref()
-                            .and_then(|params| params.get(index))
-                            .is_some_and(|parameter| {
-                                is_place_expr(argument)
-                                    && (matches!(parameter, Type::FixedArray(..))
-                                        || (self.is_boundary_struct_pointer(parameter)
-                                            && matches!(argument.ty, Type::Class(_))
-                                            && !self.is_embedded_header_store(parameter, argument)))
-                            })
+                    if (index == 0 && is_fixed_array_callback(callee, argument))
+                        || (matches!(callee, hir::Callee::Foreign(_))
+                            && parameter_types
+                                .as_ref()
+                                .and_then(|params| params.get(index))
+                                .is_some_and(|parameter| {
+                                    is_place_expr(argument)
+                                        && (matches!(parameter, Type::FixedArray(..))
+                                            || (self.is_boundary_struct_pointer(parameter)
+                                                && matches!(argument.ty, Type::Class(_))
+                                                && !self
+                                                    .is_embedded_header_store(parameter, argument)))
+                                }))
                     {
                         self.place(argument);
                     } else {
@@ -322,11 +322,15 @@ impl AddressTaken<'_> {
     }
 
     fn is_boundary_struct_pointer(&self, ty: &Type) -> bool {
-        boundary_box_class(self.module, ty).is_some()
+        value_box_class(self.module, ty).is_some_and(|class| {
+            self.classes
+                .get(class.0)
+                .is_some_and(|definition| definition.is_boundary)
+        })
     }
 
     fn is_embedded_header_store(&self, expected: &Type, expr: &hir::Expr) -> bool {
-        let Some(header) = boundary_box_class(self.module, expected) else {
+        let Some(header) = value_box_class(self.module, expected) else {
             return false;
         };
         let hir::ExprKind::Field { obj, name } = &expr.kind else {

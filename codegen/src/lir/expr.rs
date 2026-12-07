@@ -49,7 +49,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
     ) -> Result<l::Operand, LowerError> {
         let actual = self.operand_type(&value, pos)?;
         let result = if matches!(&actual, l::ValueType::Data(stored)
-            if self.is_boundary_box_narrowing(stored, ty))
+            if self.is_value_box_narrowing(stored, ty))
         {
             l::ValueType::Address(l::AddressType {
                 pointee: ty.clone(),
@@ -284,6 +284,27 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             K::Cast(value) if expr.ty == Type::Str && matches!(value.ty, Type::StringAlias(_)) => {
                 Some(self.lower_alias_string(value, expr)?)
             }
+            K::BoxValue(inner) => {
+                if self.embedded_header_extension(&expr.ty, inner).is_some() {
+                    return self
+                        .lower_stored_expr_at(&expr.ty, inner, &expr.pos)
+                        .map(Some);
+                }
+                let value = self.require_expr(inner)?;
+                let value =
+                    self.coerce_operand(value, l::ValueType::Data(inner.ty.clone()), &inner.pos)?;
+                let Type::Class(payload) = inner.ty else {
+                    return Err(self.error(&expr.pos, "box payload is not a class"));
+                };
+                self.emit(
+                    l::InstructionKind::BoxValue { payload },
+                    vec![value],
+                    Some(l::ValueType::Data(expr.ty.clone())),
+                    false,
+                    convert_traps(&expr.trap_sites(self.lowering.hir)),
+                    expr.pos.clone(),
+                )?
+            }
             K::Cast(value) => {
                 let value = self.require_expr(value)?;
                 let kind = if matches!(self.operand_type(&value, &expr.pos)?,
@@ -380,12 +401,24 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                         self.error(&expr.pos, "spread literal result is not a dynamic array")
                     );
                 };
+                let mut base = expr.clone();
+                if let K::ArraySpreadLit(elements) = &mut base.kind {
+                    for element in elements {
+                        if element.box_value {
+                            element.spread = Some(hir::SpreadKind::Array);
+                            element.expr.ty = Type::Array(element_type.clone());
+                        }
+                        element.box_value = false;
+                    }
+                }
                 let operands = elements
                     .iter()
                     .enumerate()
                     .map(|(index, element)| {
                         let value = if element.spread.is_none() {
                             self.lower_stored_expr(element_type, &element.expr)?
+                        } else if element.box_value {
+                            self.lower_boxing_spread(&element.expr, element_type)?
                         } else {
                             self.require_expr(&element.expr)?
                         };
@@ -401,12 +434,20 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     .collect::<Result<Vec<_>, _>>()?;
                 let spreads = elements
                     .iter()
-                    .map(|element| element.spread.map(convert_spread))
+                    .map(|element| {
+                        if element.box_value {
+                            Some(l::SpreadKind::Array)
+                        } else {
+                            element.spread.map(convert_spread)
+                        }
+                    })
                     .collect();
                 let stored = elements
                     .iter()
                     .enumerate()
-                    .filter(|(_, element)| element.spread != Some(hir::SpreadKind::Array))
+                    .filter(|(_, element)| {
+                        !element.box_value && element.spread != Some(hir::SpreadKind::Array)
+                    })
                     .map(|(index, element)| StoredOperand {
                         index,
                         ty: l::ValueType::Data(if element.spread.is_none() {
@@ -432,7 +473,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     stored,
                     (Some(l::ValueType::Data(expr.ty.clone())), false),
                     convert_traps(
-                        &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                        &base.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
                     ),
                     expr.pos.clone(),
                 )?;
@@ -946,6 +987,17 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             let result = self.coerce_read(
                 stored.clone(),
                 &value.ty,
+                l::NarrowOrigin::Local,
+                Vec::new(),
+                &value.pos,
+            )?;
+            return Ok((result, stored));
+        }
+        if let hir::ExprKind::BoxValue(inner) = &value.kind {
+            let stored = self.require_expr(value)?;
+            let result = self.coerce_read(
+                stored.clone(),
+                &inner.ty,
                 l::NarrowOrigin::Local,
                 Vec::new(),
                 &value.pos,

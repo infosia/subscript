@@ -21,12 +21,11 @@ fn narrows_from_undefined(element: &str, member: &str) -> bool {
     check_one(&source).is_ok()
 }
 
-/// §196.1 rule 1 reads the `T | null` rule of §123.1. This check derives
-/// that fact from the declaration of a nullable parameter, so it shares
-/// nothing with the result of `pop`.
-fn has_a_null_form(element: &str) -> bool {
+/// §196.1 rule 1 reads the `Map.get` set of §123.1. Check that API
+/// directly: §409 also admits a nullable value class outside that set.
+fn has_a_map_get_form(element: &str) -> bool {
     let source = format!(
-        "{DECLARATIONS}function f(x: {element} | null): void {{}}\nexport function main(): void {{}}\n"
+        "{DECLARATIONS}function f(x: Map<i32, {element}>): void {{ const value = x.get(1); }}\nexport function main(): void {{}}\n"
     );
     !element.ends_with("| null") && check_one(&source).is_ok()
 }
@@ -48,7 +47,7 @@ fn pop_and_shift_give_undefined_only_for_the_map_get_set() {
     ];
     let set: Vec<&str> = elements
         .into_iter()
-        .filter(|element| has_a_null_form(element))
+        .filter(|element| has_a_map_get_form(element))
         .collect();
     assert!(set.contains(&"string") && set.contains(&"Job"), "{set:?}");
     assert!(!set.contains(&"i32") && !set.contains(&"Point"), "{set:?}");

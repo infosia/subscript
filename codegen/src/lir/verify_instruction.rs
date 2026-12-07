@@ -106,7 +106,7 @@ pub(super) fn verify_instruction_contract(
                 source.as_ref() == &address.pointee
                     && address.array_base.is_none()
                     && matches!(&address.pointee, Type::Class(id) if module.classes.get(id.0)
-                .is_some_and(|class| class.is_value && class.is_boundary))
+                .is_some_and(|class| class.is_value))
             }
             _ => false,
         };
@@ -491,7 +491,8 @@ pub(super) fn verify_instruction_contract(
                 bad("class allocation signature is invalid", errors);
             }
         }
-        l::InstructionKind::BoxBoundaryValue { payload } => {
+        l::InstructionKind::BoxValue { payload }
+        | l::InstructionKind::BoxEmbeddedHeader { payload } => {
             let valid =
                 boundary_box_signature(module, *payload, &operand_types, result_type.as_ref());
             if !valid {
@@ -870,7 +871,10 @@ pub(super) fn verify_instruction_contract(
                         && spreads.iter().zip(&operand_types).all(
                             |(spread, operand)| match spread {
                                 None => operand == &l::ValueType::Data((**element).clone()),
-                                Some(_) => matches!(operand, l::ValueType::Data(_)),
+                                Some(_) => matches!(operand, l::ValueType::Data(source)
+                                    if !matches!((source, element.as_ref()),
+                                        (Type::Array(source) | Type::FixedArray(source, _) | Type::Set(source), Type::Nullable(target, _))
+                                        if source == target && matches!(source.as_ref(), Type::Class(id) if is_value_class(*id)))),
                             },
                         )
                 }
@@ -1087,19 +1091,20 @@ fn boundary_box_signature(
     let Some(source_class) = module.classes.get(source.0) else {
         return false;
     };
-    if !source_class.is_value || !source_class.is_boundary {
+    if !source_class.is_value {
         return false;
     }
     if source == target {
         return true;
     }
-    source_class.fields.first().is_some_and(|field| {
-        field.ty == Type::Class(*target)
-            && module
-                .classes
-                .get(target.0)
-                .is_some_and(|class| class.is_embedded_header)
-    })
+    source_class.is_boundary
+        && source_class.fields.first().is_some_and(|field| {
+            field.ty == Type::Class(*target)
+                && module
+                    .classes
+                    .get(target.0)
+                    .is_some_and(|class| class.is_embedded_header)
+        })
 }
 
 fn boundary_box_coercion_signature(
@@ -1457,7 +1462,13 @@ fn foreign_boundary_pointer_type_matches(
     let (l::ValueType::Address(address), l::ValueType::Data(declared)) = (actual, declared) else {
         return false;
     };
-    boundary_box_class(module, declared).is_some_and(|class| address.pointee == Type::Class(class))
+    value_box_class(module, declared).is_some_and(|class| {
+        module
+            .classes
+            .get(class.0)
+            .is_some_and(|definition| definition.is_boundary)
+            && address.pointee == Type::Class(class)
+    })
 }
 
 fn is_operation_table_target(kind: &l::CallTargetKind) -> bool {

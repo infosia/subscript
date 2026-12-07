@@ -14,7 +14,8 @@ impl Expr {
                     || receiver_is_shared(obj.storage_type(classes), classes, false)
                     || obj.is_shared_location(classes)
             }
-            K::Cast(_)
+            K::BoxValue(_)
+            | K::Cast(_)
             | K::Local(..)
             | K::This
             | K::Int(_)
@@ -63,6 +64,7 @@ impl Expr {
                 super::sites::declared_field_type(&obj.ty, name, classes).unwrap_or(&self.ty)
             }
             K::Global(_, _)
+            | K::BoxValue(_)
             | K::Cast(_)
             | K::This
             | K::Int(_)
@@ -110,7 +112,7 @@ fn receiver_is_shared(ty: &Type, classes: &[ClassDef], boxed: bool) -> bool {
         }
         Type::Class(id) => classes
             .get(id.0)
-            .is_some_and(|class| !class.is_value || boxed && class.is_boundary),
+            .is_some_and(|class| !class.is_value || boxed),
         Type::Nullable(inner, _) => receiver_is_shared(inner, classes, true),
         Type::IterResult(_) => false,
         Type::I8

@@ -155,6 +155,7 @@ impl<'p> Checker<'p> {
                         pending_work: None,
                         kind: hir::ExprKind::Call {
                             reference_writes: Vec::new(),
+                            box_fill: false,
                             callee: Callee::Map(MapFn::New),
                             args: vec![source],
                         },

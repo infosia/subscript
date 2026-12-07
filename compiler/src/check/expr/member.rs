@@ -238,6 +238,7 @@ impl<'p> Checker<'p> {
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
+                        box_fill: false,
                         callee: Callee::Method {
                             recv: Box::new(obj),
                             name: hir::Symbol::from_full_text("get"),
@@ -426,6 +427,7 @@ impl<'p> Checker<'p> {
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
+                            box_fill: false,
                             callee: Callee::Method {
                                 recv: Box::new(obj),
                                 name: hir::Symbol::from_full_text(name),
@@ -573,6 +575,7 @@ impl<'p> Checker<'p> {
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
+                            box_fill: false,
                             callee: Callee::Map(MapFn::Size),
                             args: vec![obj],
                         },
@@ -607,6 +610,7 @@ impl<'p> Checker<'p> {
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
+                            box_fill: false,
                             callee: Callee::Set(SetFn::Size),
                             args: vec![obj],
                         },
@@ -676,6 +680,7 @@ impl<'p> Checker<'p> {
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
+                            box_fill: false,
                             callee: Callee::Regex(function),
                             args: vec![obj],
                         },

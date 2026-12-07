@@ -290,6 +290,7 @@ impl<'a> Graph<'a> {
             | ExprKind::Unary { .. }
             | ExprKind::Binary { .. }
             | ExprKind::AbsenceTest { .. }
+            | ExprKind::BoxValue(_)
             | ExprKind::Cast(_)
             | ExprKind::Unassigned
             | ExprKind::Zero

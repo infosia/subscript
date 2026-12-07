@@ -46,6 +46,7 @@ fn a_named_prefix_becomes_an_environment_free_callback_adapter() {
             kind:
                 hir::ExprKind::Call {
                     reference_writes: _,
+                    box_fill: _,
                     args,
                     ..
                 },

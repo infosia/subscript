@@ -728,7 +728,7 @@ pub enum Divergence {
     WorkerMessagePlainClass,
     /// A string-literal alias has no C wire representation for a mirror signature.
     BoundaryLiteralAlias,
-    /// Only reference classes, opaque handles, function types, boundary pointers, strings, string-literal aliases, and arrays with no counted element have a nullable form.
+    /// Only reference classes, opaque handles, function types, boundary pointers, value classes, strings, string-literal aliases, and arrays with no counted element have a nullable form.
     NullableNonReference,
     /// A value class stores its fields inline and has no nullable pointer representation.
     NullableValueClassAssignment,

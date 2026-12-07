@@ -171,7 +171,8 @@ pub fn instruction_script_entry(
         | K::StringOperand
         | K::NarrowNonNull(_)
         | K::AllocateClass(_)
-        | K::BoxBoundaryValue { .. }
+        | K::BoxValue { .. }
+        | K::BoxEmbeddedHeader { .. }
         | K::AddressOfValue
         | K::AddressOfField(_)
         | K::AddressOfIndex { .. }

@@ -202,7 +202,7 @@ pub fn instruction_block_store(
         // The emitted code copies the value into the payload of a new box.
         // No accepted type reaches a barrier here: the payload is a value
         // class, which cannot hold a reference (S100).
-        K::BoxBoundaryValue { .. } => BlockStore::Operand(0),
+        K::BoxValue { .. } | K::BoxEmbeddedHeader { .. } => BlockStore::Operand(0),
         K::Call(target) => match &target.kind {
             // The inline path writes the element into the array storage.
             l::CallTargetKind::BuiltinMethod(

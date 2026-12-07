@@ -1,6 +1,9 @@
 "use strict";
 
 const ambient = {
+  ValueType(value) {
+    return typeof value === "function" ? value : klass => klass;
+  },
   // Node supplies a completed wait; collection has no observable output.
   Context: {
     suspend() { return Promise.resolve(); },

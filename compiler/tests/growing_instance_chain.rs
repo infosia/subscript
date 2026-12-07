@@ -277,7 +277,7 @@ fn a_method_target_from_a_call_receiver_uses_the_resolved_chain() {
 fn an_s011_inside_an_expanding_argument_has_priority() {
     for source in [
         "class N<T> { next(): void { new N<(T | null)[]>(); } } export function main(): void { new N<i32>(); }",
-        "@ValueType class W<T> { v: T; constructor(v:T) { this.v=v; } } function f<T>(): void { f<W<T> | null>(); } export function main(): void { f<i32>(); }",
+        "@ValueType class W<T> { v: T; constructor(v:T) { this.v=v; } } function f<T>(): void { f<W<T> | boolean>(); } export function main(): void { f<i32>(); }",
     ] {
         let errors = check_program(&[SourceFile::new("main.ts", source)]).expect_err("an invalid union");
         assert_eq!(errors.len(), 1, "{errors:?}");

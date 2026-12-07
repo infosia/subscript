@@ -181,6 +181,7 @@ fn the_lambda_has_the_result_void() {
                 hir::Stmt::Expr(hir::Expr {
                     kind: hir::ExprKind::Call {
                         reference_writes: _,
+                        box_fill: _,
                         ..
                     },
                     ..

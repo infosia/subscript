@@ -23,6 +23,7 @@ fn disposal_receiver(statement: &hir::Stmt) -> &hir::Expr {
         kind:
             hir::ExprKind::Call {
                 reference_writes: _,
+                box_fill: _,
                 callee: hir::Callee::Method { recv, name },
                 args,
             },

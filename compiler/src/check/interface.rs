@@ -638,6 +638,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: hir::ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: hir::Callee::Method {
                     recv: Box::new(recv),
                     name: hir::Symbol::from_full_text(name),
@@ -713,6 +714,7 @@ impl<'p> Checker<'p> {
                     pending_work: None,
                     kind: hir::ExprKind::Call {
                         reference_writes: Vec::new(),
+                        box_fill: false,
                         callee: hir::Callee::Method {
                             recv: Box::new(obj),
                             name: hir::Symbol::from_full_text(name),

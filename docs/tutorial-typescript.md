@@ -441,7 +441,7 @@ There is no optional property that means absence. `undefined` has
 one narrow use, a function result (see below). The only union is
 `Ref | null`, where `Ref` is a reference
 class, an opaque handle, a function type, or a boundary struct
-pointer. A member access needs narrowing first. `i32 | null` is
+pointer. A value class also has a nullable form, `V | null`. A member access needs narrowing first. `i32 | null` is
 rejected: a scalar has no null. This is the control-flow narrowing TypeScript already
 taught you. Here the compiler requires it.
 

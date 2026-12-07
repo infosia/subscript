@@ -305,6 +305,7 @@ pub(super) fn collect_trap_expression(
             | hir::ExprKind::Binary { .. }
             | hir::ExprKind::AbsenceTest { .. }
             | hir::ExprKind::Assign { .. }
+            | hir::ExprKind::BoxValue(_)
             | hir::ExprKind::Cast(_)
             | hir::ExprKind::Zero
             | hir::ExprKind::Unassigned

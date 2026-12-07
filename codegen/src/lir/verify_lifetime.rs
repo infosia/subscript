@@ -176,7 +176,8 @@ fn read_operands(
         | StringOperand
         | NarrowNonNull(_)
         | AllocateClass(_)
-        | BoxBoundaryValue { .. }
+        | BoxValue { .. }
+        | BoxEmbeddedHeader { .. }
         | AddressOfValue
         | LoadAddress
         | StoreAddress

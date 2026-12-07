@@ -69,6 +69,7 @@ impl UsingBinding {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Method {
                     recv: Box::new(local(&self.name, receiver_type)),
                     name: Symbol::from_full_text(DISPOSE_METHOD_NAME),
@@ -122,6 +123,7 @@ mod tests {
             kind:
                 ExprKind::Call {
                     reference_writes: _,
+                    box_fill: _,
                     callee: Callee::Method { recv, name },
                     args,
                 },

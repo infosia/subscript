@@ -133,6 +133,17 @@ fn operation_signatures(module: &mut hir::Module) -> Vec<hir::OperationSignature
         let hir::ExprKind::Call { callee, args, .. } = &expression.kind else {
             return;
         };
+        if let hir::Callee::Standard(operation) = callee {
+            let signature = hir::OperationSignature {
+                target: hir::OperationSignatureTarget::Standard(*operation),
+                parameter_types: operation.parameters(),
+                return_type: (operation.result() != Type::Void).then(|| operation.result()),
+            };
+            if !signatures.contains(&signature) {
+                signatures.push(signature);
+            }
+            return;
+        }
         let Some((target, receiver)) = hir::operation_signature_target(callee) else {
             return;
         };
@@ -582,6 +593,8 @@ fn run_with_effects(
             if !nullable_alias.is_empty() {
                 return Err(nullable_alias);
             }
+            module.operation_signatures = operation_signatures(&mut module);
+            crate::hir::value_box::represent(&mut module);
         }
         if ck.diags.is_empty() {
             let host_diagnostics = host_entries::populate(&mut module, host_exports);
@@ -601,7 +614,6 @@ fn run_with_effects(
         }
         capture::check(&mut module)?;
         element_receiver::check(&module, &ck.class_sigs)?;
-        module.operation_signatures = operation_signatures(&mut module);
         crate::trap_sites::decide_index_checks(&mut module);
         crate::raise_sites::decide_can_raise(&mut module);
         Ok((module, opaque_loops))

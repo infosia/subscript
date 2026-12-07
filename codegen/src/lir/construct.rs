@@ -326,7 +326,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         if self.embedded_header_extension(expected, argument).is_some() {
             return self.lower_stored_expr(expected, argument);
         }
-        if !self.is_boundary_box_narrowing(expected, &argument.ty) {
+        if !self.is_value_box_narrowing(expected, &argument.ty) {
             return self.require_expr(argument);
         }
         let value = if is_place_expr(argument) {

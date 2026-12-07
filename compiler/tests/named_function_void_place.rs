@@ -93,6 +93,7 @@ fn the_place_holds_a_discarding_lambda() {
         kind:
             hir::ExprKind::Call {
                 reference_writes: _,
+                box_fill: _,
                 callee: hir::Callee::Func(symbol),
                 args,
             },

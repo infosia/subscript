@@ -128,6 +128,7 @@ fn expr_children_yield_every_child() {
         (
             ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Value(Box::new(child_expr(1))),
                 args: vec![child_expr(2)],
             },
@@ -136,6 +137,7 @@ fn expr_children_yield_every_child() {
         (
             ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Method {
                     recv: Box::new(child_expr(1)),
                     name: Symbol::from_full_text(""),
@@ -182,10 +184,12 @@ fn expr_children_yield_every_child() {
         (
             ExprKind::ArraySpreadLit(vec![
                 ArrayLitElem {
+                    box_value: false,
                     expr: child_expr(1),
                     spread: None,
                 },
                 ArrayLitElem {
+                    box_value: false,
                     expr: child_expr(2),
                     spread: Some(SpreadKind::Array),
                 },
@@ -965,6 +969,7 @@ fn counted_map_operations_and_free_carry_call_traps() {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    box_fill: false,
                     callee,
                     args: vec![Expr {
                         pending_work: None,

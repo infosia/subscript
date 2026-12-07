@@ -103,7 +103,7 @@ impl<'a> Analysis<'a> {
             E::Field { obj, .. } if matches!(obj.ty, Type::IterResult(_)) => visit(obj),
             E::Field { .. } => false,
             E::Index { obj, .. } => visit(obj),
-            E::Cast(v) | E::Assign { value: v, .. } => visit(v),
+            E::BoxValue(v) | E::Cast(v) | E::Assign { value: v, .. } => visit(v),
             E::Cond { then, els, .. } => visit(then) || visit(els),
             E::Seq { value, .. } => visit(value),
             E::New { args, .. } | E::ArrayLit(args) => args.iter().any(visit),
@@ -214,7 +214,7 @@ impl<'a> Analysis<'a> {
             E::Index { obj, .. } => self
                 .array_name(obj, destination)
                 .map(|_| "an array".to_owned()),
-            E::Cast(value) => self.array_name(value, destination),
+            E::BoxValue(value) | E::Cast(value) => self.array_name(value, destination),
             _ => None,
         }
     }

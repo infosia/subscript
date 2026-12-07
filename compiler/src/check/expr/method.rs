@@ -181,6 +181,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Num(f),
                 args,
             },
@@ -287,6 +288,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Str(f),
                 args: all,
             },
@@ -343,6 +345,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Str(StrFn::Normalize),
                 args: vec![recv],
             },
@@ -433,6 +436,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Arr(f),
                 args,
             },
@@ -445,6 +449,28 @@ impl<'p> Checker<'p> {
             ty: Type::I32,
             pos: pos.clone(),
         };
+        // §409 rule 4: equality searches must not expose box identity.
+        if matches!(f, A::IndexOf | A::LastIndexOf | A::Includes)
+            && matches!(self.apparent_type(&elem), Type::Nullable(inner, _) if matches!(self.apparent_type(&inner), Type::Class(id) if self.classes[id.0].is_value))
+        {
+            let name = self.type_name(&elem);
+            let mut diagnostic = crate::check::rejection::diagnostic(
+                RejectionSite::ErasedAssignableEquality,
+                format!("`{}` on `{name}` elements compares box references, like `===` on two `{name}` operands; use a loop with a null test and a field comparison", f.name()),
+                pos.clone(),
+            );
+            {
+                const EXAMPLE: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+                    ts: "@ValueType class V { x: i32 = 1; }\nfunction f(xs: (V | null)[], v: V): boolean { return xs.includes(v); }",
+                    subscript: "@ValueType class V { x: i32 = 1; }\nfunction f(xs: (V | null)[], v: V): boolean { for (const x of xs) { if (x !== null && x.x === v.x) return true; } return false; }",
+                    why: "Equality searches compare box references, like === on two nullable value operands. Use a loop with a null test and a field comparison.",
+                    collision: "C24; compiler.md §409 rule 4",
+                };
+                diagnostic.example = Some(&EXAMPLE);
+            }
+            self.diags.push(diagnostic);
+            return self.err_expr(pos);
+        }
         // The callback-taking methods (and the equality searches) move
         // element values across the runtime↔script boundary; the
         // checker gates the element kinds that can (Q22).
@@ -1236,6 +1262,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Map(MapFn::GroupBy),
                 args: vec![items, callback],
             },
@@ -1409,6 +1436,7 @@ impl<'p> Checker<'p> {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::ArraySpreadLit(vec![hir::ArrayLitElem {
+                box_value: false,
                 expr: source,
                 spread: Some(spread),
             }]),
@@ -1451,6 +1479,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Map(f),
                 args,
             },
@@ -1626,6 +1655,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Set(f),
                 args,
             },

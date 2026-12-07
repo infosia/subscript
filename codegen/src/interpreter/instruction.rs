@@ -345,7 +345,8 @@ impl Interpreter<'_> {
             l::InstructionKind::AllocateClass(class) => {
                 Some(self.allocate_class(*class, result_ty, &instruction.pos)?)
             }
-            l::InstructionKind::BoxBoundaryValue { payload } => Some(
+            l::InstructionKind::BoxValue { payload }
+            | l::InstructionKind::BoxEmbeddedHeader { payload } => Some(
                 self.box_boundary_value(
                     operands
                         .first()

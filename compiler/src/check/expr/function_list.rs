@@ -193,6 +193,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: hir::Callee::Arr(hir::ArrFn::Map),
                 args: vec![source, callback],
             },

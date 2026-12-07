@@ -336,9 +336,9 @@ TypeNameUnknown	c-unknown-type	S016	unknown type name `Missing`
 IntersectionTypeAnnotation	intersection-type-annotation	S100	intersection types are not in the decided surface
 IntersectionTypeAnnotation	c-intersection	S100	intersection types are not in the decided surface
 UndefinedUnionMember	c-undefined-union	S012	`T | undefined` is legal only as the result type of a function declaration or a class method
-NullableNonReference	nullable-non-reference	S011	unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `i32 | null` is neither
-NullableNonReference	c-nullable-scalar	S011	unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `i32 | null` is neither
-NullableNonReference	c-value-nullable-array-reject	S011	unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `Promise<void>[] | null` is neither
+NullableNonReference	nullable-non-reference	S011	unions are limited to `Ref | null`, the `V | null` of a value class `V`, and the `A | null` of a string-literal alias `A`; `i32 | null` is none of these
+NullableNonReference	c-nullable-scalar	S011	unions are limited to `Ref | null`, the `V | null` of a value class `V`, and the `A | null` of a string-literal alias `A`; `i32 | null` is none of these
+NullableNonReference	c-value-nullable-array-reject	S011	unions are limited to `Ref | null`, the `V | null` of a value class `V`, and the `A | null` of a string-literal alias `A`; `Promise<void>[] | null` is none of these
 MirrorNullableView	mirror-nullable-array	S100	mirror `target/s154/forms/mirror-nullable-array/mirror.d.ts` declaration `OnValues` has `(i32[] | null) => void`; the C ABI gives a nullable array or string no layout
 MirrorNullableView	mirror-nullable-array	S100	mirror `target/s154/forms/mirror-nullable-array/mirror.d.ts` declaration `Slot.values` has `i32[] | null`; the C ABI gives a nullable array or string no layout
 MirrorNullableView	mirror-nullable-array	S100	mirror `target/s154/forms/mirror-nullable-array/mirror.d.ts` declaration `Slot.constructor.values` has `i32[] | null`; the C ABI gives a nullable array or string no layout

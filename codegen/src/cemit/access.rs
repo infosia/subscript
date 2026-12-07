@@ -111,16 +111,16 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         operand: &str,
         result: Option<String>,
     ) -> Result<(), String> {
-        let destination = result.ok_or_else(|| internal("BoxBoundaryValue has no result"))?;
+        let destination = result.ok_or_else(|| internal("BoxValue has no result"))?;
         let result_id = instruction
             .result
-            .ok_or_else(|| internal("BoxBoundaryValue has no result id"))?;
+            .ok_or_else(|| internal("BoxValue has no result id"))?;
         let result_type = self.value_type(result_id)?.clone();
         let l::ValueType::Data(Type::Nullable(inner, _)) = result_type else {
-            return Err(internal("BoxBoundaryValue result is not nullable"));
+            return Err(internal("BoxValue result is not nullable"));
         };
         let Type::Class(_) = inner.as_ref() else {
-            return Err(internal("BoxBoundaryValue target is not a class"));
+            return Err(internal("BoxValue target is not a class"));
         };
         let trap = self.take_pending_trap(&instruction.traps, l::TrapKind::Allocation)?;
         let pos = self.emitter.pos_id(&trap.pos);

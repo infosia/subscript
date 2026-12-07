@@ -33,7 +33,7 @@ pub enum RuleCode {
     S009,
     /// An exception form outside the decided exception surface (C6).
     S010,
-    /// Unions are limited to nullable handles (including boundary boxes);
+    /// Unions are limited to nullable handles (including value-class boxes);
     /// nullable values must be narrowed before member access (C7, §33.5).
     S011,
     /// `T | undefined` is legal only as the result type of a function
@@ -122,7 +122,7 @@ impl RuleCode {
                 "An exception form outside the decided exception surface is rejected."
             }
             RuleCode::S011 => {
-                "Unions are limited to nullable handles, including boundary boxes; nullable values must be narrowed before member access."
+                "Unions are limited to nullable handles, including value-class boxes; nullable values must be narrowed before member access."
             }
             RuleCode::S012 => "`T | undefined` is legal only as the result type of a function declaration or a class method; the `undefined` token only returns or compares an absence.",
             RuleCode::S013 => {

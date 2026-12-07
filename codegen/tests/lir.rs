@@ -141,7 +141,7 @@ export function main(): void {
         .iter_mut()
         .flat_map(|function| &mut function.blocks)
         .flat_map(|block| &mut block.instructions)
-        .find(|instruction| matches!(instruction.kind, InstructionKind::BoxBoundaryValue { .. }))
+        .find(|instruction| matches!(instruction.kind, InstructionKind::BoxValue { .. }))
         .expect("source lowers a nullable boundary box");
     box_instruction.kind = InstructionKind::Coerce;
     let errors = verify_module(&module).expect_err("address-free Coerce must be rejected");
@@ -463,7 +463,7 @@ fn a169_chain_link_boxes_the_complete_extension() {
         .filter(|instruction| {
             matches!(
                 instruction.kind,
-                InstructionKind::BoxBoundaryValue { payload } if payload == extension
+                InstructionKind::BoxEmbeddedHeader { payload } if payload == extension
             )
         })
         .count();
@@ -771,7 +771,7 @@ export function main(): void {
                 .find(|instruction| {
                     matches!(
                         instruction.kind,
-                        InstructionKind::BoxBoundaryValue { payload } if payload == limit
+                        InstructionKind::BoxEmbeddedHeader { payload } if payload == limit
                     )
                 })?;
             let result = instruction.result?;
@@ -805,7 +805,7 @@ export function main(): void {
         {
             if matches!(
                 instruction.kind,
-                InstructionKind::BoxBoundaryValue { payload } if payload == limit
+                InstructionKind::BoxEmbeddedHeader { payload } if payload == limit
             ) {
                 let result = instruction.result.expect("embedded box result");
                 function.values[result.0 as usize].ty = ValueType::Data(Type::Nullable(
@@ -1979,3 +1979,6 @@ export function main(): void {
         "{instance:?}"
     );
 }
+
+#[path = "lir/value_box.rs"]
+mod value_box;

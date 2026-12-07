@@ -507,16 +507,14 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         pos: &Pos,
     ) -> Result<RV, String> {
         let l::ValueType::Data(Type::Class(class)) = ty else {
-            return Err(internal("BoxBoundaryValue operand is not a class value"));
+            return Err(internal("BoxValue operand is not a class value"));
         };
         if *class != payload {
-            return Err(internal(
-                "BoxBoundaryValue payload disagrees with its operand",
-            ));
+            return Err(internal("BoxValue payload disagrees with its operand"));
         }
         let layout = self.ml.layouts.class(payload.0)?;
         if !layout.is_value {
-            return Err(internal("BoxBoundaryValue operand is not a value class"));
+            return Err(internal("BoxValue operand is not a value class"));
         }
         let size = self.iconst(types::I64, i64::from(layout.size));
         let class_id = self.iconst(types::I32, payload.0 as i64);

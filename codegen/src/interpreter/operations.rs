@@ -288,10 +288,10 @@ impl Interpreter<'_> {
                 if handle.is_null() {
                     return Err(self.invalid(
                         Some(instruction.pos.clone()),
-                        "null boundary box was narrowed without a guard",
+                        "null value box was narrowed without a guard",
                     ));
                 }
-                // SAFETY: BoxBoundaryValue allocates this exact class payload.
+                // SAFETY: BoxValue allocates this exact class payload.
                 let bytes = unsafe { std::slice::from_raw_parts(handle, layout.size) };
                 return self.unpack(ty, bytes);
             }

@@ -387,14 +387,15 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     (_, value) => value,
                 })
             }
-            l::InstructionKind::BoxBoundaryValue { payload } => Some(
+            l::InstructionKind::BoxValue { payload }
+            | l::InstructionKind::BoxEmbeddedHeader { payload } => Some(
                 self.box_boundary_value(
                     *operands
                         .first()
-                        .ok_or_else(|| internal("BoxBoundaryValue operand is missing"))?,
+                        .ok_or_else(|| internal("BoxValue operand is missing"))?,
                     operand_types
                         .first()
-                        .ok_or_else(|| internal("BoxBoundaryValue type is missing"))?,
+                        .ok_or_else(|| internal("BoxValue type is missing"))?,
                     *payload,
                     &instruction.traps,
                     &instruction.pos,

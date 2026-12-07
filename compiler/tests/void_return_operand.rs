@@ -70,6 +70,7 @@ fn a_void_operand_is_a_statement_then_a_bare_return() {
                 hir::Stmt::Expr(hir::Expr {
                     kind: hir::ExprKind::Call {
                         reference_writes: _,
+                        box_fill: _,
                         ..
                     },
                     ty: subscript_compiler::Type::Void,

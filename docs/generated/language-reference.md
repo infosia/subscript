@@ -221,7 +221,7 @@ export function main(): void {
 
 ### S011
 
-Unions are limited to nullable handles, including boundary boxes; nullable values must be narrowed before member access.
+Unions are limited to nullable handles, including value-class boxes; nullable values must be narrowed before member access.
 
 Pinned corpus: [`corpus/reject/r520-loop-nullable-continue.ts`](../corpus/reject/r520-loop-nullable-continue.ts), line 14.
 

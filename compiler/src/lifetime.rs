@@ -15,7 +15,8 @@ impl OperationSignatureTarget {
                 _ => false,
             },
             Self::Set(SetFn::Add) => index == 1,
-            Self::Ambient(_)
+            Self::Standard(_)
+            | Self::Ambient(_)
             | Self::ContextBytes(..)
             | Self::Math(_)
             | Self::Num(_)

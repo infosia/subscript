@@ -66,7 +66,8 @@ pub(super) fn is_conversion(kind: &l::InstructionKind) -> bool {
         | K::Unary(_)
         | K::Binary(_)
         | K::AllocateClass(_)
-        | K::BoxBoundaryValue { .. }
+        | K::BoxValue { .. }
+        | K::BoxEmbeddedHeader { .. }
         | K::AddressOfValue
         | K::AddressOfField(_)
         | K::AddressOfIndex { .. }

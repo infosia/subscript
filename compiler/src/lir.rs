@@ -737,12 +737,17 @@ pub enum InstructionKind {
     NarrowNonNull(NarrowOrigin),
     /// Allocate zeroed class storage.
     AllocateClass(ClassId),
-    /// Allocate a managed box and copy one boundary value into its payload.
+    /// Allocate a managed box and copy one value into its payload.
     ///
     /// `payload` equals the result's class for an ordinary box. For an
     /// embedded header, it names the enclosing extension class instead.
-    BoxBoundaryValue {
+    BoxValue {
         /// Class whose complete layout and class id the box stores.
+        payload: ClassId,
+    },
+    /// Box the complete extension behind an embedded boundary header (§33.5).
+    BoxEmbeddedHeader {
+        /// Complete extension layout.
         payload: ClassId,
     },
     /// Take a temporary aggregate's address.

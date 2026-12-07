@@ -430,6 +430,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let mut next = subject.clone();
         next.kind = hir::ExprKind::Call {
             reference_writes: Vec::new(),
+            box_fill: false,
             callee: hir::Callee::Method {
                 recv: Box::new(receiver),
                 name: hir::Symbol::from_full_text("next"),
@@ -643,7 +644,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         Ok(())
     }
 
-    fn iterator_bound(
+    pub(super) fn iterator_bound(
         &mut self,
         iterator: &l::Operand,
         pos: &Pos,
@@ -661,7 +662,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
 
     /// Tests the next step of a traversal. A traversal with no cursor compares
     /// its index with its bound.
-    fn traversal_has_next(
+    pub(super) fn traversal_has_next(
         &mut self,
         cursor: Option<BindingId>,
         index: BindingId,
@@ -691,7 +692,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         .ok_or_else(|| self.error(pos, "traversal condition produced no value"))
     }
 
-    fn advance_cursor(
+    pub(super) fn advance_cursor(
         &mut self,
         cursor: BindingId,
         index: &l::Operand,
@@ -718,7 +719,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         Ok(())
     }
 
-    fn create_iterator(
+    pub(super) fn create_iterator(
         &mut self,
         subject: l::Operand,
         kind: l::ForOfKind,

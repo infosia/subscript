@@ -376,7 +376,8 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             l::InstructionKind::AllocateClass(class) => {
                 self.emit_allocate_class(out, instruction, *class, result)
             }
-            l::InstructionKind::BoxBoundaryValue { payload } => {
+            l::InstructionKind::BoxValue { payload }
+            | l::InstructionKind::BoxEmbeddedHeader { payload } => {
                 self.emit_box_boundary_value(out, instruction, *payload, &operands[0], result)
             }
             l::InstructionKind::AddressOfValue => {

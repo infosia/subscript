@@ -218,3 +218,101 @@ read sees the write. Rule 2 above keeps that rule, because the request
 asks for one form for a source and a boundary value class. The copy
 the request names is the copy out (`const c = x`), and `a553` covers
 it.
+
+### 409.7 Open
+
+1. A field `W | null` of a `@ValueType` class stays rejected (C2).
+2. `JSON.stringify` and `JSON.parse<D>` reject a field of type
+   `V | null`, as for `B | null`.
+3. The payload alignment of a box (rule 5) has a dev-tier test that
+   reads the address. The ship tier has no test that reads the
+   address; `a553` reads the values of aligned boxes.
+4. A narrowed place stored into a `V | null` place copies, and the
+   same binding with no narrowing shares the box (rule 2). `node`
+   gives one object in each case. No diagnostic names the copy.
+
+### 409.8 Phase Review
+
+Form.
+
+- `compiler/src/hir/value_box.rs` runs in the final pass of the
+  checker, after `nullable_alias::represent` and the population of
+  `operation_signatures`. It wraps each flow of a `V` into a
+  `V | null` place in `ExprKind::BoxValue`. It sets a flag on a
+  converting spread and on a converting `fill` call. Extra flow sites
+  it covers: a parameter default, a descriptor field, a cast, and a
+  sequence result.
+- `codegen/src/lir/value_box.rs` lowers the converting spread (a
+  `V[]` or a `FixedArray<V, N>` operand) and the converting `fill`,
+  with one box for each element. `coerce_operand` does not box. The
+  embedded header box is the instruction `BoxEmbeddedHeader`.
+- The LIR verifier rejects an unboxed `V` operand at a store, an
+  argument, a result, a `yield`, an array element, and a converting
+  spread.
+- The checker renders `??` and `??=` with the left operand at its
+  declared type `V | null` when the result is `V | null`.
+- `HandleKind::ValueBox` and `value_box_class` classify the box for
+  each value class. The foreign-call and embedded-header sites keep a
+  boundary predicate.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| The accept forms at `fdd785fa` | S011: nine in `a552`, two in `a553` |
+| `a552` (js-comparable) | equal on the dev tier, the ship tier, the interpreter, and `node` |
+| `a553`, `a554` | equal on the three tiers |
+| The request reproducer | `maxSubpasses=4`, `none=true` on the dev and the ship tier |
+| The box allocation | 16-aligned on both tiers; §62 limits an override to 16 |
+| The LIR text snapshot | `a554` enters it (generator); no existing line moves |
+
+Rounds. Five codex rounds (gpt-6.1-sol, medium), each with no stop:
+the form (round 1), the HIR node and the verifier (round 2), rule 4
+and the review items (round 3), `fill` and the fixed-array spread
+(round 4), the left operand of `??` (round 5).
+
+Phase Review, three reviews by subagents with no context.
+
+First review: 2 CRITICAL, 1 MAJOR, 10 MINOR. Each CRITICAL and MAJOR is
+realistic.
+
+- CRITICAL, fixed. A `yield` of a `V` into `Generator<V | null>` gave
+  `null` or a stopped process.
+- CRITICAL, fixed. A spread of a `V[]` into a `(V | null)[]` literal
+  gave `null` elements on each tier.
+- MAJOR, fixed. `getOr`, `includes`, and `indexOf` with a `V` argument
+  gave an internal error.
+- The three came from one class: the box conversion lived in
+  `coerce_operand`, and each site had to call it. The mirror class `Pt`
+  gave the same results before this section. Rules 8 and 9 put the
+  conversion in the form and make a missed site a build error.
+- MINOR, fixed: the node shim, a reload test that could not fail, a
+  runtime test that made no box, weak assertions, stale texts and
+  names, a redundant clause, the reject headers, and `includes` on a
+  `(V | null)[]` (rule 4).
+
+Second review: 0 CRITICAL, 1 MAJOR, 5 MINOR.
+
+- MAJOR, fixed. `fill(v)` stored one box in each element.
+- MINOR, fixed: the spread of a `FixedArray<V, N>` (an internal
+  error), two Rust files above 2,000 lines, the test assertions, and
+  the allocation-site predicates. Rule 2 states the copy of a narrowed
+  place (§409.7 item 4).
+
+Third review, on the corrections of the second: 0 CRITICAL, 1 MAJOR,
+5 MINOR.
+
+- MAJOR, fixed. `x ?? d` with two `V | null` operands copied `x`.
+  The search for other renderings found the arm of `??=`, fixed the
+  same way.
+- MINOR, fixed: three redundant allocation-site predicates in
+  `compiler/src/hir/sites.rs`, the corpus forms of a `fill` range and
+  a mixed spread, and the C7 ids.
+- The corrections of the third review have no fourth review.
+- No review ran a hot reload or the Linux and Windows hosts.
+
+`tools/gate.sh full` on the tree before this record:
+
+```text
+gate full b6fe8c94510c7b6dd62d59030d2f77e95a2bfdaf dirty:127 debug 4617/0/10 release 4594/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit 0
+```

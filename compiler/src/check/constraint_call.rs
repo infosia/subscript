@@ -249,6 +249,7 @@ impl<'p> Checker<'p> {
             (
                 hir::ExprKind::Call {
                     reference_writes: Vec::new(),
+                    box_fill: false,
                     callee: hir::Callee::Method {
                         recv: receiver,
                         name: hir::Symbol::from_full_text(name),

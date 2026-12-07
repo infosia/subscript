@@ -420,7 +420,9 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
     }
 
     fn boundary_pointer_class(&self, ty: &Type) -> Option<usize> {
-        boundary_box_class(self.ml.lir, ty).map(|class| class.0)
+        value_box_class(self.ml.lir, ty)
+            .filter(|class| self.ml.lir.classes[class.0].is_boundary)
+            .map(|class| class.0)
     }
 
     fn boundary_pointer_value(&self, value: RV) -> Result<Value, String> {

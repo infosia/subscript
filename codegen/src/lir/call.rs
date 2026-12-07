@@ -33,6 +33,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         expr: &hir::Expr,
         result_used: bool,
     ) -> Result<Option<l::Operand>, LowerError> {
+        if matches!(expr.kind, hir::ExprKind::Call { box_fill: true, .. }) {
+            return self.lower_boxing_fill(args, expr).map(Some);
+        }
         self.scopes.push(HashMap::new());
         let result = self.lower_call_with_holds(callee, args, expr, result_used)?;
         self.finish_input_holds(result, &expr.ty, &expr.pos, result_used)
@@ -421,7 +424,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             .hir
             .operation_signatures
             .iter()
-            .map(lower_operation_signature)
+            .filter_map(lower_operation_signature)
             .find(|signature| {
                 signature.target == target
                     && signature.return_type.as_ref() == return_type
@@ -435,7 +438,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                                 expected == &argument.ty
                                     || matches!(expected, Type::Nullable(inner, _)
                                         if argument.ty == Type::Null || inner.as_ref() == &argument.ty)
-                                    || self.is_boundary_box_narrowing(expected, &argument.ty)
+                                    || self.is_value_box_narrowing(expected, &argument.ty)
                                     || self.embedded_header_extension(expected, argument).is_some()
                             }
                             l::ValueType::Address(_) | l::ValueType::Iterator(_) => false,

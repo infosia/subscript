@@ -180,7 +180,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 read_traps,
             ));
         }
-        if self.is_boundary_box_narrowing(&stored, &expr.ty) {
+        if self.is_value_box_narrowing(&stored, &expr.ty) {
             let handle = self.load_place(&place, &expr.pos)?;
             return Ok(PreparedPlace {
                 kind: PreparedPlaceKind::ExistingAddress(handle, expr.ty.clone()),
@@ -465,7 +465,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         expected: &Type,
         expr: &hir::Expr,
     ) -> Option<(ClassId, ClassId)> {
-        let header = boundary_box_class(self.lowering.hir, expected)?;
+        let header = value_box_class(self.lowering.hir, expected)?;
         let hir::ExprKind::Field { obj, name } = &expr.kind else {
             return None;
         };
@@ -517,7 +517,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             }
             return self
                 .emit(
-                    l::InstructionKind::BoxBoundaryValue { payload: extension },
+                    l::InstructionKind::BoxEmbeddedHeader { payload: extension },
                     vec![value],
                     Some(l::ValueType::Data(Type::Nullable(
                         Box::new(Type::Class(header)),
@@ -536,8 +536,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         self.coerce_operand(value, l::ValueType::Data(expected.clone()), coercion_pos)
     }
 
-    pub(super) fn is_boundary_box_narrowing(&self, stored: &Type, narrowed: &Type) -> bool {
-        boundary_box_class(self.lowering.hir, stored)
+    pub(super) fn is_value_box_narrowing(&self, stored: &Type, narrowed: &Type) -> bool {
+        value_box_class(self.lowering.hir, stored)
             .is_some_and(|class| narrowed == &Type::Class(class))
     }
 
@@ -549,10 +549,15 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         if matches!(declared, Type::FixedArray(..)) {
             return matches!(actual, l::ValueType::Address(address) if &address.pointee == declared);
         }
-        let Some(class) = boundary_box_class(self.lowering.hir, declared) else {
+        let Some(class) = value_box_class(self.lowering.hir, declared) else {
             return false;
         };
-        matches!(actual, l::ValueType::Address(address) if address.pointee == Type::Class(class))
+        self.lowering
+            .hir
+            .classes
+            .get(class.0)
+            .is_some_and(|definition| definition.is_boundary)
+            && matches!(actual, l::ValueType::Address(address) if address.pointee == Type::Class(class))
     }
 
     pub(super) fn allocated_type(
@@ -678,70 +683,6 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     ty: ty.clone(),
                     kind: l::ConstantKind::Null,
                 }));
-            }
-        }
-        if let l::ValueType::Data(Type::Nullable(target, _)) = &expected {
-            if let Type::Class(target) = target.as_ref() {
-                let boundary = self
-                    .lowering
-                    .hir
-                    .classes
-                    .get(target.0)
-                    .is_some_and(|definition| definition.is_value && definition.is_boundary);
-                if boundary {
-                    let value = match &actual {
-                        l::ValueType::Address(address)
-                            if address.pointee == Type::Class(*target) =>
-                        {
-                            self.emit(
-                                l::InstructionKind::LoadAddress,
-                                vec![operand.clone()],
-                                Some(l::ValueType::Data(Type::Class(*target))),
-                                false,
-                                Vec::new(),
-                                pos.clone(),
-                            )?
-                            .expect("boundary value load")
-                        }
-                        l::ValueType::Data(Type::Class(source)) if source == target => {
-                            operand.clone()
-                        }
-                        _ => {
-                            return self
-                                .emit(
-                                    l::InstructionKind::Coerce,
-                                    vec![operand],
-                                    Some(expected),
-                                    false,
-                                    Vec::new(),
-                                    pos.clone(),
-                                )?
-                                .ok_or_else(|| {
-                                    self.error(pos, "implicit coercion produced no value")
-                                });
-                        }
-                    };
-                    if matches!(
-                        self.operand_type(&value, pos)?,
-                        l::ValueType::Data(Type::Class(source)) if source == *target
-                    ) {
-                        return self
-                            .emit(
-                                l::InstructionKind::BoxBoundaryValue { payload: *target },
-                                vec![value],
-                                Some(expected),
-                                false,
-                                vec![l::Trap {
-                                    kind: l::TrapKind::Allocation,
-                                    pos: pos.clone(),
-                                }],
-                                pos.clone(),
-                            )?
-                            .ok_or_else(|| {
-                                self.error(pos, "boundary value box produced no handle")
-                            });
-                    }
-                }
             }
         }
         let kind = match (&actual, &expected) {

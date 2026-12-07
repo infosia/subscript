@@ -74,7 +74,7 @@ fn rule_2_rejects_a_counted_element_at_each_depth() {
         assert_eq!(
             diagnostics[0].message,
             format!(
-                "unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `{form} | null` is neither"
+                "unions are limited to `Ref | null`, the `V | null` of a value class `V`, and the `A | null` of a string-literal alias `A`; `{form} | null` is none of these"
             )
         );
         assert_eq!(
@@ -134,7 +134,7 @@ fn rule_2_reads_the_instance_of_a_type_parameter() {
     assert_eq!(diagnostics[0].code, RuleCode::S011);
     assert_eq!(
         diagnostics[0].message,
-        "unions are limited to `Ref | null` and the `A | null` of a string-literal alias `A`; `Promise<void>[] | null` is neither"
+        "unions are limited to `Ref | null`, the `V | null` of a value class `V`, and the `A | null` of a string-literal alias `A`; `Promise<void>[] | null` is none of these"
     );
     // Control: an uncounted instance of the same template is accepted.
     assert!(check_one(&template.replace("ELEMENT", "i32")).is_ok());
@@ -282,4 +282,85 @@ fn rule_6_only_a_null_test_compares_a_nullable_array() {
     let diagnostics = check_one(&body("a === b")).expect_err("two arrays");
     assert_eq!(diagnostics[0].code, RuleCode::S100);
     assert!(check_one(&body("a === null")).is_ok());
+}
+
+#[test]
+fn value_class_nullable_forms_and_retained_rejections() {
+    let prefix = "@ValueType class V { x: i32 = 1; }\n";
+    let control = format!("{prefix} function f(x: V | null): V | null {{ return x; }} export function main(): void {{}} ");
+    assert!(check_one(&control).is_ok());
+    for (body, control) in [
+        (
+            "@ValueType class W { x: V | null = null; }",
+            "class W { x: V | null = null; }",
+        ),
+        (
+            "function f(a: V | null, b: V | null): boolean { return a === b; }",
+            "function f(a: V | null, b: V | null): boolean { return a === null; }",
+        ),
+        (
+            "function f(a: V | null): string { return `${a}`; }",
+            "function f(a: V | null): string { return `${a?.x ?? 0}`; }",
+        ),
+        (
+            "export function f(a: V | null): void {}",
+            "export function f(a: i32): void {}",
+        ),
+    ] {
+        assert!(check_one(&format!(
+            "{prefix}{control} export function main(): void {{}} "
+        ))
+        .is_ok());
+        let diagnostics = check_one(&format!(
+            "{prefix}{body} export function main(): void {{}} "
+        ))
+        .expect_err(body);
+        assert_eq!(diagnostics[0].code, RuleCode::S100, "{diagnostics:?}");
+        let text = if body.contains("class W") {
+            "field"
+        } else if body.contains("===") {
+            "operator `===`"
+        } else if body.contains("string") {
+            "interpol"
+        } else {
+            "host"
+        };
+        assert!(diagnostics[0].message.contains(text), "{diagnostics:?}");
+    }
+    // §409 rule 1: the value-class form named by S011 checks.
+    let error = check_one("function f(x: i32 | null): void {} export function main(): void {}")
+        .unwrap_err();
+    assert_eq!(error[0].code, RuleCode::S011);
+    assert!(error
+        .iter()
+        .any(|d| d.message.contains("the `V | null` of a value class `V`")));
+}
+
+#[test]
+fn nullable_value_searches_name_and_check_the_field_loop() {
+    for method in ["includes", "indexOf", "lastIndexOf"] {
+        let source = format!("@ValueType class V {{ x: i32 = 1; }} function f(xs: (V | null)[], v: V): void {{ xs.{method}(v); }} export function main(): void {{}}");
+        let diagnostics = check_one(&source).expect_err(method);
+        assert_eq!(diagnostics[0].code, RuleCode::S100);
+        assert_eq!(diagnostics[0].message, format!("`{method}` on `V | null` elements compares box references, like `===` on two `V | null` operands; use a loop with a null test and a field comparison"));
+        let boundary = source.replace("@ValueType class V { x: i32 = 1; }", "");
+        let diagnostics_boundary = check_program(&[
+            SourceFile::ambient("mirror.d.ts", "// @subscript-c-header include=\"x.h\"\ndeclare class V { x: i32; constructor(x: i32); }"),
+            SourceFile::entry("main.ts", boundary),
+        ]).expect_err("boundary value search");
+        assert_eq!(diagnostics_boundary[0].code, diagnostics[0].code);
+        assert_eq!(diagnostics_boundary[0].message, diagnostics[0].message);
+        let example = diagnostics[0].example.expect("field loop example");
+        assert!(check_one(&format!(
+            "{} export function main(): void {{}}",
+            example.subscript
+        ))
+        .is_ok());
+        assert!(check_one(
+            &source
+                .replace("(V | null)[]", "i32[]")
+                .replace("v: V", "v: i32")
+        )
+        .is_ok());
+    }
 }

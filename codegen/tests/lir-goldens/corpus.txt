@@ -102069,6 +102069,1422 @@ fn f15 "<default a549-an-optional-value-parameter.ts:30:54>" kind=SynthesizedHel
   value %4: Data(U64) name=Some("size")
   b0 Some("entry"):
     -> Return { value: Some(Constant(Constant { ty: Bool, kind: Boolean(false) })), pos: Pos { file: "a549-an-optional-value-parameter.ts", line: 30, col: 54 } }
+===== a554-a-nullable-boundary-value-flows =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "SubChainHeader" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:198:15 header="interop.h"
+  field d3 "sType": Enum(EnumId(0)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:199:3
+  field d4 "next": Nullable(Class(ClassId(1))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:200:3
+class c2 "SubChainExtA" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:204:15 header="interop.h"
+  field d5 "header": Class(ClassId(1)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:205:3
+  field d6 "intensity": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:206:3
+  field d7 "flags": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:207:3
+class c3 "SubChainExtB" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:211:15 header="interop.h"
+  field d8 "header": Class(ClassId(1)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:212:3
+  field d9 "scale": F64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:213:3
+  field d10 "level": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:214:3
+class c4 "SubCallbackInfo" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:222:15 header="interop.h"
+  field d11 "callback": Func(FuncType { callback_typedef: "SubLogCallback", params: [Str, Nullable(Object), Nullable(Object)], ret: Void }) defaulted=false absence=false foreign=Some(Callback { typedef_name: "SubLogCallback", host_view: "SubStringView", view_members: ["data", "len"] }) @ interop.generated.d.ts:223:3
+  field d12 "userdata": Nullable(Object) defaulted=false absence=false foreign=None @ interop.generated.d.ts:224:3
+  field d13 "userparam": Nullable(Object) defaulted=false absence=false foreign=None @ interop.generated.d.ts:225:3
+class c5 "SubTransform" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:229:15 header="interop.h"
+  field d14 "basis": FixedArray(F32, 16) defaulted=false absence=false foreign=None @ interop.generated.d.ts:230:3
+  field d15 "bone": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:231:3
+  field d16 "weight": F64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:232:3
+  field d17 "visible": Bool defaulted=false absence=false foreign=None @ interop.generated.d.ts:233:3
+class c6 "SubSample" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:237:15 header="interop.h"
+  field d18 "a": Bool defaulted=false absence=false foreign=None @ interop.generated.d.ts:238:3
+  field d19 "b": F64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:239:3
+  field d20 "c": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:240:3
+  field d21 "d": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:241:3
+class c7 "SubDevice" value=false descriptor=false boundary=false align=None @ interop.generated.d.ts:245:11
+class c8 "SubDrawList" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:267:15 header="interop.h"
+  field d22 "layer": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:268:3
+  field d23 "draws": Array(U32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:269:3
+class c9 "SubCompletionInfo" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:277:15 header="interop.h"
+  field d24 "callback": Func(FuncType { callback_typedef: "SubLogCallback", params: [Str, Nullable(Object), Nullable(Object)], ret: Void }) defaulted=false absence=false foreign=Some(Callback { typedef_name: "SubLogCallback", host_view: "SubStringView", view_members: ["data", "len"] }) @ interop.generated.d.ts:278:3
+  field d25 "userdata": Nullable(Object) defaulted=false absence=false foreign=None @ interop.generated.d.ts:279:3
+class c10 "SubVec2" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:286:15 header="interop.h"
+  field d26 "x": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:287:3
+  field d27 "y": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:288:3
+class c11 "SubVec3" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:292:15 header="interop.h"
+  field d28 "x": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:293:3
+  field d29 "y": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:294:3
+  field d30 "z": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:295:3
+class c12 "SubVec4" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:299:15 header="interop.h"
+  field d31 "x": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:300:3
+  field d32 "y": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:301:3
+  field d33 "z": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:302:3
+  field d34 "w": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:303:3
+class c13 "SubRect" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:307:15 header="interop.h"
+  field d35 "x": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:308:3
+  field d36 "y": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:309:3
+  field d37 "width": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:310:3
+  field d38 "height": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:311:3
+class c14 "SubRange" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:315:15 header="interop.h"
+  field d39 "offset": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:316:3
+  field d40 "size": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:317:3
+class c15 "SubColor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:321:15 header="interop.h"
+  field d41 "r": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:322:3
+  field d42 "g": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:323:3
+  field d43 "b": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:324:3
+  field d44 "a": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:325:3
+class c16 "SubTimings" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:329:15 header="interop.h"
+  field d45 "cpu": F64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:330:3
+  field d46 "gpu": F64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:331:3
+  field d47 "frame": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:332:3
+class c17 "SubMixed" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:336:15 header="interop.h"
+  field d48 "enabled": Bool defaulted=false absence=false foreign=None @ interop.generated.d.ts:337:3
+  field d49 "id": I64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:338:3
+  field d50 "visible": Bool defaulted=false absence=false foreign=None @ interop.generated.d.ts:339:3
+  field d51 "ratio": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:340:3
+class c18 "SubPadB" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:344:15 header="interop.h"
+  field d52 "head": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:345:3
+  field d53 "mid": Bool defaulted=false absence=false foreign=None @ interop.generated.d.ts:346:3
+  field d54 "tail": F64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:347:3
+class c19 "SubNarrowPacket" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:351:15 header="interop.h"
+  field d55 "kind": U8 defaulted=false absence=false foreign=None @ interop.generated.d.ts:352:3
+  field d56 "delta": I16 defaulted=false absence=false foreign=None @ interop.generated.d.ts:353:3
+  field d57 "weight": F16 defaulted=false absence=false foreign=None @ interop.generated.d.ts:354:3
+  field d58 "serial": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:355:3
+  field d59 "bias": I8 defaulted=false absence=false foreign=None @ interop.generated.d.ts:356:3
+  field d60 "count": U16 defaulted=false absence=false foreign=None @ interop.generated.d.ts:357:3
+  field d61 "scale": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:358:3
+class c20 "SubExtent" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:362:15 header="interop.h"
+  field d62 "width": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:363:3
+  field d63 "height": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:364:3
+  field d64 "depth": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:365:3
+class c21 "SubImageInfo" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:369:15 header="interop.h"
+  field d65 "extent": Class(ClassId(20)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:370:3
+  field d66 "mipLevels": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:371:3
+  field d67 "usage": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:372:3
+class c22 "SubBounds" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:376:15 header="interop.h"
+  field d68 "min": Class(ClassId(11)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:377:3
+  field d69 "max": Class(ClassId(11)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:378:3
+class c23 "SubViewport" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:382:15 header="interop.h"
+  field d70 "rect": Class(ClassId(13)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:383:3
+  field d71 "depth": Class(ClassId(14)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:384:3
+class c24 "SubNodeInfo" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:388:15 header="interop.h"
+  field d72 "bounds": Class(ClassId(22)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:389:3
+  field d73 "id": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:390:3
+  field d74 "tint": Class(ClassId(15)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:391:3
+class c25 "SubChainExtC" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:395:15 header="interop.h"
+  field d75 "header": Class(ClassId(1)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:396:3
+  field d76 "offset": Class(ClassId(11)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:397:3
+  field d77 "flags": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:398:3
+class c26 "SubChainExtD" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:402:15 header="interop.h"
+  field d78 "header": Class(ClassId(1)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:403:3
+  field d79 "scale": F64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:404:3
+  field d80 "level": I64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:405:3
+  field d81 "active": Bool defaulted=false absence=false foreign=None @ interop.generated.d.ts:406:3
+class c27 "SubEventHeader" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:410:15 header="interop.h"
+  field d82 "kind": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:411:3
+  field d83 "next": Nullable(Class(ClassId(27))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:412:3
+class c28 "SubEventKey" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:416:15 header="interop.h"
+  field d84 "header": Class(ClassId(27)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:417:3
+  field d85 "code": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:418:3
+  field d86 "pressed": Bool defaulted=false absence=false foreign=None @ interop.generated.d.ts:419:3
+class c29 "SubEventMove" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:423:15 header="interop.h"
+  field d87 "header": Class(ClassId(27)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:424:3
+  field d88 "dx": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:425:3
+  field d89 "dy": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:426:3
+class c30 "SubPassInfo" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:430:15 header="interop.h"
+  field d90 "access": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:431:3
+  field d91 "width": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:432:3
+  field d92 "height": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:433:3
+class c31 "SubResourceDesc" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:437:15 header="interop.h"
+  field d93 "usage": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:438:3
+  field d94 "range": Class(ClassId(14)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:439:3
+  field d95 "count": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:440:3
+class c32 "SubCommandBuffer" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:444:15 header="interop.h"
+  field d96 "queue": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:445:3
+  field d97 "commands": Array(U32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:446:3
+class c33 "SubFuture" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:453:15 header="interop.h"
+  field d98 "id": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:454:3
+class c34 "SubStats" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:458:15 header="interop.h"
+  field d99 "submitted": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:459:3
+  field d100 "completed": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:460:3
+  field d101 "pending": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:461:3
+class c35 "SubQueryStatus" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:468:15 header="interop.h"
+  field d102 "future": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:469:3
+  field d103 "completed": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:470:3
+class c36 "SubWaitEntry" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:476:15 header="interop.h"
+  field d104 "future": Class(ClassId(33)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:477:3
+  field d105 "completed": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:478:3
+class c37 "SubBoundaryStringRecord" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:488:15 header="interop.h"
+  field d106 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:489:3
+  field d107 "handle": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:490:3
+  field d108 "enabled": Bool defaulted=false absence=false foreign=None @ interop.generated.d.ts:491:3
+  field d109 "serial": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:492:3
+  field d110 "generation": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:493:3
+class c38 "SGPUProbeExtent3D" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:506:15 header="interop.h"
+  field d111 "width": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:507:3
+  field d112 "height": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:508:3
+  field d113 "depthOrArrayLayers": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:509:3
+class c39 "SGPUProbeTextureDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:513:15 header="interop.h"
+  field d114 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:514:3
+  field d115 "extent": Class(ClassId(38)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:515:3
+  field d116 "viewFormats": Array(Enum(EnumId(1))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:516:3
+  field d117 "format": Enum(EnumId(1)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:517:3
+  field d118 "mipLevelCount": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:518:3
+  field d119 "sampleCount": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:519:3
+  field d120 "dimension": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:520:3
+  field d121 "usage": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:521:3
+class c40 "SubProbePipelineLayoutDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:528:15 header="interop.h"
+  field d122 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:529:3
+  field d123 "bindGroupLayouts": Array(Class(ClassId(7))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:530:3
+class c41 "SubProbeBindGroupEntry" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:536:15 header="interop.h"
+  field d124 "binding": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:537:3
+  field d125 "buffer": Nullable(Class(ClassId(7))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:538:3
+  field d126 "sampler": Nullable(Class(ClassId(7))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:539:3
+  field d127 "textureView": Nullable(Class(ClassId(7))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:540:3
+class c42 "SGPUProbeComputeState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:547:15 header="interop.h"
+  field d128 "entryPoint": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:548:3
+  field d129 "workgroupX": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:549:3
+  field d130 "workgroupY": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:550:3
+  field d131 "constantSeed": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:551:3
+class c43 "SGPUProbeComputePipelineDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:555:15 header="interop.h"
+  field d132 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:556:3
+  field d133 "compute": Class(ClassId(42)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:557:3
+  field d134 "flags": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:558:3
+class c44 "SGPUProbeVertexAttribute" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:564:15 header="interop.h"
+  field d135 "shaderLocation": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:565:3
+  field d136 "format": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:566:3
+  field d137 "offset": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:567:3
+class c45 "SGPUProbeVertexBufferLayout" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:571:15 header="interop.h"
+  field d138 "arrayStride": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:572:3
+  field d139 "stepMode": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:573:3
+  field d140 "attributes": Array(Class(ClassId(44))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:574:3
+class c46 "SGPUProbeVertexState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:578:15 header="interop.h"
+  field d141 "moduleId": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:579:3
+  field d142 "buffers": Array(Class(ClassId(45))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:580:3
+class c47 "SGPUProbeRenderPipelineDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:584:15 header="interop.h"
+  field d143 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:585:3
+  field d144 "vertex": Class(ClassId(46)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:586:3
+  field d145 "primitive": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:587:3
+class c48 "SGPUProbeConstantEntry" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:593:15 header="interop.h"
+  field d146 "key": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:594:3
+  field d147 "value": F64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:595:3
+class c49 "SGPUProbeProgrammableStage" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:599:15 header="interop.h"
+  field d148 "constants": Array(Class(ClassId(48))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:600:3
+  field d149 "stage": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:601:3
+class c50 "SGPUProbeBlendState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:607:15 header="interop.h"
+  field d150 "colorOperation": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:608:3
+  field d151 "alphaOperation": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:609:3
+class c51 "SGPUProbeColorTargetState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:613:15 header="interop.h"
+  field d152 "format": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:614:3
+  field d153 "blend": Nullable(Class(ClassId(50))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:615:3
+  field d154 "writeMask": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:616:3
+class c52 "SGPUProbeFragmentState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:620:15 header="interop.h"
+  field d155 "entryPoint": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:621:3
+  field d156 "constants": Array(Class(ClassId(48))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:622:3
+  field d157 "targets": Array(Class(ClassId(51))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:623:3
+class c53 "SGPUProbeFullRenderPipelineDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:627:15 header="interop.h"
+  field d158 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:628:3
+  field d159 "fragment": Nullable(Class(ClassId(52))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:629:3
+class c54 "SGPUProbeHandleFragmentState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:635:15 header="interop.h"
+  field d160 "module": Nullable(Class(ClassId(7))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:636:3
+  field d161 "entryPoint": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:637:3
+  field d162 "constants": Array(Class(ClassId(48))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:638:3
+  field d163 "targets": Array(Class(ClassId(51))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:639:3
+class c55 "SGPUProbeHandleRenderPipelineDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:643:15 header="interop.h"
+  field d164 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:644:3
+  field d165 "fragment": Nullable(Class(ClassId(54))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:645:3
+class c56 "SGPUProbeNestedBlendComponent" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:651:15 header="interop.h"
+  field d166 "operation": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:652:3
+  field d167 "srcFactor": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:653:3
+  field d168 "dstFactor": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:654:3
+class c57 "SGPUProbeNestedBlendState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:658:15 header="interop.h"
+  field d169 "color": Class(ClassId(56)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:659:3
+  field d170 "alpha": Class(ClassId(56)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:660:3
+class c58 "SGPUProbeNestedColorTargetState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:664:15 header="interop.h"
+  field d171 "format": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:665:3
+  field d172 "blend": Nullable(Class(ClassId(57))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:666:3
+  field d173 "writeMask": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:667:3
+class c59 "SGPUProbeNestedFragmentState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:671:15 header="interop.h"
+  field d174 "module": Nullable(Class(ClassId(7))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:672:3
+  field d175 "entryPoint": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:673:3
+  field d176 "constants": Array(Class(ClassId(48))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:674:3
+  field d177 "targets": Array(Class(ClassId(58))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:675:3
+class c60 "SGPUProbeNestedRenderPipelineDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:679:15 header="interop.h"
+  field d178 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:680:3
+  field d179 "fragment": Nullable(Class(ClassId(59))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:681:3
+class c61 "SGPUProbeUnmarkedBlendState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:692:15 header="interop.h"
+  field d180 "colorOperation": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:693:3
+  field d181 "alphaOperation": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:694:3
+class c62 "SGPUProbeUnmarkedColorTargetState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:698:15 header="interop.h"
+  field d182 "format": Enum(EnumId(2)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:699:3
+  field d183 "blend": Nullable(Class(ClassId(61))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:700:3
+  field d184 "writeMask": U64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:701:3
+class c63 "SGPUProbeUnmarkedFragmentState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:705:15 header="interop.h"
+  field d185 "module": Nullable(Class(ClassId(7))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:706:3
+  field d186 "entryPoint": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:707:3
+  field d187 "constants": Array(Class(ClassId(48))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:708:3
+  field d188 "targets": Array(Class(ClassId(62))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:709:3
+class c64 "SGPUProbeUnmarkedRenderPipelineDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:713:15 header="interop.h"
+  field d189 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:714:3
+  field d190 "fragment": Nullable(Class(ClassId(63))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:715:3
+class c65 "SGPUProbeBreadthNestedState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:721:15 header="interop.h"
+  field d191 "first": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:722:3
+  field d192 "second": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:723:3
+class c66 "SGPUProbeBreadthDepthStencilState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:727:15 header="interop.h"
+  field d193 "limits": Class(ClassId(65)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:728:3
+  field d194 "biases": Array(U32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:729:3
+class c67 "SGPUProbeBreadthFragmentState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:733:15 header="interop.h"
+  field d195 "stage": Class(ClassId(65)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:734:3
+  field d196 "constants": Array(U32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:735:3
+class c68 "SGPUProbeBreadthPrimitiveState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:739:15 header="interop.h"
+  field d197 "topology": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:740:3
+  field d198 "stripIndexFormat": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:741:3
+class c69 "SGPUProbeBreadthRenderPipelineDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:745:15 header="interop.h"
+  field d199 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:746:3
+  field d200 "depthStencil": Nullable(Class(ClassId(66))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:747:3
+  field d201 "primitive": Class(ClassId(68)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:748:3
+  field d202 "fragment": Nullable(Class(ClassId(67))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:749:3
+class c70 "SGPUProbeWidePairEntry" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:755:15 header="interop.h"
+  field d203 "key": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:756:3
+  field d204 "values": Array(U32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:757:3
+class c71 "SGPUProbeWideVertexState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:761:15 header="interop.h"
+  field d205 "entryPoint": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:762:3
+  field d206 "buffers": Array(Class(ClassId(70))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:763:3
+class c72 "SGPUProbeWidePrimitiveState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:767:15 header="interop.h"
+  field d207 "topology": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:768:3
+  field d208 "stripIndexFormat": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:769:3
+class c73 "SGPUProbeWideMultisampleState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:773:15 header="interop.h"
+  field d209 "count": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:774:3
+  field d210 "mask": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:775:3
+  field d211 "alphaToCoverage": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:776:3
+class c74 "SGPUProbeWidePayload" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:780:15 header="interop.h"
+  field d212 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:781:3
+  field d213 "values": Array(U32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:782:3
+class c75 "SGPUProbeWidePointerElement" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:786:15 header="interop.h"
+  field d214 "kind": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:787:3
+  field d215 "payload": Nullable(Class(ClassId(74))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:788:3
+class c76 "SGPUProbeWideDepthStencilState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:792:15 header="interop.h"
+  field d216 "constants": Array(Class(ClassId(70))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:793:3
+  field d217 "elements": Array(Class(ClassId(75))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:794:3
+class c77 "SGPUProbeWideFragmentState" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:798:15 header="interop.h"
+  field d218 "module": Nullable(Class(ClassId(7))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:799:3
+  field d219 "entryPoint": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:800:3
+  field d220 "constants": Array(Class(ClassId(70))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:801:3
+  field d221 "elements": Array(Class(ClassId(75))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:802:3
+class c78 "SGPUProbeWideRenderPipelineDescriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:806:15 header="interop.h"
+  field d222 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:807:3
+  field d223 "layout": Nullable(Class(ClassId(7))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:808:3
+  field d224 "vertex": Class(ClassId(71)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:809:3
+  field d225 "primitive": Class(ClassId(72)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:810:3
+  field d226 "depthStencil": Nullable(Class(ClassId(76))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:811:3
+  field d227 "multisample": Class(ClassId(73)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:812:3
+  field d228 "fragment": Nullable(Class(ClassId(77))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:813:3
+class c79 "SubByValueI32One" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:821:15 header="interop.h"
+  field d229 "a": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:822:3
+class c80 "SubByValueI32Pair" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:826:15 header="interop.h"
+  field d230 "x": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:827:3
+  field d231 "y": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:828:3
+class c81 "SubByValueI32Triple" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:832:15 header="interop.h"
+  field d232 "a": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:833:3
+  field d233 "b": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:834:3
+  field d234 "c": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:835:3
+class c82 "SubByValueI16I16I32" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:839:15 header="interop.h"
+  field d235 "a": I16 defaulted=false absence=false foreign=None @ interop.generated.d.ts:840:3
+  field d236 "b": I16 defaulted=false absence=false foreign=None @ interop.generated.d.ts:841:3
+  field d237 "c": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:842:3
+class c83 "SubByValueU8Four" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:846:15 header="interop.h"
+  field d238 "a": U8 defaulted=false absence=false foreign=None @ interop.generated.d.ts:847:3
+  field d239 "b": U8 defaulted=false absence=false foreign=None @ interop.generated.d.ts:848:3
+  field d240 "c": U8 defaulted=false absence=false foreign=None @ interop.generated.d.ts:849:3
+  field d241 "d": U8 defaulted=false absence=false foreign=None @ interop.generated.d.ts:850:3
+class c84 "SubByValueI64Pair" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:854:15 header="interop.h"
+  field d242 "a": I64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:855:3
+  field d243 "b": I64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:856:3
+class c85 "SubByValueF32Hfa2" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:860:15 header="interop.h"
+  field d244 "a": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:861:3
+  field d245 "b": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:862:3
+class c86 "SubByValueF32Hfa4" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:866:15 header="interop.h"
+  field d246 "a": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:867:3
+  field d247 "b": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:868:3
+  field d248 "c": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:869:3
+  field d249 "d": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:870:3
+class c87 "SubByValueI32F32" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:874:15 header="interop.h"
+  field d250 "a": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:875:3
+  field d251 "b": F32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:876:3
+class c88 "SubByValueI32I64" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:880:15 header="interop.h"
+  field d252 "a": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:881:3
+  field d253 "b": I64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:882:3
+class c89 "SubByValueI64Triple" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:886:15 header="interop.h"
+  field d254 "a": I64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:887:3
+  field d255 "b": I64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:888:3
+  field d256 "c": I64 defaulted=false absence=false foreign=None @ interop.generated.d.ts:889:3
+class c90 "SubHostOwnedState" value=false descriptor=false boundary=false align=None @ interop.generated.d.ts:905:11
+class c91 "SubRequestInfo" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:912:15 callback-lifetime=explicit header="interop.h"
+  field d257 "callback": Func(FuncType { callback_typedef: "SubLogCallback", params: [Str, Nullable(Object), Nullable(Object)], ret: Void }) defaulted=false absence=false foreign=Some(Callback { typedef_name: "SubLogCallback", host_view: "SubStringView", view_members: ["data", "len"] }) @ interop.generated.d.ts:913:3
+  field d258 "userdata": Nullable(Object) defaulted=false absence=false foreign=None @ interop.generated.d.ts:914:3
+  field d259 "userparam": Nullable(Object) defaulted=false absence=false foreign=None @ interop.generated.d.ts:915:3
+class c92 "SubDescReadLay" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:930:15 header="interop.h"
+  field d260 "tag": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:931:3
+  field d261 "items": Array(U32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:932:3
+class c93 "SubDescReadOuter" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:936:15 header="interop.h"
+  field d262 "kind": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:937:3
+  field d263 "inner": Class(ClassId(92)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:938:3
+class c94 "SubDescReadHolder" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:942:15 header="interop.h"
+  field d264 "kind": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:943:3
+  field d265 "inner": Nullable(Class(ClassId(92))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:944:3
+class c95 "SubDescReadStr" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:948:15 header="interop.h"
+  field d266 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:949:3
+  field d267 "n": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:950:3
+class c96 "SubDescReadStrHolder" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:954:15 header="interop.h"
+  field d268 "kind": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:955:3
+  field d269 "inner": Nullable(Class(ClassId(95))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:956:3
+class c97 "SubDescReadMutHolder" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:960:15 header="interop.h"
+  field d270 "kind": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:961:3
+  field d271 "inner": Nullable(Class(ClassId(95))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:962:3
+class c98 "SubBorrowDrawLists" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:975:15 header="interop.h"
+  field d272 "tag": U32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:976:3
+  field d273 "values": Array(Class(ClassId(8))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:977:3
+class c99 "Sub325List" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:993:15 header="interop.h"
+  field d274 "tag": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:994:3
+  field d275 "items": Array(I32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: false }) @ interop.generated.d.ts:995:3
+class c100 "Sub325First" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:999:15 header="interop.h"
+  field d276 "tag": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1000:3
+  field d277 "items": Array(I32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: true, element_const: true }) @ interop.generated.d.ts:1001:3
+class c101 "Sub325Holder" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1005:15 header="interop.h"
+  field d278 "list": Nullable(Class(ClassId(99))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1006:3
+class c102 "Sub325Leaf" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1010:15 header="interop.h"
+  field d279 "value": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1011:3
+class c103 "Sub325Link" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1015:15 header="interop.h"
+  field d280 "tag": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1016:3
+  field d281 "leaf": Nullable(Class(ClassId(102))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:1017:3
+class c104 "Sub325Scratch" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1021:15 header="interop.h"
+  field d282 "items": Array(I32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:1022:3
+  field d283 "leaf": Nullable(Class(ClassId(102))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1023:3
+class c105 "Sub325Text" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1027:15 header="interop.h"
+  field d284 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:1028:3
+  field d285 "value": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1029:3
+class c106 "Sub325Texts" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1033:15 header="interop.h"
+  field d286 "tag": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1034:3
+  field d287 "items": Array(Class(ClassId(105))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:1035:3
+class c107 "Sub325Links" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1039:15 header="interop.h"
+  field d288 "tag": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1040:3
+  field d289 "items": Array(Class(ClassId(103))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:1041:3
+class c108 "Sub325Descriptor" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1062:15 header="interop.h"
+  field d290 "items": Array(I32) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: true, element_const: true }) @ interop.generated.d.ts:1063:3
+class c109 "Sub325TextLink" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1067:15 header="interop.h"
+  field d291 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:1068:3
+  field d292 "leaf": Nullable(Class(ClassId(102))) defaulted=false absence=false foreign=Some(ConstPointer) @ interop.generated.d.ts:1069:3
+class c110 "Sub325TextLinks" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1073:15 header="interop.h"
+  field d293 "tag": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1074:3
+  field d294 "items": Array(Class(ClassId(109))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:1075:3
+class c111 "Sub325Embedded" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1079:15 header="interop.h"
+  field d295 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:1080:3
+  field d296 "inner": Class(ClassId(103)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1081:3
+class c112 "Sub325LinkExtension" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1085:15 header="interop.h"
+  field d297 "header": Class(ClassId(103)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1086:3
+  field d298 "value": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1087:3
+class c113 "Sub325Graph" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1091:15 header="interop.h"
+  field d299 "link": Nullable(Class(ClassId(103))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1092:3
+class c114 "Sub325MutableLinks" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1102:15 header="interop.h"
+  field d300 "items": Array(Class(ClassId(103))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: false }) @ interop.generated.d.ts:1103:3
+class c115 "Sub325Nested" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1107:15 header="interop.h"
+  field d301 "groups": Array(Class(ClassId(114))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:1108:3
+class c116 "Sub325Recursive" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1116:15 header="interop.h"
+  field d302 "value": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1117:3
+  field d303 "next": Nullable(Class(ClassId(116))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1118:3
+  field d304 "userdata": Nullable(Object) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1119:3
+class c117 "Sub325RecursiveExtension" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1123:15 header="interop.h"
+  field d305 "header": Class(ClassId(116)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1124:3
+  field d306 "extra": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1125:3
+class c118 "Sub325WatchGroup" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1131:15 header="interop.h"
+  field d307 "label": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:1132:3
+  field d308 "items": Array(Class(ClassId(103))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: false }) @ interop.generated.d.ts:1133:3
+class c119 "Sub325WatchGroups" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1137:15 header="interop.h"
+  field d309 "tag": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1138:3
+  field d310 "groups": Array(Class(ClassId(118))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:1139:3
+class c120 "Sub325Callbacks" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1148:15 header="interop.h"
+  field d311 "tag": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1149:3
+  field d312 "items": Array(Class(ClassId(4))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:1150:3
+class c121 "Sub325Reentrant" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1157:15 header="interop.h"
+  field d313 "items": Array(Class(ClassId(103))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:1158:3
+  field d314 "info": Class(ClassId(4)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1159:3
+class c122 "Sub325ReentrantHolder" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1163:15 header="interop.h"
+  field d315 "out": Nullable(Class(ClassId(121))) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1164:3
+class c123 "Sub325ReentrantGroups" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1171:15 header="interop.h"
+  field d316 "groups": Array(Class(ClassId(118))) defaulted=false absence=false foreign=Some(PairOrder { pointer_first: false, element_const: true }) @ interop.generated.d.ts:1172:3
+  field d317 "info": Class(ClassId(4)) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1173:3
+class c124 "Sub326Pairs" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1179:15 header="interop.h"
+  field d318 "k": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1180:3
+  field d319 "qs": FixedArray(Class(ClassId(92)), 2) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1181:3
+class c125 "Sub326Strings" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1185:15 header="interop.h"
+  field d320 "k": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1186:3
+  field d321 "ss": FixedArray(Class(ClassId(95)), 2) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1187:3
+class c126 "Sub326Bytes" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1191:15 header="interop.h"
+  field d322 "k": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1192:3
+  field d323 "ps": FixedArray(Class(ClassId(79)), 2) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1193:3
+  field d324 "name": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:1194:3
+class c127 "Sub326Nested" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1203:15 header="interop.h"
+  field d325 "groups": FixedArray(Class(ClassId(124)), 2) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1204:3
+class c128 "Sub326Links" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1208:15 header="interop.h"
+  field d326 "links": FixedArray(Class(ClassId(103)), 2) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1209:3
+  field d327 "name": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:1210:3
+class c129 "Sub326Point" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1217:15 header="interop.h"
+  field d328 "x": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1218:3
+  field d329 "y": I32 defaulted=false absence=false foreign=None @ interop.generated.d.ts:1219:3
+class c130 "Sub326ByteCompare" value=true descriptor=false boundary=true align=None @ interop.generated.d.ts:1223:15 header="interop.h"
+  field d330 "ps": FixedArray(Class(ClassId(129)), 2) defaulted=false absence=false foreign=None @ interop.generated.d.ts:1224:3
+  field d331 "name": Str defaulted=false absence=false foreign=None @ interop.generated.d.ts:1225:3
+class c131 "SubBoundaryHalf2" value=true descriptor=false boundary=true align=None @ boundary-values.generated.d.ts:18:15 header="boundary-values.h"
+  field d332 "x": F16 defaulted=false absence=false foreign=None @ boundary-values.generated.d.ts:19:3
+  field d333 "y": F16 defaulted=false absence=false foreign=None @ boundary-values.generated.d.ts:20:3
+class c132 "SubBoundaryFloat2" value=true descriptor=false boundary=true align=None @ boundary-values.generated.d.ts:24:15 header="boundary-values.h"
+  field d334 "x": F32 defaulted=false absence=false foreign=None @ boundary-values.generated.d.ts:25:3
+  field d335 "y": F32 defaulted=false absence=false foreign=None @ boundary-values.generated.d.ts:26:3
+class c133 "SubBoundaryBoolPadded" value=true descriptor=false boundary=true align=None @ boundary-values.generated.d.ts:30:15 header="boundary-values.h"
+  field d336 "a": Bool defaulted=false absence=false foreign=None @ boundary-values.generated.d.ts:31:3
+  field d337 "b": I32 defaulted=false absence=false foreign=None @ boundary-values.generated.d.ts:32:3
+  field d338 "c": Bool defaulted=false absence=false foreign=None @ boundary-values.generated.d.ts:33:3
+class c134 "Item" value=true descriptor=false boundary=false align=Some(16) @ a554-a-nullable-boundary-value-flows.ts:7:7
+  field d339 "n": I32 defaulted=false absence=false foreign=None @ a554-a-nullable-boundary-value-flows.ts:7:33
+  method m1 "constructor" -> f1
+enum e0 "SubChainKind" [("SUB_CHAIN_KIND_BASE", 0), ("SUB_CHAIN_KIND_EXT_A", 1), ("SUB_CHAIN_KIND_EXT_B", 2)] @ interop.generated.d.ts:192:14
+enum e1 "SGPUProbeFormat" [("SGPU_PROBE_FORMAT_RGBA8", 11), ("SGPU_PROBE_FORMAT_BGRA8", 29), ("SGPU_PROBE_FORMAT_DEPTH24", 47)] @ interop.generated.d.ts:500:14
+enum e2 "SGPUProbeUnmarkedTextureFormat" [("SGPU_PROBE_UNMARKED_TEXTURE_FORMAT_RGBA8", 101), ("SGPU_PROBE_UNMARKED_TEXTURE_FORMAT_BGRA8", 202)] @ interop.generated.d.ts:687:14
+foreign x0 "subChainPayloadValue" -> I32 include="interop.h" @ interop.generated.d.ts:218:18
+  param "chain": Nullable(Class(ClassId(1))) foreign=None @ interop.generated.d.ts:218:39
+foreign x1 "subDeviceCreate" -> Class(ClassId(7)) include="interop.h" @ interop.generated.d.ts:249:18
+  param "chain": Nullable(Class(ClassId(1))) foreign=None @ interop.generated.d.ts:249:34
+foreign x2 "subDeviceRetain" -> Void include="interop.h" @ interop.generated.d.ts:250:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:250:34
+foreign x3 "subDeviceRelease" -> Void include="interop.h" @ interop.generated.d.ts:251:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:251:35
+foreign x4 "subDeviceSubmit" -> Void include="interop.h" @ interop.generated.d.ts:252:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:252:34
+  param "commands": Array(U32) foreign=Some(Descriptor { aggregate: "SubBufferView", element: "uint32_t", element_const: true }) @ interop.generated.d.ts:252:53
+foreign x5 "subDeviceSetLogger" -> Void include="interop.h" @ interop.generated.d.ts:253:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:253:37
+  param "logger": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:253:56
+foreign x6 "subDeviceSetLabel" -> Void include="interop.h" @ interop.generated.d.ts:254:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:254:36
+  param "label": Str foreign=Some(StringView { aggregate: "SubStringView" }) @ interop.generated.d.ts:254:55
+foreign x7 "subDevicePoll" -> I32 include="interop.h" @ interop.generated.d.ts:255:18
+  param "attempt": I32 foreign=None @ interop.generated.d.ts:255:32
+foreign x8 "subSliceChecksumF32" -> I32 include="interop.h" @ interop.generated.d.ts:256:18
+  param "data": Array(F32) foreign=Some(Descriptor { aggregate: "SubSliceF32", element: "float", element_const: true }) @ interop.generated.d.ts:256:38
+foreign x9 "subSliceChecksumI32" -> I32 include="interop.h" @ interop.generated.d.ts:257:18
+  param "data": Array(I32) foreign=Some(Descriptor { aggregate: "SubSliceI32", element: "int32_t", element_const: true }) @ interop.generated.d.ts:257:38
+foreign x10 "subSliceChecksumF64" -> I32 include="interop.h" @ interop.generated.d.ts:258:18
+  param "data": Array(F64) foreign=Some(Descriptor { aggregate: "SubSliceF64", element: "double", element_const: true }) @ interop.generated.d.ts:258:38
+foreign x11 "subSliceChecksumI64" -> I32 include="interop.h" @ interop.generated.d.ts:259:18
+  param "data": Array(I64) foreign=Some(Descriptor { aggregate: "SubSliceI64", element: "int64_t", element_const: true }) @ interop.generated.d.ts:259:38
+foreign x12 "subSliceChecksumU8" -> I32 include="interop.h" @ interop.generated.d.ts:260:18
+  param "data": Array(U8) foreign=Some(Descriptor { aggregate: "SubSliceU8", element: "uint8_t", element_const: true }) @ interop.generated.d.ts:260:37
+foreign x13 "subSliceChecksumI8" -> I32 include="interop.h" @ interop.generated.d.ts:261:18
+  param "data": Array(I8) foreign=Some(Descriptor { aggregate: "SubSliceI8", element: "int8_t", element_const: true }) @ interop.generated.d.ts:261:37
+foreign x14 "subSliceChecksumU16" -> I32 include="interop.h" @ interop.generated.d.ts:262:18
+  param "data": Array(U16) foreign=Some(Descriptor { aggregate: "SubSliceU16", element: "uint16_t", element_const: true }) @ interop.generated.d.ts:262:38
+foreign x15 "subSliceChecksumI16" -> I32 include="interop.h" @ interop.generated.d.ts:263:18
+  param "data": Array(I16) foreign=Some(Descriptor { aggregate: "SubSliceI16", element: "int16_t", element_const: true }) @ interop.generated.d.ts:263:38
+foreign x16 "subSliceChecksumF16" -> I32 include="interop.h" @ interop.generated.d.ts:264:18
+  param "data": Array(F16) foreign=Some(Descriptor { aggregate: "SubSliceF16", element: "SubFloat16", element_const: true }) @ interop.generated.d.ts:264:38
+foreign x17 "subAccessMatches" -> I32 include="interop.h" @ interop.generated.d.ts:265:18
+  param "mask": U64 foreign=None @ interop.generated.d.ts:265:35
+  param "required": U64 foreign=None @ interop.generated.d.ts:265:52
+foreign x18 "subDrawListTotal" -> I32 include="interop.h" @ interop.generated.d.ts:273:18
+  param "list": Class(ClassId(8)) foreign=None @ interop.generated.d.ts:273:35
+foreign x19 "subBulkConsume" -> I32 include="interop.h" @ interop.generated.d.ts:274:18
+  param "data": Nullable(Object) foreign=None @ interop.generated.d.ts:274:33
+  param "size": U64 foreign=None @ interop.generated.d.ts:274:54
+foreign x20 "subBulkConsumeF32" -> I32 include="interop.h" @ interop.generated.d.ts:275:18
+  param "data": Array(F32) foreign=Some(Descriptor { aggregate: "SubSliceF32", element: "float", element_const: true }) @ interop.generated.d.ts:275:36
+foreign x21 "subDeviceOnComplete" -> Void include="interop.h" @ interop.generated.d.ts:283:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:283:38
+  param "info": Class(ClassId(9)) foreign=None @ interop.generated.d.ts:283:57
+foreign x22 "subDevicePump" -> Void include="interop.h" @ interop.generated.d.ts:284:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:284:32
+foreign x23 "subCommandBufferTotal" -> I32 include="interop.h" @ interop.generated.d.ts:450:18
+  param "buf": Class(ClassId(32)) foreign=None @ interop.generated.d.ts:450:40
+foreign x24 "subStageMatches" -> I32 include="interop.h" @ interop.generated.d.ts:451:18
+  param "mask": U64 foreign=None @ interop.generated.d.ts:451:34
+  param "required": U64 foreign=None @ interop.generated.d.ts:451:55
+foreign x25 "subFutureMake" -> Class(ClassId(33)) include="interop.h" @ interop.generated.d.ts:465:18
+  param "request": U32 foreign=None @ interop.generated.d.ts:465:32
+foreign x26 "subStatsMake" -> Class(ClassId(34)) include="interop.h" @ interop.generated.d.ts:466:18
+  param "base": U32 foreign=None @ interop.generated.d.ts:466:31
+foreign x27 "subDeviceQuery" -> Void include="interop.h" @ interop.generated.d.ts:474:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:474:33
+  param "request": U32 foreign=None @ interop.generated.d.ts:474:52
+  param "status": Nullable(Class(ClassId(35))) foreign=None @ interop.generated.d.ts:474:66
+foreign x28 "subDeviceKickAsync" -> Class(ClassId(33)) include="interop.h" @ interop.generated.d.ts:482:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:482:37
+  param "request": U32 foreign=None @ interop.generated.d.ts:482:56
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:482:70
+foreign x29 "subDeviceWait" -> Void include="interop.h" @ interop.generated.d.ts:483:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:483:32
+  param "waits": Array(Class(ClassId(36))) foreign=Some(Descriptor { aggregate: "SubWaitList", element: "SubWaitEntry", element_const: false }) @ interop.generated.d.ts:483:51
+foreign x30 "subDeviceSumBytes" -> U32 include="interop.h" @ interop.generated.d.ts:484:18
+  param "data": Array(U8) foreign=Some(ScalarPair { element: "uint8_t", element_const: true }) @ interop.generated.d.ts:484:36
+foreign x31 "subDeviceFillBytes" -> Void include="interop.h" @ interop.generated.d.ts:485:18
+  param "data": Array(U8) foreign=Some(ScalarPair { element: "uint8_t", element_const: false }) @ interop.generated.d.ts:485:37
+foreign x32 "subDeviceFillShorts" -> Void include="interop.h" @ interop.generated.d.ts:486:18
+  param "data": Array(U16) foreign=Some(ScalarPair { element: "uint16_t", element_const: false }) @ interop.generated.d.ts:486:38
+foreign x33 "subBoundaryStringCheck" -> U64 include="interop.h" @ interop.generated.d.ts:497:18
+  param "record": Nullable(Class(ClassId(37))) foreign=Some(ConstPointer) @ interop.generated.d.ts:497:41
+  param "selector": U32 foreign=None @ interop.generated.d.ts:497:81
+foreign x34 "subBoundaryStringFill" -> Void include="interop.h" @ interop.generated.d.ts:498:18
+  param "record": Nullable(Class(ClassId(37))) foreign=None @ interop.generated.d.ts:498:40
+  param "emptyLabel": Bool foreign=None @ interop.generated.d.ts:498:80
+foreign x35 "subProbeTextureDescriptorCheck" -> U64 include="interop.h" @ interop.generated.d.ts:525:18
+  param "descriptor": Nullable(Class(ClassId(39))) foreign=Some(ConstPointer) @ interop.generated.d.ts:525:49
+  param "selector": U32 foreign=None @ interop.generated.d.ts:525:96
+foreign x36 "subProbeTextureDescriptorFill" -> Void include="interop.h" @ interop.generated.d.ts:526:18
+  param "descriptor": Nullable(Class(ClassId(39))) foreign=None @ interop.generated.d.ts:526:48
+foreign x37 "subProbePipelineLayoutCheck" -> U64 include="interop.h" @ interop.generated.d.ts:534:18
+  param "descriptor": Nullable(Class(ClassId(40))) foreign=Some(ConstPointer) @ interop.generated.d.ts:534:46
+  param "selector": U32 foreign=None @ interop.generated.d.ts:534:99
+foreign x38 "subProbeBindGroupEntryCheck" -> U32 include="interop.h" @ interop.generated.d.ts:544:18
+  param "entry": Nullable(Class(ClassId(41))) foreign=Some(ConstPointer) @ interop.generated.d.ts:544:46
+foreign x39 "subProbeBindGroupEntryFill" -> Void include="interop.h" @ interop.generated.d.ts:545:18
+  param "entry": Nullable(Class(ClassId(41))) foreign=None @ interop.generated.d.ts:545:45
+  param "selected": U32 foreign=None @ interop.generated.d.ts:545:83
+  param "handle": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:545:98
+foreign x40 "subProbeComputePipelineCheck" -> U64 include="interop.h" @ interop.generated.d.ts:562:18
+  param "descriptor": Nullable(Class(ClassId(43))) foreign=Some(ConstPointer) @ interop.generated.d.ts:562:47
+  param "selector": U32 foreign=None @ interop.generated.d.ts:562:102
+foreign x41 "subProbeRenderPipelineCheck" -> U64 include="interop.h" @ interop.generated.d.ts:591:18
+  param "descriptor": Nullable(Class(ClassId(47))) foreign=Some(ConstPointer) @ interop.generated.d.ts:591:46
+  param "selector": U32 foreign=None @ interop.generated.d.ts:591:100
+foreign x42 "subProbeProgrammableStageCheck" -> U64 include="interop.h" @ interop.generated.d.ts:605:18
+  param "stage": Nullable(Class(ClassId(49))) foreign=Some(ConstPointer) @ interop.generated.d.ts:605:49
+  param "selector": U32 foreign=None @ interop.generated.d.ts:605:91
+foreign x43 "subProbeFullRenderPipelineCheck" -> U64 include="interop.h" @ interop.generated.d.ts:633:18
+  param "descriptor": Nullable(Class(ClassId(53))) foreign=Some(ConstPointer) @ interop.generated.d.ts:633:50
+  param "selector": U32 foreign=None @ interop.generated.d.ts:633:108
+foreign x44 "subProbeFullRenderPipelineWithHandleCheck" -> U64 include="interop.h" @ interop.generated.d.ts:649:18
+  param "descriptor": Nullable(Class(ClassId(55))) foreign=Some(ConstPointer) @ interop.generated.d.ts:649:60
+  param "selector": U32 foreign=None @ interop.generated.d.ts:649:120
+foreign x45 "subProbeFullRenderPipelineWithNestedBlendCheck" -> U64 include="interop.h" @ interop.generated.d.ts:685:18
+  param "descriptor": Nullable(Class(ClassId(60))) foreign=Some(ConstPointer) @ interop.generated.d.ts:685:65
+  param "selector": U32 foreign=None @ interop.generated.d.ts:685:125
+foreign x46 "subProbeFullRenderPipelineWithUnmarkedBlendCheck" -> U64 include="interop.h" @ interop.generated.d.ts:719:18
+  param "descriptor": Nullable(Class(ClassId(64))) foreign=Some(ConstPointer) @ interop.generated.d.ts:719:67
+  param "selector": U32 foreign=None @ interop.generated.d.ts:719:129
+foreign x47 "subProbeBreadthRenderPipelineCheck" -> U64 include="interop.h" @ interop.generated.d.ts:753:18
+  param "descriptor": Nullable(Class(ClassId(69))) foreign=Some(ConstPointer) @ interop.generated.d.ts:753:53
+  param "selector": U32 foreign=None @ interop.generated.d.ts:753:114
+foreign x48 "subProbeWideRenderPipelineCheck" -> U64 include="interop.h" @ interop.generated.d.ts:817:18
+  param "descriptor": Nullable(Class(ClassId(78))) foreign=Some(ConstPointer) @ interop.generated.d.ts:817:50
+  param "selector": U32 foreign=None @ interop.generated.d.ts:817:108
+foreign x49 "subProbeQueueSubmitCheck" -> U64 include="interop.h" @ interop.generated.d.ts:818:18
+  param "queue": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:818:43
+  param "commands": Array(Class(ClassId(7))) foreign=Some(ScalarPair { element: "SubDevice", element_const: true }) @ interop.generated.d.ts:818:61
+  param "selector": U32 foreign=None @ interop.generated.d.ts:818:84
+foreign x50 "subProbeSetBindGroupCheck" -> U32 include="interop.h" @ interop.generated.d.ts:819:18
+  param "encoder": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:819:44
+  param "group": Nullable(Class(ClassId(7))) foreign=None @ interop.generated.d.ts:819:64
+foreign x51 "subByValueI32OneReport" -> Void include="interop.h" @ interop.generated.d.ts:893:18
+  param "report": Nullable(Class(ClassId(79))) foreign=None @ interop.generated.d.ts:893:41
+  param "value": Class(ClassId(79)) foreign=None @ interop.generated.d.ts:893:74
+foreign x52 "subByValueI32PairReport" -> Void include="interop.h" @ interop.generated.d.ts:894:18
+  param "report": Nullable(Class(ClassId(80))) foreign=None @ interop.generated.d.ts:894:42
+  param "value": Class(ClassId(80)) foreign=None @ interop.generated.d.ts:894:76
+foreign x53 "subByValueI32TripleReport" -> Void include="interop.h" @ interop.generated.d.ts:895:18
+  param "report": Nullable(Class(ClassId(81))) foreign=None @ interop.generated.d.ts:895:44
+  param "value": Class(ClassId(81)) foreign=None @ interop.generated.d.ts:895:80
+foreign x54 "subByValueI16I16I32Report" -> Void include="interop.h" @ interop.generated.d.ts:896:18
+  param "report": Nullable(Class(ClassId(82))) foreign=None @ interop.generated.d.ts:896:44
+  param "value": Class(ClassId(82)) foreign=None @ interop.generated.d.ts:896:80
+foreign x55 "subByValueU8FourReport" -> Void include="interop.h" @ interop.generated.d.ts:897:18
+  param "report": Nullable(Class(ClassId(83))) foreign=None @ interop.generated.d.ts:897:41
+  param "value": Class(ClassId(83)) foreign=None @ interop.generated.d.ts:897:74
+foreign x56 "subByValueI64PairReport" -> Void include="interop.h" @ interop.generated.d.ts:898:18
+  param "report": Nullable(Class(ClassId(84))) foreign=None @ interop.generated.d.ts:898:42
+  param "value": Class(ClassId(84)) foreign=None @ interop.generated.d.ts:898:76
+foreign x57 "subByValueF32Hfa2Report" -> Void include="interop.h" @ interop.generated.d.ts:899:18
+  param "report": Nullable(Class(ClassId(85))) foreign=None @ interop.generated.d.ts:899:42
+  param "value": Class(ClassId(85)) foreign=None @ interop.generated.d.ts:899:76
+foreign x58 "subByValueF32Hfa4Report" -> Void include="interop.h" @ interop.generated.d.ts:900:18
+  param "report": Nullable(Class(ClassId(86))) foreign=None @ interop.generated.d.ts:900:42
+  param "value": Class(ClassId(86)) foreign=None @ interop.generated.d.ts:900:76
+foreign x59 "subByValueI32F32Report" -> Void include="interop.h" @ interop.generated.d.ts:901:18
+  param "report": Nullable(Class(ClassId(87))) foreign=None @ interop.generated.d.ts:901:41
+  param "value": Class(ClassId(87)) foreign=None @ interop.generated.d.ts:901:74
+foreign x60 "subByValueI32I64Report" -> Void include="interop.h" @ interop.generated.d.ts:902:18
+  param "report": Nullable(Class(ClassId(88))) foreign=None @ interop.generated.d.ts:902:41
+  param "value": Class(ClassId(88)) foreign=None @ interop.generated.d.ts:902:74
+foreign x61 "subByValueI64TripleReport" -> Void include="interop.h" @ interop.generated.d.ts:903:18
+  param "report": Nullable(Class(ClassId(89))) foreign=None @ interop.generated.d.ts:903:44
+  param "value": Class(ClassId(89)) foreign=None @ interop.generated.d.ts:903:80
+foreign x62 "subHostOwnedStateBorrow" -> Class(ClassId(90)) include="interop.h" @ interop.generated.d.ts:909:18
+foreign x63 "subHostOwnedStateAdvance" -> I32 include="interop.h" @ interop.generated.d.ts:910:18
+  param "state": Class(ClassId(90)) foreign=None @ interop.generated.d.ts:910:43
+foreign x64 "subRequestStart" -> I32 include="interop.h" @ interop.generated.d.ts:919:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:919:34
+  param "payload": U32 foreign=None @ interop.generated.d.ts:919:53
+  param "immediate": I32 foreign=None @ interop.generated.d.ts:919:67
+  param "info": Class(ClassId(91)) foreign=None @ interop.generated.d.ts:919:83
+foreign x65 "subRequestSubscribe" -> I32 include="interop.h" @ interop.generated.d.ts:920:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:920:38
+  param "info": Class(ClassId(91)) foreign=None @ interop.generated.d.ts:920:57
+foreign x66 "subRequestNotify" -> Void include="interop.h" @ interop.generated.d.ts:921:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:921:35
+  param "payload": U32 foreign=None @ interop.generated.d.ts:921:54
+foreign x67 "subRequestUnsubscribe" -> Void include="interop.h" @ interop.generated.d.ts:922:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:922:40
+foreign x68 "subRequestPump" -> Void include="interop.h" @ interop.generated.d.ts:923:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:923:33
+foreign x69 "subRequestReleaseActive" -> Void include="interop.h" @ interop.generated.d.ts:924:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:924:42
+foreign x70 "subRequestReleaseCount" -> I32 include="interop.h" @ interop.generated.d.ts:925:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:925:41
+foreign x71 "subRequestMarkLiveBytes" -> Void include="interop.h" @ interop.generated.d.ts:926:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:926:42
+foreign x72 "subRequestLiveBytesFellBy" -> I32 include="interop.h" @ interop.generated.d.ts:927:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:927:44
+  param "atLeast": U32 foreign=None @ interop.generated.d.ts:927:63
+foreign x73 "subRequestReleaseAndRefire" -> Void include="interop.h" @ interop.generated.d.ts:928:18
+  param "device": Class(ClassId(7)) foreign=None @ interop.generated.d.ts:928:45
+foreign x74 "subDescReadLayTotal" -> I32 include="interop.h" @ interop.generated.d.ts:966:18
+  param "lay": Class(ClassId(92)) foreign=None @ interop.generated.d.ts:966:38
+foreign x75 "subDescReadStrTotal" -> I32 include="interop.h" @ interop.generated.d.ts:967:18
+  param "value": Nullable(Class(ClassId(95))) foreign=Some(ConstPointer) @ interop.generated.d.ts:967:38
+foreign x76 "subBorrowArray" -> I32 include="interop.h" @ interop.generated.d.ts:968:18
+  param "values": Array(I32) foreign=Some(Descriptor { aggregate: "SubSliceI32", element: "int32_t", element_const: true }) @ interop.generated.d.ts:968:33
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:968:48
+foreign x77 "subBorrowString" -> I32 include="interop.h" @ interop.generated.d.ts:969:18
+  param "value": Str foreign=Some(StringView { aggregate: "SubStringView" }) @ interop.generated.d.ts:969:34
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:969:49
+foreign x78 "subBorrowMember" -> I32 include="interop.h" @ interop.generated.d.ts:970:18
+  param "value": Class(ClassId(8)) foreign=None @ interop.generated.d.ts:970:34
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:970:54
+foreign x79 "subBorrowPointer" -> I32 include="interop.h" @ interop.generated.d.ts:971:18
+  param "value": Nullable(Class(ClassId(79))) foreign=Some(ConstPointer) @ interop.generated.d.ts:971:35
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:971:67
+foreign x80 "subBorrowMemberPointer" -> I32 include="interop.h" @ interop.generated.d.ts:972:18
+  param "value": Nullable(Class(ClassId(8))) foreign=Some(ConstPointer) @ interop.generated.d.ts:972:41
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:972:68
+foreign x81 "subBorrowMemberString" -> I32 include="interop.h" @ interop.generated.d.ts:973:18
+  param "value": Nullable(Class(ClassId(95))) foreign=Some(ConstPointer) @ interop.generated.d.ts:973:40
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:973:70
+foreign x82 "subBorrowScratchArray" -> I32 include="interop.h" @ interop.generated.d.ts:981:18
+  param "value": Class(ClassId(98)) foreign=None @ interop.generated.d.ts:981:40
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:981:67
+foreign x83 "subFixedInts" -> Void include="interop.h" @ interop.generated.d.ts:982:18
+  param "values": FixedArray(I32, 4) foreign=None @ interop.generated.d.ts:982:31
+foreign x84 "subFixedReadInts" -> I32 include="interop.h" @ interop.generated.d.ts:983:18
+  param "values": FixedArray(I32, 4) foreign=Some(ConstPointer) @ interop.generated.d.ts:983:35
+foreign x85 "subFixedBytes" -> Void include="interop.h" @ interop.generated.d.ts:984:18
+  param "values": FixedArray(Class(ClassId(79)), 2) foreign=None @ interop.generated.d.ts:984:32
+foreign x86 "subFixedLays" -> Void include="interop.h" @ interop.generated.d.ts:985:18
+  param "values": FixedArray(Class(ClassId(92)), 2) foreign=None @ interop.generated.d.ts:985:31
+foreign x87 "subFixedHandles" -> Void include="interop.h" @ interop.generated.d.ts:986:18
+  param "values": FixedArray(Class(ClassId(7)), 2) foreign=None @ interop.generated.d.ts:986:34
+foreign x88 "subFixedStrings" -> Void include="interop.h" @ interop.generated.d.ts:987:18
+  param "values": FixedArray(Class(ClassId(95)), 2) foreign=None @ interop.generated.d.ts:987:34
+foreign x89 "subFixedSum" -> I32 include="interop.h" @ interop.generated.d.ts:988:18
+  param "values": FixedArray(I32, 4) foreign=None @ interop.generated.d.ts:988:30
+foreign x90 "subFixedReadLays" -> I32 include="interop.h" @ interop.generated.d.ts:989:18
+  param "values": FixedArray(Class(ClassId(92)), 2) foreign=Some(ConstPointer) @ interop.generated.d.ts:989:35
+foreign x91 "subFixedTwoLays" -> Void include="interop.h" @ interop.generated.d.ts:990:18
+  param "first": FixedArray(Class(ClassId(92)), 2) foreign=None @ interop.generated.d.ts:990:34
+  param "second": FixedArray(Class(ClassId(92)), 2) foreign=None @ interop.generated.d.ts:990:72
+foreign x92 "subFixedLayPointer" -> Void include="interop.h" @ interop.generated.d.ts:991:18
+  param "first": FixedArray(Class(ClassId(92)), 2) foreign=None @ interop.generated.d.ts:991:37
+  param "second": Nullable(Class(ClassId(92))) foreign=None @ interop.generated.d.ts:991:75
+foreign x93 "sub325Replace" -> Void include="interop.h" @ interop.generated.d.ts:1045:18
+  param "out": Nullable(Class(ClassId(99))) foreign=None @ interop.generated.d.ts:1045:32
+foreign x94 "sub325First" -> Void include="interop.h" @ interop.generated.d.ts:1046:18
+  param "out": Nullable(Class(ClassId(100))) foreign=None @ interop.generated.d.ts:1046:30
+foreign x95 "sub325Indirect" -> Void include="interop.h" @ interop.generated.d.ts:1047:18
+  param "out": Nullable(Class(ClassId(101))) foreign=None @ interop.generated.d.ts:1047:33
+foreign x96 "sub325Texts" -> Void include="interop.h" @ interop.generated.d.ts:1048:18
+  param "out": Nullable(Class(ClassId(106))) foreign=None @ interop.generated.d.ts:1048:30
+foreign x97 "sub325Write" -> Void include="interop.h" @ interop.generated.d.ts:1049:18
+  param "out": Nullable(Class(ClassId(99))) foreign=None @ interop.generated.d.ts:1049:30
+foreign x98 "sub325Empty" -> Void include="interop.h" @ interop.generated.d.ts:1050:18
+  param "out": Nullable(Class(ClassId(99))) foreign=None @ interop.generated.d.ts:1050:30
+foreign x99 "sub325Null" -> Void include="interop.h" @ interop.generated.d.ts:1051:18
+  param "out": Nullable(Class(ClassId(104))) foreign=None @ interop.generated.d.ts:1051:29
+foreign x100 "sub325Pointer" -> Void include="interop.h" @ interop.generated.d.ts:1052:18
+  param "out": Nullable(Class(ClassId(104))) foreign=None @ interop.generated.d.ts:1052:32
+foreign x101 "sub325Bytes" -> Void include="interop.h" @ interop.generated.d.ts:1053:18
+  param "out": Nullable(Class(ClassId(103))) foreign=None @ interop.generated.d.ts:1053:30
+foreign x102 "sub325Userdata" -> Void include="interop.h" @ interop.generated.d.ts:1054:18
+  param "out": Nullable(Class(ClassId(4))) foreign=None @ interop.generated.d.ts:1054:33
+foreign x103 "sub325Callback" -> Void include="interop.h" @ interop.generated.d.ts:1055:18
+  param "out": Nullable(Class(ClassId(4))) foreign=None @ interop.generated.d.ts:1055:33
+foreign x104 "sub325BadPair" -> Void include="interop.h" @ interop.generated.d.ts:1056:18
+  param "out": Nullable(Class(ClassId(99))) foreign=None @ interop.generated.d.ts:1056:32
+foreign x105 "sub325Received" -> Void include="interop.h" @ interop.generated.d.ts:1057:18
+  param "out": Nullable(Class(ClassId(107))) foreign=None @ interop.generated.d.ts:1057:33
+foreign x106 "sub325ReceivedNull" -> Void include="interop.h" @ interop.generated.d.ts:1058:18
+  param "out": Nullable(Class(ClassId(107))) foreign=None @ interop.generated.d.ts:1058:37
+foreign x107 "sub325Read" -> I32 include="interop.h" @ interop.generated.d.ts:1059:18
+  param "out": Nullable(Class(ClassId(99))) foreign=Some(ConstPointer) @ interop.generated.d.ts:1059:29
+foreign x108 "sub325Unchanged" -> Void include="interop.h" @ interop.generated.d.ts:1060:18
+  param "out": Nullable(Class(ClassId(99))) foreign=None @ interop.generated.d.ts:1060:34
+foreign x109 "sub325Descriptor" -> Void include="interop.h" @ interop.generated.d.ts:1096:18
+  param "out": Nullable(Class(ClassId(108))) foreign=None @ interop.generated.d.ts:1096:35
+foreign x110 "sub325ReceivedScratch" -> Void include="interop.h" @ interop.generated.d.ts:1097:18
+  param "out": Nullable(Class(ClassId(110))) foreign=None @ interop.generated.d.ts:1097:40
+foreign x111 "sub325ReceivedScratchNull" -> Void include="interop.h" @ interop.generated.d.ts:1098:18
+  param "out": Nullable(Class(ClassId(110))) foreign=None @ interop.generated.d.ts:1098:44
+foreign x112 "sub325Embedded" -> Void include="interop.h" @ interop.generated.d.ts:1099:18
+  param "out": Nullable(Class(ClassId(111))) foreign=None @ interop.generated.d.ts:1099:33
+foreign x113 "sub325Graph" -> Void include="interop.h" @ interop.generated.d.ts:1100:18
+  param "out": Nullable(Class(ClassId(113))) foreign=Some(ConstPointer) @ interop.generated.d.ts:1100:30
+foreign x114 "sub325Nested" -> Void include="interop.h" @ interop.generated.d.ts:1112:18
+  param "out": Nullable(Class(ClassId(115))) foreign=Some(ConstPointer) @ interop.generated.d.ts:1112:31
+foreign x115 "sub325NestedReceive" -> Void include="interop.h" @ interop.generated.d.ts:1113:18
+  param "out": Nullable(Class(ClassId(115))) foreign=None @ interop.generated.d.ts:1113:38
+foreign x116 "sub325WatchEight" -> Void include="interop.h" @ interop.generated.d.ts:1114:18
+  param "out": Nullable(Class(ClassId(114))) foreign=None @ interop.generated.d.ts:1114:35
+  param "replace": I32 foreign=None @ interop.generated.d.ts:1114:67
+foreign x117 "sub325Recursive" -> Void include="interop.h" @ interop.generated.d.ts:1129:18
+  param "out": Nullable(Class(ClassId(116))) foreign=None @ interop.generated.d.ts:1129:34
+  param "replace": I32 foreign=None @ interop.generated.d.ts:1129:63
+foreign x118 "sub325WatchNested" -> Void include="interop.h" @ interop.generated.d.ts:1143:18
+  param "out": Nullable(Class(ClassId(119))) foreign=Some(ConstPointer) @ interop.generated.d.ts:1143:36
+  param "replace": I32 foreign=None @ interop.generated.d.ts:1143:67
+foreign x119 "sub325Shrink" -> Void include="interop.h" @ interop.generated.d.ts:1144:18
+  param "out": Nullable(Class(ClassId(107))) foreign=None @ interop.generated.d.ts:1144:31
+foreign x120 "sub325ShrinkMutable" -> Void include="interop.h" @ interop.generated.d.ts:1145:18
+  param "out": Nullable(Class(ClassId(114))) foreign=None @ interop.generated.d.ts:1145:38
+  param "mode": I32 foreign=None @ interop.generated.d.ts:1145:70
+foreign x121 "sub325ShrinkScratch" -> Void include="interop.h" @ interop.generated.d.ts:1146:18
+  param "out": Nullable(Class(ClassId(110))) foreign=None @ interop.generated.d.ts:1146:38
+foreign x122 "sub325ShrinkCallbacks" -> Void include="interop.h" @ interop.generated.d.ts:1154:18
+  param "out": Nullable(Class(ClassId(120))) foreign=None @ interop.generated.d.ts:1154:40
+foreign x123 "sub325ShrinkGroups" -> Void include="interop.h" @ interop.generated.d.ts:1155:18
+  param "out": Nullable(Class(ClassId(119))) foreign=None @ interop.generated.d.ts:1155:37
+foreign x124 "sub325ShrinkReentrant" -> Void include="interop.h" @ interop.generated.d.ts:1168:18
+  param "out": Nullable(Class(ClassId(121))) foreign=None @ interop.generated.d.ts:1168:40
+foreign x125 "sub325ShrinkIndirect" -> Void include="interop.h" @ interop.generated.d.ts:1169:18
+  param "holder": Nullable(Class(ClassId(122))) foreign=None @ interop.generated.d.ts:1169:39
+foreign x126 "sub325ShrinkReentrantGroups" -> Void include="interop.h" @ interop.generated.d.ts:1177:18
+  param "out": Nullable(Class(ClassId(123))) foreign=None @ interop.generated.d.ts:1177:46
+foreign x127 "sub326Pairs" -> Void include="interop.h" @ interop.generated.d.ts:1198:18
+  param "out": Nullable(Class(ClassId(124))) foreign=None @ interop.generated.d.ts:1198:30
+foreign x128 "sub326Read" -> I32 include="interop.h" @ interop.generated.d.ts:1199:18
+  param "out": Nullable(Class(ClassId(124))) foreign=Some(ConstPointer) @ interop.generated.d.ts:1199:29
+foreign x129 "sub326Strings" -> Void include="interop.h" @ interop.generated.d.ts:1200:18
+  param "out": Nullable(Class(ClassId(125))) foreign=None @ interop.generated.d.ts:1200:32
+foreign x130 "sub326Bytes" -> Void include="interop.h" @ interop.generated.d.ts:1201:18
+  param "out": Nullable(Class(ClassId(126))) foreign=None @ interop.generated.d.ts:1201:30
+foreign x131 "sub326Nested" -> Void include="interop.h" @ interop.generated.d.ts:1214:18
+  param "out": Nullable(Class(ClassId(127))) foreign=None @ interop.generated.d.ts:1214:31
+  param "bad": I32 foreign=None @ interop.generated.d.ts:1214:57
+foreign x132 "sub326Links" -> Void include="interop.h" @ interop.generated.d.ts:1215:18
+  param "out": Nullable(Class(ClassId(128))) foreign=None @ interop.generated.d.ts:1215:30
+foreign x133 "sub326ByteCompare" -> Void include="interop.h" @ interop.generated.d.ts:1229:18
+  param "out": Nullable(Class(ClassId(130))) foreign=None @ interop.generated.d.ts:1229:36
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:1229:67
+foreign x134 "sub327Fill" -> Void include="interop.h" @ interop.generated.d.ts:1230:18
+  param "out": Nullable(Class(ClassId(95))) foreign=None @ interop.generated.d.ts:1230:29
+  param "sequence": I32 foreign=None @ interop.generated.d.ts:1230:57
+foreign x135 "sub327Callback" -> Void include="interop.h" @ interop.generated.d.ts:1231:18
+  param "info": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:1231:33
+  param "sequence": I32 foreign=None @ interop.generated.d.ts:1231:56
+foreign x136 "sub327Registration" -> Void include="interop.h" @ interop.generated.d.ts:1232:18
+  param "info": Class(ClassId(91)) foreign=None @ interop.generated.d.ts:1232:37
+  param "sequence": I32 foreign=None @ interop.generated.d.ts:1232:59
+foreign x137 "sub327Receive" -> Void include="interop.h" @ interop.generated.d.ts:1233:18
+  param "out": Nullable(Class(ClassId(106))) foreign=None @ interop.generated.d.ts:1233:32
+  param "sequence": I32 foreign=None @ interop.generated.d.ts:1233:57
+foreign x138 "sub327Keep" -> Void include="interop.h" @ interop.generated.d.ts:1234:18
+  param "out": Nullable(Class(ClassId(95))) foreign=None @ interop.generated.d.ts:1234:29
+foreign x139 "sub328SameCallbacks" -> I32 include="interop.h" @ interop.generated.d.ts:1235:18
+  param "first": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:1235:38
+  param "second": Class(ClassId(4)) foreign=None @ interop.generated.d.ts:1235:62
+foreign x140 "subBoundaryNarrow" -> I32 include="boundary-values.h" @ boundary-values.generated.d.ts:37:18
+  param "value": I8 foreign=None @ boundary-values.generated.d.ts:37:36
+foreign x141 "subBoundaryHalfCheck" -> I32 include="boundary-values.h" @ boundary-values.generated.d.ts:38:18
+  param "value": F16 foreign=None @ boundary-values.generated.d.ts:38:39
+foreign x142 "subBoundaryHalfReturn" -> F16 include="boundary-values.h" @ boundary-values.generated.d.ts:39:18
+foreign x143 "subBoundaryHalf2Check" -> I32 include="boundary-values.h" @ boundary-values.generated.d.ts:40:18
+  param "value": Class(ClassId(131)) foreign=None @ boundary-values.generated.d.ts:40:40
+foreign x144 "subBoundaryHalf2Return" -> Class(ClassId(131)) include="boundary-values.h" @ boundary-values.generated.d.ts:41:18
+foreign x145 "subBoundaryFloat2Return" -> Class(ClassId(132)) include="boundary-values.h" @ boundary-values.generated.d.ts:42:18
+foreign x146 "subBoundaryBoolReturn" -> Class(ClassId(133)) include="boundary-values.h" @ boundary-values.generated.d.ts:43:18
+foreign x147 "subBoundaryScriptSize" -> U64 include="boundary-values.h" @ boundary-values.generated.d.ts:44:18
+  param "data": Array(U8) foreign=Some(ScalarPair { element: "uint8_t", element_const: true }) @ boundary-values.generated.d.ts:44:40
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "constructor" kind=Constructor { class: ClassId(134), method: MethodId(1) } exported=false generator=false async=false -> Void entry=b0 @ a554-a-nullable-boundary-value-flows.ts:7:14
+  param %0 "this": Address(AddressType { pointee: Class(ClassId(134)), array_base: None }) kind=Receiver storage=None @ a554-a-nullable-boundary-value-flows.ts:7:14
+  param %1 "n": Data(I32) kind=Explicit storage=None @ a554-a-nullable-boundary-value-flows.ts:7:26
+  value %0: Address(AddressType { pointee: Class(ClassId(134)), array_base: None }) name=Some("this")
+  value %1: Data(I32) name=Some("n")
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(339)))(%0) @ a554-a-nullable-boundary-value-flows.ts:7:33
+    StoreAddress(%2, %1) @ a554-a-nullable-boundary-value-flows.ts:7:33
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 7, col: 14 } }
+fn f2 "sourceValues" kind=Free exported=false generator=true async=false -> Generator(Nullable(Class(ClassId(134)))) entry=b0 @ a554-a-nullable-boundary-value-flows.ts:8:11
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 8, col: 11 } }]
+  cleanup None: []
+  cleanup Some(BlockId(0)): []
+  cleanup Some(BlockId(3)): []
+  cleanup Some(BlockId(6)): []
+  value %0: Address(AddressType { pointee: Class(ClassId(134)), array_base: None }) name=None
+  value %1: Data(Class(ClassId(134))) name=None
+  value %2: Data(Nullable(Class(ClassId(134)))) name=None
+  value %3: Data(Bool) name=None
+  value %4: Data(Null) name=None
+  value %5: Data(Bool) name=None
+  value %6: Address(AddressType { pointee: Class(ClassId(134)), array_base: None }) name=None
+  value %7: Data(Class(ClassId(134))) name=None
+  value %8: Data(Nullable(Class(ClassId(134)))) name=None
+  value %9: Data(Bool) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a554-a-nullable-boundary-value-flows.ts:8:11
+    %0: Address(AddressType { pointee: Class(ClassId(134)), array_base: None }) = AllocateClass(ClassId(134))() @ a554-a-nullable-boundary-value-flows.ts:9:9
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Address(AddressType { pointee: Class(ClassId(134)), array_base: None }), Data(I32)], return_type: None })(%0, Integer(41):I32) traps=[Trap { kind: Call, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 9 } }] @ a554-a-nullable-boundary-value-flows.ts:9:9
+    %1: Data(Class(ClassId(134))) = LoadAddress(%0) @ a554-a-nullable-boundary-value-flows.ts:9:9
+    %2: Data(Nullable(Class(ClassId(134)))) = BoxValue { payload: ClassId(134) }(%1) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 9 } }] @ a554-a-nullable-boundary-value-flows.ts:9:9
+    -> Suspend { kind: Yield(Some(ValueId(2))), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 3 }, successor: BlockId(1), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [] }
+  b1 Some("yield.resume"):
+    %3: Data(Bool) = GeneratorIsClosing() @ a554-a-nullable-boundary-value-flows.ts:9:3
+    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] } }
+  b2 Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 3 } }
+  b3 Some("generator.next"):
+    %4: Data(Null) = Copy(Null:Null) @ a554-a-nullable-boundary-value-flows.ts:9:23
+    -> Suspend { kind: Yield(Some(ValueId(4))), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 23 }, successor: BlockId(4), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [] }
+  b4 Some("yield.resume"):
+    %5: Data(Bool) = GeneratorIsClosing() @ a554-a-nullable-boundary-value-flows.ts:9:23
+    -> ConditionalBranch { condition: Value(ValueId(5)), then_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] } }
+  b5 Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 23 } }
+  b6 Some("generator.next"):
+    %6: Address(AddressType { pointee: Class(ClassId(134)), array_base: None }) = AllocateClass(ClassId(134))() @ a554-a-nullable-boundary-value-flows.ts:9:41
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Address(AddressType { pointee: Class(ClassId(134)), array_base: None }), Data(I32)], return_type: None })(%6, Integer(43):I32) traps=[Trap { kind: Call, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 41 } }] @ a554-a-nullable-boundary-value-flows.ts:9:41
+    %7: Data(Class(ClassId(134))) = LoadAddress(%6) @ a554-a-nullable-boundary-value-flows.ts:9:41
+    %8: Data(Nullable(Class(ClassId(134)))) = BoxValue { payload: ClassId(134) }(%7) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 41 } }] @ a554-a-nullable-boundary-value-flows.ts:9:41
+    -> Suspend { kind: Yield(Some(ValueId(8))), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 35 }, successor: BlockId(7), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [] }
+  b7 Some("yield.resume"):
+    %9: Data(Bool) = GeneratorIsClosing() @ a554-a-nullable-boundary-value-flows.ts:9:35
+    -> ConditionalBranch { condition: Value(ValueId(9)), then_target: BlockTarget { block: BlockId(8), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(9), arguments: [], ownership: [] } }
+  b8 Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 9, col: 35 } }
+  b9 Some("generator.next"):
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 8, col: 11 } }
+fn f3 "values" kind=Free exported=false generator=true async=false -> Generator(Nullable(Class(ClassId(133)))) entry=b0 @ a554-a-nullable-boundary-value-flows.ts:11:11
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 11, col: 11 } }]
+  cleanup None: []
+  cleanup Some(BlockId(0)): []
+  cleanup Some(BlockId(3)): []
+  cleanup Some(BlockId(6)): []
+  value %0: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) name=None
+  value %1: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %3: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %4: Data(Class(ClassId(133))) name=None
+  value %5: Data(Nullable(Class(ClassId(133)))) name=None
+  value %6: Data(Bool) name=None
+  value %7: Data(Null) name=None
+  value %8: Data(Bool) name=None
+  value %9: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) name=None
+  value %10: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %11: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %12: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %13: Data(Class(ClassId(133))) name=None
+  value %14: Data(Nullable(Class(ClassId(133)))) name=None
+  value %15: Data(Bool) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a554-a-nullable-boundary-value-flows.ts:11:11
+    %0: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) = AllocateClass(ClassId(133))() @ a554-a-nullable-boundary-value-flows.ts:12:9
+    %1: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(336)))(%0) @ a554-a-nullable-boundary-value-flows.ts:12:35
+    StoreAddress(%1, Boolean(true):Bool) @ a554-a-nullable-boundary-value-flows.ts:12:35
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(337)))(%0) @ a554-a-nullable-boundary-value-flows.ts:12:41
+    StoreAddress(%2, Integer(41):I32) @ a554-a-nullable-boundary-value-flows.ts:12:41
+    %3: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(338)))(%0) @ a554-a-nullable-boundary-value-flows.ts:12:45
+    StoreAddress(%3, Boolean(false):Bool) @ a554-a-nullable-boundary-value-flows.ts:12:45
+    %4: Data(Class(ClassId(133))) = LoadAddress(%0) @ a554-a-nullable-boundary-value-flows.ts:12:9
+    %5: Data(Nullable(Class(ClassId(133)))) = BoxValue { payload: ClassId(133) }(%4) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 12, col: 9 } }] @ a554-a-nullable-boundary-value-flows.ts:12:9
+    -> Suspend { kind: Yield(Some(ValueId(5))), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 12, col: 3 }, successor: BlockId(1), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [] }
+  b1 Some("yield.resume"):
+    %6: Data(Bool) = GeneratorIsClosing() @ a554-a-nullable-boundary-value-flows.ts:12:3
+    -> ConditionalBranch { condition: Value(ValueId(6)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] } }
+  b2 Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 12, col: 3 } }
+  b3 Some("generator.next"):
+    %7: Data(Null) = Copy(Null:Null) @ a554-a-nullable-boundary-value-flows.ts:13:3
+    -> Suspend { kind: Yield(Some(ValueId(7))), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 13, col: 3 }, successor: BlockId(4), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [] }
+  b4 Some("yield.resume"):
+    %8: Data(Bool) = GeneratorIsClosing() @ a554-a-nullable-boundary-value-flows.ts:13:3
+    -> ConditionalBranch { condition: Value(ValueId(8)), then_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] } }
+  b5 Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 13, col: 3 } }
+  b6 Some("generator.next"):
+    %9: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) = AllocateClass(ClassId(133))() @ a554-a-nullable-boundary-value-flows.ts:14:9
+    %10: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(336)))(%9) @ a554-a-nullable-boundary-value-flows.ts:14:35
+    StoreAddress(%10, Boolean(false):Bool) @ a554-a-nullable-boundary-value-flows.ts:14:35
+    %11: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(337)))(%9) @ a554-a-nullable-boundary-value-flows.ts:14:42
+    StoreAddress(%11, Integer(43):I32) @ a554-a-nullable-boundary-value-flows.ts:14:42
+    %12: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(338)))(%9) @ a554-a-nullable-boundary-value-flows.ts:14:46
+    StoreAddress(%12, Boolean(true):Bool) @ a554-a-nullable-boundary-value-flows.ts:14:46
+    %13: Data(Class(ClassId(133))) = LoadAddress(%9) @ a554-a-nullable-boundary-value-flows.ts:14:9
+    %14: Data(Nullable(Class(ClassId(133)))) = BoxValue { payload: ClassId(133) }(%13) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 14, col: 9 } }] @ a554-a-nullable-boundary-value-flows.ts:14:9
+    -> Suspend { kind: Yield(Some(ValueId(14))), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 14, col: 3 }, successor: BlockId(7), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [] }
+  b7 Some("yield.resume"):
+    %15: Data(Bool) = GeneratorIsClosing() @ a554-a-nullable-boundary-value-flows.ts:14:3
+    -> ConditionalBranch { condition: Value(ValueId(15)), then_target: BlockTarget { block: BlockId(8), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(9), arguments: [], ownership: [] } }
+  b8 Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 14, col: 3 } }
+  b9 Some("generator.next"):
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 11, col: 11 } }
+fn f4 "main" kind=Free exported=true generator=false async=false -> Void entry=b0 @ a554-a-nullable-boundary-value-flows.ts:16:17
+  value %0: Data(Generator(Nullable(Class(ClassId(134))))) name=None
+  value %1: Data(IterResult(Nullable(Class(ClassId(134))))) name=None
+  value %2: Data(Bool) name=None
+  value %3: Data(Nullable(Class(ClassId(134)))) name=None
+  value %4: Data(Bool) name=None
+  value %5: Data(Str) name=None
+  value %6: Data(Str) name=None
+  value %7: Address(AddressType { pointee: Class(ClassId(134)), array_base: None }) name=None
+  value %8: Data(I32) name=None
+  value %9: Data(Str) name=None
+  value %10: Data(Generator(Nullable(Class(ClassId(133))))) name=None
+  value %11: Data(IterResult(Nullable(Class(ClassId(133))))) name=None
+  value %12: Data(Bool) name=None
+  value %13: Data(Nullable(Class(ClassId(133)))) name=None
+  value %14: Data(Bool) name=None
+  value %15: Data(Str) name=None
+  value %16: Data(Str) name=None
+  value %17: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) name=None
+  value %18: Data(I32) name=None
+  value %19: Data(Str) name=None
+  value %20: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) name=None
+  value %21: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %22: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %23: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %24: Data(Class(ClassId(133))) name=None
+  value %25: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) name=None
+  value %26: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %27: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %28: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %29: Data(Class(ClassId(133))) name=None
+  value %30: Data(Array(Class(ClassId(133)))) name=None
+  value %31: Data(Array(Nullable(Class(ClassId(133))))) name=None
+  value %32: Iterator(IteratorType { kind: ArrayValues, element: Class(ClassId(133)) }) name=None
+  value %33: Data(I32) name=None
+  value %34: Iterator(IteratorType { kind: ArrayValues, element: Class(ClassId(133)) }) name=None
+  value %35: Data(I32) name=None
+  value %36: Data(I32) name=None
+  value %37: Iterator(IteratorType { kind: ArrayValues, element: Class(ClassId(133)) }) name=None
+  value %38: Data(I32) name=None
+  value %39: Data(I32) name=None
+  value %40: Data(Bool) name=None
+  value %41: Data(Class(ClassId(133))) name=None
+  value %42: Data(Nullable(Class(ClassId(133)))) name=None
+  value %43: Data(I32) name=None
+  value %44: Iterator(IteratorType { kind: ArrayValues, element: Class(ClassId(133)) }) name=None
+  value %45: Data(I32) name=None
+  value %46: Data(Array(Nullable(Class(ClassId(133))))) name=None
+  value %47: Iterator(IteratorType { kind: ArrayValues, element: Nullable(Class(ClassId(133))) }) name=None
+  value %48: Data(I32) name=None
+  value %49: Iterator(IteratorType { kind: ArrayValues, element: Nullable(Class(ClassId(133))) }) name=None
+  value %50: Data(I32) name=None
+  value %51: Data(I32) name=None
+  value %52: Iterator(IteratorType { kind: ArrayValues, element: Nullable(Class(ClassId(133))) }) name=None
+  value %53: Data(I32) name=None
+  value %54: Data(I32) name=None
+  value %55: Data(Bool) name=None
+  value %56: Data(Nullable(Class(ClassId(133)))) name=None
+  value %57: Data(Bool) name=None
+  value %58: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) name=None
+  value %59: Data(I32) name=None
+  value %60: Data(Str) name=None
+  value %61: Data(Nullable(Class(ClassId(133)))) name=None
+  value %62: Iterator(IteratorType { kind: ArrayValues, element: Nullable(Class(ClassId(133))) }) name=None
+  value %63: Data(I32) name=None
+  value %64: Data(Map(I32, Nullable(Class(ClassId(133))))) name=None
+  value %65: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) name=None
+  value %66: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %67: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %68: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %69: Data(Class(ClassId(133))) name=None
+  value %70: Data(Nullable(Class(ClassId(133)))) name=None
+  value %71: Data(Nullable(Class(ClassId(133)))) name=None
+  value %72: Data(Bool) name=None
+  value %73: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) name=None
+  value %74: Data(I32) name=None
+  value %75: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Generator(Nullable(Class(ClassId(134))))) = Call(CallTarget { kind: Function(FunctionId(2)), parameter_types: [], return_type: Some(Data(Generator(Nullable(Class(ClassId(134)))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 17, col: 22 } }] @ a554-a-nullable-boundary-value-flows.ts:17:22
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [], ownership: [] })
+  b1 Some("generator-for-of.next"):
+    %1: Data(IterResult(Nullable(Class(ClassId(134))))) = Call(CallTarget { kind: BuiltinMethod(GeneratorNext), parameter_types: [Data(Generator(Nullable(Class(ClassId(134)))))], return_type: Some(Data(IterResult(Nullable(Class(ClassId(134)))))) })(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 17, col: 22 } }, Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 17, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 17, col: 3 } }] @ a554-a-nullable-boundary-value-flows.ts:17:3
+    %2: Data(Bool) = LoadField(IterDone)(%1) @ a554-a-nullable-boundary-value-flows.ts:17:3
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b2 Some("generator-for-of.body"):
+    %3: Data(Nullable(Class(ClassId(134)))) = LoadField(IterValue)(%1) @ a554-a-nullable-boundary-value-flows.ts:17:3
+    %4: Data(Bool) = Binary(Eq)(%3, Null:Null) @ a554-a-nullable-boundary-value-flows.ts:17:44
+    -> ConditionalBranch { condition: Value(ValueId(4)), then_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(7), arguments: [], ownership: [] } }
+  b3 Some("generator-for-of.exhausted"):
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [], ownership: [] })
+  b4 Some("generator-for-of.consumer-exit"):
+    -> Unreachable { pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 16, col: 17 } }
+  b5 Some("generator-for-of.exit"):
+    AsyncHandleArrayRelease(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 17, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 17, col: 3 } }] @ a554-a-nullable-boundary-value-flows.ts:17:3
+    %10: Data(Generator(Nullable(Class(ClassId(133))))) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Generator(Nullable(Class(ClassId(133)))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 18, col: 22 } }] @ a554-a-nullable-boundary-value-flows.ts:18:22
+    -> Branch(BlockTarget { block: BlockId(9), arguments: [], ownership: [] })
+  b6 Some("cond.then"):
+    %6: Data(Str) = StringLiteral("null")() traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 17, col: 60 } }] @ a554-a-nullable-boundary-value-flows.ts:17:60
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(6))], ownership: [false] })
+  b7 Some("cond.else"):
+    %7: Address(AddressType { pointee: Class(ClassId(134)), array_base: None }) = NarrowNonNull(Local)(%3) @ a554-a-nullable-boundary-value-flows.ts:17:72
+    %8: Data(I32) = LoadField(Class(FieldId(339)))(%7) @ a554-a-nullable-boundary-value-flows.ts:17:77
+    %9: Data(Str) = Template([Operand { index: 0, format: I32 }])(%8) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 17, col: 77 } }] @ a554-a-nullable-boundary-value-flows.ts:17:69
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(9))], ownership: [false] })
+  b8(%5: Data(Str)) Some("cond.merge"):
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%5) @ a554-a-nullable-boundary-value-flows.ts:17:38
+    CollectionPoll() @ a554-a-nullable-boundary-value-flows.ts:17:38
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [], ownership: [] })
+  b9 Some("generator-for-of.next"):
+    %11: Data(IterResult(Nullable(Class(ClassId(133))))) = Call(CallTarget { kind: BuiltinMethod(GeneratorNext), parameter_types: [Data(Generator(Nullable(Class(ClassId(133)))))], return_type: Some(Data(IterResult(Nullable(Class(ClassId(133)))))) })(%10) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 18, col: 22 } }, Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 18, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 18, col: 3 } }] @ a554-a-nullable-boundary-value-flows.ts:18:3
+    %12: Data(Bool) = LoadField(IterDone)(%11) @ a554-a-nullable-boundary-value-flows.ts:18:3
+    -> ConditionalBranch { condition: Value(ValueId(12)), then_target: BlockTarget { block: BlockId(11), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(10), arguments: [], ownership: [] } }
+  b10 Some("generator-for-of.body"):
+    %13: Data(Nullable(Class(ClassId(133)))) = LoadField(IterValue)(%11) @ a554-a-nullable-boundary-value-flows.ts:18:3
+    %14: Data(Bool) = Binary(Eq)(%13, Null:Null) @ a554-a-nullable-boundary-value-flows.ts:18:38
+    -> ConditionalBranch { condition: Value(ValueId(14)), then_target: BlockTarget { block: BlockId(14), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(15), arguments: [], ownership: [] } }
+  b11 Some("generator-for-of.exhausted"):
+    -> Branch(BlockTarget { block: BlockId(13), arguments: [], ownership: [] })
+  b12 Some("generator-for-of.consumer-exit"):
+    -> Unreachable { pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 16, col: 17 } }
+  b13 Some("generator-for-of.exit"):
+    AsyncHandleArrayRelease(%10) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 18, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 18, col: 3 } }] @ a554-a-nullable-boundary-value-flows.ts:18:3
+    %20: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) = AllocateClass(ClassId(133))() @ a554-a-nullable-boundary-value-flows.ts:19:45
+    %21: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(336)))(%20) @ a554-a-nullable-boundary-value-flows.ts:19:71
+    StoreAddress(%21, Boolean(true):Bool) @ a554-a-nullable-boundary-value-flows.ts:19:71
+    %22: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(337)))(%20) @ a554-a-nullable-boundary-value-flows.ts:19:77
+    StoreAddress(%22, Integer(51):I32) @ a554-a-nullable-boundary-value-flows.ts:19:77
+    %23: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(338)))(%20) @ a554-a-nullable-boundary-value-flows.ts:19:81
+    StoreAddress(%23, Boolean(false):Bool) @ a554-a-nullable-boundary-value-flows.ts:19:81
+    %24: Data(Class(ClassId(133))) = LoadAddress(%20) @ a554-a-nullable-boundary-value-flows.ts:19:45
+    %25: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) = AllocateClass(ClassId(133))() @ a554-a-nullable-boundary-value-flows.ts:19:89
+    %26: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(336)))(%25) @ a554-a-nullable-boundary-value-flows.ts:19:115
+    StoreAddress(%26, Boolean(false):Bool) @ a554-a-nullable-boundary-value-flows.ts:19:115
+    %27: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(337)))(%25) @ a554-a-nullable-boundary-value-flows.ts:19:122
+    StoreAddress(%27, Integer(52):I32) @ a554-a-nullable-boundary-value-flows.ts:19:122
+    %28: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(338)))(%25) @ a554-a-nullable-boundary-value-flows.ts:19:126
+    StoreAddress(%28, Boolean(true):Bool) @ a554-a-nullable-boundary-value-flows.ts:19:126
+    %29: Data(Class(ClassId(133))) = LoadAddress(%25) @ a554-a-nullable-boundary-value-flows.ts:19:89
+    %30: Data(Array(Class(ClassId(133)))) = ArrayLiteral(%24, %29) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 19, col: 44 } }, Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 19, col: 45 } }, Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 19, col: 89 } }] @ a554-a-nullable-boundary-value-flows.ts:19:44
+    %31: Data(Array(Nullable(Class(ClassId(133))))) = ArrayLiteral() traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 20, col: 56 } }] @ a554-a-nullable-boundary-value-flows.ts:20:56
+    %32: Iterator(IteratorType { kind: ArrayValues, element: Class(ClassId(133)) }) = IteratorCreate { kind: ArrayValues, bound: Live }(%30) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 20, col: 56 } }] @ a554-a-nullable-boundary-value-flows.ts:20:56
+    %33: Data(I32) = IteratorBound(%32) @ a554-a-nullable-boundary-value-flows.ts:20:56
+    -> Branch(BlockTarget { block: BlockId(17), arguments: [Value(ValueId(32)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(33))], ownership: [false, false, false] })
+  b14 Some("cond.then"):
+    %16: Data(Str) = StringLiteral("null")() traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 18, col: 54 } }] @ a554-a-nullable-boundary-value-flows.ts:18:54
+    -> Branch(BlockTarget { block: BlockId(16), arguments: [Value(ValueId(16))], ownership: [false] })
+  b15 Some("cond.else"):
+    %17: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) = NarrowNonNull(Local)(%13) @ a554-a-nullable-boundary-value-flows.ts:18:66
+    %18: Data(I32) = LoadField(Class(FieldId(337)))(%17) @ a554-a-nullable-boundary-value-flows.ts:18:71
+    %19: Data(Str) = Template([Operand { index: 0, format: I32 }])(%18) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 18, col: 71 } }] @ a554-a-nullable-boundary-value-flows.ts:18:63
+    -> Branch(BlockTarget { block: BlockId(16), arguments: [Value(ValueId(19))], ownership: [false] })
+  b16(%15: Data(Str)) Some("cond.merge"):
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%15) @ a554-a-nullable-boundary-value-flows.ts:18:32
+    CollectionPoll() @ a554-a-nullable-boundary-value-flows.ts:18:32
+    -> Branch(BlockTarget { block: BlockId(9), arguments: [], ownership: [] })
+  b17(%34: Iterator(IteratorType { kind: ArrayValues, element: Class(ClassId(133)) }), %35: Data(I32), %36: Data(I32)) Some("for-of.cond"):
+    %40: Data(Bool) = IteratorHasNext(%34, %35, %36) @ a554-a-nullable-boundary-value-flows.ts:20:56
+    -> ConditionalBranch { condition: Value(ValueId(40)), then_target: BlockTarget { block: BlockId(18), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(20), arguments: [], ownership: [] } }
+  b18 Some("for-of.body"):
+    %41: Data(Class(ClassId(133))) = IteratorValue(%34, %35, %36) @ a554-a-nullable-boundary-value-flows.ts:20:56
+    %42: Data(Nullable(Class(ClassId(133)))) = BoxValue { payload: ClassId(133) }(%41) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 20, col: 56 } }] @ a554-a-nullable-boundary-value-flows.ts:20:56
+    %43: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(Nullable(Class(ClassId(133))))), Data(Nullable(Class(ClassId(133))))], return_type: Some(Data(I32)) })(%31, %42) invalidates=[ValueId(30), ValueId(31)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 20, col: 56 } }] @ a554-a-nullable-boundary-value-flows.ts:20:56
+    -> Branch(BlockTarget { block: BlockId(19), arguments: [Value(ValueId(34)), Value(ValueId(35)), Value(ValueId(36))], ownership: [false, false, false] })
+  b19(%37: Iterator(IteratorType { kind: ArrayValues, element: Class(ClassId(133)) }), %38: Data(I32), %39: Data(I32)) Some("for-of.step"):
+    %44: Iterator(IteratorType { kind: ArrayValues, element: Class(ClassId(133)) }) = IteratorAdvance(%37, %38, %39) @ a554-a-nullable-boundary-value-flows.ts:20:56
+    %45: Data(I32) = Binary(Add)(%38, Integer(1):I32) @ a554-a-nullable-boundary-value-flows.ts:20:56
+    CollectionPoll() @ a554-a-nullable-boundary-value-flows.ts:20:56
+    -> Branch(BlockTarget { block: BlockId(17), arguments: [Value(ValueId(44)), Value(ValueId(45)), Value(ValueId(39))], ownership: [false, false, false] })
+  b20 Some("for-of.exit"):
+    %46: Data(Array(Nullable(Class(ClassId(133))))) = ArraySpreadLiteral([Some(Array)])(%31) count=Uncounted traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 20, col: 56 } }, Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 20, col: 52 } }, Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 20, col: 56 } }] @ a554-a-nullable-boundary-value-flows.ts:20:52
+    %47: Iterator(IteratorType { kind: ArrayValues, element: Nullable(Class(ClassId(133))) }) = IteratorCreate { kind: ArrayValues, bound: Live }(%46) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 21, col: 22 } }] @ a554-a-nullable-boundary-value-flows.ts:21:3
+    %48: Data(I32) = IteratorBound(%47) @ a554-a-nullable-boundary-value-flows.ts:21:3
+    -> Branch(BlockTarget { block: BlockId(21), arguments: [Value(ValueId(47)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(48))], ownership: [false, false, false] })
+  b21(%49: Iterator(IteratorType { kind: ArrayValues, element: Nullable(Class(ClassId(133))) }), %50: Data(I32), %51: Data(I32)) Some("for-of.cond"):
+    %55: Data(Bool) = IteratorHasNext(%49, %50, %51) @ a554-a-nullable-boundary-value-flows.ts:21:3
+    -> ConditionalBranch { condition: Value(ValueId(55)), then_target: BlockTarget { block: BlockId(22), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(24), arguments: [], ownership: [] } }
+  b22 Some("for-of.body"):
+    %56: Data(Nullable(Class(ClassId(133)))) = IteratorValue(%49, %50, %51) @ a554-a-nullable-boundary-value-flows.ts:21:3
+    %57: Data(Bool) = Binary(Ne)(%56, Null:Null) @ a554-a-nullable-boundary-value-flows.ts:21:34
+    -> ConditionalBranch { condition: Value(ValueId(57)), then_target: BlockTarget { block: BlockId(25), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(26), arguments: [], ownership: [] } }
+  b23(%52: Iterator(IteratorType { kind: ArrayValues, element: Nullable(Class(ClassId(133))) }), %53: Data(I32), %54: Data(I32)) Some("for-of.step"):
+    %62: Iterator(IteratorType { kind: ArrayValues, element: Nullable(Class(ClassId(133))) }) = IteratorAdvance(%52, %53, %54) @ a554-a-nullable-boundary-value-flows.ts:21:3
+    %63: Data(I32) = Binary(Add)(%53, Integer(1):I32) @ a554-a-nullable-boundary-value-flows.ts:21:3
+    CollectionPoll() @ a554-a-nullable-boundary-value-flows.ts:21:3
+    -> Branch(BlockTarget { block: BlockId(21), arguments: [Value(ValueId(62)), Value(ValueId(63)), Value(ValueId(54))], ownership: [false, false, false] })
+  b24 Some("for-of.exit"):
+    %64: Data(Map(I32, Nullable(Class(ClassId(133))))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [], return_type: Some(Data(Map(I32, Nullable(Class(ClassId(133)))))) })() count=Uncounted invalidates=[ValueId(30), ValueId(31), ValueId(46)] traps=[Trap { kind: Call, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 22, col: 15 } }] @ a554-a-nullable-boundary-value-flows.ts:22:15
+    %65: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) = AllocateClass(ClassId(133))() @ a554-a-nullable-boundary-value-flows.ts:23:29
+    %66: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(336)))(%65) @ a554-a-nullable-boundary-value-flows.ts:23:55
+    StoreAddress(%66, Boolean(true):Bool) @ a554-a-nullable-boundary-value-flows.ts:23:55
+    %67: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(337)))(%65) @ a554-a-nullable-boundary-value-flows.ts:23:61
+    StoreAddress(%67, Integer(61):I32) @ a554-a-nullable-boundary-value-flows.ts:23:61
+    %68: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(338)))(%65) @ a554-a-nullable-boundary-value-flows.ts:23:65
+    StoreAddress(%68, Boolean(true):Bool) @ a554-a-nullable-boundary-value-flows.ts:23:65
+    %69: Data(Class(ClassId(133))) = LoadAddress(%65) @ a554-a-nullable-boundary-value-flows.ts:23:29
+    %70: Data(Nullable(Class(ClassId(133)))) = BoxValue { payload: ClassId(133) }(%69) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 23, col: 29 } }] @ a554-a-nullable-boundary-value-flows.ts:23:29
+    %71: Data(Nullable(Class(ClassId(133)))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(I32, Nullable(Class(ClassId(133))))), Data(I32), Data(Nullable(Class(ClassId(133))))], return_type: Some(Data(Nullable(Class(ClassId(133))))) })(%64, Integer(2):I32, %70) count=Uncounted invalidates=[ValueId(30), ValueId(31), ValueId(46)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 23, col: 16 } }, Trap { kind: DevOnlyLifetime(2), pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 23, col: 29 } }] @ a554-a-nullable-boundary-value-flows.ts:23:16
+    %72: Data(Bool) = Binary(Ne)(%71, Null:Null) @ a554-a-nullable-boundary-value-flows.ts:24:7
+    -> ConditionalBranch { condition: Value(ValueId(72)), then_target: BlockTarget { block: BlockId(28), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(29), arguments: [], ownership: [] } }
+  b25 Some("if.then"):
+    %58: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) = NarrowNonNull(Local)(%56) @ a554-a-nullable-boundary-value-flows.ts:21:58
+    %59: Data(I32) = LoadField(Class(FieldId(337)))(%58) @ a554-a-nullable-boundary-value-flows.ts:21:63
+    %60: Data(Str) = Template([Operand { index: 0, format: I32 }])(%59) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 21, col: 63 } }] @ a554-a-nullable-boundary-value-flows.ts:21:55
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%60) invalidates=[ValueId(30), ValueId(31), ValueId(46)] @ a554-a-nullable-boundary-value-flows.ts:21:49
+    -> Branch(BlockTarget { block: BlockId(27), arguments: [Value(ValueId(56))], ownership: [false] })
+  b26 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(27), arguments: [Value(ValueId(56))], ownership: [false] })
+  b27(%61: Data(Nullable(Class(ClassId(133))))) Some("if.join"):
+    -> Branch(BlockTarget { block: BlockId(23), arguments: [Value(ValueId(49)), Value(ValueId(50)), Value(ValueId(51))], ownership: [false, false, false] })
+  b28 Some("if.then"):
+    %73: Address(AddressType { pointee: Class(ClassId(133)), array_base: None }) = NarrowNonNull(Local)(%71) @ a554-a-nullable-boundary-value-flows.ts:24:31
+    %74: Data(I32) = LoadField(Class(FieldId(337)))(%73) @ a554-a-nullable-boundary-value-flows.ts:24:36
+    %75: Data(Str) = Template([Operand { index: 0, format: I32 }])(%74) traps=[Trap { kind: Allocation, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 24, col: 36 } }] @ a554-a-nullable-boundary-value-flows.ts:24:28
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%75) invalidates=[ValueId(30), ValueId(31), ValueId(46)] @ a554-a-nullable-boundary-value-flows.ts:24:22
+    -> Branch(BlockTarget { block: BlockId(30), arguments: [], ownership: [] })
+  b29 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(30), arguments: [], ownership: [] })
+  b30 Some("if.join"):
+    -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 16, col: 17 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

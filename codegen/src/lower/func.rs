@@ -20,9 +20,9 @@ use subscript_runtime::TrapKind;
 
 use crate::layout::{closure_environment_layout, is_unsigned, managed_words, Layouts, Repr};
 use crate::lir_types::{
-    array_element_kind, array_format_kind, association_key_kind, boundary_box_class,
-    boundary_class_contains_pointer, capture_parameters, data_type, explicit_parameters,
-    foreign_parameter_type_matches, operand_type, runtime_trap_kind, value_type,
+    array_element_kind, array_format_kind, association_key_kind, boundary_class_contains_pointer,
+    capture_parameters, data_type, explicit_parameters, foreign_parameter_type_matches,
+    operand_type, runtime_trap_kind, value_box_class, value_type,
 };
 use crate::lower::{
     checked_layout_add, checked_layout_mul, internal, round_up_layout, FnKey, GlobalSlot, ModLower,

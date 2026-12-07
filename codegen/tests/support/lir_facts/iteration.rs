@@ -27,6 +27,22 @@ pub(super) fn compare_iterator_bounds(
         if let hir::ExprKind::Lambda { body, .. } = &expr.kind {
             collect_for_of_bounds(hir, body, &mut expected);
         }
+        if let hir::ExprKind::ArraySpreadLit(elements) = &expr.kind {
+            for element in elements
+                .iter()
+                .filter(|e| e.box_value && matches!(e.expr.ty, Type::Array(_)))
+            {
+                require(
+                    &mut expected,
+                    pos_key(&element.expr.pos),
+                    ExpectedIteratorBound {
+                        bound: l::IteratorBoundKind::Live,
+                        spelling: "boxing spread (§409)",
+                        count: 1,
+                    },
+                );
+            }
+        }
         let hir::ExprKind::Call { callee, args, .. } = &expr.kind else {
             return;
         };

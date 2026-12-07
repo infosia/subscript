@@ -9,7 +9,7 @@ use subscript_compiler::{check_program, RuleCode, SourceFile};
 #[test]
 fn map_get_reasons_distinguish_scalars_from_non_nullable_types() {
     let scalar = "A scalar value type has no null miss value";
-    let representation = "The value type has no `| null` form of the map's value representation";
+    let representation = "`Map.get` requires a shared nullable-pointer representation";
     for (ty, reason) in [
         ("i32", scalar),
         ("boolean", scalar),

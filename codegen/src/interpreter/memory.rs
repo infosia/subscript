@@ -350,13 +350,10 @@ impl Interpreter<'_> {
         pos: &Pos,
     ) -> Result<Value, InterpretError> {
         let Some(l::ValueType::Data(Type::Nullable(inner, _))) = result_ty else {
-            return Err(self.invalid(
-                Some(pos.clone()),
-                "BoxBoundaryValue result type is inconsistent",
-            ));
+            return Err(self.invalid(Some(pos.clone()), "BoxValue result type is inconsistent"));
         };
         let Type::Class(_) = inner.as_ref() else {
-            return Err(self.invalid(Some(pos.clone()), "BoxBoundaryValue target is not a class"));
+            return Err(self.invalid(Some(pos.clone()), "BoxValue target is not a class"));
         };
         let layout = self.class_layouts.get(&payload).ok_or_else(|| {
             self.invalid(

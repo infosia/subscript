@@ -510,7 +510,11 @@ impl<'p> Checker<'p> {
                 inferred_strength = strength;
             }
             element_types.push(element_ty);
-            checked.push(hir::ArrayLitElem { expr, spread });
+            checked.push(hir::ArrayLitElem {
+                box_value: false,
+                expr,
+                spread,
+            });
         }
         let selected = function_list
             .then(|| self.place_spread_function_list(&mut checked, fx))

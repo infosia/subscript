@@ -822,9 +822,7 @@ impl<'p> Checker<'p> {
                 if matches!(self.apparent_type(&inner), Type::Error) {
                     return Type::Error;
                 }
-                // C7 and §33.5: nullable reference shapes and nullable
-                // boundary value classes are reference-sized handles. Plain
-                // script value classes remain outside the union surface.
+                // §409: nullable value classes use managed boxes.
                 if self.in_assoc_key {
                     return Type::nullable(inner);
                 }
@@ -838,8 +836,8 @@ impl<'p> Checker<'p> {
                     // compiler.md §407 rule 11: the text names the
                     // nullable form of a string-literal alias.
                     format!(
-                        "unions are limited to `Ref | null` and the `A | null` of a \
-                         string-literal alias `A`; `{} | null` is neither",
+                        "unions are limited to `Ref | null`, the `V | null` of a value class `V`, and the `A | null` of a \
+                         string-literal alias `A`; `{} | null` is none of these",
                         name
                     ),
                     pos,

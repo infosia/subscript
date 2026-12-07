@@ -324,6 +324,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Func(hir::Symbol::from_full_text(fn_name)),
                 args,
             },
@@ -363,6 +364,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Foreign(name.to_string()),
                 args,
             },
@@ -411,6 +413,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Ambient(ambient),
                 args,
             },
@@ -691,6 +694,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::ContextBytes {
                     function,
                     ty: target,
@@ -798,6 +802,7 @@ impl<'p> Checker<'p> {
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
+                            box_fill: false,
                             callee: if let Some(defaults) = defaults {
                                 Callee::NamedLambda {
                                     value: Box::new(callee),
@@ -1201,6 +1206,7 @@ impl<'p> Checker<'p> {
         let mk = |recv: hir::Expr, args: Vec<hir::Expr>, ty: Type, pos: Pos| hir::Expr {
             pending_work: None,
             kind: ExprKind::Call { reference_writes: Vec::new(),
+                box_fill: false,
                 callee: Callee::Method {
                     recv: Box::new(recv),
                     name: hir::Symbol::from_full_text(name.clone()),
@@ -1284,6 +1290,7 @@ impl<'p> Checker<'p> {
                 let value = hir::Expr {
                     pending_work: None,
                     kind: ExprKind::Call { reference_writes: Vec::new(),
+                box_fill: false,
                         callee: Callee::Worker(function),
                         args,
                     },
@@ -1322,6 +1329,7 @@ impl<'p> Checker<'p> {
                 hir::Expr {
                     pending_work: None,
                     kind: ExprKind::Call { reference_writes: Vec::new(),
+                box_fill: false,
                         callee: Callee::Worker(function),
                         args,
                     },
@@ -1366,6 +1374,7 @@ impl<'p> Checker<'p> {
                 hir::Expr {
                     pending_work: None,
                     kind: ExprKind::Call { reference_writes: Vec::new(),
+                box_fill: false,
                         callee: Callee::Worker(WorkerFn::OutboxPost),
                         args,
                     },

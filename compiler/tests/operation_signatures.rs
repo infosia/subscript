@@ -30,6 +30,7 @@ mod lifetime_sites {
             })
             .collect::<Vec<_>>();
         let callee = match &signature.target {
+            OperationSignatureTarget::Standard(f) => Callee::Standard(*f),
             OperationSignatureTarget::Ambient(f) => Callee::Ambient(*f),
             OperationSignatureTarget::ContextBytes(f, ty) => Callee::ContextBytes {
                 function: *f,
@@ -63,6 +64,7 @@ mod lifetime_sites {
         let mut expression = template();
         expression.kind = ExprKind::Call {
             reference_writes: Vec::new(),
+            box_fill: false,
             callee,
             args,
         };
@@ -117,7 +119,8 @@ mod lifetime_sites {
             OperationSignatureTarget::BuiltinMethod(BuiltinMethod::ArrayPush) => ("T[]", "push", 1),
             // These groups copy no handle into element, key, or value storage.
             // Worker.post copies the message payload (compiler.md §120.1 rule 3a).
-            OperationSignatureTarget::Ambient(_)
+            OperationSignatureTarget::Standard(_)
+            | OperationSignatureTarget::Ambient(_)
             | OperationSignatureTarget::ContextBytes(..)
             | OperationSignatureTarget::Math(_)
             | OperationSignatureTarget::Num(_)
@@ -170,6 +173,10 @@ mod lifetime_sites {
     }
 
     fn required_indices(signature: &OperationSignature, module: &Module) -> Vec<usize> {
+        // §185: completion sources receive their operands through their own transfer path.
+        if matches!(signature.target, OperationSignatureTarget::Standard(_)) {
+            return Vec::new();
+        }
         let classes = module
             .classes
             .iter()
@@ -587,6 +594,7 @@ fn a_map_set_value_that_is_not_the_value_type_is_missing() {
                 kind:
                     hir::ExprKind::Call {
                         reference_writes: _,
+                        box_fill: _,
                         args,
                         ..
                     },

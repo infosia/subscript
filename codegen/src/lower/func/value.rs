@@ -221,7 +221,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 self.copy_bytes(destination, source, size, align);
                 Ok(())
             }
-            (Repr::Scalar(_), RV::Aggregate(source)) if self.is_boundary_struct_pointer(ty) => {
+            (Repr::Scalar(_), RV::Aggregate(source)) if self.is_value_box_pointer(ty) => {
                 self.builder.ins().store(flags(), source, address, offset);
                 Ok(())
             }
@@ -809,7 +809,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         Ok(())
     }
 
-    fn is_boundary_struct_pointer(&self, ty: &Type) -> bool {
-        boundary_box_class(self.ml.lir, ty).is_some()
+    fn is_value_box_pointer(&self, ty: &Type) -> bool {
+        value_box_class(self.ml.lir, ty).is_some()
     }
 }

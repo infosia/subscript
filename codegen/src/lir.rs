@@ -8,7 +8,7 @@ use subscript_compiler::hir;
 use subscript_compiler::lir as l;
 use subscript_compiler::{ClassId, Pos, Type};
 
-use crate::lir_types::boundary_box_class;
+use crate::lir_types::value_box_class;
 
 mod foreign_provenance;
 use foreign_provenance::convert_provenance;
@@ -44,6 +44,7 @@ pub mod script_entry;
 mod stmt;
 mod unroll;
 mod using;
+mod value_box;
 mod verify;
 mod verify_collection_poll;
 mod verify_counted_operations;
@@ -603,7 +604,7 @@ fn intrinsic_runtime_symbol(family: l::IntrinsicFamily, name: &str) -> Option<&'
     })
 }
 
-fn lower_operation_signature(signature: &hir::OperationSignature) -> l::CallSignature {
+fn lower_operation_signature(signature: &hir::OperationSignature) -> Option<l::CallSignature> {
     let intrinsic = |family, operation, type_argument, worker_entry| {
         l::CallSignatureTarget::Intrinsic(l::Intrinsic {
             family,
@@ -613,6 +614,7 @@ fn lower_operation_signature(signature: &hir::OperationSignature) -> l::CallSign
         })
     };
     let target = match &signature.target {
+        hir::OperationSignatureTarget::Standard(_) => return None,
         hir::OperationSignatureTarget::Ambient(function) => intrinsic(
             l::IntrinsicFamily::Ambient,
             intrinsic_index(&hir::AmbientFn::ALL, function),
@@ -698,7 +700,7 @@ fn lower_operation_signature(signature: &hir::OperationSignature) -> l::CallSign
             l::CallSignatureTarget::BuiltinMethod(lower_builtin_method(*method))
         }
     };
-    l::CallSignature {
+    Some(l::CallSignature {
         target,
         parameter_types: signature
             .parameter_types
@@ -707,7 +709,7 @@ fn lower_operation_signature(signature: &hir::OperationSignature) -> l::CallSign
             .map(l::ValueType::Data)
             .collect(),
         return_type: signature.return_type.clone().map(l::ValueType::Data),
-    }
+    })
 }
 
 fn lower_builtin_method(method: hir::BuiltinMethod) -> l::BuiltinMethod {

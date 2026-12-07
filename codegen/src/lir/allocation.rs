@@ -273,7 +273,8 @@ pub fn instruction_allocation(
         K::StringLiteral(_)
         | K::AliasString(_)
         | K::AllocateClass(_)
-        | K::BoxBoundaryValue { .. }
+        | K::BoxValue { .. }
+        | K::BoxEmbeddedHeader { .. }
         | K::ArrayLiteral
         | K::ArrayWithCapacity
         | K::ArraySpreadLiteral(_)

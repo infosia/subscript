@@ -103,7 +103,7 @@ pub(super) fn compare_boundary_boxes(
         for instruction in function.blocks.iter().flat_map(|block| &block.instructions) {
             if !matches!(
                 instruction.kind,
-                l::InstructionKind::BoxBoundaryValue { .. }
+                l::InstructionKind::BoxValue { .. } | l::InstructionKind::BoxEmbeddedHeader { .. }
             ) {
                 continue;
             }
@@ -184,6 +184,7 @@ pub(super) fn compare_boundary_boxes(
             | hir::ExprKind::Binary { .. }
             | hir::ExprKind::AbsenceTest { .. }
             | hir::ExprKind::Assign { .. }
+            | hir::ExprKind::BoxValue(_)
             | hir::ExprKind::Cast(_)
             | hir::ExprKind::DescriptorLit { .. }
             | hir::ExprKind::Zero
@@ -214,7 +215,7 @@ fn hir_boundary_pointer_type(hir: &hir::Module, ty: &subscript_compiler::Type) -
     matches!(ty, subscript_compiler::Type::Nullable(inner, _)
     if matches!(&**inner, subscript_compiler::Type::Class(class)
         if hir.classes.get(class.0).is_some_and(|definition| {
-            definition.is_value && definition.is_boundary
+            definition.is_value
         })))
 }
 
@@ -237,7 +238,7 @@ fn lir_boundary_box(
         return lir
             .classes
             .get(target.0)
-            .is_some_and(|definition| definition.is_value && definition.is_boundary);
+            .is_some_and(|definition| definition.is_value);
     }
     lir.classes.get(source.0).is_some_and(|definition| {
         definition.is_value
@@ -369,6 +370,7 @@ fn expression_owns_terminator_position(expr: &hir::Expr) -> bool {
         | K::Binary { .. }
         | K::AbsenceTest { .. }
         | K::Assign { .. }
+        | K::BoxValue(_)
         | K::Cast(_)
         | K::New { .. }
         | K::DescriptorLit { .. }

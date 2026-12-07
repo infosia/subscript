@@ -83,7 +83,7 @@ fn rule_1_each_value_position_accepts_the_nullable_form() {
         ),
     ] {
         accepts(source);
-        rejects(control, "S011", "is neither");
+        rejects(control, "S011", "is none of these");
     }
     // An inline union of literals with `null` stays rejected.
     let errors = checks("let g: \"a\" | \"b\" | null = null;").expect_err("inline union");

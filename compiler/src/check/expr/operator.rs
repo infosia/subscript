@@ -190,6 +190,7 @@ impl<'p> Checker<'p> {
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
+                        box_fill: false,
                         callee: Callee::Method {
                             recv: Box::new(receiver),
                             name: hir::Symbol::from_full_text("set"),
@@ -284,6 +285,7 @@ impl<'p> Checker<'p> {
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
+                        box_fill: false,
                         callee,
                         args: vec![result.expr],
                     },
@@ -869,7 +871,8 @@ impl<'p> Checker<'p> {
         let never_line = fx.never_values.get(&left.pos).copied();
         let never_left = left.clone();
         let skipped = self.nullish_skipped_edge(&left, fx);
-        let (test, value) = self.stabilize_nullable_operand(left, inner.clone(), fx);
+        let declared = left.ty.clone();
+        let (test, mut value) = self.stabilize_nullable_operand(left, inner.clone(), fx);
         self.mark_typed_use(&binary.right, crate::check::staying::TypedUse::Join);
         let mut right = self.check_expr(&binary.right, Some(&inner), fx);
         self.clear_typed_use(&binary.right);
@@ -878,6 +881,7 @@ impl<'p> Checker<'p> {
             self.reject_never_null_join(&never_left, &right, fx);
         }
         let result_ty = self.nullish_result_type(&inner, &mut right, fx, "the right operand");
+        self.preserve_nullish_reference(&mut value, &declared, &result_ty);
         let result = self.render_nullish_cond(vec![test], value, right, result_ty, pos);
         // compiler.md §402 rule 1: a never left operand makes the result never.
         if let Some(line) = never_line {
@@ -913,13 +917,14 @@ impl<'p> Checker<'p> {
         let value_ty = plan.value.ty.clone();
         match self.apparent_type(&value_ty) {
             Type::Nullable(inner, _) => {
-                let (test, value) =
+                let (test, mut value) =
                     self.stabilize_nullable_operand(plan.value, (*inner).clone(), fx);
                 plan.tests.push(test);
                 let mut right = self.check_expr(right_ast, Some(&inner), fx);
                 Self::join_skipped_operand(fx, skipped);
                 let result_ty =
                     self.nullish_result_type(&inner, &mut right, fx, "the right operand");
+                self.preserve_nullish_reference(&mut value, &value_ty, &result_ty);
                 self.render_nullish_cond(plan.tests, value, right, result_ty, pos)
             }
             value_ty => {
@@ -1072,6 +1077,21 @@ impl<'p> Checker<'p> {
             },
             ty: Type::Bool,
             pos,
+        }
+    }
+
+    // §409 rule 8: a synthesized null test preserves a nullable box reference.
+    pub(super) fn preserve_nullish_reference(
+        &self,
+        value: &mut hir::Expr,
+        declared: &Type,
+        result: &Type,
+    ) {
+        if matches!(self.apparent_type(result), Type::Nullable(inner, _)
+            if matches!(self.apparent_type(&inner), Type::Class(id) if self.classes.get(id.0).is_some_and(|c| c.is_value)))
+            && matches!(self.apparent_type(declared), Type::Nullable(_, _))
+        {
+            value.ty = declared.clone();
         }
     }
 

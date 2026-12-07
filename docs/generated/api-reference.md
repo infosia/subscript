@@ -430,7 +430,7 @@ These are the checker's named S-code rejections, not a list of every unknown pro
 | T[] | `unshift(value, ...values)` | S014 | Q27 | — | Variadic parameters are the missing prerequisite for prepending multiple elements. | `r51-array-unshift-variadic.ts` |
 | FixedArray<T, N> | `non-callback T[] methods` | S014 | Q22/Q27 | — | Q27 accepts the closure-taking callback family; the other checker-owned Array methods remain dynamic-array-only. | — |
 | Map<K, scalar V> | `get(key)` | S014 | Q24 | `getOr` | A scalar value type has no null miss value. | `r41-map-scalar-get.ts` |
-| Map<K, V with no shared nullable-pointer form> | `get(key)` | S014 | Q24 | `getOr` | The value type has no `\| null` form of the map's value representation. | `r250-map-generator-get.ts` |
+| Map<K, V with no shared nullable-pointer form> | `get(key)` | S014 | Q24 | `getOr` | `Map.get` requires a shared nullable-pointer representation. | `r250-map-generator-get.ts` |
 | Map<K, V \| null> | `get(key)` | S014 | Q24 | `has(key) and getOr` | On a nullable value, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5). | `r435-map-get-nullable-value.ts` |
 | (T \| null)[] | `find` | S014 | Q22 | `findIndex` | On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5). | — |
 | (T \| null)[] | `findLast` | S014 | Q22 | `findLastIndex` | On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5). | — |

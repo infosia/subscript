@@ -35,12 +35,12 @@ impl Expr {
             ty.handle_kind(&handle_classes)
                 .is_some_and(HandleKind::needs_lifetime_trap)
         };
-        let boundary_box_store = |stored: &Type, value: &Type| {
+        let value_box_store = |stored: &Type, value: &Type| {
             matches!(stored, Type::Nullable(inner, _)
             if matches!(inner.as_ref(), Type::Class(class)
                 if value == &Type::Class(*class)
                     && module.classes.get(class.0).is_some_and(|definition| {
-                        definition.is_value && definition.is_boundary
+                        definition.is_value
                     })))
         };
         let embedded_header_store = |stored: &Type, value: &Expr| {
@@ -100,7 +100,8 @@ impl Expr {
                 .find(|global| global.symbol == *name)
                 .map(|global| &global.ty),
             K::Field { obj, name } => declared_field_type(&obj.ty, name, &module.classes),
-            K::Cast(_)
+            K::BoxValue(_)
+            | K::Cast(_)
             | K::Local(..)
             | K::This
             | K::Int(_)
@@ -141,6 +142,7 @@ impl Expr {
         let narrowed = self.is_shared_location(&module.classes)
             && matches!(declared, Some(Type::Nullable(inner, _)) if inner.as_ref() == &self.ty);
         let mut sites = match &self.kind {
+            K::BoxValue(_) => vec![allocation(&self.pos)],
             K::Str(_) => vec![allocation(&self.pos)],
             // Section 259: the conversion has the effect of a string literal.
             K::Cast(inner) if self.ty == Type::Str && matches!(inner.ty, Type::StringAlias(_)) => {
@@ -214,8 +216,16 @@ impl Expr {
             } => vec![TrapSite::Unreachable {
                 pos: self.pos.clone(),
             }],
-            K::Call { callee, args, .. } => {
+            K::Call {
+                callee,
+                args,
+                box_fill,
+                ..
+            } => {
                 let mut sites = Vec::new();
+                if *box_fill {
+                    sites.push(lifetime(&args[0].pos));
+                }
                 if matches!(callee, Callee::Ambient(AmbientFn::UnsafeDelete)) {
                     sites.push(TrapSite::DevOnlyRelease {
                         operand: LifetimeOperand::Argument(0),
@@ -308,7 +318,6 @@ impl Expr {
                                         parameter == &argument.ty
                                             || matches!(parameter, Type::Nullable(inner, _)
                                                 if argument.ty == Type::Null || inner.as_ref() == &argument.ty)
-                                            || boundary_box_store(parameter, &argument.ty)
                                     })
                         })
                         .map(|signature| signature.parameter_types[prefix_count..].to_vec())
@@ -353,7 +362,7 @@ impl Expr {
                             .iter()
                             .zip(args)
                             .filter(|(parameter, argument)| {
-                                boundary_box_store(parameter, &argument.ty)
+                                value_box_store(parameter, &argument.ty)
                                     && (!matches!(callee, Callee::Foreign(_))
                                         || embedded_header_store(parameter, argument))
                             })
@@ -435,7 +444,7 @@ impl Expr {
                     pos: self.pos.clone(),
                 },
             ],
-            K::New { class, args } => {
+            K::New { class, .. } => {
                 let Some(def) = module.classes.get(class.0) else {
                     return Vec::new();
                 };
@@ -443,13 +452,6 @@ impl Expr {
                 if !def.is_value {
                     sites.push(allocation(&self.pos));
                 }
-                sites.extend(
-                    def.fields
-                        .iter()
-                        .zip(args)
-                        .filter(|(field, argument)| boundary_box_store(&field.ty, &argument.ty))
-                        .map(|(_, argument)| allocation(&argument.pos)),
-                );
                 if def.ctor.is_some() {
                     sites.push(call(&self.pos));
                 }
@@ -530,6 +532,14 @@ impl Expr {
                 );
                 sites.push(allocation(&self.pos));
                 sites.extend(elems.iter().map(|elem| allocation(&elem.expr.pos)));
+                for elem in elems.iter().filter(|elem| elem.box_value) {
+                    sites.extend([
+                        allocation(&elem.expr.pos),
+                        allocation(&elem.expr.pos),
+                        lifetime(&elem.expr.pos),
+                        lifetime(&elem.expr.pos),
+                    ]);
+                }
                 sites
             }
             K::Template(parts) => {
@@ -551,11 +561,6 @@ impl Expr {
                 }
                 sites
             }
-            K::Cond { then, els, .. } => [then, els]
-                .into_iter()
-                .filter(|arm| boundary_box_store(&self.ty, &arm.ty))
-                .map(|arm| allocation(&arm.pos))
-                .collect(),
             K::Int(_)
             | K::Float(_)
             | K::Bool(_)
@@ -577,6 +582,7 @@ impl Expr {
             | K::Yield(_)
             | K::AsyncSuspend
             | K::AsyncHandleTransfer { .. }
+            | K::Cond { .. }
             | K::Seq { .. } => Vec::new(),
         };
         if narrowed {

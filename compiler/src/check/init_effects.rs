@@ -224,6 +224,7 @@ impl<'a> ModuleEffectScanner<'a> {
             | K::Binary { .. }
             | K::AbsenceTest { .. }
             | K::Assign { .. }
+            | K::BoxValue(_)
             | K::Cast(_)
             | K::Call { .. }
             | K::New { .. }
@@ -892,7 +893,7 @@ impl<'a> ModuleEffectScanner<'a> {
                 self.expr_use(right, escapes);
                 return;
             }
-            K::Cast(inner) => {
+            K::BoxValue(inner) | K::Cast(inner) => {
                 self.expr_use(inner, escapes);
                 return;
             }
@@ -1829,6 +1830,7 @@ export function main(): void { print(banner); }
             pending_work: None,
             kind: hir::ExprKind::Call {
                 reference_writes: Vec::new(),
+                box_fill: false,
                 callee: hir::Callee::Value(Box::new(member)),
                 args: vec![],
             },

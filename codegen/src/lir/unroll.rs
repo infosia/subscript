@@ -154,7 +154,8 @@ fn instruction_is_clone_safe(kind: &l::InstructionKind) -> bool {
             | l::InstructionKind::Coerce
             | l::InstructionKind::StringOperand
             | l::InstructionKind::NarrowNonNull(_)
-            | l::InstructionKind::BoxBoundaryValue { .. }
+            | l::InstructionKind::BoxValue { .. }
+            | l::InstructionKind::BoxEmbeddedHeader { .. }
             | l::InstructionKind::AddressOfValue
             | l::InstructionKind::AddressOfField(_)
             | l::InstructionKind::AddressOfIndex { checked: false }

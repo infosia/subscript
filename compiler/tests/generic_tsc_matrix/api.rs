@@ -484,9 +484,10 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
     // admits the `map` callback that returns a handle. compiler.md §407
     // rule 1 admits an `A | null` parameter for a string-literal alias, and
     // rule 7 an `A | null` accumulator of `reduce` and `reduceRight`.
+    // §409 admits the nullable source value-class instances.
     assert_eq!(
         omissions.len(),
-        9660,
+        9643,
         "ambient instance admission changed; inspect SUBSCRIPT_API_OMISSIONS"
     );
     eprintln!(

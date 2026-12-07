@@ -149,6 +149,19 @@ pub(super) fn verify_terminator_types(
                             ),
                         ));
                     }
+                    if let (Some(value), Type::Generator(element)) = (value, &function.return_type)
+                    {
+                        if matches!(value_type(function, *value), Some(l::ValueType::Data(Type::Class(id))) if module.classes.get(id.0).is_some_and(|c| c.is_value) && matches!(element.as_ref(), Type::Nullable(inner, _) if inner.as_ref() == &Type::Class(*id)))
+                        {
+                            errors.push(finding(
+                                function,
+                                format!(
+                                    "block {} yield type disagrees with generator element",
+                                    block.id.0
+                                ),
+                            ));
+                        }
+                    }
                     if let Some(value) = value {
                         if value_type(function, *value).is_none() {
                             errors.push(finding(

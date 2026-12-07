@@ -11,6 +11,7 @@ pub use standard_host::StandardHostOperation;
 mod names;
 pub(crate) mod nullable_alias;
 pub(crate) mod nullable_alias_flow;
+pub(crate) mod value_box;
 pub use names::{declaration_label, source_name, Symbol, INSTANCE_IDENTITY_PREFIX};
 
 mod allocation;
@@ -161,6 +162,8 @@ pub struct OperationSignature {
 /// An intrinsic or built-in operation identity from the checker.
 #[derive(Debug, Clone, PartialEq)]
 pub enum OperationSignatureTarget {
+    /// A standard host operation (§83).
+    Standard(StandardHostOperation),
     /// An ambient prelude function.
     Ambient(AmbientFn),
     /// A typed Context storage-byte operation.
@@ -1696,10 +1699,14 @@ pub enum ExprKind {
     /// Explicit checked conversion `x as T` (C3); the target type is the
     /// expression's `ty`.
     Cast(Box<Expr>),
+    /// Heap copy for a nullable value (§409).
+    BoxValue(Box<Expr>),
     /// Function/method call.
     Call {
         /// Binding names written by this called lambda (compiler.md §387 rule 7).
         reference_writes: Vec<String>,
+        /// Allocate a separate box for each filled element (§409).
+        box_fill: bool,
         /// Dispatch target.
         callee: Callee,
         /// Arguments, in order.
@@ -1889,6 +1896,8 @@ pub enum AsyncCallee {
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct ArrayLitElem {
+    /// Box each spread element (§409).
+    pub box_value: bool,
     /// Checked value or container operand.
     pub expr: Expr,
     /// `None` for an ordinary element; otherwise the fused storage
