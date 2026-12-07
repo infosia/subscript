@@ -1384,38 +1384,86 @@ impl Context {
         src: *const u8,
         pos_id: u32,
     ) -> (i32, bool) {
-        if handle.is_null() || !self.require_live_handle(handle as usize, pos_id) {
+        // SAFETY: forwarded array contract; compiler.md §410 rule 4.
+        let Some(grew) = (unsafe { self.array_reserve(handle, 1, pos_id) }) else {
             return (-1, false);
+        };
+        // SAFETY: as above.
+        let h = unsafe { &mut *(handle as *mut ArrayHeader) };
+        let elem = h.elem_size as usize;
+        // SAFETY: `data` has capacity for `cap` elements and len < cap;
+        // `src` is readable for `elem` bytes per the caller contract.
+        unsafe {
+            std::ptr::copy_nonoverlapping(src, h.data.add(h.len as usize * elem), elem);
         }
-        let mut grew = false;
+        h.len += 1;
+        (h.len as i32, grew)
+    }
+
+    /// Reserves additional array elements (compiler.md §410 rules 1, 4, 5).
+    ///
+    /// # Safety
+    /// `handle` must be an array payload owned by this context.
+    pub(super) unsafe fn array_reserve(
+        &mut self,
+        handle: *mut u8,
+        additional: usize,
+        pos_id: u32,
+    ) -> Option<bool> {
+        if handle.is_null() || !self.require_live_handle(handle as usize, pos_id) {
+            return None;
+        }
         // SAFETY: caller guarantees an array payload.
         let h = unsafe { &mut *(handle as *mut ArrayHeader) };
-        if h.len == h.cap {
+        // compiler.md §410 rule 1: reserve the whole range once.
+        let required = (h.len as usize).checked_add(additional);
+        let capacity = required.and_then(|required| {
+            if required <= h.cap as usize {
+                return Some((h.cap as usize, 0));
+            }
+            let growth = if h.cap == 0 {
+                Some(4)
+            } else {
+                (h.cap as usize).checked_mul(2)
+            }?;
+            let cap = required.max(growth);
+            Some((cap, cap.checked_mul(h.elem_size as usize)?))
+        });
+        let Some((new_cap, bytes)) = capacity else {
+            self.trap(
+                TrapKind::AllocationFailure,
+                "array capacity is not representable",
+                pos_id,
+            );
+            return None;
+        };
+        if new_cap == h.cap as usize {
+            return Some(false);
+        }
+        {
             if h.native_borrows != 0 {
                 self.trap(
                     TrapKind::ArrayStorageBorrowed,
                     TrapKind::ArrayStorageBorrowed.message(None),
                     pos_id,
                 );
-                return (-1, false);
+                return None;
             }
-            grew = true;
-            let new_cap = if h.cap == 0 { 4 } else { h.cap * 2 };
             let elem = h.elem_size as usize;
             // compiler.md §344 rule 4: growth keeps the fact of the array.
             // SAFETY: the caller guarantees a live array payload, so its
             // allocation header precedes it.
             let data_class = array_data_class(unsafe { header_class_id(handle.sub(HEADER_SIZE)) });
-            let new_data = self.alloc(new_cap as usize * elem, data_class, pos_id);
+            let new_data = self.alloc(bytes, data_class, pos_id);
             if new_data.is_null() {
-                return (-1, false);
+                return None;
             }
             // Re-borrow after alloc (`self` was mutably borrowed).
             // SAFETY: as above.
             let h = unsafe { &mut *(handle as *mut ArrayHeader) };
             if !h.data.is_null() {
                 // SAFETY: old data holds `len * elem` initialized bytes;
-                // new data is at least twice as large.
+                // new data has capacity for the old elements.
                 unsafe {
                     std::ptr::copy_nonoverlapping(h.data, new_data, h.len as usize * elem);
                 }
@@ -1436,7 +1484,7 @@ impl Context {
                                 "array growth found a non-array storage allocation",
                                 pos_id,
                             );
-                            return (-1, false);
+                            return None;
                         }
                         None => {
                             self.trap(
@@ -1444,7 +1492,7 @@ impl Context {
                                 "array storage disappeared while growing it",
                                 pos_id,
                             );
-                            return (-1, false);
+                            return None;
                         }
                     }
                 }
@@ -1452,18 +1500,9 @@ impl Context {
             // SAFETY: as above.
             let h = unsafe { &mut *(handle as *mut ArrayHeader) };
             h.data = new_data;
-            h.cap = new_cap;
+            h.cap = new_cap as u64;
         }
-        // SAFETY: as above.
-        let h = unsafe { &mut *(handle as *mut ArrayHeader) };
-        let elem = h.elem_size as usize;
-        // SAFETY: `data` has capacity for `cap` elements and len < cap;
-        // `src` is readable for `elem` bytes per the caller contract.
-        unsafe {
-            std::ptr::copy_nonoverlapping(src, h.data.add(h.len as usize * elem), elem);
-        }
-        h.len += 1;
-        (h.len as i32, grew)
+        Some(true)
     }
 
     /// Removes the last element, copying it to `dst`. Traps on empty.
@@ -1545,7 +1584,8 @@ impl Context {
     /// # Safety
     ///
     /// `handle` must be a live array. `src` must contain `count` readable
-    /// elements with the receiver's element size.
+    /// elements with the receiver's element size. `src` must not lie inside
+    /// the storage of `handle` (compiler.md §410 rule 6).
     pub(crate) unsafe fn array_extend(
         &mut self,
         handle: *mut u8,
@@ -1565,23 +1605,25 @@ impl Context {
         if src.is_null() {
             return false;
         }
-        // SAFETY: the receiver follows this function's contract.
-        let width = unsafe { self.array_elem_size(handle) };
-        // SAFETY: the receiver is live.
-        let first = unsafe { self.array_len(handle) }.max(0) as usize;
-        let mut grew = false;
-        let mut complete = true;
-        for index in 0..count {
-            // SAFETY: the caller supplies `count` consecutive elements.
-            let element = unsafe { src.add(index * width) };
-            // SAFETY: forwarded receiver and element contracts.
-            let (len, grown) = unsafe { self.array_push_unmarked(handle, element, pos_id) };
-            grew |= grown;
-            if len < 0 {
-                complete = false;
-                break;
-            }
-        }
+        // SAFETY: forwarded receiver contract; compiler.md §410 rule 5.
+        let Some(grew) = (unsafe { self.array_reserve(handle, count, pos_id) }) else {
+            return false;
+        };
+        // SAFETY: reserve validated the receiver and the byte capacity.
+        let h = unsafe { &mut *handle.cast::<ArrayHeader>() };
+        let width = h.elem_size as usize;
+        let first = h.len as usize;
+        let Some(bytes) = count.checked_mul(width) else {
+            self.trap(
+                TrapKind::AllocationFailure,
+                "array capacity is not representable",
+                pos_id,
+            );
+            return false;
+        };
+        // SAFETY: disjoint readable source and reserved destination; compiler.md §410 rule 2.
+        unsafe { std::ptr::copy_nonoverlapping(src, h.data.add(first * width), bytes) };
+        h.len += count as u64;
         // compiler.md §356 rule 14: one test of the flag for the extension.
         // SAFETY: the receiver is live.
         unsafe {
@@ -1593,7 +1635,7 @@ impl Context {
             let len = self.array_len(handle).max(0) as usize;
             self.mark_written_elements(handle, data, first, len);
         }
-        complete
+        true
     }
 
     /// Shrinks an array to `new_len` without copying removed elements.

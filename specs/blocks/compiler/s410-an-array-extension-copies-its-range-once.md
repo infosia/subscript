@@ -90,3 +90,46 @@ builds a `u8[]` of 786432 bytes and times 7 copies, 4 rounds.
 - A loop of `push` calls in the script. Its cost is the call per
   element.
 - A copy into a typed view, or a copy that the host makes.
+
+### 410.5 Open
+
+- `array_extend` keeps a `checked_mul` trap that cannot fire after a
+  successful reserve (`runtime/src/context/memory.rs`). MINOR,
+  contrived.
+- The doc of `array_reserve` does not state the meaning of
+  `Some(true)`, `Some(false)`, and `None`. MINOR.
+- In `a555`, the receiver of each `splice` is a temporary, so the
+  entry does not compare the result with that receiver. No corpus copy
+  has an exact capacity that is not a power of two, then a growth. The
+  Phase Review probe covered it (dev and ship equal). MINOR.
+- No unit test reaches the `AllocationFailure` path of rule 1. MINOR,
+  contrived.
+
+### 410.6 Phase Review
+
+Form.
+
+- `Context::array_reserve` (`runtime/src/context/memory.rs`) holds
+  the growth: the capacity of rule 1, the borrow trap, the copy of the
+  old elements, and the release of the old storage. `push` calls it
+  with 1. `array_extend` calls it with `count`, then copies the range
+  with one `copy_nonoverlapping`.
+- `slice`, `concat`, `splice`, `flatMap`, and the spread sink did not
+  change. Each extends a fresh array (rule 6).
+
+Measured.
+
+| Item | Result |
+|---|---|
+| Red (acceptance 1) at `e24b70d3` | capacities 8 and 128, expected 5 and 104 |
+| Unit tests (acceptance 1, 2) | pass; the borrow test has a positive control |
+| `a555` | dev, ship, interpreter, and node equal the golden |
+| 7 × `slice(0)` of 786432 bytes, release CLI | dev 0 ms to 1 ms, ship 0 ms to 1 ms (was 33 ms to 48 ms) |
+| 7 × `concat` of two arrays of 393216 bytes | dev 0 ms to 1 ms, ship 1 ms to 2 ms (was 35 ms to 63 ms) |
+| 1000 × (`slice(0)` + `concat`), the Phase Review probe | 50 µs to 60 µs for each pair, dev and ship |
+| Collection probe: `P[]` of 1001 objects, `slice`, `concat`, and spread, with churn, 200 rounds | dev and ship equal the value computed by hand |
+| `tools/gate.sh full` | `debug 4620/0/10 release 4597/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0` |
+| `tools/hygiene.sh` | exit 0 |
+
+Phase Review: a fresh reviewer read the cumulative diff. CRITICAL 0,
+MAJOR 0, MINOR 4 (§410.5).

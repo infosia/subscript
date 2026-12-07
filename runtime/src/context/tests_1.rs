@@ -877,3 +877,67 @@ fn ship_interned_strings_and_arrays_work_on_the_arena() {
         assert_eq!((p7 as *const u32).read(), 7);
     }
 }
+
+// compiler.md §410 rules 1, 2, and 5.
+#[test]
+fn array_extension_reserves_exact_range_from_empty() {
+    let mut ctx = Context::new();
+    let array = ctx.array_new_of(4, ArrayElements::NoHandle, 0);
+    let source = [1i32, 2, 3, 4, 5];
+    // SAFETY: live array and disjoint, initialized source.
+    unsafe {
+        assert!(ctx.array_extend(array, source.as_ptr().cast(), source.len(), 0));
+        let h = &*array.cast::<ArrayHeader>();
+        assert_eq!(h.cap, 5);
+        assert_eq!(h.len, 5);
+        assert_eq!(std::slice::from_raw_parts(h.data.cast::<i32>(), 5), source);
+    }
+}
+
+#[test]
+fn array_extension_reserves_exact_range_and_preserves_capacity() {
+    let mut ctx = Context::new();
+    let array = ctx.array_new_of(4, ArrayElements::NoHandle, 0);
+    let source = [7i32; 100];
+    // SAFETY: live array and disjoint, initialized sources.
+    unsafe {
+        for value in 0i32..4 {
+            assert_eq!(
+                ctx.array_push(array, (&value as *const i32).cast(), 0),
+                value + 1
+            );
+        }
+        assert!(ctx.array_extend(array, source.as_ptr().cast(), source.len(), 0));
+        let h = &*array.cast::<ArrayHeader>();
+        assert_eq!(h.cap, 104);
+        assert_eq!(h.len, 104);
+        let values = std::slice::from_raw_parts(h.data.cast::<i32>(), 104);
+        assert_eq!(&values[..4], &[0, 1, 2, 3]);
+        assert_eq!(&values[4..], source);
+        let fitting = ctx.array_with_capacity(8, 4, 0);
+        assert!(ctx.array_extend(fitting, source.as_ptr().cast(), 3, 0));
+        assert_eq!((*fitting.cast::<ArrayHeader>()).cap, 8);
+    }
+}
+
+#[test]
+fn array_extension_borrowed_growth_appends_nothing() {
+    let mut ctx = Context::new();
+    let array = ctx.array_new_of(4, ArrayElements::NoHandle, 0);
+    let source = [1i32; 4];
+    // SAFETY: live array and disjoint initialized source; restore borrow count.
+    unsafe {
+        assert!(ctx.array_extend(array, source.as_ptr().cast(), 4, 0));
+        (*array.cast::<ArrayHeader>()).native_borrows = 1;
+        assert!(!ctx.array_extend(array, source.as_ptr().cast(), 3, 0));
+        assert_eq!(
+            ctx.trap_record().map(|r| r.kind),
+            Some(TrapKind::ArrayStorageBorrowed)
+        );
+        assert_eq!((*array.cast::<ArrayHeader>()).len, 4);
+        (*array.cast::<ArrayHeader>()).native_borrows = 0;
+        ctx.clear_trap();
+        assert!(ctx.array_extend(array, source.as_ptr().cast(), 3, 0));
+        assert_eq!((*array.cast::<ArrayHeader>()).len, 7);
+    }
+}
