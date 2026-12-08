@@ -1932,3 +1932,37 @@ passed its three tests in 22.42 s. The tests of
 `codegen/tests/in_place_filter.rs` (three) and
 `runtime/tests/array_free.rs` (five) pass on this host in each
 profile.
+
+## Gate state at `48ec01ea`, 2026-12-08
+
+The host and the tools are those of the `6169b0e5` record, with
+`cargo-audit` 0.23.0 for the audit step of §361. The tree holds §360
+to §410.
+
+```text
+gate full 48ec01ea5960de1e5971ee66340fc62460d9cd3f clean debug 4509/1/10 release 4488/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 1
+```
+
+Step wall seconds: fmt 15, build 302, debug 553, release 418, clippy
+23.
+
+One Windows-only test defect. `cli/tests/gate.rs`,
+`full_audit_fails_on_a_configuration_file` (§363 rule 1).
+`audit_configuration` in `tools/gate.sh` writes the path as
+`"$CARGO_HOME/audit.toml"`. The test built the expected path with
+`Path::join`, which writes `\audit.toml` on Windows. The test now
+appends `/audit.toml` to the display form of the cargo home, by the
+rule of the script. The defect is of the same class as defect 2 of
+the `9db9f08e` record.
+
+The full gate on the fixed tree, before the commit:
+
+```text
+gate full 48ec01ea5960de1e5971ee66340fc62460d9cd3f dirty:1 debug 4510/0/10 release 4488/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0
+```
+
+The `dirty` path is the fixed test file. Step wall seconds: fmt 3,
+build 8, debug 530, release 297, clippy 8, tsc 1, hygiene 2, audit
+10. The two debug skips are those of `da511ad8`. The file
+`tools/hygiene.local` does not exist on this host, so the hygiene
+step skips the sibling scan.
