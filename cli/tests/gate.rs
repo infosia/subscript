@@ -799,9 +799,9 @@ fn full_audit_fails_on_a_configuration_file() {
     let audit = audit_block(&record);
     assert!(audit.starts_with(&audit_command(&stubs)), "| {audit}");
     assert!(audit.contains(&format!(
-        "\nexit status: 0\nadvisory-db: {} commit {AUDIT_HASH} age-days 90\ngate-audit-config: {} exists; the gate takes no audit configuration\ntests: ",
+        "\nexit status: 0\nadvisory-db: {} commit {AUDIT_HASH} age-days 90\ngate-audit-config: {}/audit.toml exists; the gate takes no audit configuration\ntests: ",
         stubs.advisory_db().display(),
-        stubs.cargo_home().join("audit.toml").display()
+        stubs.cargo_home().display()
     )), "| {audit}");
     assert!(audit.contains("stdout:\n```text\naudit stub ran\n"));
     assert!(!audit.contains("gate-audit-stale:"));
