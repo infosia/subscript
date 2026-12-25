@@ -42,7 +42,9 @@ this section is the optional parameter.
 
 1. **`name?: T` with no initializer declares an optional parameter.**
    `T` is a value type: an integer, a float, `boolean`, an enum, a
-   string-literal alias (§24), or a `@ValueType` class. The declaration
+   string-literal alias (§24), or a `@ValueType` class. *(Amended by
+   §415: `T` is each type that is not nullable and names no type
+   parameter.)* The declaration
    is a function declaration, an instance method, a static method, or a
    constructor. The function can be async, a generator, or an instance
    of a generic function, where `T` names no type parameter.
@@ -89,6 +91,8 @@ this section is the optional parameter.
    - a `T` that is a reference type, a `string`, an array, a function
      type, or a type parameter. The message gives the form
      `name: T | null = null` where that form is accepted;
+     *(Amended by §415: the rejected types are `T | null` and a type
+     that names a type parameter.)*
    - a parameter of a lambda, of a function type (§155 rule 5), of an
      interface method, and of a mirror declaration;
    - a parameter property (§198), and the `get` and `set` of an index
@@ -169,8 +173,8 @@ Red first, at the pin, for each item that states it.
 1. Closed by §412. A call cannot pass an absence on: `g(size)` with
    no fact, and an `undefined` argument, are rejected. `tsc` accepts
    each.
-2. An optional parameter of a reference type, of a lambda, and of a
-   function type stays rejected.
+2. An optional parameter of a lambda and of a function type stays
+   rejected. *(§415 accepts a reference type.)*
 3. Closed by §412. `x ?? d` and `x ??= d` on an optional parameter with no fact are
    rejected with the read diagnostic. `tsc` accepts each. The accepted
    form is `x !== undefined ? x : d`.
