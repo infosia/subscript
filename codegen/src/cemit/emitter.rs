@@ -322,6 +322,20 @@ impl<'m> Emitter<'m> {
         self.ctype(ty)
     }
 
+    // compiler.md §413 rule 1: addressed storage uses the pointee C type.
+    pub(super) fn local_storage_ctype(
+        &self,
+        addressed_locals: &HashSet<l::LocalId>,
+        local: &l::Local,
+    ) -> Result<String, String> {
+        if addressed_locals.contains(&local.id) {
+            if let l::ValueType::Data(ty) = &local.ty {
+                return self.ctype(ty);
+            }
+        }
+        self.value_ctype(&local.ty)
+    }
+
     pub(super) fn value_ctype(&self, ty: &l::ValueType) -> Result<String, String> {
         match ty {
             l::ValueType::Data(Type::Bool) => Ok("int32_t".into()),
@@ -380,8 +394,17 @@ impl<'m> Emitter<'m> {
             .collect();
         self.emit_prototypes(&mut prototypes, &wrappers)?;
         let mut bodies = String::new();
-        for function in self.module.functions.clone() {
-            self.emit_function(&mut bodies, &function, &wrappers)?;
+        let functions = self.module.functions.clone();
+        let indexes = functions
+            .iter()
+            .map(EmissionIndex::build)
+            .collect::<Result<Vec<_>, _>>()?;
+        let addressed_locals = indexes
+            .iter()
+            .map(|index| index.addressed_locals.clone())
+            .collect::<Vec<_>>();
+        for (function, index) in functions.iter().zip(indexes) {
+            self.emit_function(&mut bodies, function, &wrappers, index)?;
         }
         self.emit_init_and_exports(&mut bodies)?;
         self.emit_worker_adapters()?;
@@ -390,7 +413,7 @@ impl<'m> Emitter<'m> {
         // compiler.md §254 rule 2: the types come last, from each aggregate
         // type that the code above names.
         let mut types = String::new();
-        self.emit_types(&mut types)?;
+        self.emit_types_with_addresses(&mut types, &addressed_locals)?;
 
         let mut source = "#include \"program.h\"\n".to_owned();
         // MSVC can discard a shadow-root store before a plain switch (§210).
@@ -514,7 +537,22 @@ impl<'m> Emitter<'m> {
         Ok(out)
     }
 
+    #[cfg(test)]
     pub(super) fn emit_types(&self, out: &mut String) -> Result<(), String> {
+        let sets = self
+            .module
+            .functions
+            .iter()
+            .map(|function| EmissionIndex::build(function).map(|index| index.addressed_locals))
+            .collect::<Result<Vec<_>, _>>()?;
+        self.emit_types_with_addresses(out, &sets)
+    }
+
+    fn emit_types_with_addresses(
+        &self,
+        out: &mut String,
+        addressed_locals: &[HashSet<l::LocalId>],
+    ) -> Result<(), String> {
         out.push_str("typedef struct { void* code; void* env; } SubFn;\n");
         out.push_str(
             "typedef struct { void* subject; uint64_t position; uint64_t bound; uint64_t fixed; } SubIter;\n",
@@ -525,7 +563,7 @@ impl<'m> Emitter<'m> {
         // compiler.md §254 rule 2: the environment and frame types name
         // their members before the set of aggregate types is read, and
         // follow the aggregate types in the text.
-        let environments_and_frames = self.environment_and_frame_types()?;
+        let environments_and_frames = self.environment_and_frame_types(addressed_locals)?;
         let ordered = self.ordered_aggregate_types()?;
         let mut iterator_results = std::collections::HashSet::new();
         for ty in ordered.iter().cloned() {
@@ -633,7 +671,10 @@ impl<'m> Emitter<'m> {
 
     /// The text of the closure environment types and of the frame types,
     /// which names the C type of each member.
-    fn environment_and_frame_types(&self) -> Result<String, String> {
+    fn environment_and_frame_types(
+        &self,
+        addressed_locals: &[HashSet<l::LocalId>],
+    ) -> Result<String, String> {
         let mut text = String::new();
         let out = &mut text;
         let mut closure_environment_types = Vec::new();
@@ -659,9 +700,9 @@ impl<'m> Emitter<'m> {
             }
             out.push_str("} SubEnvStorage;\n");
         }
-        for function in &self.module.functions {
+        for (function, addressed) in self.module.functions.iter().zip(addressed_locals) {
             if function.is_generator || function.is_async {
-                self.emit_frame_type(out, function)?;
+                self.emit_frame_type(out, function, addressed)?;
             }
         }
         Ok(text)
@@ -731,7 +772,12 @@ impl<'m> Emitter<'m> {
         }
     }
 
-    fn emit_frame_type(&self, out: &mut String, function: &l::Function) -> Result<(), String> {
+    fn emit_frame_type(
+        &self,
+        out: &mut String,
+        function: &l::Function,
+        addressed_locals: &HashSet<l::LocalId>,
+    ) -> Result<(), String> {
         let _ = writeln!(out, "typedef struct SubFrame{} {{", function.id.0);
         out.push_str("    int32_t state;\n    uint32_t reserved;\n    SubAsyncResume resume;\n");
         if function.is_generator {
@@ -745,7 +791,12 @@ impl<'m> Emitter<'m> {
         }
         for local in &function.locals {
             if local.storage == l::LocalStorageClass::Frame {
-                let _ = writeln!(out, "    {} l{};", self.value_ctype(&local.ty)?, local.id.0);
+                let _ = writeln!(
+                    out,
+                    "    {} l{};",
+                    self.local_storage_ctype(addressed_locals, local)?,
+                    local.id.0
+                );
             }
         }
         for block in &function.blocks {
@@ -1021,9 +1072,10 @@ impl<'m> Emitter<'m> {
         out: &mut String,
         function: &l::Function,
         wrappers: &HashSet<l::FunctionId>,
+        index: EmissionIndex<'_>,
     ) -> Result<(), String> {
         if function.is_generator || function.is_async {
-            self.emit_coroutine(out, function)?;
+            self.emit_coroutine(out, function, index)?;
             if function.is_async
                 && matches!(
                     function.kind,
@@ -1034,7 +1086,7 @@ impl<'m> Emitter<'m> {
             }
             Ok(())
         } else {
-            self.emit_ordinary_function(out, function)?;
+            self.emit_ordinary_function(out, function, index)?;
             if wrappers.contains(&function.id) {
                 let signature = self.wrapper_signature(function)?;
                 let args = explicit_parameters(function)
@@ -1068,10 +1120,11 @@ impl<'m> Emitter<'m> {
         &mut self,
         out: &mut String,
         function: &l::Function,
+        index: EmissionIndex<'_>,
     ) -> Result<(), String> {
         let signature = self.function_signature(function)?;
         let _ = writeln!(out, "{signature} {{");
-        let mut body = Body::new(self, function, false)?;
+        let mut body = Body::new(self, function, false, index)?;
         body.emit_storage(out)?;
         body.emit_parameter_initializers(out)?;
         let _ = writeln!(out, "    goto b{};", function.entry.0);
@@ -1082,7 +1135,12 @@ impl<'m> Emitter<'m> {
         Ok(())
     }
 
-    fn emit_coroutine(&mut self, out: &mut String, function: &l::Function) -> Result<(), String> {
+    fn emit_coroutine(
+        &mut self,
+        out: &mut String,
+        function: &l::Function,
+        index: EmissionIndex<'_>,
+    ) -> Result<(), String> {
         let signature = self.function_signature(function)?;
         let frame = format!("SubFrame{}", function.id.0);
         let _ = writeln!(out, "{signature} {{");
@@ -1233,7 +1291,7 @@ impl<'m> Emitter<'m> {
             function.id.0
         );
         let _ = writeln!(out, "    {frame}* frame = ({frame}*)raw_frame;");
-        let mut body = Body::new(self, function, true)?;
+        let mut body = Body::new(self, function, true, index)?;
         body.emit_storage(out)?;
         body.emit_coroutine_dispatch(out)?;
         body.emit_graph(out)?;
@@ -1615,3 +1673,7 @@ impl<'m> Emitter<'m> {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[path = "local_storage_tests.rs"]
+mod local_storage_tests;

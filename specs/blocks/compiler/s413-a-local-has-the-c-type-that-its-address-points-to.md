@@ -82,3 +82,79 @@ export function main(): void { print(b3(false)); }
    address of a `boolean` local.
 5. `tools/gate.sh full` passes. `a558` has no async function and no
    generator. If the LIR text snapshot moves, the round reports it.
+
+### 413.3 Open
+
+1. A `boolean` result slot of a runtime call is an `int32_t` SSA
+   value, and the call gets its address: array `pop`, `shift`, and
+   `at`, `Map` `get` and `getOr`, the iteration of a `Map` and a
+   `Set`, and a Worker receive (`codegen/src/cemit/intrinsic.rs`,
+   `collection.rs`, `iterator.rs`, `worker.rs`). The runtime writes
+   one byte. The slot starts at 0, so a little-endian target reads
+   the correct value: dev, ship, and `node` are equal for each form
+   that the review ran. A big-endian target reads a wrong value. Rule
+   3 does not see these addresses. MINOR; no big-endian target exists.
+2. A lambda with a `boolean` parameter has the C definition
+   `int32_t a0`, and the call goes through a function pointer type
+   with `bool`. The outputs are equal on arm64 macOS; the review read
+   the code that clang emits for x86-64 Linux and arm64 Linux. MINOR.
+3. A marshaled temporary is read through a pointer to its header
+   type, and a coroutine frame is read through its prefix type
+   (`marshal.rs`, `graph.rs`, `intrinsic.rs`). No wrong value is
+   measured. MINOR.
+4. No gate test compares the emitted C with the pin (acceptance item
+   4 is a measurement). MINOR.
+
+### 413.4 Phase Review
+
+Form.
+
+- `EmissionIndex` holds the set of the locals of a function whose
+  address the function takes. It is computed one time for each
+  function.
+- `local_storage_ctype` gives such a local the C type of its type
+  (`bool` for a `boolean`), and each other local its value type. The
+  declarations of a function and of an async or a generator frame
+  call it.
+- `LoadLocal`, `StoreLocal`, and a load or a store through a folded
+  address convert between the storage type and the value type.
+- `verify_local_address` compares the storage type with the pointee
+  type of the result at each emitted address of a local. A
+  difference is an internal error.
+- An addressed `boolean` local is not promoted to an SSA value.
+- A global has the field type `bool` and needs no change.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| Red, `a558` on the ship tier at the pin | `clean` for `b3(false)`; `6 5`, `6 5`, `0 5` for the three optional parameter forms (dev: `dirty 1`; `5 5` each) |
+| `a558` | dev, ship, interpreter, and `node` equal the golden |
+| The emitted C of 512 accept entries, the pin against the new build | 430 byte-equal; 2 differ, `a558` and `a526` (an addressed `boolean` in an async frame); 80 do not emit from one copied file |
+| Each `T* p = &X;` in the emitted C of the accept entries | 291 addresses, 0 with two types (the C of the pin for a probe: 11 of 11) |
+| The review matrix: 17 types in 15 forms, and 30 more forms | dev, ship, and `node` equal |
+| Emission, one function with N accesses and a lambda at its end, debug CLI, no C compiler, user time | N = 2,000: 1.2 s to 1.4 s; N = 8,000: 3.9 s to 4.8 s (a scan for each access: 2.4 s to 2.6 s and 16.9 s to 23.3 s) |
+| `tools/gate.sh full` | `debug 4640/0/10 release 4617/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0` |
+| `tools/hygiene.sh` | exit 0 |
+
+Rounds. Two codex rounds (gpt-6.1-sol, medium): the form (5 min),
+and the review items (4 min). One start of round 2 stopped at the
+file list, which did not name `codegen/src/cemit.rs`.
+
+Phase Review: a fresh reviewer read the cumulative diff of round 1.
+CRITICAL 0, MAJOR 0, MINOR 6.
+
+- Three more forms give a wrong value on the ship tier at the pin
+  and the correct value now: a flag set in a loop before a `break`,
+  two `boolean` locals that a lambda exchanges, and an optional
+  `boolean` parameter.
+- MINOR, fixed. `local_storage_ctype` read each instruction of the
+  function at each load and store.
+- MINOR, fixed. The test of acceptance item 2 passed with no
+  addressed local, and one function satisfied the check for another.
+- MINOR, fixed in the contract. Acceptance item 4 named a comparison
+  with the pin that a test cannot make. It is a measurement.
+- MINOR, fixed: the texts of the tracking note.
+- MINOR, open: §413.3 items 1 to 3.
+- The corrections of round 2 have no second review. No review ran a
+  compiler other than Apple clang, or the Linux and Windows hosts.

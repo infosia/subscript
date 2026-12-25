@@ -316,17 +316,22 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 let zero = self.emitter.zero(self.value_type(id)?)?;
                 self.assign(out, result, &zero)
             }
-            l::InstructionKind::LoadLocal(local) => self.assign(out, result, &self.local(*local)),
+            l::InstructionKind::LoadLocal(local) => {
+                let source = self.convert_local(*local, &self.local(*local), false)?;
+                self.assign(out, result, &source)
+            }
             l::InstructionKind::StoreLocal(local) => {
+                let source = self.convert_local(*local, &operands[0], true)?;
                 let local = self.local(*local);
-                if local == operands[0] {
+                if local == source {
                     Ok(())
                 } else {
-                    self.assign(out, Some(local.clone()), &operands[0])?;
+                    self.assign(out, Some(local.clone()), &source)?;
                     self.emit_store_barrier(out, instruction, &local, &operand_types)
                 }
             }
             l::InstructionKind::AddressOfLocal(local) => {
+                self.verify_local_address(*local, instruction.result)?;
                 if instruction
                     .result
                     .is_some_and(|result| self.folded_addresses.contains(&result))
@@ -418,7 +423,16 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             l::InstructionKind::LoadAddress => {
                 let expression = match instruction.operands.first() {
                     Some(l::Operand::Value(address)) if self.folded_addresses.contains(address) => {
-                        self.folded_address_expression(*address)?
+                        let expression = self.folded_address_expression(*address)?;
+                        if let Some(l::Instruction {
+                            kind: l::InstructionKind::AddressOfLocal(local),
+                            ..
+                        }) = self.address_definitions.get(address)
+                        {
+                            self.convert_local(*local, &expression, false)?
+                        } else {
+                            expression
+                        }
                     }
                     _ => format!("*({})", operands[0]),
                 };
@@ -431,7 +445,19 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     }
                     _ => format!("*({})", operands[0]),
                 };
-                self.assign(out, Some(destination.clone()), &operands[1])?;
+                let mut source = operands[1].clone();
+                if let Some(l::Operand::Value(address)) = instruction.operands.first() {
+                    if self.folded_addresses.contains(address) {
+                        if let Some(l::Instruction {
+                            kind: l::InstructionKind::AddressOfLocal(local),
+                            ..
+                        }) = self.address_definitions.get(address)
+                        {
+                            source = self.convert_local(*local, &source, true)?;
+                        }
+                    }
+                }
+                self.assign(out, Some(destination.clone()), &source)?;
                 self.emit_store_barrier(out, instruction, &destination, &operand_types)
             }
             l::InstructionKind::LoadField(field) => {

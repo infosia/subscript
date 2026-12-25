@@ -7,8 +7,8 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         emitter: &'e mut Emitter<'m>,
         function: &'f l::Function,
         coroutine: bool,
+        index: EmissionIndex<'f>,
     ) -> Result<Self, String> {
-        let index = EmissionIndex::build(function)?;
         let (root_storage, interference) =
             root_storage::plan_with_interference(function, &emitter.layouts)?;
         let mut suspend_states = vec![None; function.blocks.len()];
@@ -139,6 +139,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             }
         }
         Ok(Self {
+            addressed_locals: index.addressed_locals,
             emitter,
             function,
             coroutine,
@@ -229,6 +230,56 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         }
     }
 
+    pub(super) fn convert_local(
+        &self,
+        id: l::LocalId,
+        expression: &str,
+        store: bool,
+    ) -> Result<String, String> {
+        let local = self
+            .function
+            .locals
+            .get(id.0 as usize)
+            .ok_or_else(|| internal(format!("local {} is missing", id.0)))?;
+        let storage = self
+            .emitter
+            .local_storage_ctype(&self.addressed_locals, local)?;
+        let value = self.emitter.value_ctype(&local.ty)?;
+        if storage == value {
+            return Ok(expression.into());
+        }
+        let target = if store { storage } else { value };
+        Ok(format!("({target})({expression})"))
+    }
+
+    // compiler.md §413 rule 3: compare declaration and instruction types independently.
+    pub(super) fn verify_local_address(
+        &self,
+        id: l::LocalId,
+        result: Option<l::ValueId>,
+    ) -> Result<(), String> {
+        let local = self
+            .function
+            .locals
+            .get(id.0 as usize)
+            .ok_or_else(|| internal(format!("local {} is missing", id.0)))?;
+        let storage = self
+            .emitter
+            .local_storage_ctype(&self.addressed_locals, local)?;
+        let result = result.ok_or_else(|| internal("local address has no result"))?;
+        let l::ValueType::Address(address) = self.value_type(result)? else {
+            return Err(internal("local address result is not an address"));
+        };
+        let pointee = self.emitter.ctype(&address.pointee)?;
+        if storage != pointee {
+            return Err(internal(format!(
+                "local {} storage type {storage} differs from address pointee type {pointee}",
+                id.0
+            )));
+        }
+        Ok(())
+    }
+
     pub(super) fn is_function_value(&self, id: l::ValueId) -> Result<bool, String> {
         Ok(matches!(
             self.value_type(id)?,
@@ -305,7 +356,10 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             .ok_or_else(|| internal(format!("address value {} has no definition", value.0)))?
             .clone();
         match instruction.kind {
-            l::InstructionKind::AddressOfLocal(local) => Ok(self.local(local)),
+            l::InstructionKind::AddressOfLocal(local) => {
+                self.verify_local_address(local, instruction.result)?;
+                Ok(self.local(local))
+            }
             l::InstructionKind::AddressOfField(field) => {
                 let Some(l::Operand::Value(base)) = instruction.operands.first() else {
                     return Err(internal("folded field address has no value base"));
@@ -399,7 +453,8 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             {
                 members.push(format!(
                     "        {} l{};\n",
-                    self.emitter.value_ctype(&local.ty)?,
+                    self.emitter
+                        .local_storage_ctype(&self.addressed_locals, local)?,
                     local.id.0
                 ));
             }
@@ -454,7 +509,8 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 let _ = writeln!(
                     out,
                     "    {} l{} = {};",
-                    self.emitter.value_ctype(&local.ty)?,
+                    self.emitter
+                        .local_storage_ctype(&self.addressed_locals, local)?,
                     local.id.0,
                     self.emitter.zero(&local.ty)?
                 );

@@ -14,6 +14,7 @@ impl<'f> EmissionIndex<'f> {
             parameter_blocks: vec![None; function.values.len()],
             incoming_targets: vec![Vec::new(); function.blocks.len()],
             local_seeds: vec![LocalSeed::Unused; function.values.len()],
+            addressed_locals: HashSet::new(),
             local_addresses: Vec::new(),
             first_stores: HashMap::new(),
             iterator_seeds: Vec::new(),
@@ -30,6 +31,7 @@ impl<'f> EmissionIndex<'f> {
                 }
                 match instruction.kind {
                     l::InstructionKind::AddressOfLocal(local) => {
+                        index.addressed_locals.insert(local);
                         index.local_addresses.push((local, instruction.result));
                     }
                     l::InstructionKind::StoreLocal(local) => {
@@ -414,6 +416,10 @@ pub(super) fn promoted_local_values(
         .locals
         .iter()
         .filter(|local| !materialized_locals.contains(&local.id))
+        .filter(|local| {
+            !matches!(local.ty, l::ValueType::Data(Type::Bool))
+                || !index.addressed_locals.contains(&local.id)
+        })
         .filter_map(|local| {
             let value = parameter_values
                 .get(&local.id)
