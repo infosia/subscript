@@ -120,11 +120,18 @@ No item is open in this group.
     26.7 s, and 12.0 s when the first reservation holds them (§404.5
     item 1). A reservation costs address space only (§110.2). Owner
     decision: how the first reservation reaches a module of this shape.
-68. Development tier: one build is far slower than linear in the count
-    of functions: 10 functions 0.2 s, 30 functions 1.08 s, 100 functions
-    12.0 s (debug CLI). The time is in the lowering to CLIF, the register
-    allocation, and a map iteration (§404.5 item 2). Not measured at the
-    pin of §404. Medium.
+68. Development tier: one build is far slower than linear in the
+    count of functions that pass a capturing lambda to a callback
+    member (§404.5 item 2). Measured at `98f9e2ed` with the release
+    CLI, `run`, N functions with one
+    `a.forEach((v) => { s += v; })` each: N = 100 0.87 s, N = 200
+    3.77 s, N = 400 27.1 s. The same N = 400 with a `for…of` loop:
+    0.19 s; with a lambda that captures nothing: 0.25 s; with a
+    capturing lambda that the function calls: 1.20 s. `check` of
+    N = 100 takes 0.06 s, and the ship emission of N = 400 takes
+    0.33 s, so the time is in the development tier after the LIR.
+    The count includes the builds of item 67. The cause is not
+    measured. Medium.
 
 20. Platform runs not recorded: §298.4 item 1 (`cl`), §280.4 item 3
     (Windows), §226.4 items 1–3 (x86-64), §225.4 item 1, C4029 (§183),
