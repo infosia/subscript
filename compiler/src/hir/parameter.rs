@@ -21,6 +21,8 @@ pub enum EscapeKind {
 pub struct Param {
     /// Parameter name.
     pub name: String,
+    /// True when the declaration has the optional `?` token (§416).
+    pub optional: bool,
     /// Resolved type.
     pub ty: Type,
     /// Checked default value, when declared (`a11`).
@@ -43,6 +45,7 @@ impl Param {
             name: name.into(),
             ty,
             pos,
+            optional: false,
             default: None,
             default_can_raise: false,
             foreign_provenance: None,

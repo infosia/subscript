@@ -814,9 +814,10 @@ impl<'p> Checker<'p> {
                         return self.err_expr(p);
                     }
                 }
+                let undefined = matches!(super::unparen_expr(&t.expression), ast::Expression::Identifier(id) if fx.scopes.iter().rev().find_map(|scope| scope.vars.get(id.name.as_str())).is_some_and(|local| local.ty.absence() == Some(crate::types::Absence::Undefined)));
                 self.reject_subset(
                     RejectionSite::NonNullAssertionExpression,
-                    "the `!` assertion is not in the decided surface; narrow with a null check",
+                    if undefined { "the `!` assertion is not in the decided surface; test it with `!== undefined` first" } else { "the `!` assertion is not in the decided surface; narrow with a null check" },
                     p.clone(),
                 );
                 self.err_expr(p)

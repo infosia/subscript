@@ -1,5 +1,5 @@
 //! compiler.md §415: an optional parameter is absent or a non-nullable value.
-//! Test module cost (debug): 131 in-process checker calls, no
+//! Test module cost (debug): 122 in-process checker calls, no
 //! compiler, engine, or `tsc` subprocess.
 
 use crate::{check_program, hir, Diagnostic, SourceFile};
@@ -287,7 +287,7 @@ fn each_place_of_rule_8_keeps_the_rejection() {
         ),
         (
             "function f<T>(x?: T): i32 { return 0; } export function main(): void { print(`${f<i32>()}`); }",
-            "an optional parameter of type `T` names the type parameter `T`, so it has no presence parameter; write `x: T | null = null`",
+            "an optional parameter of type `T` names the type parameter `T`, a type argument can be a value type with another form of absence; write `x: T | null = null`",
             "function f<T>(x: i32 = 0): i32 { return 0; } export function main(): void { print(`${f<i32>()}`); }",
         ),
         // A lambda, a function type, and an interface method.
@@ -374,11 +374,11 @@ fn each_place_of_rule_8_keeps_the_rejection() {
 }
 
 /// §406 rule 8: the form that the message of each nullable type gives
-/// checks with no diagnostic when a program writes it. Cost: 44 checker
+/// checks with no diagnostic when a program writes it. Cost: 32 checker
 /// calls.
 #[test]
 fn the_suggested_form_of_rule_8_checks() {
-    for ty in ["T", "T[]", "(v: T) => void", "T[] | null", "T | null"] {
+    for ty in ["T", "T[] | null", "T | null"] {
         let member = if ty.contains("=>") {
             format!("({ty})")
         } else {
@@ -392,7 +392,7 @@ fn the_suggested_form_of_rule_8_checks() {
         let message = if ty.contains("null") {
             format!("an optional parameter of type `{ty}` has a `null` absence and an `undefined` absence; write `{form}`")
         } else {
-            format!("an optional parameter of type `{ty}` names the type parameter `T`, so it has no presence parameter; write `{form}`")
+            format!("an optional parameter of type `{ty}` names the type parameter `T`, a type argument can be a value type with another form of absence; write `{form}`")
         };
         for template in [
             "function f<T>(PARAM): i32 { return 0; }",
@@ -694,7 +694,7 @@ fn rejected_optional_fallback_has_error_type() {
     .unwrap();
 }
 
-/// compiler.md §415 rule 2: class presence facts on both arms.
+/// compiler.md §416 rule 4: class null facts on both arms.
 /// Cost: six checker calls.
 #[test]
 fn class_presence_facts() {
@@ -711,7 +711,7 @@ fn class_presence_facts() {
         if accepted {
             check_program(&[SourceFile::entry("class.ts", source)]).expect("presence fact");
         } else {
-            rejects(&source, "S100", READ_MESSAGE);
+            rejects(&source, "S011", "!== undefined");
         }
     }
     for call in ["f()", "f(new A())"] {
@@ -727,30 +727,209 @@ fn class_presence_facts() {
         let mut calls = Vec::new();
         call_arguments(main, "f", &mut calls);
         assert_eq!(calls.len(), 1);
-        assert!(matches!(calls[0][1].kind, hir::ExprKind::Bool(value) if value == (call != "f()")));
+        assert_eq!(calls[0].len(), 1);
         if call == "f()" {
             assert!(matches!(calls[0][0].kind, hir::ExprKind::Zero));
         }
     }
 }
 
-/// compiler.md §415 rule 6: nested types name their type parameter.
+/// compiler.md §416 rule 5: nested type parameters have nullable forms.
 /// Cost: three checker calls.
 #[test]
-fn nested_optional_type_parameters_keep_the_rejection() {
+fn nested_optional_type_parameters_are_accepted() {
     for ty in ["T[]", "Box<T>"] {
-        rejects(&format!("class Box<T> {{ value: T; constructor(value: T) {{ this.value = value; }} }} function f<T>(x?: {ty}): void {{}} export function main(): void {{}}"), "S012", "names the type parameter `T`");
+        check_program(&[SourceFile::entry("generic.ts", format!("class Box<T> {{ value: T; constructor(value: T) {{ this.value = value; }} }} function f<T>(x?: {ty}): void {{}} export function main(): void {{}}"))]).unwrap();
     }
     check_program(&[SourceFile::entry("default.ts", "function f<T>(value: T, x: T = value): T { return x; } export function main(): void { print(`${f<i32>(1)}`); }")]).expect("type parameter default");
 }
 
-/// §415 rule 7. Cost: four checker calls.
+/// compiler.md §416 rules 1 and 3. Cost: one checker call.
 #[test]
-fn optional_read_and_undefined_argument_messages() {
-    for body in ["return a!.x;", "const b = a!; return 0;"] {
-        rejects(&format!("class A {{ x: i32 = 1; }} function f(a?: A): i32 {{ {body} }} export function main(): void {{}}"), "S100", "read it where `a !== undefined` holds");
+fn reference_optional_parameter_has_one_nullable_parameter() {
+    let module = check_program(&[SourceFile::entry("reference.ts", "class A { x: i32 = 1; } function f(a?: A): void {} export function main(): void { const m = new Map<string, A>(); f(m.get(\"a\")); f(); }")]).unwrap();
+    let f = module.functions.iter().find(|f| f.name == "f").unwrap();
+    assert_eq!(f.params.len(), 1);
+    assert!(matches!(f.params[0].ty, crate::types::Type::Nullable(..)));
+    assert!(matches!(
+        f.params[0].default.as_ref().unwrap().kind,
+        hir::ExprKind::Null
+    ));
+}
+
+/// compiler.md §416 rules 2 and 5. Cost: three checker calls.
+#[test]
+fn reference_generics_and_presence_only_handles() {
+    for declaration in [
+        "function f<T>(cb?: (v: T) => T): void {}",
+        "function f<T>(m?: Map<string, T>): void {}",
+    ] {
+        check_program(&[SourceFile::entry(
+            "generic.ts",
+            format!("{declaration} export function main(): void {{ f<i32>(); }}"),
+        )])
+        .unwrap();
     }
-    let prefix = "class A { x: i32 = 1; } function f(a?: A): void {}";
-    rejects(&format!("{prefix} export function main(): void {{ const m = new Map<string, A>(); f(m.get(\"a\")); }}"), "S005", "test the value first: `const v = …; if (v !== undefined) { f(v); } else { f(); }`");
-    check_program(&[SourceFile::entry("fixed.ts", format!("{prefix} export function main(): void {{ const m = new Map<string, A>(); const v = m.get(\"a\"); if (v !== undefined) {{ f(v); }} else {{ f(); }} }}"))]).expect("suggested argument form");
+    let module = check_program(&[SourceFile::entry(
+        "promise.ts",
+        "function f(p?: Promise<i32>): void {} export function main(): void { f(); }",
+    )])
+    .unwrap();
+    let f = module.functions.iter().find(|f| f.name == "f").unwrap();
+    assert_eq!(f.params.len(), 2);
+    assert_eq!(f.params[1].name, "[[present#p]]");
+}
+
+/// compiler.md §416 rule 6: a trailing absence is a direct null value;
+/// after an omitted source default, §256 fills both defaults, including
+/// one default-function call for the null value, as for `A | null = null`.
+/// Cost: three checker calls, no subprocess or native execution.
+#[test]
+fn omitted_reference_argument_has_the_nullable_default_cost() {
+    for (declaration, argument_count) in [
+        ("a?: A", 1),
+        ("n: i32 = 1, a?: A", 0),
+        ("n: i32 = 1, a: A | null = null", 0),
+    ] {
+        let source = format!("class A {{}} function f({declaration}): void {{}} export function main(): void {{ f(); }}");
+        let module = check_program(&[SourceFile::entry("cost.ts", source)]).unwrap();
+        let params = parameters(&module, "f");
+        assert_eq!(params.len(), if argument_count == 1 { 1 } else { 2 });
+        assert_eq!(
+            params.last().unwrap().ty.absence(),
+            Some(crate::types::Absence::Null)
+        );
+        assert!(matches!(
+            params.last().unwrap().default.as_ref().unwrap().kind,
+            hir::ExprKind::Null
+        ));
+        if argument_count == 0 {
+            assert!(params[0].default.is_some());
+        }
+        let main = module.functions.iter().find(|f| f.name == "main").unwrap();
+        let mut calls = Vec::new();
+        call_arguments(&main.body, "f", &mut calls);
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].len(), argument_count);
+        if argument_count == 1 {
+            assert!(matches!(calls[0][0].kind, hir::ExprKind::Zero));
+        }
+    }
+}
+
+/// §416 rules 5, 7, and 8. Cost: 17 in-process checker calls.
+#[test]
+fn reference_optional_review_cases() {
+    for (ty, body, ret) in [
+        ("A", "return a?.x ?? -1;", "i32"),
+        ("string", "return a?.length ?? -1;", "i32"),
+        ("(v: i32) => void", "", "void"),
+        ("i32[]", "return a?.length ?? -1;", "i32"),
+    ] {
+        let source = format!("class A {{ x: i32 = 7; }} interface I {{ m(a: {ty}): {ret}; }} class C implements I {{ m(a?: {ty}): {ret} {{ {body} }} }} export function main(): void {{}}");
+        check_program(&[SourceFile::entry("review.ts", source)]).unwrap();
+    }
+    for decl in [
+        "function g<T extends HasX>(q?: T): i32 { return 0; }",
+        "class C { m<T extends HasX>(q?: T): i32 { return 0; } }",
+        "class L<T extends HasX> { constructor(v?: T) {} }",
+        "function f<K extends string>(m: i32, k?: K): void {}",
+    ] {
+        super::rejection_total::clear_reached();
+        let source =
+            format!("class HasX {{ x: i32 = 1; }} {decl} export function main(): void {{}}");
+        assert!(check_program(&[SourceFile::entry("review.ts", source)]).is_err());
+        assert!(super::rejection_total::take_reached()
+            .iter()
+            .any(|(site, _, _)| *site == super::rejection::RejectionSite::OptionalTypeParameter));
+    }
+    for decl in [
+        "export function tick(name?: string): void {}",
+        "function f(a?: A): void {} const v = f;",
+        "const f = (a?: A): void => {};",
+        "interface I { m(a?: A): void; }",
+        "function f(a?: A | null): void {}",
+        "function w(i: Inbox<A>, o: Outbox<A>, a?: A): void {} function f(): void { Worker.spawn<A, A>(w); }",
+        "interface I { m(a: A): void; } class B { y: string = \"b\"; } class C implements I { m(a?: B): void {} }",
+    ] {
+        assert!(check_program(&[SourceFile::entry("review.ts", format!("class A {{ x: i32 = 7; }} {decl}"))]).is_err(), "{decl}");
+    }
+    for arg in ["ys", "m.get(\"a\")"] {
+        let source = format!("function g<T>(xs?: T[]): i32 {{ return xs !== undefined ? xs.length : -1; }} function h(ys?: i32[]): i32 {{ const m = new Map<string, i32[]>(); return g({arg}); }} export function main(): void {{}}");
+        check_program(&[SourceFile::entry("review.ts", source)]).unwrap();
+    }
+}
+
+/// §416 rule 1: the slot reads the declaration. Cost: one checker call and two HIR walks.
+#[test]
+fn undefined_parameter_without_question_token_is_storage() {
+    let mut module = check_program(&[SourceFile::entry(
+        "slot.ts",
+        "class A {} function f(a?: A): void {} export function main(): void {}",
+    )])
+    .unwrap();
+    let parameter = &mut module
+        .functions
+        .iter_mut()
+        .find(|f| f.name == "f")
+        .unwrap()
+        .params[0];
+    let ty = match &parameter.ty {
+        crate::types::Type::Nullable(inner, _) => {
+            crate::types::Type::Nullable(inner.clone(), crate::types::Absence::Undefined)
+        }
+        _ => panic!("reference parameter"),
+    };
+    *parameter = hir::Param::new("a", ty, parameter.pos.clone());
+    assert!(!super::undefined_spelling::outside_value_diagnostics(&mut module).is_empty());
+}
+
+/// §416 rule 8: multiple parameters and async methods. Cost: two checker calls.
+#[test]
+fn optional_string_and_async_methods_implement_required_members() {
+    for source in [
+        "interface I { log(msg: string, tag: string): void; } class C implements I { log(msg: string, tag?: string): void {} }",
+        "interface I { load(url: string): Promise<i32>; } class C implements I { async load(url?: string): Promise<i32> { return 1; } }",
+    ] {
+        check_program(&[SourceFile::entry("method.ts", format!("{source} export function main(): void {{}}"))]).unwrap();
+    }
+}
+
+/// §416 rule 9: absence diagnostics apply to every value. Cost: twelve checker calls.
+#[test]
+fn reference_absence_diagnostics_name_the_test() {
+    for body in [
+        "function f(a?: A): A { return a; }",
+        "function req(a: A): void {} function f(a?: A): void { req(a); }",
+        "class C { a: A = new A(); f(a?: A): void { this.a = a; } }",
+        "function f(a?: A): void { const xs: A[] = []; xs.push(a); }",
+        "function f(cb?: () => i32): i32 { return cb(); }",
+        "function f(a?: A): i32 { return a!.x; }",
+        "function f(d: A = new A()): i32 { return d.x; } function h(a?: A): i32 { return f(a); }",
+        "function result(): A | undefined { return undefined; } function f(): A { const a = result(); return a; }",
+    ] {
+        let errors = check_program(&[SourceFile::entry(
+            "message.ts",
+            format!("class A {{ x: i32 = 7; }} {body}"),
+        )])
+        .unwrap_err();
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.message.contains("!== undefined")),
+            "{errors:?}"
+        );
+    }
+    rejects(
+        "class A {} function f(a?: A): void { a = undefined; }",
+        "S012",
+        "becomes absent only when a call omits its argument",
+    );
+    for constraint in ["", " extends A", " extends string"] {
+        check_program(&[SourceFile::entry(
+            "default.ts",
+            format!("class A {{}} function f<T{constraint}>(x: T | null = null): void {{}}"),
+        )])
+        .unwrap();
+    }
 }

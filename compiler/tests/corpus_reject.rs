@@ -1,4 +1,4 @@
-//! Test file cost (debug): 1254 checker calls, measured 2.26 s; no native build.
+//! Test file cost (debug): 1255 checker calls, measured 2.26 s; no native build.
 //! Gate test (compiler.md §6): every reject-corpus entry is rejected
 //! with its contracted rule code, and the diagnostic points into the
 //! entry's file at the line of the offending construct.
@@ -663,6 +663,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         "r659-reference-optional-parameter-read-without-the-fact.ts",
         RuleCode::S100,
         7,
+    ),
+    (
+        "r660-null-argument-at-an-optional-reference-parameter.ts",
+        RuleCode::S012,
+        9,
     ),
     ("r626-null-store-try-finally.ts", RuleCode::S011, 11),
     ("r627-null-store-try-finally.ts", RuleCode::S011, 11),

@@ -167,6 +167,7 @@ impl<'p> Checker<'p> {
                 group: None,
                 id,
                 params: vec![hir::Param {
+                    optional: false,
                     escape_kind: hir::EscapeKind::None,
                     default_can_raise: false,
                     name,

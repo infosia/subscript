@@ -58,7 +58,7 @@ impl Checker<'_> {
                 || function
                     .params
                     .iter()
-                    .any(|param| self.apparent_type(&param.ty).holds_undefined())
+                    .any(|param| !param.optional && self.apparent_type(&param.ty).holds_undefined())
             {
                 let ret = self.type_name(&function.ret);
                 self.reject_subset(

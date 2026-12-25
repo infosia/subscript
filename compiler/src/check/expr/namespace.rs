@@ -43,10 +43,13 @@ impl<'p> Checker<'p> {
                     RejectionSite::NullableMember,
                     RejectionSite::NullableMemberShared,
                 ),
-                format!(
-                    "`{}` may be null here; narrow with a null check first",
-                    name
-                ),
+                if self.apparent_type(&checked.ty).absence()
+                    == Some(crate::types::Absence::Undefined)
+                {
+                    format!("`{name}` may be null here; narrow with `!== undefined` first")
+                } else {
+                    format!("`{name}` may be null here; narrow with a null check first")
+                },
                 checked.pos.clone(),
             );
             checked.ty = Type::Error;

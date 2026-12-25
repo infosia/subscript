@@ -1244,7 +1244,10 @@ impl<'p> Checker<'p> {
             ),
 
             ast::TSType::TSArrayType(array) => {
-                if let Type::Array(element) = self.apparent_type(actual) {
+                if let Type::Array(element) = self.apparent_type(match actual {
+                    Type::Nullable(inner, crate::types::Absence::Undefined) => inner,
+                    _ => actual,
+                }) {
                     self.match_inference_type(
                         &array.element_type,
                         &element,

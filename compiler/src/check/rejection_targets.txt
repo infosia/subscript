@@ -1620,7 +1620,7 @@ WorkerEntryGenericBody	worker-entry-generic-body	S100	a `Worker.spawn` arrow ent
 ShadowedCalledLambda	s387-shadowed-call	S009	call writes outer binding `n`, but an inner declaration at line 1 hides it; use another name for the inner declaration
 InferredNullStore	s398-inferred-null-store	S011	TypeScript infers `null` for `cur` after the null store to `head` at line 1. Add a type annotation to the binding, or write `null as T | null` in that source store.
 OptionalParameter	s415-optional-nullable-class	S012	an optional parameter of type `Box | null` has a `null` absence and an `undefined` absence; write `b: Box | null = null`
-OptionalTypeParameter	s406-optional-type-parameter	S012	an optional parameter of type `T` names the type parameter `T`, so it has no presence parameter; write `x: T | null = null`
+OptionalTypeParameter	s406-optional-type-parameter	S012	an optional parameter of type `T` names the type parameter `T`, a type argument can be a value type with another form of absence; write `x: T | null = null`
 OptionalParameter	s415-optional-nullable-function-type	S012	an optional parameter of type `(() => i32) | null` has a `null` absence and an `undefined` absence; write `g: (() => i32) | null = null`
 OptionalLambdaParameter	s406-lambda	S012	a lambda cannot declare the optional parameter `x`; give it a default value, or declare a function
 OptionalInterfaceMethodParameter	s406-interface-method	S012	an interface method cannot declare the optional parameter `x`; declare it without `?`, and a class method that implements it can declare it optional

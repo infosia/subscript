@@ -161,6 +161,7 @@ impl<'p> Checker<'p> {
         let name = format!("[[Promise.resolve]]<{}>", self.type_name(value));
         let symbol = crate::check::identity::instance_symbol(&key, &name);
         let parameter = hir::Param {
+            optional: false,
             escape_kind: crate::hir::EscapeKind::None,
             default_can_raise: false,
             name: "v".to_string(),

@@ -428,6 +428,7 @@ impl<'p> Checker<'p> {
                 fx,
             );
             hir_params.push(hir::Param {
+                optional: false,
                 escape_kind: crate::hir::EscapeKind::None,
                 default_can_raise: false,
                 name: p.name.clone(),

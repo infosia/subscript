@@ -113,6 +113,7 @@ impl<'p> Checker<'p> {
                             );
                         }
                         params.push(hir::Param {
+                            optional: false,
                             escape_kind: crate::hir::EscapeKind::None,
                             default_can_raise: false,
                             name: parameter.name.clone(),
@@ -750,7 +751,7 @@ impl<'p> Checker<'p> {
         format!("[[pattern#{id}.parameter]]")
     }
 
-    /// True for a non-nullable type with no type parameter (compiler.md §415 rule 1).
+    /// True for an optional type under §416 rules 1, 2, and 5 and §415.
     pub(crate) fn is_optional_parameter_type(&self, ty: &Type) -> bool {
         self.optional_type_parameter(ty).is_none()
             && !matches!(
@@ -817,7 +818,7 @@ impl<'p> Checker<'p> {
         let annotation = parameter.type_annotation.as_deref();
         match &parameter.pattern {
             ast::BindingPattern::BindingIdentifier(binding) => {
-                let ty = if let Some(annotation) = annotation {
+                let mut ty = if let Some(annotation) = annotation {
                     let saved = self.task_group_type;
                     self.task_group_type = self.task_group_parameters
                         && type_reference_name(Some(&annotation.type_annotation))
@@ -837,7 +838,7 @@ impl<'p> Checker<'p> {
                     );
                     Type::Error
                 };
-                // compiler.md §415 rule 1: the type is not nullable and names no type parameter.
+                // compiler.md §416 rules 1 and 5: reject nullable types and top-level type parameters.
                 let optional = parameter.optional
                     && place == OptionalPlace::Function
                     && parameter.initializer.is_none()
@@ -850,6 +851,13 @@ impl<'p> Checker<'p> {
                         annotation.map(|annotation| &annotation.type_annotation),
                         self.pos(binding.span),
                     );
+                }
+                // compiler.md §416 rule 1: reference absence uses the nullable value.
+                if optional
+                    && self.allows_nullable(&ty)
+                    && !matches!(self.apparent_type(&ty), Type::Class(id) if self.classes[id.0].is_value)
+                {
+                    ty = Type::nullable_spelled(ty, crate::types::Absence::Undefined);
                 }
                 ParamSig {
                     annotated: annotation

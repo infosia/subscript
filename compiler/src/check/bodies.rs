@@ -488,8 +488,20 @@ impl<'p> Checker<'p> {
             ty,
             pos: pos.clone(),
         };
+        if let Some(scope) = fx.scopes.last_mut() {
+            scope
+                .reference_optional_parameters
+                .insert(parameter.name.clone());
+        }
         if let Some(value) = out.last_mut() {
             value.default = Some(constant(hir::ExprKind::Zero, value.ty.clone()));
+        }
+        // compiler.md §416 rule 1: the default is absence without a presence binding.
+        if self.apparent_type(parameter.ty()).absence() == Some(crate::types::Absence::Undefined) {
+            if let Some(value) = out.last_mut() {
+                value.default = Some(constant(hir::ExprKind::Null, value.ty.clone()));
+            }
+            return;
         }
         let name = super::presence_name(&parameter.name);
         self.declare_local(
@@ -570,6 +582,7 @@ impl<'p> Checker<'p> {
                 fx,
             );
             out.push(hir::Param {
+                optional: ps.optional,
                 escape_kind: crate::hir::EscapeKind::None,
                 default_can_raise: false,
                 name: ps.name.clone(),
@@ -828,6 +841,7 @@ impl<'p> Checker<'p> {
                             &mut fx,
                         );
                         hir_params.push(hir::Param {
+                            optional: ps.optional,
                             escape_kind: crate::hir::EscapeKind::None,
                             default_can_raise: false,
                             name: ps.name.clone(),

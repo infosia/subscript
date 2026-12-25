@@ -123,7 +123,7 @@ Red first, at the pin, for each item that states it.
 
 ### 415.5 Open
 
-1. An argument of type `T | undefined` at an optional parameter
+1. *(Closed by §416.)* An argument of type `T | undefined` at an optional parameter
    position is rejected: `f(m.get("a"))` with `m: Map<string, A>`.
    `tsc` accepts it. The message gives the test of the value and
    the two calls. Realistic.

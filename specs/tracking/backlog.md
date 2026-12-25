@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§407 by 2026-12-06, and those of §408–§415 on
+those of §371–§407 by 2026-12-06, and those of §408–§416 on
 2026-12-25. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
@@ -90,18 +90,17 @@ No item is open in this group.
     has no effect, in each tier (§376.6 item 2). Contrived; a
     defect that the tiers share.
 
-69. An optional parameter (§406, §412, §415) has forms that `tsc`
-    accepts and the checker rejects: an argument of type
-    `T | undefined` at an optional parameter position, such as
-    `f(m.get("a"))` (§415.5 item 1); a truth test and an optional
-    chain of the parameter, `if (a)` and `a?.x` (§415.5 item 2,
-    C24); `name?: T | null` and a type that names a type parameter
-    (§415.5 item 3); an optional parameter of a lambda or of a
-    function type (§406.5 item 2); an optional parameter with no
-    fact, or `undefined`, at a parameter with a default (§412.2);
-    `x ?? d` and `x ??= d` with the presence fact (§412.6 item 1).
-    A message for an optional field names `T | null` for a value
-    type (§406.5 item 5).
+69. An optional parameter (§406, §412, §415, §416) has forms that
+    `tsc` accepts and the checker rejects: a truth test of the
+    parameter, `if (a)` and `a && a.x` (§416.5 item 2, C24);
+    `a = undefined`, `name?: T | null`, and a parameter whose type
+    is a type parameter (§416.5 item 3); an optional parameter of a
+    lambda or of a function type (§406.5 item 2); for a value type,
+    an optional parameter with no fact, or `undefined`, at a
+    parameter with a default (§412.2), and `x ?? d` and `x ??= d`
+    with the presence fact (§412.6 item 1). A message for an
+    optional field names `T | null` for a value type (§406.5 item
+    5).
 
 70. A nullable string-literal alias `A | null` (§407) has positions
     that `tsc` accepts and the checker rejects: an array element, a
@@ -256,6 +255,8 @@ tier alone ranks below groups 2 to 5a.
 - The environment classifier of the development tier: §414.3
   items 1–3.
 - An optional parameter of a reference type: §415.5 items 4–6.
+- An optional reference parameter as a `T | undefined` value:
+  §416.5 items 1, 4–6.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

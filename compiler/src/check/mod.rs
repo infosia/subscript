@@ -354,7 +354,7 @@ pub(crate) struct ParamSig<'p> {
     pub name: String,
     pub state: TypeState,
     pub initializer: Option<Initializer<'p>>,
-    /// An optional parameter of a non-nullable type (compiler.md §415 rule 1).
+    /// An optional declaration under compiler.md §416 rules 1 and 2 and §415.
     pub optional: bool,
     pub has_default: bool,
 }
@@ -639,6 +639,7 @@ pub(crate) struct Scope<'p> {
     pub parameter_names: Shared<HashSet<String>>,
     /// The optional parameters that this scope declares (compiler.md §406 rule 1).
     pub optional_parameters: Shared<HashSet<String>>,
+    pub reference_optional_parameters: Shared<HashSet<String>>,
     /// The running lambda binding and its decided signature (§284).
     pub self_call: Option<(
         String,

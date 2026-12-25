@@ -404,6 +404,7 @@ fn host_entry_trap_sites_name_each_wire_parameter() {
         is_generator: false,
         is_async: false,
         params: vec![Param {
+            optional: false,
             escape_kind: crate::hir::EscapeKind::None,
             default_can_raise: false,
             name: "mode".to_string(),

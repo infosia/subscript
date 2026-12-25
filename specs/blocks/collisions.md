@@ -267,12 +267,13 @@ A value class `V` has the form `V | null`: a box that holds a copy
 General unions (`i32 | string`), a scalar with `null`, and each other use of
 `undefined` (including optional properties `x?: T`) are rejected. An
 optional parameter `x?: T` is legal on a function declaration, a
-method, and a constructor, for each type `T` that is not nullable and
-names no type parameter: a call can omit it, and a read needs the
-test `x !== undefined` first (`compiler.md` §406, §415; `a549`,
-`a559`, `r639`–`r645`, `r659`). Where `T | null` is a legal type
-and `T` is not a value type, the parameter has the type
-`T | undefined` (`compiler.md` §416). An optional parameter passes its absence on
+method, and a constructor, for each type `T` that is not nullable
+and is not a type parameter: a call can omit it. For a value type, a
+read needs the test `x !== undefined` first (`compiler.md` §406,
+§415; `a549`, `a559`, `r639`–`r645`, `r659`). Where `T | null` is a
+legal type and `T` is not a value type, the parameter has the type
+`T | undefined` and its rules (`compiler.md` §416; `a560`, `r660`).
+An optional parameter passes its absence on
 to an optional parameter of a callee, `undefined` is an argument at
 an optional parameter position, and `x ?? d` and `x ??= d` give the
 default (`compiler.md` §412; `a557`, `r641`, `r656`–`r658`). Each

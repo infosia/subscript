@@ -1,4 +1,4 @@
-//! compiler.md §415: an optional parameter is absent or a non-nullable value.
+//! compiler.md §416: reference optionals are undefined values; other types keep §415.
 use super::*;
 use crate::check::rejection::RejectionSite;
 use crate::hir::ExprKind;
@@ -107,21 +107,12 @@ impl<'p> Checker<'p> {
         checked.ty = Type::Error;
     }
 
-    /// The type parameter named by a type (compiler.md §415 rule 6).
+    /// The top-level type parameter (compiler.md §416 rule 5).
     pub(crate) fn optional_type_parameter(&self, ty: &Type) -> Option<String> {
         if let Type::TypeParameter(parameter) = ty {
             return Some(parameter.name.clone());
         }
-        if let Type::Class(id) = ty {
-            if let Some((_, args)) = self.instance_arguments.get(id) {
-                if let Some(name) = args.iter().find_map(|ty| self.optional_type_parameter(ty)) {
-                    return Some(name);
-                }
-            }
-        }
-        ty.contained_types()
-            .into_iter()
-            .find_map(|ty| self.optional_type_parameter(ty))
+        None
     }
 
     /// Rejects `?` on the parameter `name` of the type `ty` at `place`
@@ -153,7 +144,7 @@ impl<'p> Checker<'p> {
             };
             let parameter = parameter.as_deref().unwrap_or(&text);
             (RejectionSite::OptionalTypeParameter,
-                format!("an optional parameter of type `{text}` names the type parameter `{parameter}`, so it has no presence parameter; write `{name}: {member} | null = null`"))
+                format!("an optional parameter of type `{text}` names the type parameter `{parameter}`, a type argument can be a value type with another form of absence; write `{name}: {member} | null = null`"))
         } else {
             place_rejection(place, name, &text)
         };
@@ -200,7 +191,18 @@ impl<'p> Checker<'p> {
         if !self.is_undefined_token(&assignment.right, fx) {
             return None;
         }
-        self.optional_parameter_binding(&target.name, fx)?;
+        if self.optional_parameter_binding(&target.name, fx).is_none() {
+            let index = fx
+                .scopes
+                .iter()
+                .rposition(|scope| scope.owns(&target.name))?;
+            if !fx.scopes[index]
+                .reference_optional_parameters
+                .contains(target.name.as_str())
+            {
+                return None;
+            }
+        }
         let name = target.name.as_str();
         self.reject_subset(
             RejectionSite::OptionalParameterUndefinedStore,
@@ -598,11 +600,18 @@ impl<'p> Checker<'p> {
         let Some(method) = self.class_sigs[id.0].methods.get(name) else {
             return false;
         };
-        if method.params.len() <= count || !method.params[count..].iter().all(|p| p.optional) {
+        if method.params.len() < count || !method.params[count..].iter().all(|p| p.optional) {
             return false;
         }
         let mut prefix = found.clone();
         prefix.params.truncate(count);
+        for (ty, parameter) in prefix.params.iter_mut().zip(&method.params) {
+            if parameter.optional {
+                if let Type::Nullable(inner, crate::types::Absence::Undefined) = ty {
+                    *ty = *inner.clone();
+                }
+            }
+        }
         self.type_fits(&Type::Func(prefix), &Type::Func(required))
     }
 }

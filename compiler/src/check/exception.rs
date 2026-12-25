@@ -209,6 +209,7 @@ impl<'p> Checker<'p> {
             field("message", Type::Str),
         ];
         let parameter = |name: &str, ty: Type| hir::Param {
+            optional: false,
             escape_kind: crate::hir::EscapeKind::None,
             default_can_raise: false,
             name: name.to_string(),

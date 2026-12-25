@@ -147,6 +147,7 @@ impl<'p> Checker<'p> {
         self.push_narrowing_helper(hir::Function::new_synthesized_helper(
             name.clone(),
             vec![hir::Param {
+                optional: false,
                 name: "value".into(),
                 ty: parameter_type,
                 escape_kind: crate::hir::EscapeKind::None,

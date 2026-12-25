@@ -18,9 +18,9 @@ macro_rules! optional_example {
 pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
     match site {
         RejectionSite::OptionalTypeParameter => optional_example!(
-            "function f<T>(xs?: T[]): i32 { return 0; }",
-            "function f<T>(xs: T[] | null = null): i32 { return 0; }",
-            "A type that names a type parameter has no presence parameter. Use a nullable parameter with a null default."
+            "function f<T>(xs?: T): i32 { return 0; }",
+            "function f<T>(xs: T | null = null): i32 { return 0; }",
+            "A type argument can be a value type with another form of absence. Use a nullable parameter with a null default."
         ),
         RejectionSite::OptionalParameter => optional_example!(
             "function f(name?: string | null): i32 { return 0; }",

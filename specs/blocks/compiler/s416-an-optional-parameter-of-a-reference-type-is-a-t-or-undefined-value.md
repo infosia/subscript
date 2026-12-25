@@ -135,3 +135,78 @@ Red first, at the pin, for each item that states it.
 - §195.1 rule 5: an optional parameter is a position of the type
   `T | undefined`, with no written annotation of it.
 - `collisions.md` C7.
+
+### 416.5 Open
+
+1. A default of a later parameter that assigns the optional
+   parameter gives the fact in the body:
+   `function f(a?: A, b: A = (a = new A())): i32 { return a.x + b.x; }`
+   is accepted, `tsc` gives TS18048, and `f()` stops the process on
+   the two tiers. `a: A | null = null` has the same result, and so
+   has the pin (§412.6 item 5, backlog item 53). Contrived.
+2. A truth test of the parameter stays rejected (C24): `if (a)`,
+   `!a`, `a && a.x`, `a ? a.x : 0`. `tsc` accepts each. Realistic.
+3. `a = undefined`, `name?: T | null`, a parameter whose type is a
+   type parameter, and an optional parameter of a lambda, of a
+   function type, and of an interface method stay rejected (rule
+   7). `tsc` accepts each.
+4. An argument of type `A | undefined` at an optional parameter of
+   another type (`g(n?: i32)`) has a message that names a form that
+   does not check. `tsc` rejects the call. Contrived.
+5. `for…of`, a spread, `throw`, and a comparison of a
+   `T | undefined` value with no fact have messages that name no
+   test. MINOR.
+6. `compiler/src/check/mod.rs` has 1,985 lines and
+   `compiler/src/check/expr/call.rs` has 1,973.
+
+### 416.6 Phase Review
+
+Evidence: `specs/tracking/s416-optional-reference-undefined-value.md`.
+The contract pin is `83b7da36`.
+
+Form. The checker gives the parameter the type `T | undefined` and
+a null default, and `hir::Param.optional` holds the `?`. The body
+and each call follow the rules of a `T | undefined` value. No tier
+changes.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| Red, `a560` at the pin | S005: 5, S100: 8, S012: 5 |
+| `a559`, `a560` | dev, ship, interpreter, and `node` equal the golden; `tsc` accepts |
+| The arguments of `f(a?: A)` in the emitted C | two at the pin, one now |
+| `f()` | passes `0` with no helper call |
+| About 230 review programs | no new accepted read of an absent parameter; dev, ship, and `node` equal |
+| `check` of 1,397 `.ts` files, the pin against the new CLI | 5 differ, each expected |
+| `tools/gate.sh full` | `debug 4653/0/10 release 4630/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit 0` |
+| `tools/hygiene.sh` | exit 0 |
+
+Rounds. Three codex rounds (gpt-6.1-sol, medium): the form (8 min),
+the rest of the form (8 min), and the review items (9 min). Round 1
+stopped at rule 6: a call that omits a parameter with a default
+before the optional parameter has one default function for the null
+value. Rule 6 now states that cost.
+
+Phase Review: a fresh reviewer read the diff of rounds 1 and 2.
+CRITICAL 0, MAJOR 2, MINOR 9.
+
+- MAJOR, fixed. A method `m(a?: A)` did not implement an interface
+  member `m(a: A)`. The pin and `tsc` accept it. No entry had the
+  form; `a560` has it now.
+- MAJOR, fixed. A parameter `q?: T` with `T extends HasX` was
+  accepted, because the test read the constraint. Rule 5 rejects
+  it.
+- MINOR, fixed. The inference found no candidate from an argument
+  of type `T[] | undefined`.
+- MINOR, fixed. The slot of the parameter type was selected by the
+  null default that the checker wrote. `hir::Param.optional` holds
+  the fact, and a test builds a parameter of type `A | undefined`
+  with no `?`.
+- MINOR, fixed: the messages of a store, an argument, a call, and
+  `a!.x` with no fact; of `a = undefined`; of a host entry; the
+  site of an argument at a parameter with a default; the tests of
+  rules 7 and 8; the comments; the tracking note.
+- MINOR, open: §416.5 items 1, 4, and 5.
+- The corrections of round 3 have no second review. No review ran
+  the Linux or Windows host.

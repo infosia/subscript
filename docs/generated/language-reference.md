@@ -4,7 +4,7 @@
 
 ## Current-state surface summary
 
-subscript is a deliberately closed, TypeScript-shaped language for deterministic embedded programs. The entry module exports the host entry functions. Types are nominal; only Error-family objects are thrown, and dynamic evaluation, `any`, general unions, `undefined` outside a function result and a presence test, and an implicit scheduler are outside the language. A function declaration, a method, or a constructor can declare an optional parameter `name?: T` of a non-nullable type with no type parameter (§415). A call can omit its argument. A read of `name` needs the presence test `name !== undefined` first. Standard-library acceptance is narrower than the stock ES2022 declarations; consult `api-reference.md` for the checker-owned surface and replacements.
+subscript is a deliberately closed, TypeScript-shaped language for deterministic embedded programs. The entry module exports the host entry functions. Types are nominal; only Error-family objects are thrown, and dynamic evaluation, `any`, general unions, `undefined` outside a function result and a presence test, and an implicit scheduler are outside the language. A function declaration, a method, or a constructor can declare an optional parameter `name?: T` of a non-nullable type (§416). A call can omit its argument. A reference parameter with a legal nullable form has type `T | undefined`, without a presence parameter. Other types keep the presence test `name !== undefined`. A top-level type parameter stays rejected. Standard-library acceptance is narrower than the stock ES2022 declarations; consult `api-reference.md` for the checker-owned surface and replacements.
 
 ## Rejection rules
 

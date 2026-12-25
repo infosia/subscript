@@ -82,7 +82,13 @@ pub(crate) fn for_each_type(module: &mut Module, visit: &mut dyn FnMut(&mut Type
 
 fn function(declared: &mut Function, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
     for parameter in &mut declared.params {
-        visit(&mut parameter.ty, TypeSlot::Storage, &parameter.pos);
+        // compiler.md §416 rule 1: the declaration permits this parameter slot.
+        let slot = if parameter.optional {
+            TypeSlot::Local
+        } else {
+            TypeSlot::Storage
+        };
+        visit(&mut parameter.ty, slot, &parameter.pos);
         if let Some(default) = &mut parameter.default {
             expression(default, visit);
         }

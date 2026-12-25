@@ -1288,6 +1288,13 @@ impl<'p> Checker<'p> {
         let nullable_string = operands.iter().any(
             |ty| matches!(self.apparent_type(ty), Type::Nullable(inner, _) if self.apparent_type(&inner) == Type::Str),
         );
+        if nullable_string
+            && operands.iter().any(|ty| {
+                self.apparent_type(ty).absence() == Some(crate::types::Absence::Undefined)
+            })
+        {
+            return "; narrow with `!== undefined` first to get a `string`".to_owned();
+        }
         if nullable_string {
             return "; a null test first gives a `string`".to_owned();
         }
@@ -1556,6 +1563,11 @@ impl<'p> Checker<'p> {
             );
             if matches!(&self.apparent_type(from), Type::Nullable(inner, _) if **inner == self.apparent_type(to))
             {
+                let message = if from.absence() == Some(crate::types::Absence::Undefined) {
+                    format!("{message}; test it with `!== undefined` first")
+                } else {
+                    message
+                };
                 self.reject_subset(RejectionSite::NullableNominalAssignment, message, pos);
             } else if !self.ts_nominal_assignable(from, to) {
                 let same_class = matches!(
@@ -1790,6 +1802,7 @@ impl CallbackLeaves {
 /// A parameter of a lambda that the checker makes, with no default.
 fn synthetic_param(name: String, ty: &Type, pos: &Pos) -> hir::Param {
     hir::Param {
+        optional: false,
         escape_kind: crate::hir::EscapeKind::None,
         default_can_raise: false,
         name,

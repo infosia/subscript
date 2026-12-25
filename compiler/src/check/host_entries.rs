@@ -88,7 +88,9 @@ pub(super) fn populate(
                     // compiler.md §406 rule 8: the C ABI has no omitted argument.
                     if let Some((parameter, presence)) =
                         function.params.iter().find_map(|parameter| {
-                            presence_parameter(&parameter.name).map(|name| (name, parameter))
+                            parameter
+                                .optional
+                                .then_some((parameter.name.as_str(), parameter))
                         })
                     {
                         errors.push(diagnostic(

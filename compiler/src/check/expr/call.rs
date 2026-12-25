@@ -841,7 +841,15 @@ impl<'p> Checker<'p> {
                             RejectionSite::NullableCall,
                             RejectionSite::NullableCallShared,
                         ),
-                        format!("type `{}` is not callable", name),
+                        format!(
+                            "type `{}` is not callable{}",
+                            name,
+                            if other.absence() == Some(crate::types::Absence::Undefined) {
+                                "; test it with `!== undefined` first"
+                            } else {
+                                ""
+                            }
+                        ),
                         pos.clone(),
                     );
                     checker.err_expr(pos)
@@ -1871,12 +1879,25 @@ impl<'p> Checker<'p> {
                     fx,
                 )
             });
+            if params.get(i).is_some_and(|p| {
+                p.has_default && !p.optional && self.apparent_type(p.ty()).absence().is_none()
+            }) && checked.ty.absence() == Some(crate::types::Absence::Undefined)
+            {
+                self.reject_subset(
+                    RejectionSite::DefaultOptionalArgument,
+                    "a parameter with a default takes a value; test it with `!== undefined` first",
+                    checked.pos.clone(),
+                );
+                checked.ty = Type::Error;
+            }
             if declared {
                 self.clear_typed_use(crate::check::argument_expression(arg));
             }
             self.generic_callback_context = saved_context;
             self.optional_argument_read = saved_optional;
-            if params.get(i).is_some_and(|p| p.optional)
+            if params
+                .get(i)
+                .is_some_and(|p| p.optional && self.apparent_type(p.ty()).absence().is_none())
                 && matches!(
                     self.apparent_type(&checked.ty),
                     Type::Nullable(_, crate::types::Absence::Undefined)
@@ -1923,7 +1944,7 @@ pub(in crate::check) fn presence_arguments(
         out.push(value);
         if params
             .get(index)
-            .is_some_and(|parameter| parameter.optional)
+            .is_some_and(|parameter| parameter.optional && parameter.ty().absence().is_none())
         {
             out.push(
                 explicit
@@ -1944,7 +1965,9 @@ pub(in crate::check) fn presence_arguments(
             ty: parameter.ty().clone(),
             pos: pos.clone(),
         });
-        out.push(flag(false));
+        if parameter.ty().absence().is_none() {
+            out.push(flag(false));
+        }
     }
     out
 }

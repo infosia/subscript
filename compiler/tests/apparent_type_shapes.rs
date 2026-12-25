@@ -566,7 +566,7 @@ const ALLOWLIST: &[AllowGroup] = &[
             ("inference.rs", "contextual_result_candidates", 0x51a4525d7dde06e6),
             ("inference.rs", "infer_constructor_arguments", 0x7764f382d2239c63),
             ("inference.rs", "infer_container_arguments", 0x7bfed925f60a198f),
-            ("inference.rs", "match_inference_type", 0x45a1699ca55a906c),
+            ("inference.rs", "match_inference_type", 0x61533e6c62b4ba62),
             ("inference.rs", "inferred_parameter_edges", 0x2a5c38f7a71592ef),
         ],
     },
@@ -624,6 +624,16 @@ const ALLOWLIST: &[AllowGroup] = &[
         ("element_receiver.rs", "reach", 0x1e9b01d38520aca1),
         ("element_receiver.rs", "record_move", 0x7862a5a212353090),
     ]},
+    AllowGroup { name: "optional-reference-parameters", reason: "The signatures and final HIR carry the declared nullable shape (§416 rule 1). Rule 5 requires the declared type parameter before constraint projection.", sites: &[
+        ("expr/call.rs", "check_args_with_arguments", 0xbc961c1d1d9916f7),
+        ("expr/entry.rs", "reject_expr_form", 0x74b2c64c3ded253d),
+        ("optional_parameter.rs", "optional_interface_method", 0x87380dc732e3426),
+        ("optional_parameter.rs", "optional_type_parameter", 0x1187d40ed07f2618),
+        ("optional_parameter_tests.rs", "undefined_parameter_without_question_token_is_storage", 0xf40156b567046afd),
+        ("expr/call.rs", "presence_arguments", 0xd704f0e65076eae7),
+        ("optional_parameter_tests.rs", "reference_optional_parameter_has_one_nullable_parameter", 0xad1ef8cc1c27dec1),
+        ("optional_parameter_tests.rs", "omitted_reference_argument_has_the_nullable_default_cost", 0x7fa05e2f0ecc2cc3),
+    ] },
     AllowGroup { name: "concrete-captures", reason: "Capture validation runs on the final concrete HIR after opaque instances leave it (§135 rule 1).", sites: &[
         ("capture.rs", "expr", 0x4c573ebc382cad42),
         ("capture/blocks.rs", "flow_inputs", 0x80bc8ebc9b829d3a),
@@ -631,7 +641,7 @@ const ALLOWLIST: &[AllowGroup] = &[
         ("capture.rs", "array_index_source", 0x9609e7d1bcd72cce),
     ] },
     AllowGroup { name: "union-members", reason: "Union decomposition preserves T identity; each member then uses apparent_type (§143 rule 1c).", sites: &[
-        ("expr/call.rs", "check_indirect_call_with_arguments", 0xed9d360786d01965),
+        ("expr/call.rs", "check_indirect_call_with_arguments", 0xd1d96b7d1c977bb1),
         ("expr/call.rs", "check_method_call_on", 0x193473593e642b0b),
         ("expr/member.rs", "member_on_context", 0xb1ffa3a2183a7b30),
     ] },
@@ -672,7 +682,6 @@ const ALLOWLIST: &[AllowGroup] = &[
         ("opaque.rs", "generic_overlap", 0x626b3dfee7ea20d1),
         ("opaque.rs", "generic_union", 0x00bd1f8d43511104),
         ("opaque.rs", "involves_type_parameter", 0x73713f5554ee1dc7),
-        ("optional_parameter.rs", "optional_type_parameter", 0xfcb3dd49b0c37dc9),
         ("initializer.rs", "default_contains_class_parameter", 0xd076751c8d5a2849),
         ("opaque.rs", "is_type_parameter", 0x291d692ffcac9b32),
         ("opaque.rs", "is_unconstrained_type_parameter", 0xc11d80573c40a67b),
@@ -687,7 +696,7 @@ const ALLOWLIST: &[AllowGroup] = &[
     ] },
     AllowGroup { name: "assignability", reason: "Assignability and its diagnostics must inspect T itself (§143 rule 1b). The nested-nominality guard requires a declared compound type (§173 rule 3).", sites: &[
         ("type_rules.rs", "assignable_through_constraints", 0x31a177474a276034),
-        ("type_rules.rs", "report_not_assignable", 0x667ba08eb1797cc9),
+        ("type_rules.rs", "report_not_assignable", 0xd7c7f7e9b3c2b68f),
     ] },
     AllowGroup { name: "wire-declarations", reason: "Wire boundary declarations come from concrete mirror types, which cannot declare type parameters.", sites: &[
         ("type_rules.rs", "contains_string_alias", 0xf9567ff408902747),
