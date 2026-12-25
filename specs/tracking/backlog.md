@@ -2,7 +2,8 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§407 by 2026-12-06. It
+those of §371–§407 by 2026-12-06, and those of §408–§410 on
+2026-12-25. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -105,6 +106,11 @@ No item is open in this group.
     `find` on `A[]` has no result form. `Enum | null` stays S011
     (§407.5 item 4).
 
+71. A nullable value class `V | null` (§409) has positions that
+    `tsc` accepts and the checker rejects: a field `W | null` of a
+    `@ValueType` class, and a field `V | null` in `JSON.stringify`
+    and `JSON.parse<D>` (§409.7 items 1, 2).
+
 ## 3. Gate and test infrastructure
 
 67. Development tier: the first reservation of a module of many
@@ -124,7 +130,8 @@ No item is open in this group.
     (Windows), §226.4 items 1–3 (x86-64), §225.4 item 1, C4029 (§183),
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
-    §352.4 item 6.
+    §352.4 item 6. The Linux full gate has no record after
+    `525f516d`: §407 to §410 did not run on that host.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
 
@@ -249,6 +256,8 @@ tier alone ranks below groups 2 to 5a.
 - The receiver of a value class in a staying lambda: §385.6 items
   1–3, §385.4 (a constructor, an async method, a generator
   method).
+- A nullable value class: §409.7 items 3, 4.
+- An array extension: §410.5 items 1–4.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.
