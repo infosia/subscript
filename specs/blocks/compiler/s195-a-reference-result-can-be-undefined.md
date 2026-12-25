@@ -46,7 +46,9 @@ Problem, measured at the pin `ee65e587`:
    A type argument that makes `T` a type outside the set of rule 1
    gives S011, as `V | null` does.
 5. Each other position of a `T | undefined` annotation is rejected
-   (S012). This includes a local, a parameter, a field, a type
+   (S012). *(Amended by §416: an optional parameter `name?: T` of a
+   reference type has the type `T | undefined`, with no written
+   annotation of it.)* This includes a local, a parameter, a field, a type
    argument, a type alias, a function type, an arrow result, an
    `async` result (`Promise<T | undefined>`), and a generator result.
 6. **The whole type of a value.** The `undefined` spelling is legal as

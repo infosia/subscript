@@ -33,6 +33,10 @@ The prelude is `class A { x: i32 = 7; }`.
 
 ### 415.1 Rules
 
+*(Amended by §416: a type that has a nullable form gets the type
+`T | undefined` and no presence parameter. Rules 1 to 5 describe a
+type with no nullable form.)*
+
 1. **§406 rule 1 holds for each type `T` that is not nullable and
    names no type parameter.** The places of §406 rule 1 do not
    change: a function declaration, an instance method, a static
