@@ -453,3 +453,4 @@ Every section, with its status:
 | §410 | An array extension copies its range once | active | [`s410-an-array-extension-copies-its-range-once.md`](compiler/s410-an-array-extension-copies-its-range-once.md) |
 | §411 | A method lookup takes the class of its receiver | active | [`s411-a-method-lookup-takes-the-class-of-its-receiver.md`](compiler/s411-a-method-lookup-takes-the-class-of-its-receiver.md) |
 | §412 | An optional parameter passes its absence on | active | [`s412-an-optional-parameter-passes-its-absence-on.md`](compiler/s412-an-optional-parameter-passes-its-absence-on.md) |
+| §413 | A local has the C type that its address points to | active | [`s413-a-local-has-the-c-type-that-its-address-points-to.md`](compiler/s413-a-local-has-the-c-type-that-its-address-points-to.md) |
