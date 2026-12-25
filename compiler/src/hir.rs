@@ -6,6 +6,7 @@
 //! generic template. A discovery HIR can contain [`Type::Error`] and one
 //! or more [`PoisonedImport`] records.
 
+mod declared_signatures;
 mod standard_host;
 pub use standard_host::StandardHostOperation;
 mod names;

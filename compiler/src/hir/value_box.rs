@@ -1,45 +1,34 @@
 //! Explicit nullable value conversions (§409).
-use std::collections::HashMap;
+use super::declared_signatures::DeclaredSignatures;
 
-use super::{AsyncCallee, Symbol};
+use super::AsyncCallee;
 use super::{Callee, Expr, ExprKind, Function, Module, Param, Stmt};
 use crate::types::Type;
 
-/// The parameter types of each declared function, method, and
-/// constructor, by symbol.
 struct Signatures<'m> {
     module: &'m Module,
-    functions: HashMap<&'m Symbol, &'m [Param]>,
+    declared: DeclaredSignatures<'m>,
 }
 
 impl<'m> Signatures<'m> {
     fn new(module: &'m Module) -> Self {
-        let functions = module
-            .functions
-            .iter()
-            .chain(
-                module
-                    .classes
-                    .iter()
-                    .flat_map(|class| class.methods.iter().chain(&class.ctor)),
-            )
-            .map(|declared| (&declared.symbol, declared.params.as_slice()))
-            .collect();
-        Self { module, functions }
-    }
-
-    fn function(&self, symbol: &Symbol) -> Vec<Type> {
-        self.functions
-            .get(symbol)
-            .map(|params| params.iter().map(|param| param.ty.clone()).collect())
-            .unwrap_or_default()
+        Self {
+            module,
+            declared: DeclaredSignatures::new(module),
+        }
     }
 
     /// Declared parameters, including the §83 operation table.
     fn callee(&self, callee: &Callee, args: &[Expr]) -> Vec<Type> {
+        if let Callee::Method { recv, name } = callee {
+            if let Type::Class(id) = recv.ty {
+                if let Some(params) = self.declared.method(id.0, name) {
+                    return params;
+                }
+            }
+        }
         match callee {
-            Callee::Func(symbol) => self.function(symbol),
-            Callee::Method { name, .. } if !self.function(name).is_empty() => self.function(name),
+            Callee::Func(symbol) => self.declared.function(symbol),
             Callee::Foreign(name) => self
                 .module
                 .foreign_fns
@@ -87,29 +76,11 @@ impl<'m> Signatures<'m> {
 
     fn async_callee(&self, callee: &AsyncCallee) -> Vec<Type> {
         match callee {
-            AsyncCallee::Function(symbol) | AsyncCallee::Method { name: symbol, .. } => {
-                self.function(symbol)
+            AsyncCallee::Function(symbol) => self.declared.function(symbol),
+            AsyncCallee::Method { class, name, .. } => {
+                self.declared.method(class.0, name).unwrap_or_default()
             }
         }
-    }
-
-    fn constructor(&self, class: usize) -> Vec<Type> {
-        self.module
-            .classes
-            .get(class)
-            .map(|class| match &class.ctor {
-                Some(ctor) => ctor.params.iter().map(|param| param.ty.clone()).collect(),
-                None => class.fields.iter().map(|field| field.ty.clone()).collect(),
-            })
-            .unwrap_or_default()
-    }
-
-    fn fields(&self, class: usize) -> Vec<Type> {
-        self.module
-            .classes
-            .get(class)
-            .map(|class| class.fields.iter().map(|field| field.ty.clone()).collect())
-            .unwrap_or_default()
     }
 }
 
@@ -225,11 +196,11 @@ impl Walk<'_> {
                 }
             }
             ExprKind::New { class, args } => {
-                let places = self.signatures.constructor(class.0);
+                let places = self.signatures.declared.constructor(class.0);
                 self.flows(args, &places);
             }
             ExprKind::DescriptorLit { class, fields } => {
-                let places = self.signatures.fields(class.0);
+                let places = self.signatures.declared.fields(class.0);
                 for (field, place) in fields.iter_mut().zip(&places) {
                     if let Some(field) = field {
                         self.flow(field, place);

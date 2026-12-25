@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§407 by 2026-12-06, and those of §408–§410 on
+those of §371–§407 by 2026-12-06, and those of §408–§411 on
 2026-12-25. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
@@ -258,6 +258,7 @@ tier alone ranks below groups 2 to 5a.
   method).
 - A nullable value class: §409.7 items 3, 4.
 - An array extension: §410.5 items 1–4.
+- A method lookup by class: §411.4 items 1, 2.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

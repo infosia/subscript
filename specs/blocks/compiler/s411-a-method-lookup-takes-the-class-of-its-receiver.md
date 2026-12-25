@@ -79,3 +79,55 @@ Problem, measured at `0c6614ca` with the debug CLI. `Id` is a
 
 - The positions of §409.7 that stay rejected.
 - A source position for an internal lowering error.
+
+### 411.4 Open
+
+1. No test fails if the lookup of `nullable_alias_flow.rs` reads a
+   method by its symbol alone. The alias form of `a556` gives correct
+   output at the pin. MINOR.
+2. `compiler/src/hir/sites.rs` and
+   `codegen/src/lir/address_taken.rs` each find the parameters of a
+   method with code of their own. Each reads the class of the
+   receiver, so each is correct. MINOR.
+
+### 411.5 Phase Review
+
+Form.
+
+- `compiler/src/hir/declared_signatures.rs` holds the declared
+  lookup. A method key is the class index and the symbol.
+  `value_box.rs` and `nullable_alias_flow.rs` call it.
+- A static method is in `module.functions`, with a symbol that names
+  its class.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| Red at the pin, `a556` | three `kind=Coerce` errors and one `NarrowNonNull` error |
+| `a556` | dev, ship, interpreter, and `node` equal the golden |
+| Unit tests (acceptance 2) | four tests; three are red with a lookup by the symbol alone |
+| The LIR text snapshot | the block of `a556` arrives; no other line moves |
+| `tools/gate.sh full` | `debug 4624/0/10 release 4601/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit 0` |
+| `tools/hygiene.sh` | exit 0 |
+
+Rounds. Two codex rounds (gpt-6.1-sol, medium), each with no stop:
+the form (round 1), and the review items (round 2).
+
+Phase Review: a fresh reviewer read the cumulative diff of round 1.
+CRITICAL 0, MAJOR 0, MINOR 5.
+
+- The probes of the review reached no internal error and no wrong
+  value: each receiver form, generic classes, a constraint, static
+  methods, the built-in member names, async calls, two modules, and
+  the ship tier.
+- MINOR, fixed. Each class of `a556` had the method `read`, so the
+  form with the classes in the other order did not give its own
+  error at the pin. Each form now has its own method name.
+- MINOR, fixed. Acceptance item 3 stated one lookup. Two more
+  lookups read the class (§411.4 item 2). The item now states the
+  rule.
+- MINOR, fixed. `value_box.rs` read the method two times.
+- MINOR, fixed. The texts of the tracking note.
+- MINOR, open: §411.4 item 1.
+- The corrections of round 2 have no second review.

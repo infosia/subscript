@@ -9,48 +9,35 @@
 //! mapping reads. A value of the type `null` that flows into a place of
 //! an alias type is a hit.
 
-use std::collections::HashMap;
+use super::declared_signatures::DeclaredSignatures;
 
-use super::{AsyncCallee, BinOp, Symbol};
+use super::{AsyncCallee, BinOp};
 use super::{Callee, Expr, ExprKind, Function, Module, Param, Stmt};
 use crate::diag::Pos;
 use crate::types::Type;
 
-/// The parameter types of each declared function, method, and
-/// constructor, by symbol.
 struct Signatures<'m> {
     module: &'m Module,
-    functions: HashMap<&'m Symbol, &'m [Param]>,
+    declared: DeclaredSignatures<'m>,
 }
 
 impl<'m> Signatures<'m> {
     fn new(module: &'m Module) -> Self {
-        let functions = module
-            .functions
-            .iter()
-            .chain(
-                module
-                    .classes
-                    .iter()
-                    .flat_map(|class| class.methods.iter().chain(&class.ctor)),
-            )
-            .map(|declared| (&declared.symbol, declared.params.as_slice()))
-            .collect();
-        Self { module, functions }
-    }
-
-    fn function(&self, symbol: &Symbol) -> Vec<Type> {
-        self.functions
-            .get(symbol)
-            .map(|params| params.iter().map(|param| param.ty.clone()).collect())
-            .unwrap_or_default()
+        Self {
+            module,
+            declared: DeclaredSignatures::new(module),
+        }
     }
 
     /// The parameter types of a call target. A standard, builtin, or
     /// foreign operation has no alias parameter, so it gives none.
     fn callee(&self, callee: &Callee) -> Vec<Type> {
         match callee {
-            Callee::Func(symbol) | Callee::Method { name: symbol, .. } => self.function(symbol),
+            Callee::Func(symbol) => self.declared.function(symbol),
+            Callee::Method { recv, name } => match recv.ty {
+                Type::Class(id) => self.declared.method(id.0, name).unwrap_or_default(),
+                _ => Vec::new(),
+            },
             Callee::Value(value) | Callee::NamedLambda { value, .. } => function_params(&value.ty),
             Callee::LambdaSelf { signature, .. } => signature.params.clone(),
             Callee::Standard(_)
@@ -73,27 +60,11 @@ impl<'m> Signatures<'m> {
 
     fn async_callee(&self, callee: &AsyncCallee) -> Vec<Type> {
         match callee {
-            AsyncCallee::Function(symbol) | AsyncCallee::Method { name: symbol, .. } => {
-                self.function(symbol)
+            AsyncCallee::Function(symbol) => self.declared.function(symbol),
+            AsyncCallee::Method { class, name, .. } => {
+                self.declared.method(class.0, name).unwrap_or_default()
             }
         }
-    }
-
-    fn constructor(&self, class: usize) -> Vec<Type> {
-        self.module
-            .classes
-            .get(class)
-            .and_then(|class| class.ctor.as_ref())
-            .map(|ctor| ctor.params.iter().map(|param| param.ty.clone()).collect())
-            .unwrap_or_default()
-    }
-
-    fn fields(&self, class: usize) -> Vec<Type> {
-        self.module
-            .classes
-            .get(class)
-            .map(|class| class.fields.iter().map(|field| field.ty.clone()).collect())
-            .unwrap_or_default()
     }
 }
 
@@ -198,11 +169,22 @@ impl Walk<'_> {
                 }
             }
             ExprKind::New { class, args } => {
-                let places = self.signatures.constructor(class.0);
+                // A class with no declared constructor has no alias parameter place here.
+                let places = if self
+                    .signatures
+                    .module
+                    .classes
+                    .get(class.0)
+                    .is_some_and(|c| c.ctor.is_some())
+                {
+                    self.signatures.declared.constructor(class.0)
+                } else {
+                    Vec::new()
+                };
                 self.flows(args, &places);
             }
             ExprKind::DescriptorLit { class, fields } => {
-                let places = self.signatures.fields(class.0);
+                let places = self.signatures.declared.fields(class.0);
                 for (field, place) in fields.iter().zip(&places) {
                     if let Some(field) = field {
                         self.flow(field, place);

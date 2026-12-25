@@ -103485,6 +103485,582 @@ fn f4 "main" kind=Free exported=true generator=false async=false -> Void entry=b
     -> Branch(BlockTarget { block: BlockId(30), arguments: [], ownership: [] })
   b30 Some("if.join"):
     -> Return { value: None, pos: Pos { file: "a554-a-nullable-boundary-value-flows.ts", line: 16, col: 17 } }
+===== a556-same-method-name-in-two-classes =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "Id" value=true descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:7:7
+  field d3 "plan": U32 defaulted=false absence=false foreign=None @ a556-same-method-name-in-two-classes.ts:7:33
+  field d4 "index": U32 defaulted=false absence=false foreign=None @ a556-same-method-name-in-two-classes.ts:7:53
+  method m1 "constructor" -> f1
+class c2 "Holder" value=false descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:8:7
+  method m2 "read" -> f2
+class c3 "Other" value=false descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:9:7
+  method m3 "read" -> f3
+class c4 "Required" value=false descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:10:7
+  method m4 "load" -> f4
+class c5 "Optional" value=false descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:11:7
+  method m5 "load" -> f5
+class c6 "AsyncHolder" value=false descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:12:7
+  method m6 "fetch" -> f6
+class c7 "AsyncOther" value=false descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:13:7
+  method m7 "fetch" -> f7
+class c8 "Stack" value=false descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:14:7
+  field d5 "n": I32 defaulted=false absence=false foreign=None @ a556-same-method-name-in-two-classes.ts:14:15
+  method m8 "push" -> f8
+class c9 "AliasHolder" value=false descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:16:7
+  method m9 "pick" -> f9
+class c10 "AliasOther" value=false descriptor=false boundary=false align=None @ a556-same-method-name-in-two-classes.ts:17:7
+  method m10 "pick" -> f10
+string-alias s0 "A" members=["x", "y"] wire=None absence=-1 @ a556-same-method-name-in-two-classes.ts:15:6
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "constructor" kind=Constructor { class: ClassId(1), method: MethodId(1) } exported=false generator=false async=false -> Void entry=b0 @ a556-same-method-name-in-two-classes.ts:7:12
+  param %0 "this": Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:7:12
+  param %1 "plan": Data(U32) kind=Explicit storage=None @ a556-same-method-name-in-two-classes.ts:7:24
+  param %2 "index": Data(U32) kind=Explicit storage=None @ a556-same-method-name-in-two-classes.ts:7:44
+  value %0: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=Some("this")
+  value %1: Data(U32) name=Some("plan")
+  value %2: Data(U32) name=Some("index")
+  value %3: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  b0 Some("entry"):
+    %3: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) @ a556-same-method-name-in-two-classes.ts:7:33
+    StoreAddress(%3, %1) @ a556-same-method-name-in-two-classes.ts:7:33
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(4)))(%0) @ a556-same-method-name-in-two-classes.ts:7:53
+    StoreAddress(%4, %2) @ a556-same-method-name-in-two-classes.ts:7:53
+    -> Return { value: None, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 7, col: 12 } }
+fn f2 "read" kind=Method { class: ClassId(2), method: MethodId(2) } exported=false generator=false async=false -> Str entry=b0 @ a556-same-method-name-in-two-classes.ts:8:16
+  param %0 "this": Data(Class(ClassId(2))) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:8:16
+  param %1 "id": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a556-same-method-name-in-two-classes.ts:8:21
+  value %0: Data(Class(ClassId(2))) name=Some("this")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=Some("id")
+  value %2: Data(Bool) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Class(ClassId(2))) name=None
+  value %5: Data(Nullable(Class(ClassId(1)))) name=None
+  value %6: Data(Str) name=None
+  value %7: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %8: Data(U32) name=None
+  value %9: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Bool) = Binary(Eq)(%1, Null:Null) @ a556-same-method-name-in-two-classes.ts:8:53
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("cond.then"):
+    %6: Data(Str) = StringLiteral("null")() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 8, col: 67 } }] @ a556-same-method-name-in-two-classes.ts:8:67
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(6)), Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false, false] })
+  b2 Some("cond.else"):
+    %7: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = NarrowNonNull(Local)(%1) @ a556-same-method-name-in-two-classes.ts:8:79
+    %8: Data(U32) = LoadField(Class(FieldId(4)))(%7) @ a556-same-method-name-in-two-classes.ts:8:82
+    %9: Data(Str) = Template([Operand { index: 0, format: U32 }])(%8) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 8, col: 82 } }] @ a556-same-method-name-in-two-classes.ts:8:76
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(9)), Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false, false] })
+  b3(%3: Data(Str), %4: Data(Class(ClassId(2))), %5: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 8, col: 46 } }
+fn f3 "read" kind=Method { class: ClassId(3), method: MethodId(3) } exported=false generator=false async=false -> Str entry=b0 @ a556-same-method-name-in-two-classes.ts:9:15
+  param %0 "this": Data(Class(ClassId(3))) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:9:15
+  value %0: Data(Class(ClassId(3))) name=Some("this")
+  value %1: Data(Str) name=None
+  b0 Some("entry"):
+    %1: Data(Str) = StringLiteral("empty")() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 9, col: 39 } }] @ a556-same-method-name-in-two-classes.ts:9:39
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 9, col: 32 } }
+fn f4 "load" kind=Method { class: ClassId(4), method: MethodId(4) } exported=false generator=false async=false -> Str entry=b0 @ a556-same-method-name-in-two-classes.ts:10:18
+  param %0 "this": Data(Class(ClassId(4))) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:10:18
+  param %1 "id": Data(Class(ClassId(1))) kind=Explicit storage=None @ a556-same-method-name-in-two-classes.ts:10:23
+  value %0: Data(Class(ClassId(4))) name=Some("this")
+  value %1: Data(Class(ClassId(1))) name=Some("id")
+  value %2: Data(U32) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(U32) = LoadField(Class(FieldId(4)))(%1) @ a556-same-method-name-in-two-classes.ts:10:54
+    %3: Data(Str) = Template([Operand { index: 0, format: U32 }])(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 10, col: 54 } }] @ a556-same-method-name-in-two-classes.ts:10:48
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 10, col: 41 } }
+fn f5 "load" kind=Method { class: ClassId(5), method: MethodId(5) } exported=false generator=false async=false -> Str entry=b0 @ a556-same-method-name-in-two-classes.ts:11:18
+  param %0 "this": Data(Class(ClassId(5))) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:11:18
+  param %1 "id": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a556-same-method-name-in-two-classes.ts:11:23
+  value %0: Data(Class(ClassId(5))) name=Some("this")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=Some("id")
+  value %2: Data(Bool) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Class(ClassId(5))) name=None
+  value %5: Data(Nullable(Class(ClassId(1)))) name=None
+  value %6: Data(Str) name=None
+  value %7: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %8: Data(U32) name=None
+  value %9: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Bool) = Binary(Eq)(%1, Null:Null) @ a556-same-method-name-in-two-classes.ts:11:55
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("cond.then"):
+    %6: Data(Str) = StringLiteral("null")() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 11, col: 69 } }] @ a556-same-method-name-in-two-classes.ts:11:69
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(6)), Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false, false] })
+  b2 Some("cond.else"):
+    %7: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = NarrowNonNull(Local)(%1) @ a556-same-method-name-in-two-classes.ts:11:81
+    %8: Data(U32) = LoadField(Class(FieldId(4)))(%7) @ a556-same-method-name-in-two-classes.ts:11:84
+    %9: Data(Str) = Template([Operand { index: 0, format: U32 }])(%8) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 11, col: 84 } }] @ a556-same-method-name-in-two-classes.ts:11:78
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(9)), Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false, false] })
+  b3(%3: Data(Str), %4: Data(Class(ClassId(5))), %5: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 11, col: 48 } }
+fn f6 "fetch" kind=Method { class: ClassId(6), method: MethodId(6) } exported=false generator=false async=true -> Str entry=b0 @ a556-same-method-name-in-two-classes.ts:12:27
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 12, col: 27 } }]
+  param %0 "this": Data(Class(ClassId(6))) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:12:27
+  param %1 "id": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a556-same-method-name-in-two-classes.ts:12:33
+  value %0: Data(Class(ClassId(6))) name=Some("this")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=Some("id")
+  value %2: Data(Bool) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Class(ClassId(6))) name=None
+  value %5: Data(Nullable(Class(ClassId(1)))) name=None
+  value %6: Data(Str) name=None
+  value %7: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %8: Data(U32) name=None
+  value %9: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a556-same-method-name-in-two-classes.ts:12:27
+    %2: Data(Bool) = Binary(Eq)(%1, Null:Null) @ a556-same-method-name-in-two-classes.ts:12:74
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("cond.then"):
+    %6: Data(Str) = StringLiteral("null")() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 12, col: 88 } }] @ a556-same-method-name-in-two-classes.ts:12:88
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(6)), Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false, false] })
+  b2 Some("cond.else"):
+    %7: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = NarrowNonNull(Local)(%1) @ a556-same-method-name-in-two-classes.ts:12:100
+    %8: Data(U32) = LoadField(Class(FieldId(4)))(%7) @ a556-same-method-name-in-two-classes.ts:12:103
+    %9: Data(Str) = Template([Operand { index: 0, format: U32 }])(%8) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 12, col: 103 } }] @ a556-same-method-name-in-two-classes.ts:12:97
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(9)), Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false, false] })
+  b3(%3: Data(Str), %4: Data(Class(ClassId(6))), %5: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 12, col: 67 } }
+fn f7 "fetch" kind=Method { class: ClassId(7), method: MethodId(7) } exported=false generator=false async=true -> Str entry=b0 @ a556-same-method-name-in-two-classes.ts:13:26
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 13, col: 26 } }]
+  param %0 "this": Data(Class(ClassId(7))) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:13:26
+  value %0: Data(Class(ClassId(7))) name=Some("this")
+  value %1: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a556-same-method-name-in-two-classes.ts:13:26
+    %1: Data(Str) = StringLiteral("async-empty")() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 13, col: 60 } }] @ a556-same-method-name-in-two-classes.ts:13:60
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 13, col: 53 } }
+fn f8 "push" kind=Method { class: ClassId(8), method: MethodId(8) } exported=false generator=false async=false -> Void entry=b0 @ a556-same-method-name-in-two-classes.ts:14:27
+  param %0 "this": Data(Class(ClassId(8))) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:14:27
+  param %1 "n": Data(I32) kind=Explicit storage=None @ a556-same-method-name-in-two-classes.ts:14:32
+  value %0: Data(Class(ClassId(8))) name=Some("this")
+  value %1: Data(I32) name=Some("n")
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  value %5: Address(AddressType { pointee: I32, array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(5)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 14, col: 48 } }] @ a556-same-method-name-in-two-classes.ts:14:53
+    %3: Data(I32) = LoadAddress(%2) @ a556-same-method-name-in-two-classes.ts:14:53
+    %4: Data(I32) = Binary(Add)(%3, %1) @ a556-same-method-name-in-two-classes.ts:14:53
+    %5: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(5)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 14, col: 48 } }] @ a556-same-method-name-in-two-classes.ts:14:53
+    StoreAddress(%5, %4) @ a556-same-method-name-in-two-classes.ts:14:53
+    -> Return { value: None, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 14, col: 27 } }
+fn f9 "pick" kind=Method { class: ClassId(9), method: MethodId(9) } exported=false generator=false async=false -> Str entry=b0 @ a556-same-method-name-in-two-classes.ts:16:21
+  param %0 "this": Data(Class(ClassId(9))) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:16:21
+  param %1 "a": Data(StringAlias(StringAliasId(0))) kind=Explicit storage=None @ a556-same-method-name-in-two-classes.ts:16:26
+  value %0: Data(Class(ClassId(9))) name=Some("this")
+  value %1: Data(StringAlias(StringAliasId(0))) name=Some("a")
+  value %2: Data(Bool) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Class(ClassId(9))) name=None
+  value %5: Data(StringAlias(StringAliasId(0))) name=None
+  value %6: Data(Str) name=None
+  value %7: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Bool) = Binary(Eq)(%1, Integer(-1):StringAlias(StringAliasId(0))) @ a556-same-method-name-in-two-classes.ts:16:56
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("cond.then"):
+    %6: Data(Str) = StringLiteral("null")() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 16, col: 69 } }] @ a556-same-method-name-in-two-classes.ts:16:69
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(6)), Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false, false] })
+  b2 Some("cond.else"):
+    %7: Data(Str) = AliasString(StringAliasId(0))(%1) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 16, col: 78 } }] @ a556-same-method-name-in-two-classes.ts:16:78
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(7)), Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false, false] })
+  b3(%3: Data(Str), %4: Data(Class(ClassId(9))), %5: Data(StringAlias(StringAliasId(0)))) Some("cond.merge"):
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 16, col: 49 } }
+fn f10 "pick" kind=Method { class: ClassId(10), method: MethodId(10) } exported=false generator=false async=false -> Str entry=b0 @ a556-same-method-name-in-two-classes.ts:17:20
+  param %0 "this": Data(Class(ClassId(10))) kind=Receiver storage=None @ a556-same-method-name-in-two-classes.ts:17:20
+  value %0: Data(Class(ClassId(10))) name=Some("this")
+  value %1: Data(Str) name=None
+  b0 Some("entry"):
+    %1: Data(Str) = StringLiteral("alias-empty")() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 17, col: 44 } }] @ a556-same-method-name-in-two-classes.ts:17:44
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 17, col: 37 } }
+fn f11 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a556-same-method-name-in-two-classes.ts:18:23
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 18, col: 23 } }]
+  value %0: Data(Class(ClassId(2))) name=None
+  value %1: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %2: Data(Class(ClassId(1))) name=None
+  value %3: Data(Nullable(Class(ClassId(1)))) name=None
+  value %4: Data(Str) name=None
+  value %5: Data(Class(ClassId(2))) name=None
+  value %6: Data(Nullable(Class(ClassId(1)))) name=None
+  value %7: Data(Str) name=None
+  value %8: Data(Class(ClassId(3))) name=None
+  value %9: Data(Str) name=None
+  value %10: Data(Class(ClassId(4))) name=None
+  value %11: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %12: Data(Class(ClassId(1))) name=None
+  value %13: Data(Str) name=None
+  value %14: Data(Class(ClassId(5))) name=None
+  value %15: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %16: Data(Class(ClassId(1))) name=None
+  value %17: Data(Nullable(Class(ClassId(1)))) name=None
+  value %18: Data(Str) name=None
+  value %19: Data(Class(ClassId(6))) name=None
+  value %20: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %21: Data(Class(ClassId(1))) name=None
+  value %22: Data(Nullable(Class(ClassId(1)))) name=None
+  value %23: Data(Str) name=None
+  value %24: Data(Class(ClassId(6))) name=None
+  value %25: Data(Nullable(Class(ClassId(1)))) name=None
+  value %26: Data(Str) name=None
+  value %27: Data(Class(ClassId(7))) name=None
+  value %28: Data(Str) name=None
+  value %29: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %30: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %31: Data(Class(ClassId(1))) name=None
+  value %32: Data(Nullable(Class(ClassId(1)))) name=None
+  value %33: Data(I32) name=None
+  value %34: Data(Class(ClassId(8))) name=None
+  value %35: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %36: Data(I32) name=None
+  value %37: Data(Str) name=None
+  value %38: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(29)) }) name=None
+  value %39: Data(Nullable(Class(ClassId(1)))) name=None
+  value %40: Data(Bool) name=None
+  value %41: Data(Str) name=None
+  value %42: Data(Str) name=None
+  value %43: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) name=None
+  value %44: Data(U32) name=None
+  value %45: Data(Str) name=None
+  value %46: Data(Class(ClassId(9))) name=None
+  value %47: Data(Str) name=None
+  value %48: Data(Class(ClassId(9))) name=None
+  value %49: Data(Str) name=None
+  value %50: Data(Class(ClassId(9))) name=None
+  value %51: Data(Str) name=None
+  value %52: Data(Class(ClassId(10))) name=None
+  value %53: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a556-same-method-name-in-two-classes.ts:18:23
+    %0: Data(Class(ClassId(2))) = AllocateClass(ClassId(2))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 19, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:19:9
+    %1: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = AllocateClass(ClassId(1))() @ a556-same-method-name-in-two-classes.ts:19:27
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Address(AddressType { pointee: Class(ClassId(1)), array_base: None }), Data(U32), Data(U32)], return_type: None })(%1, Integer(0):U32, Integer(1):U32) traps=[Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 19, col: 27 } }] @ a556-same-method-name-in-two-classes.ts:19:27
+    %2: Data(Class(ClassId(1))) = LoadAddress(%1) @ a556-same-method-name-in-two-classes.ts:19:27
+    %3: Data(Nullable(Class(ClassId(1)))) = BoxValue { payload: ClassId(1) }(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 19, col: 27 } }] @ a556-same-method-name-in-two-classes.ts:19:27
+    %4: Data(Str) = Call(CallTarget { kind: Method(MethodId(2)), parameter_types: [Data(Class(ClassId(2))), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Str)) })(%0, %3) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 19, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 19, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:19:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%4) @ a556-same-method-name-in-two-classes.ts:19:3
+    %5: Data(Class(ClassId(2))) = AllocateClass(ClassId(2))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 20, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:20:9
+    %6: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a556-same-method-name-in-two-classes.ts:8:21
+    %7: Data(Str) = Call(CallTarget { kind: Method(MethodId(2)), parameter_types: [Data(Class(ClassId(2))), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Str)) })(%5, %6) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 20, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 20, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:20:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%7) @ a556-same-method-name-in-two-classes.ts:20:3
+    %8: Data(Class(ClassId(3))) = AllocateClass(ClassId(3))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 21, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:21:9
+    %9: Data(Str) = Call(CallTarget { kind: Method(MethodId(3)), parameter_types: [Data(Class(ClassId(3)))], return_type: Some(Data(Str)) })(%8) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 21, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 21, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:21:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%9) @ a556-same-method-name-in-two-classes.ts:21:3
+    %10: Data(Class(ClassId(4))) = AllocateClass(ClassId(4))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 22, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:22:9
+    %11: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = AllocateClass(ClassId(1))() @ a556-same-method-name-in-two-classes.ts:22:29
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Address(AddressType { pointee: Class(ClassId(1)), array_base: None }), Data(U32), Data(U32)], return_type: None })(%11, Integer(0):U32, Integer(7):U32) traps=[Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 22, col: 29 } }] @ a556-same-method-name-in-two-classes.ts:22:29
+    %12: Data(Class(ClassId(1))) = LoadAddress(%11) @ a556-same-method-name-in-two-classes.ts:22:29
+    %13: Data(Str) = Call(CallTarget { kind: Method(MethodId(4)), parameter_types: [Data(Class(ClassId(4))), Data(Class(ClassId(1)))], return_type: Some(Data(Str)) })(%10, %12) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 22, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 22, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:22:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%13) @ a556-same-method-name-in-two-classes.ts:22:3
+    %14: Data(Class(ClassId(5))) = AllocateClass(ClassId(5))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 23, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:23:9
+    %15: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = AllocateClass(ClassId(1))() @ a556-same-method-name-in-two-classes.ts:23:29
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Address(AddressType { pointee: Class(ClassId(1)), array_base: None }), Data(U32), Data(U32)], return_type: None })(%15, Integer(0):U32, Integer(8):U32) traps=[Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 23, col: 29 } }] @ a556-same-method-name-in-two-classes.ts:23:29
+    %16: Data(Class(ClassId(1))) = LoadAddress(%15) @ a556-same-method-name-in-two-classes.ts:23:29
+    %17: Data(Nullable(Class(ClassId(1)))) = BoxValue { payload: ClassId(1) }(%16) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 23, col: 29 } }] @ a556-same-method-name-in-two-classes.ts:23:29
+    %18: Data(Str) = Call(CallTarget { kind: Method(MethodId(5)), parameter_types: [Data(Class(ClassId(5))), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Str)) })(%14, %17) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 23, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 23, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:23:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%18) @ a556-same-method-name-in-two-classes.ts:23:3
+    %19: Data(Class(ClassId(6))) = AllocateClass(ClassId(6))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 24, col: 15 } }] @ a556-same-method-name-in-two-classes.ts:24:15
+    %20: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = AllocateClass(ClassId(1))() @ a556-same-method-name-in-two-classes.ts:24:39
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Address(AddressType { pointee: Class(ClassId(1)), array_base: None }), Data(U32), Data(U32)], return_type: None })(%20, Integer(0):U32, Integer(9):U32) traps=[Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 24, col: 39 } }] @ a556-same-method-name-in-two-classes.ts:24:39
+    %21: Data(Class(ClassId(1))) = LoadAddress(%20) @ a556-same-method-name-in-two-classes.ts:24:39
+    %22: Data(Nullable(Class(ClassId(1)))) = BoxValue { payload: ClassId(1) }(%21) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 24, col: 39 } }] @ a556-same-method-name-in-two-classes.ts:24:39
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Method(MethodId(6)), parameter_types: [Data(Class(ClassId(6))), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Str)) }, operands: [ValueId(19), ValueId(22)] }, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 24, col: 9 }, successor: BlockId(1), resume_value: Some(ValueId(23)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 24, col: 15 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 24, col: 9 } }] }
+  b1(%23: Data(Str)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a556-same-method-name-in-two-classes.ts:24:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%23) @ a556-same-method-name-in-two-classes.ts:24:3
+    %24: Data(Class(ClassId(6))) = AllocateClass(ClassId(6))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 25, col: 15 } }] @ a556-same-method-name-in-two-classes.ts:25:15
+    %25: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a556-same-method-name-in-two-classes.ts:12:33
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Method(MethodId(6)), parameter_types: [Data(Class(ClassId(6))), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Str)) }, operands: [ValueId(24), ValueId(25)] }, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 25, col: 9 }, successor: BlockId(2), resume_value: Some(ValueId(26)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 25, col: 15 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 25, col: 9 } }] }
+  b2(%26: Data(Str)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a556-same-method-name-in-two-classes.ts:25:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%26) @ a556-same-method-name-in-two-classes.ts:25:3
+    %27: Data(Class(ClassId(7))) = AllocateClass(ClassId(7))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 26, col: 15 } }] @ a556-same-method-name-in-two-classes.ts:26:15
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Method(MethodId(7)), parameter_types: [Data(Class(ClassId(7)))], return_type: Some(Data(Str)) }, operands: [ValueId(27)] }, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 26, col: 9 }, successor: BlockId(3), resume_value: Some(ValueId(28)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 26, col: 15 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 26, col: 9 } }] }
+  b3(%28: Data(Str)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a556-same-method-name-in-two-classes.ts:26:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%28) @ a556-same-method-name-in-two-classes.ts:26:3
+    %29: Data(Array(Nullable(Class(ClassId(1))))) = ArrayLiteral() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 27, col: 28 } }] @ a556-same-method-name-in-two-classes.ts:27:28
+    %30: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = AllocateClass(ClassId(1))() @ a556-same-method-name-in-two-classes.ts:28:10
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Address(AddressType { pointee: Class(ClassId(1)), array_base: None }), Data(U32), Data(U32)], return_type: None })(%30, Integer(0):U32, Integer(7):U32) invalidates=[ValueId(29)] traps=[Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 28, col: 10 } }] @ a556-same-method-name-in-two-classes.ts:28:10
+    %31: Data(Class(ClassId(1))) = LoadAddress(%30) @ a556-same-method-name-in-two-classes.ts:28:10
+    %32: Data(Nullable(Class(ClassId(1)))) = BoxValue { payload: ClassId(1) }(%31) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 28, col: 10 } }] @ a556-same-method-name-in-two-classes.ts:28:10
+    %33: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(Nullable(Class(ClassId(1))))), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%29, %32) invalidates=[ValueId(29)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 28, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 28, col: 3 } }] @ a556-same-method-name-in-two-classes.ts:28:3
+    %34: Data(Class(ClassId(8))) = AllocateClass(ClassId(8))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 29, col: 13 } }] @ a556-same-method-name-in-two-classes.ts:29:13
+    %35: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(5)))(%34) @ a556-same-method-name-in-two-classes.ts:14:15
+    StoreAddress(%35, Integer(0):I32) @ a556-same-method-name-in-two-classes.ts:14:15
+    Call(CallTarget { kind: Method(MethodId(8)), parameter_types: [Data(Class(ClassId(8))), Data(I32)], return_type: None })(%34, Integer(2):I32) invalidates=[ValueId(29)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 29, col: 26 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 29, col: 26 } }] @ a556-same-method-name-in-two-classes.ts:29:26
+    %36: Data(I32) = LoadField(Class(FieldId(5)))(%34) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 29, col: 46 } }] @ a556-same-method-name-in-two-classes.ts:29:48
+    %37: Data(Str) = Template([Operand { index: 0, format: I32 }])(%36) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 29, col: 48 } }] @ a556-same-method-name-in-two-classes.ts:29:43
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%37) invalidates=[ValueId(29)] @ a556-same-method-name-in-two-classes.ts:29:37
+    %38: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(29)) }) = AddressOfIndex { checked: true }(%29, Integer(0):I32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 30, col: 13 } }, Trap { kind: IndexRead, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 30, col: 13 } }] @ a556-same-method-name-in-two-classes.ts:30:13
+    %39: Data(Nullable(Class(ClassId(1)))) = LoadAddress(%38) @ a556-same-method-name-in-two-classes.ts:30:13
+    %40: Data(Bool) = Binary(Eq)(%39, Null:Null) @ a556-same-method-name-in-two-classes.ts:30:25
+    -> ConditionalBranch { condition: Value(ValueId(40)), then_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
+  b4 Some("cond.then"):
+    %42: Data(Str) = StringLiteral("null")() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 30, col: 38 } }] @ a556-same-method-name-in-two-classes.ts:30:38
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(42))], ownership: [false] })
+  b5 Some("cond.else"):
+    %43: Address(AddressType { pointee: Class(ClassId(1)), array_base: None }) = NarrowNonNull(Local)(%39) @ a556-same-method-name-in-two-classes.ts:30:50
+    %44: Data(U32) = LoadField(Class(FieldId(4)))(%43) @ a556-same-method-name-in-two-classes.ts:30:52
+    %45: Data(Str) = Template([Operand { index: 0, format: U32 }])(%44) traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 30, col: 52 } }] @ a556-same-method-name-in-two-classes.ts:30:47
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(45))], ownership: [false] })
+  b6(%41: Data(Str)) Some("cond.merge"):
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%41) invalidates=[ValueId(29)] @ a556-same-method-name-in-two-classes.ts:30:19
+    %46: Data(Class(ClassId(9))) = AllocateClass(ClassId(9))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 32, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:32:9
+    %47: Data(Str) = Call(CallTarget { kind: Method(MethodId(9)), parameter_types: [Data(Class(ClassId(9))), Data(StringAlias(StringAliasId(0)))], return_type: Some(Data(Str)) })(%46, Integer(1):StringAlias(StringAliasId(0))) invalidates=[ValueId(29)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 32, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 32, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:32:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%47) invalidates=[ValueId(29)] @ a556-same-method-name-in-two-classes.ts:32:3
+    %48: Data(Class(ClassId(9))) = AllocateClass(ClassId(9))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 33, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:33:9
+    %49: Data(Str) = Call(CallTarget { kind: Method(MethodId(9)), parameter_types: [Data(Class(ClassId(9))), Data(StringAlias(StringAliasId(0)))], return_type: Some(Data(Str)) })(%48, Integer(0):StringAlias(StringAliasId(0))) invalidates=[ValueId(29)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 33, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 33, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:33:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%49) invalidates=[ValueId(29)] @ a556-same-method-name-in-two-classes.ts:33:3
+    %50: Data(Class(ClassId(9))) = AllocateClass(ClassId(9))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 34, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:34:9
+    %51: Data(Str) = Call(CallTarget { kind: Method(MethodId(9)), parameter_types: [Data(Class(ClassId(9))), Data(StringAlias(StringAliasId(0)))], return_type: Some(Data(Str)) })(%50, Integer(-1):StringAlias(StringAliasId(0))) invalidates=[ValueId(29)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 34, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 34, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:34:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%51) invalidates=[ValueId(29)] @ a556-same-method-name-in-two-classes.ts:34:3
+    %52: Data(Class(ClassId(10))) = AllocateClass(ClassId(10))() traps=[Trap { kind: Allocation, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 35, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:35:9
+    %53: Data(Str) = Call(CallTarget { kind: Method(MethodId(10)), parameter_types: [Data(Class(ClassId(10)))], return_type: Some(Data(Str)) })(%52) invalidates=[ValueId(29)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 35, col: 9 } }, Trap { kind: Call, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 35, col: 9 } }] @ a556-same-method-name-in-two-classes.ts:35:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%53) invalidates=[ValueId(29)] @ a556-same-method-name-in-two-classes.ts:35:3
+    -> Return { value: None, pos: Pos { file: "a556-same-method-name-in-two-classes.ts", line: 18, col: 23 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
