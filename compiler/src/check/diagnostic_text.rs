@@ -10,4 +10,4 @@ pub(crate) const RECEIVER_RULE: &str = "An async arrow owns const captures. A di
 /// rule 4): the result of a function with the result `T | undefined` or
 /// `void`, and an absence comparison.
 pub(crate) const UNDEFINED_PLACES: &str =
-    "`undefined` is legal only as a result `T | undefined`, as a result `void`, and in an absence comparison";
+    "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position";

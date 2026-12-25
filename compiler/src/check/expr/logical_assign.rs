@@ -92,6 +92,11 @@ impl<'p> Checker<'p> {
         pos: Pos,
         mut prefix: Option<&mut SyntheticPrefix>,
     ) -> Checked {
+        if op == LogicalAssign::Nullish {
+            if let Some(value) = self.optional_nullish_assign(a, fx, pos.clone()) {
+                return Checked::Expr(value);
+            }
+        }
         let source = match &a.left {
             ast::AssignmentTarget::AssignmentTargetIdentifier(binding) => {
                 PlaceSource::Ident(binding)

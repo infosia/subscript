@@ -264,7 +264,7 @@ impl<'p> Checker<'p> {
         c: &ast::CallExpression,
         fx: &mut FnCtx<'p>,
         pos: Pos,
-        checked: Option<Vec<Option<hir::Expr>>>,
+        checked: Option<Vec<Option<crate::check::inference::CheckedArgument>>>,
     ) -> hir::Expr {
         if !self.defers_call_arguments(self.fn_sigs.get(fn_name).is_some_and(|sig| sig.generic)) {
             self.decide_function_parameters(fn_name);
@@ -432,7 +432,7 @@ impl<'p> Checker<'p> {
         c: &ast::CallExpression,
         params: &mut [ParamSig<'p>],
         fx: &mut FnCtx<'p>,
-    ) -> Option<Vec<Option<hir::Expr>>> {
+    ) -> Option<Vec<Option<crate::check::inference::CheckedArgument>>> {
         let argument = c.arguments.first()?;
         if matches!(argument, ast::Argument::SpreadElement(_)) {
             return None;
@@ -468,7 +468,10 @@ impl<'p> Checker<'p> {
             }
             *parameter = ParamSig::positional(checked.ty.clone());
         }
-        Some(vec![Some(checked)])
+        Some(vec![Some(crate::check::inference::CheckedArgument {
+            value: checked,
+            presence: None,
+        })])
     }
 
     fn context_bytes_storage_rejection(
@@ -723,7 +726,7 @@ impl<'p> Checker<'p> {
         c: &ast::CallExpression,
         fx: &mut FnCtx<'p>,
         pos: Pos,
-        checked_arguments: Option<Vec<Option<hir::Expr>>>,
+        checked_arguments: Option<Vec<Option<crate::check::inference::CheckedArgument>>>,
     ) -> hir::Expr {
         self.with_expression_work(|checker| {
             if let Type::GenericUnion(members) = &callee.ty {
@@ -742,7 +745,17 @@ impl<'p> Checker<'p> {
                     );
                     if arguments.is_none() {
                         if let ExprKind::Call { args, .. } = &checked.kind {
-                            arguments = Some(args.iter().cloned().map(Some).collect());
+                            arguments = Some(
+                                args.iter()
+                                    .cloned()
+                                    .map(|value| {
+                                        Some(crate::check::inference::CheckedArgument {
+                                            value,
+                                            presence: None,
+                                        })
+                                    })
+                                    .collect(),
+                            );
                         }
                     }
                     if let Some(result) = &mut result {
@@ -1695,7 +1708,7 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: &Pos,
         what: &str,
-        checked: Option<Vec<Option<hir::Expr>>>,
+        checked: Option<Vec<Option<crate::check::inference::CheckedArgument>>>,
         generic_callee: bool,
     ) -> Vec<hir::Expr> {
         if self.defers_call_arguments(generic_callee)
@@ -1712,9 +1725,14 @@ impl<'p> Checker<'p> {
                 .iter()
                 .zip(&checked)
                 .map(|(argument, value)| {
-                    value.clone().unwrap_or_else(|| {
-                        self.err_expr(self.pos(crate::check::argument_expression(argument).span()))
-                    })
+                    value
+                        .as_ref()
+                        .map(|value| value.value.clone())
+                        .unwrap_or_else(|| {
+                            self.err_expr(
+                                self.pos(crate::check::argument_expression(argument).span()),
+                            )
+                        })
                 })
                 .collect();
             self.defer_work(
@@ -1746,8 +1764,8 @@ impl<'p> Checker<'p> {
             self.check_argument_count(site, (params.len(), required), args, pos, what);
         }
         let mut out = Vec::new();
+        let mut explicit = Vec::new();
         for (i, arg) in args.iter().enumerate() {
-            let prechecked = checked.next().flatten();
             if let ast::Argument::SpreadElement(spread) = arg {
                 let p = self.pos(spread.span);
                 self.reject_subset(
@@ -1755,6 +1773,66 @@ impl<'p> Checker<'p> {
                     "spread arguments require variadic parameters, which the language does not have",
                     p,
                 );
+                continue;
+            }
+            let prechecked = checked.next().flatten();
+            let argument = crate::check::argument_expression(arg);
+            // compiler.md §412.2: a required position cannot pass absence.
+            if prechecked.is_none()
+                && params.get(i).is_some_and(|p| !p.optional)
+                && (if params[i].has_default {
+                    self.reject_optional_default_read(
+                        argument,
+                        fx,
+                        RejectionSite::DefaultOptionalArgument,
+                    )
+                } else {
+                    self.reject_required_absence(
+                        argument,
+                        fx,
+                        params[i].annotated
+                            && !self.involves_type_parameter(params[i].ty())
+                            && !matches!(
+                                site,
+                                RejectionSite::FunctionValueArgumentCount
+                                    | RejectionSite::FunctionValueOptionalArgumentCount
+                            ),
+                    )
+                })
+            {
+                out.push(hir::Expr {
+                    pending_work: None,
+                    kind: ExprKind::Zero,
+                    ty: params[i].ty().clone(),
+                    pos: self.pos(argument.span()),
+                });
+                explicit.push(None);
+                continue;
+            }
+            // compiler.md §412 rules 1 and 2: pass the explicit presence.
+            let (prechecked, special, presence) = if let Some(value) = prechecked {
+                (Some(value.value), None, value.presence)
+            } else {
+                let special = params
+                    .get(i)
+                    .filter(|p| p.optional)
+                    .and_then(|_| self.optional_call_argument(argument, fx));
+                let presence = special.as_ref().map(|(presence, _)| presence.clone());
+                (None, special, presence)
+            };
+            let saved_optional = self.optional_argument_read.take();
+            if let Some((_, name)) = &special {
+                self.optional_argument_read = name.clone();
+            }
+            explicit.push(presence);
+            if special.as_ref().is_some_and(|(_, name)| name.is_none()) {
+                out.push(hir::Expr {
+                    pending_work: None,
+                    kind: ExprKind::Zero,
+                    ty: params[i].ty().clone(),
+                    pos: self.pos(argument.span()),
+                });
+                self.optional_argument_read = saved_optional;
                 continue;
             }
             if params.get(i).is_some_and(|p| {
@@ -1797,6 +1875,7 @@ impl<'p> Checker<'p> {
                 self.clear_typed_use(crate::check::argument_expression(arg));
             }
             self.generic_callback_context = saved_context;
+            self.optional_argument_read = saved_optional;
             if let Some(param_ty) = param_ty {
                 self.require_expr_assignable(&mut checked, &param_ty, fx, "the argument");
                 if self.transfers_async_origins(&param_ty) {
@@ -1807,7 +1886,7 @@ impl<'p> Checker<'p> {
             out.push(checked);
         }
         if params.iter().any(|parameter| parameter.optional) {
-            out = presence_arguments(params, out, pos);
+            out = presence_arguments(params, out, explicit, pos);
         }
         out
     }
@@ -1815,12 +1894,13 @@ impl<'p> Checker<'p> {
 
 /// The HIR arguments of a call to a function with an optional parameter
 /// (compiler.md §406 rule 6). A passed argument of an optional parameter
-/// is followed by `true`. Each omitted optional parameter before the first
+/// is followed by its explicit presence, or `true`. Each omitted parameter before the first
 /// omitted parameter with a source default gets a zero value and `false`.
 /// The LIR fills each later omitted parameter from its HIR default.
 pub(in crate::check) fn presence_arguments(
     params: &[ParamSig<'_>],
     passed: Vec<hir::Expr>,
+    explicit: Vec<Option<hir::Expr>>,
     pos: &Pos,
 ) -> Vec<hir::Expr> {
     let flag = |value: bool| hir::Expr {
@@ -1837,7 +1917,13 @@ pub(in crate::check) fn presence_arguments(
             .get(index)
             .is_some_and(|parameter| parameter.optional)
         {
-            out.push(flag(true));
+            out.push(
+                explicit
+                    .get(index)
+                    .cloned()
+                    .flatten()
+                    .unwrap_or_else(|| flag(true)),
+            );
         }
     }
     for parameter in params.iter().skip(count) {

@@ -129,6 +129,9 @@ fn pattern_annotation<'s, 'a>(
 struct InferenceTarget<'a> {
     file: usize,
     type_params: &'a [String],
+    /// The optional state of each parameter (compiler.md §412 rules 1 and 2).
+    optional: Vec<bool>,
+    defaults: Vec<bool>,
     /// The annotation of each declared parameter, in order.
     annotations: Vec<Option<&'a ast::TSType<'a>>>,
     /// The declared result annotation of a function or a method (§212).
@@ -149,6 +152,24 @@ impl<'a> InferenceTarget<'a> {
         Self {
             file,
             type_params,
+            defaults: function
+                .this_param
+                .iter()
+                .map(|_| false)
+                .chain(
+                    function
+                        .params
+                        .items
+                        .iter()
+                        .map(|p| p.initializer.is_some()),
+                )
+                .collect(),
+            optional: function
+                .this_param
+                .iter()
+                .map(|_| false)
+                .chain(function.params.items.iter().map(|p| p.optional))
+                .collect(),
             annotations: function
                 .this_param
                 .iter()
@@ -172,7 +193,7 @@ impl<'a> InferenceTarget<'a> {
                 .params
                 .items
                 .iter()
-                .rposition(|param| param.initializer.is_none())
+                .rposition(|param| param.initializer.is_none() && !param.optional)
                 .map_or(0, |index| index + 1)
                 + usize::from(function.this_param.is_some())
                 + usize::from(function.params.rest.is_some()),
@@ -184,7 +205,7 @@ impl<'a> InferenceTarget<'a> {
     /// the constructor signature does. A class with no constructor has no
     /// parameter, so no argument gives a candidate (§197 rule 2).
     fn constructor(template: &'a GenericClass, name: String) -> Self {
-        let mut parameters: Vec<(Option<&'a ast::TSType>, bool)> = Vec::new();
+        let mut parameters: Vec<(Option<&'a ast::TSType>, bool, bool)> = Vec::new();
         for member in &template.class.body.body {
             let ast::ClassElement::MethodDefinition(constructor) = member else {
                 continue;
@@ -201,6 +222,7 @@ impl<'a> InferenceTarget<'a> {
                     (
                         pattern_annotation(parameter),
                         parameter.initializer.is_some(),
+                        parameter.optional,
                     )
                 })
                 .collect();
@@ -209,6 +231,7 @@ impl<'a> InferenceTarget<'a> {
                     rest.type_annotation
                         .as_ref()
                         .map(|annotation| &annotation.type_annotation),
+                    false,
                     false,
                 ));
             }
@@ -219,19 +242,34 @@ impl<'a> InferenceTarget<'a> {
             result: None,
             required: parameters
                 .iter()
-                .rposition(|(_, default)| !default)
+                .rposition(|(_, default, optional)| !default && !optional)
                 .map_or(0, |index| index + 1),
+            defaults: parameters.iter().map(|(_, default, _)| *default).collect(),
+            optional: parameters
+                .iter()
+                .map(|(_, _, optional)| *optional)
+                .collect(),
             annotations: parameters
                 .into_iter()
-                .map(|(annotation, _)| annotation)
+                .map(|(annotation, _, _)| annotation)
                 .collect(),
             name,
         }
     }
 }
 
+/// An argument and its presence at the point where inference checks it (§412).
+#[derive(Clone, Debug)]
+pub(crate) struct CheckedArgument {
+    pub value: hir::Expr,
+    pub presence: Option<hir::Expr>,
+}
+
 /// The inferred type arguments, and each argument that inference checked.
-type Inferred = (InstanceArguments, Vec<Option<hir::Expr>>);
+type Inferred = (
+    InstanceArguments,
+    Vec<Option<crate::check::inference::CheckedArgument>>,
+);
 
 impl<'p> Checker<'p> {
     /// Infers the type arguments of a directly named generic function call (§149).
@@ -277,13 +315,13 @@ impl<'p> Checker<'p> {
                     && contributors.iter().all(|(_, value)| {
                         value
                             .as_ref()
-                            .is_some_and(|value| fx.never_values.contains_key(&value.pos))
+                            .is_some_and(|value| fx.never_values.contains_key(&value.value.pos))
                     })
                 {
                     if let Some(line) = contributors
                         .first()
                         .and_then(|(_, value)| value.as_ref())
-                        .and_then(|value| fx.never_values.get(&value.pos))
+                        .and_then(|value| fx.never_values.get(&value.value.pos))
                         .copied()
                     {
                         fx.never_values.insert(self.pos(call.span), line);
@@ -293,10 +331,10 @@ impl<'p> Checker<'p> {
                     for (_, value) in contributors {
                         if let Some(value) = value
                             .as_ref()
-                            .filter(|value| fx.never_values.contains_key(&value.pos))
+                            .filter(|value| fx.never_values.contains_key(&value.value.pos))
                         {
                             self.reject_subset(super::rejection::RejectionSite::NullFactRead,
-                                "TypeScript types this argument as never. This generic call also infers from another value.", value.pos.clone());
+                                "TypeScript types this argument as never. This generic call also infers from another value.", value.value.pos.clone());
                         }
                     }
                 }
@@ -989,15 +1027,55 @@ impl<'p> Checker<'p> {
                     super::staying::TypedUse::Argument,
                 );
             }
-            let value = self.check_expr(
-                argument_expression(argument),
-                if nested_missing {
-                    None
+            // compiler.md §412.2: classify absence before inference reads the argument.
+            let required_absence = target.optional.get(index) == Some(&false)
+                && (if target.defaults.get(index) == Some(&true) {
+                    self.reject_optional_default_read(
+                        argument_expression(argument),
+                        fx,
+                        RejectionSite::DefaultOptionalArgument,
+                    )
                 } else {
-                    context.as_ref()
-                },
-                fx,
-            );
+                    self.reject_required_absence(argument_expression(argument), fx, declared)
+                });
+            // compiler.md §412 rules 1 and 2: inference preserves optional arguments.
+            let special = if target.optional.get(index).copied().unwrap_or(false) {
+                context
+                    .as_ref()
+                    .and_then(|_| self.optional_call_argument(argument_expression(argument), fx))
+            } else {
+                None
+            };
+            let saved_optional = self.optional_argument_read.take();
+            if let Some((_, name)) = &special {
+                self.optional_argument_read = name.clone();
+            }
+            let value = if required_absence {
+                hir::Expr {
+                    pending_work: None,
+                    kind: hir::ExprKind::Zero,
+                    ty: Type::Error,
+                    pos: self.pos(argument_expression(argument).span()),
+                }
+            } else if special.as_ref().is_some_and(|(_, name)| name.is_none()) {
+                hir::Expr {
+                    pending_work: None,
+                    kind: hir::ExprKind::Zero,
+                    ty: context.clone().unwrap_or(Type::Error),
+                    pos: self.pos(argument_expression(argument).span()),
+                }
+            } else {
+                self.check_expr(
+                    argument_expression(argument),
+                    if nested_missing {
+                        None
+                    } else {
+                        context.as_ref()
+                    },
+                    fx,
+                )
+            };
+            self.optional_argument_read = saved_optional;
             if declared || never_parameter {
                 self.clear_typed_use(argument_expression(argument));
             }
@@ -1032,7 +1110,10 @@ impl<'p> Checker<'p> {
                 self.match_inference_type(annotation, &value.ty, parameters, &mut candidates);
                 self.cur_file = file;
             }
-            checked[index] = Some(value);
+            checked[index] = Some(CheckedArgument {
+                value,
+                presence: special.map(|(presence, _)| presence),
+            });
         }
         // Defaults contribute only where no non-literal supplies a candidate.
         let mut nonliteral: Vec<_> = candidates

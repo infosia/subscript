@@ -209,6 +209,9 @@ macro_rules! rejection_classes {
                         RuleCode::S012,
                         Diverges(Divergence::OptionalDescriptorMember),
                     ),
+                    Self::DefaultOptionalArgument | Self::AbsentOptionalFallback => (RuleCode::S100, Diverges(Divergence::OptionalParameter)),
+                    Self::RequiredUndefinedArgument => (RuleCode::S012, TscRejects),
+                    Self::RequiredOptionalArgument => (RuleCode::S100, TscRejects),
                     Self::UndefinedValue => (
                         RuleCode::S012,
                         Diverges(Divergence::GeneralUnionAndUndefined),

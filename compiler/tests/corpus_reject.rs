@@ -614,9 +614,9 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ),
     ("r640-optional-parameter-of-a-class.ts", RuleCode::S012, 11),
     (
-        "r641-optional-parameter-undefined-argument.ts",
+        "r641-undefined-argument-at-a-required-parameter.ts",
         RuleCode::S012,
-        15,
+        8,
     ),
     (
         "r642-optional-parameter-function-value.ts",
@@ -640,6 +640,21 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ("r653-nullable-value-identity.ts", RuleCode::S100, 9),
     ("r654-nullable-value-host-entry.ts", RuleCode::S100, 9),
     ("r655-nullable-value-includes.ts", RuleCode::S100, 9),
+    (
+        "r656-optional-parameter-at-a-required-parameter.ts",
+        RuleCode::S100,
+        8,
+    ),
+    (
+        "r657-optional-parameter-at-a-default-parameter.ts",
+        RuleCode::S100,
+        8,
+    ),
+    (
+        "r658-nullish-default-is-an-absent-parameter.ts",
+        RuleCode::S100,
+        7,
+    ),
     ("r626-null-store-try-finally.ts", RuleCode::S011, 11),
     ("r627-null-store-try-finally.ts", RuleCode::S011, 11),
     ("r617-cursor-null-inferred-loop.ts", RuleCode::S011, 12),

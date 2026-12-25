@@ -103,7 +103,10 @@ impl<'p> Checker<'p> {
             fx,
             &pos,
             "Promise.resolve",
-            Some(vec![Some(checked)]),
+            Some(vec![Some(crate::check::inference::CheckedArgument {
+                value: checked,
+                presence: None,
+            })]),
             false,
         );
         if args

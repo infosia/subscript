@@ -5,7 +5,7 @@ use super::*;
 /// One generic method call with its actual result substitutions (compiler.md §335 rule 1).
 pub(super) struct MethodInstance {
     pub(super) name: String,
-    pub(super) arguments: Option<Vec<Option<hir::Expr>>>,
+    pub(super) arguments: Option<Vec<Option<crate::check::inference::CheckedArgument>>>,
     pub(super) result: Type,
 }
 
@@ -215,7 +215,7 @@ impl<'p> Checker<'p> {
         // compiler.md §406 rule 9: the call passes the argument of each
         // optional parameter of the method.
         if signature.params.iter().any(|parameter| parameter.optional) {
-            args = crate::check::expr::presence_arguments(&signature.params, args, pos);
+            args = crate::check::expr::presence_arguments(&signature.params, args, Vec::new(), pos);
         }
         let receiver = Box::new(self.apparent_expr(receiver.clone()));
         let (kind, actual, target) = if signature.is_async {

@@ -264,12 +264,16 @@ element or a type argument (`compiler.md` §407; `a550`,
 `r646`–`r651`).
 A value class `V` has the form `V | null`: a box that holds a copy
 (`compiler.md` §409, §33.5; `a552`, `a553`, `a554`, `r652`–`r655`).
-General unions (`i32 | string`), a scalar with `null`, and every use of
+General unions (`i32 | string`), a scalar with `null`, and each other use of
 `undefined` (including optional properties `x?: T`) are rejected. An
 optional parameter `x?: T` is legal for a value type `T` on a function
 declaration, a method, and a constructor: a call can omit it, and a
 read needs the test `x !== undefined` first (`compiler.md` §406;
-`a549`, `r639`–`r645`). Each other optional parameter is rejected.
+`a549`, `r639`–`r645`). An optional parameter passes its absence on
+to an optional parameter of a callee, `undefined` is an argument at
+an optional parameter position, and `x ?? d` and `x ??= d` give the
+default (`compiler.md` §412; `a557`, `r641`, `r656`–`r658`). Each
+other optional parameter is rejected.
 
 At the C boundary two additional null forms exist; neither is available
 to general declarations:

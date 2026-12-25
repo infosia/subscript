@@ -13,7 +13,7 @@ function u(): Box | undefined { return undefined; }
 function run(cb: CB): void { cb(); }
 "#;
 
-const PLACES: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, and in an absence comparison";
+const PLACES: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position";
 
 fn check(body: &str) -> Result<hir::Module, Vec<Diagnostic>> {
     let source = format!("{DECLARATIONS}{body}\nexport function main(): void {{}}\n");

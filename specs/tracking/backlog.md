@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§407 by 2026-12-06, and those of §408–§411 on
+those of §371–§407 by 2026-12-06, and those of §408–§412 on
 2026-12-25. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
@@ -17,7 +17,11 @@ implementation commit of that section.
 
 ## 1. Wrong output, a stopped process, or a failed build on accepted code
 
-No item is open in this group.
+72. The ship tier reads an old value of a `boolean` local after a
+    lambda stores to it: the C local is `int32_t`, and its address is
+    a `bool*`. Measured at `0c6614ca`: dev and `node` print `dirty 1`,
+    ship prints `clean`. The presence parameter of §406 is such a
+    local. Realistic. It is §413.
 
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
@@ -90,12 +94,12 @@ No item is open in this group.
     has no effect, in each tier (§376.6 item 2). Contrived; a
     defect that the tiers share.
 
-69. An optional parameter of a value type (§406) has forms that
-    `tsc` accepts and the checker rejects: a call that passes an
-    absence on (`g(size)` with no fact, an `undefined` argument), `x ??
-    d` and `x ??= d`, a method `m(a?: u64)` for an interface member
-    `m()`, and an optional parameter of a reference type, a lambda, or
-    a function type (§406.5 items 1 to 4). A message for an optional
+69. An optional parameter of a value type (§406, §412) has forms
+    that `tsc` accepts and the checker rejects: an optional parameter
+    of a reference type, a lambda, or a function type (§406.5 item
+    2); an optional parameter with no fact, or `undefined`, at a
+    parameter with a default (§412.2); `x ?? d` and `x ??= d` with
+    the presence fact (§412.6 item 1). A message for an optional
     field names `T | null` for a value type (§406.5 item 5).
 
 70. A nullable string-literal alias `A | null` (§407) has positions
@@ -259,6 +263,7 @@ tier alone ranks below groups 2 to 5a.
 - A nullable value class: §409.7 items 3, 4.
 - An array extension: §410.5 items 1–4.
 - A method lookup by class: §411.4 items 1, 2.
+- An optional parameter passes its absence on: §412.6 items 2–6.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

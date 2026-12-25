@@ -129,3 +129,83 @@ Red first, at the pin, for each item that states it.
   lambda, and of a function type.
 - §406.5 item 5: the message of an optional field.
 - The forms of §412.2 at a parameter with a default.
+
+### 412.6 Open
+
+1. `x ?? d` and `x ??= d` on an optional parameter with the presence
+   fact are S100, "not nullable" (§412.2). `tsc` accepts each. The
+   forms are `x ??= 1; x ??= 2;` and a `??` after a test. MINOR.
+2. `x ?? y ?? 1` with two optional parameters is rejected at `y`.
+   The accepted form is `x ?? (y ?? 1)`. No message names it. MINOR.
+3. An `undefined` argument at a parameter with a default is S012
+   through `UndefinedValue`, with an alternative for a nullable
+   binding. The alternative of `DefaultOptionalArgument` is the
+   correct one. MINOR.
+4. An optional parameter with no fact as an argument of a built-in
+   member (`s.add(x)`) prints the block "TypeScript accepts". `tsc`
+   rejects that form (TS2345). The pin has the same block. MINOR.
+5. A default `b: u64 = (a ??= 8)` gives `a` the presence fact in the
+   body, and the store has no effect (backlog item 53). The body
+   reads 0 where `node` has no value. The pin has it with `a = 8`.
+   Contrived.
+6. `rejection_targets.txt` has no capture mode. Each section edits
+   its rows by hand. MINOR.
+
+### 412.7 Phase Review
+
+Form.
+
+- `compiler/src/check/optional_parameter.rs` holds the rules. The
+  argument loop and the inference path give each argument its
+  explicit presence one time.
+- `x ?? d` and `x ??= d` are HIR conditionals on the presence
+  parameter.
+- The implements check accepts optional parameters after the
+  parameters of the interface member.
+- `codegen/` and `runtime/` have no source change (rule 8).
+
+Measured.
+
+| Item | Result |
+|---|---|
+| `a557` at a build of the pin | 14 S100 and 1 S012 |
+| `a557` | dev, ship, interpreter, and `node` equal the golden; `tsc` accepts it |
+| `r641`, `r656`–`r658` | each header is the measured `tsc` result |
+| `check` of 1,392 `.ts` files against the pin | 10 differ, each expected |
+| The LIR text snapshot | the block of `a557` arrives; no other line moves |
+| `tools/gate.sh full` | `debug 4636/0/10 release 4613/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit 0` |
+| `tools/hygiene.sh` | exit 0 |
+
+Rounds. Three codex rounds (gpt-6.1-sol, medium), each with no stop:
+the accepted forms (8 min), the message, the reject entries, and the
+tables (14 min), and the review items (9 min).
+
+Phase Review: a fresh reviewer read the cumulative diff of rounds 1
+and 2. CRITICAL 1, MAJOR 1, MINOR 10.
+
+- CRITICAL, realistic, not from this section: the ship tier reads an
+  old value of a `boolean` local after a lambda stores to it. The pin
+  has it with no optional parameter. It is §413.
+- MAJOR, realistic, fixed. The two sites of a required position had
+  the class "`tsc` rejects" for each callee. `tsc` accepts a position
+  of a type-parameter type and a call of a function value. Those
+  forms keep the site and the block of the pin.
+- MINOR, contrived, fixed. An inferred generic call computed the
+  presence of an argument a second time, after a later argument gave
+  the fact. An absent parameter went on as present with the value 0,
+  in each tier.
+- MINOR, fixed: the second diagnostic of `x ?? y ?? 1`; a capture
+  test that named four sites and wrote a source file (deleted); the
+  cost line of the tests; a source checked two times; a test name
+  and four `purpose` lines; the read message written three times;
+  the tracking note; C7 of `collisions.md`.
+- MINOR, open: §412.6 items 1 to 4.
+- The review probes gave equal output on dev, ship, and `node` for
+  pass-on through three levels, each call kind, `undefined` before a
+  passed argument, and `??` and `??=` in loops, branches, `switch`,
+  `try`, and generators. `d` runs only if `x` is absent.
+- The review found no leak of the read permission to another
+  identifier.
+- The corrections of round 3 have no second review. No review ran
+  the interpreter alone, a hot reload, or the Linux and Windows
+  hosts.

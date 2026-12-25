@@ -1468,6 +1468,7 @@ pub(crate) struct Checker<'p> {
     result_dependencies: result_dependency::ResultDependencies,
     inferring_result_operand: bool,
     generic_callback_context: bool,
+    optional_argument_read: Option<String>,
     /// The contextual result type of the next lambda with no result
     /// annotation; the body still decides the result (§186 rule 4).
     lambda_result_hint: Option<Type>,

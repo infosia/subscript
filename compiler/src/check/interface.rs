@@ -474,7 +474,14 @@ impl<'p> Checker<'p> {
                     Some(found)
                         if poisoned(&found)
                             || found == required
-                            || (!member.accessor && self.type_fits(&found, &required)) =>
+                            || (!member.accessor
+                                && (self.type_fits(&found, &required)
+                                    || self.optional_interface_method(
+                                        id,
+                                        &member.name,
+                                        &found,
+                                        &required,
+                                    ))) =>
                     {
                         continue;
                     }

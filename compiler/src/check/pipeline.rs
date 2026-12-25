@@ -259,6 +259,7 @@ fn run_with_effects(
         result_dependencies: Default::default(),
         inferring_result_operand: false,
         generic_callback_context: false,
+        optional_argument_read: None,
         lambda_result_hint: None,
         lambda_void_context: false,
         lambda_called_at_once: false,

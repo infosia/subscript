@@ -791,6 +791,9 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: Pos,
     ) -> hir::Expr {
+        if let Some(value) = self.optional_nullish(binary, fx, pos.clone()) {
+            return value;
+        }
         // §232 rule 1: the left operand of `??` keeps the context.
         let left_ctx = self.operand_context(&binary.left, ctx);
         let left_ast = unparen_expr(&binary.left);

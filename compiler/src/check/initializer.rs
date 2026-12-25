@@ -76,7 +76,7 @@ pub(crate) enum DeferredWork<'p> {
         params: Vec<ParamSig<'p>>,
         site: RejectionSite,
         what: String,
-        checked: Option<Vec<Option<hir::Expr>>>,
+        checked: Option<Vec<Option<crate::check::inference::CheckedArgument>>>,
     },
 }
 
@@ -881,8 +881,8 @@ impl<'p> Checker<'p> {
                         };
                         if let Some(arguments) = arguments {
                             for (slot, value) in checked.iter_mut().zip(arguments) {
-                                if slot.is_some() {
-                                    *slot = Some(value.clone());
+                                if let Some(slot) = slot {
+                                    slot.value = value.clone();
                                 }
                             }
                         }

@@ -231,7 +231,7 @@ impl<'p> Checker<'p> {
         let name = crate::hir::source_name(name);
         self.reject_subset(
             RejectionSite::OptionalParameterRead,
-            format!("`{name}` is an optional parameter, so a read needs the presence fact; read it where `{name} !== undefined` holds"),
+            optional_read_message(&name),
             expr.pos.clone(),
         );
         true
@@ -361,4 +361,234 @@ impl<'p> Checker<'p> {
             pos,
         }
     }
+}
+
+impl<'p> Checker<'p> {
+    /// Selects an absent parameter with no fact (compiler.md §412 rule 1).
+    fn absent_optional(&self, name: &str, fx: &FnCtx<'_>) -> Option<PresenceBinding> {
+        let binding = self.optional_parameter_binding(name, fx)?;
+        (!binding.in_lambda
+            && !fx
+                .narrowed
+                .get(name)
+                .is_some_and(|fact| fact.narrows_type()))
+        .then_some(binding)
+    }
+
+    /// Rejects an absent value at a default position (compiler.md §412.2).
+    pub(crate) fn reject_optional_default_read(
+        &mut self,
+        argument: &ast::Expression,
+        fx: &FnCtx<'p>,
+        site: RejectionSite,
+    ) -> bool {
+        let ast::Expression::Identifier(id) = expr::unparen_expr(argument) else {
+            return false;
+        };
+        if self.absent_optional(&id.name, fx).is_none() {
+            return false;
+        }
+        let name = id.name.as_str();
+        self.reject_subset(site, optional_read_message(name), self.pos(argument.span()));
+        true
+    }
+
+    /// Rejects absence at a required parameter position (compiler.md §412.2).
+    pub(crate) fn reject_required_absence(
+        &mut self,
+        argument: &ast::Expression,
+        fx: &mut FnCtx<'p>,
+        concrete_declaration: bool,
+    ) -> bool {
+        let (site, message) = if self.is_undefined_token(argument, fx) {
+            (
+                if concrete_declaration {
+                    RejectionSite::RequiredUndefinedArgument
+                } else {
+                    RejectionSite::UndefinedValue
+                },
+                super::diagnostic_text::UNDEFINED_PLACES.to_string(),
+            )
+        } else if let ast::Expression::Identifier(id) = expr::unparen_expr(argument) {
+            if self.absent_optional(&id.name, fx).is_none() {
+                return false;
+            }
+            let name = id.name.as_str();
+            (
+                if concrete_declaration {
+                    RejectionSite::RequiredOptionalArgument
+                } else {
+                    RejectionSite::OptionalParameterRead
+                },
+                optional_read_message(name),
+            )
+        } else {
+            return false;
+        };
+        self.reject_subset(site, message, self.pos(argument.span()));
+        true
+    }
+
+    /// Checks the explicit presence of an argument (compiler.md §412 rules 1 and 2).
+    pub(crate) fn optional_call_argument(
+        &mut self,
+        argument: &ast::Expression,
+        fx: &mut FnCtx<'p>,
+    ) -> Option<(hir::Expr, Option<String>)> {
+        let pos = self.pos(argument.span());
+        if self.is_undefined_token(argument, fx) {
+            return Some((
+                hir::Expr {
+                    pending_work: None,
+                    kind: ExprKind::Bool(false),
+                    ty: Type::Bool,
+                    pos,
+                },
+                None,
+            ));
+        }
+        let ast::Expression::Identifier(id) = expr::unparen_expr(argument) else {
+            return None;
+        };
+        let binding = self.absent_optional(&id.name, fx)?;
+        self.lookup_local(&binding.hidden, &pos, fx)?;
+        Some((
+            hir::Expr {
+                pending_work: None,
+                kind: ExprKind::Local(binding.hidden, Type::Bool, true),
+                ty: Type::Bool,
+                pos,
+            },
+            Some(id.name.to_string()),
+        ))
+    }
+
+    /// Checks the conditional default (compiler.md §412 rule 3).
+    pub(crate) fn optional_nullish(
+        &mut self,
+        binary: &ast::LogicalExpression,
+        fx: &mut FnCtx<'p>,
+        pos: Pos,
+    ) -> Option<hir::Expr> {
+        let ast::Expression::Identifier(id) = expr::unparen_expr(&binary.left) else {
+            return None;
+        };
+        self.absent_optional(&id.name, fx)?;
+        let cond = self.check_presence_test(&binary.left, true, fx, pos.clone())?;
+        let saved = self.optional_argument_read.replace(id.name.to_string());
+        let value = self.check_expr(&binary.left, None, fx);
+        self.optional_argument_read = saved;
+        let skipped = Self::flow_edge_leaving_scopes(fx, fx.scopes.len());
+        let mut fallback = if self.reject_optional_default_read(
+            &binary.right,
+            fx,
+            RejectionSite::AbsentOptionalFallback,
+        ) {
+            hir::Expr {
+                pending_work: None,
+                kind: ExprKind::Zero,
+                ty: Type::Error,
+                pos: self.pos(binary.right.span()),
+            }
+        } else {
+            self.check_expr(&binary.right, Some(&value.ty), fx)
+        };
+        self.require_expr_assignable(&mut fallback, &value.ty, fx, "the right operand");
+        Self::join_skipped_operand(fx, skipped);
+        Some(hir::Expr {
+            pending_work: None,
+            ty: if matches!(self.apparent_type(&fallback.ty), Type::Error) {
+                Type::Error
+            } else {
+                value.ty.clone()
+            },
+            pos,
+            kind: ExprKind::Cond {
+                cond: Box::new(cond),
+                then: Box::new(value),
+                els: Box::new(fallback),
+            },
+        })
+    }
+
+    /// Checks the default store through plain assignment (compiler.md §412 rule 4).
+    pub(crate) fn optional_nullish_assign(
+        &mut self,
+        assignment: &ast::AssignmentExpression,
+        fx: &mut FnCtx<'p>,
+        pos: Pos,
+    ) -> Option<hir::Expr> {
+        use oxc_allocator::CloneIn;
+        let ast::AssignmentTarget::AssignmentTargetIdentifier(id) = &assignment.left else {
+            return None;
+        };
+        let binding = self.absent_optional(&id.name, fx)?;
+        self.lookup_local(&binding.hidden, &pos, fx)?;
+        let local = self.lookup_local(&id.name, &pos, fx)?;
+        let cond = hir::Expr {
+            pending_work: None,
+            kind: ExprKind::Local(binding.hidden, Type::Bool, true),
+            ty: Type::Bool,
+            pos: pos.clone(),
+        };
+        let read = hir::Expr {
+            pending_work: None,
+            kind: ExprKind::Local(id.name.to_string(), local.ty.clone(), local.annotated),
+            ty: local.ty.clone(),
+            pos: pos.clone(),
+        };
+        let mut plain = assignment.clone_in(self.prog.allocator);
+        plain.operator = ast::AssignmentOperator::Assign;
+        let plain = ast::Expression::AssignmentExpression(oxc_allocator::Box::new_in(
+            plain,
+            &self.prog.allocator,
+        ));
+        let skipped = Self::flow_edge_leaving_scopes(fx, fx.scopes.len());
+        let assigned = self.check_expr(&plain, None, fx);
+        let present = fx.narrowed.get(id.name.as_str()).cloned();
+        Self::join_skipped_operand(fx, skipped);
+        if let Some(present) = present {
+            fx.narrowed.replace_fact(present);
+        }
+        Some(hir::Expr {
+            pending_work: None,
+            ty: local.ty,
+            pos,
+            kind: ExprKind::Cond {
+                cond: Box::new(cond),
+                then: Box::new(read),
+                els: Box::new(assigned),
+            },
+        })
+    }
+
+    /// Checks trailing optional method parameters (compiler.md §412 rule 5).
+    pub(crate) fn optional_interface_method(
+        &mut self,
+        id: ClassId,
+        name: &str,
+        found: &Type,
+        required: &Type,
+    ) -> bool {
+        let (Type::Func(found), Type::Func(required)) =
+            (self.apparent_type(found), self.apparent_type(required))
+        else {
+            return false;
+        };
+        let count = required.params.len();
+        let Some(method) = self.class_sigs[id.0].methods.get(name) else {
+            return false;
+        };
+        if method.params.len() <= count || !method.params[count..].iter().all(|p| p.optional) {
+            return false;
+        }
+        let mut prefix = found.clone();
+        prefix.params.truncate(count);
+        self.type_fits(&Type::Func(prefix), &Type::Func(required))
+    }
+}
+
+/// The read message of compiler.md §406 rule 4.
+fn optional_read_message(name: &str) -> String {
+    format!("`{name}` is an optional parameter, so a read needs the presence fact; read it where `{name} !== undefined` holds")
 }

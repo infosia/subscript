@@ -688,7 +688,9 @@ impl<'p> Checker<'p> {
             let typed_use = self.typed_use_at(id.span);
             self.reject_null_fact_read(&expr, typed_use, fx);
             // compiler.md §406 rule 4: a read needs the presence fact.
-            if self.reject_optional_parameter_read(&expr, fx) {
+            if self.optional_argument_read.take().as_deref() != Some(id.name.as_str())
+                && self.reject_optional_parameter_read(&expr, fx)
+            {
                 expr.ty = Type::Error;
             }
             return expr;

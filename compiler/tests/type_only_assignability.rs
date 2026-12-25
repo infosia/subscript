@@ -144,6 +144,7 @@ const ALLOWED_ASSIGNABLE: &[(&str, &str, usize, &str)] = &[
 /// enclosing function: the count of calls and the reason that no
 /// conversion applies there.
 const ALLOWED_FITS: &[(&str, &str, usize, &str)] = &[
+    ("optional_parameter.rs", "optional_interface_method", 1, "A method prefix is compared with its interface signature; no function value flows (compiler.md §412 rule 5)."),
     (
         "interface.rs",
         "check_implemented_members",

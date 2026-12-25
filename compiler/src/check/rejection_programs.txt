@@ -10682,3 +10682,55 @@ type W = CEnum<{ low: 0; high: 1; }>;
 declare function give(): W | null;
 END FILE
 END PROGRAM
+PROGRAM	s412-required-undefined	TS2345		0
+FILE	E	r641-undefined-argument-at-a-required-parameter.ts
+// corpus: reject/r641-undefined-argument-at-a-required-parameter
+// purpose: compiler.md §412.2: an `undefined` argument at a required parameter stays rejected.
+// exercises: optional-parameter, absence
+// questions: compiler.md §412.2
+// tsc: rejects TS2345
+// expected-error: S012 at line 8
+function g(size: u64): string { return `${size}`; }
+export function main(): void { print(g(undefined)); }
+END FILE
+END PROGRAM
+PROGRAM	s412-required-optional	TS2345		0
+FILE	E	r656-optional-parameter-at-a-required-parameter.ts
+// corpus: reject/r656-optional-parameter-at-a-required-parameter
+// purpose: compiler.md §412.2: an optional parameter with no presence fact is not an argument at a required parameter.
+// exercises: optional-parameter, absence
+// questions: compiler.md §412.2
+// tsc: rejects TS2345
+// expected-error: S100 at line 8
+function g(size: u64): string { return `${size}`; }
+function f(size?: u64): string { return g(size); }
+export function main(): void { print(f(1)); }
+END FILE
+END PROGRAM
+PROGRAM	s412-default-optional			0
+FILE	E	r657-optional-parameter-at-a-default-parameter.ts
+// corpus: reject/r657-optional-parameter-at-a-default-parameter
+// purpose: compiler.md §412.2: an optional parameter with no presence fact is not an argument at a parameter with a default.
+// exercises: optional-parameter, absence
+// questions: compiler.md §412.2
+// tsc: accepts
+// expected-error: S100 at line 8
+function g(size: u64 = 5): string { return `${size}`; }
+function f(size?: u64): string { return g(size); }
+export function main(): void { print(f(1)); }
+// alternative: function f(size?: u64): string { return size !== undefined ? g(size) : g(); }
+END FILE
+END PROGRAM
+PROGRAM	s412-absent-fallback			0
+FILE	E	r658-nullish-default-is-an-absent-parameter.ts
+// corpus: reject/r658-nullish-default-is-an-absent-parameter
+// purpose: compiler.md §412.2: the fallback of `??` is not an optional parameter with no presence fact.
+// exercises: optional-parameter, absence
+// questions: compiler.md §412.2
+// tsc: accepts
+// expected-error: S100 at line 7
+function f(size?: u64, d?: u64): string { const a = size ?? d; return `${a}`; }
+export function main(): void { print(f(1)); }
+// alternative: function f(size?: u64, d?: u64): string { if (d !== undefined) { const a = size ?? d; return `${a}`; } return "n"; }
+END FILE
+END PROGRAM

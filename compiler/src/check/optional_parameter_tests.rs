@@ -1,5 +1,5 @@
 //! compiler.md §406: an optional parameter of a value type is absent or a value.
-//! Test module cost (debug): 87 in-process checker calls, no
+//! Test module cost (debug): 124 in-process checker calls, no
 //! compiler, engine, or `tsc` subprocess.
 
 use crate::{check_program, hir, Diagnostic, SourceFile};
@@ -122,12 +122,14 @@ fn parameters<'m>(module: &'m hir::Module, name: &str) -> &'m [hir::Param] {
 fn call_arguments<'m>(body: &'m [hir::Stmt], callee: &str, out: &mut Vec<&'m [hir::Expr]>) {
     fn expression<'m>(value: &'m hir::Expr, callee: &str, out: &mut Vec<&'m [hir::Expr]>) {
         if let hir::ExprKind::Call {
-            callee: hir::Callee::Func(symbol),
+            callee: target,
             args,
             ..
         } = &value.kind
         {
-            if hir::source_name(symbol.full_text()) == callee {
+            if callee == "*"
+                || matches!(target, hir::Callee::Func(symbol) if hir::source_name(symbol.full_text()) == callee)
+            {
                 out.push(args);
             }
         }
@@ -207,7 +209,7 @@ fn the_rejected_forms_stay_rejected() {
     let main = "export function main(): void { print(\"x\"); }";
     for (source, code, message) in [
         (
-            "function f(x?: i32): i32 { return 0; } export function main(): void { print(`${f(undefined)}`); }".to_string(),
+            "function f(x: i32): i32 { return 0; } export function main(): void { print(`${f(undefined)}`); }".to_string(),
             "S012",
             "`undefined` is legal only",
         ),
@@ -411,18 +413,255 @@ fn the_suggested_form_of_rule_8_checks() {
     }
 }
 
-/// §406 rule 4: `??=` and `??` on an optional parameter with no presence
-/// fact give the read diagnostic only. Cost: 2 checker calls.
+/// §412 rules 1 and 2: forwarding reads the flag; an explicit absence has zero and false.
+/// Cost: 1 checker call.
 #[test]
-fn a_nullish_operator_gives_the_read_diagnostic_only() {
-    for body in ["x ??= 2; return 0;", "return x ?? 3;"] {
-        let source =
-            format!("function f(x?: i32): i32 {{ {body} }} export function main(): void {{}}");
-        let errors =
-            check_program(&[SourceFile::entry("optional.ts", source.clone())]).expect_err(&source);
-        assert!(
-            errors.len() == 1 && errors[0].message.contains(READ_MESSAGE),
-            "{source}: {errors:?}"
-        );
+fn optional_parameter_forwarding_carries_presence() {
+    let source = "function g(a: i32, b?: u64, c?: u64): u64 { return b ?? 8; }
+        function f(x?: u64): u64 { return g(1, (x)); }
+        export function main(): void { print(`${f()} ${g(1, undefined, 4)}`); }";
+    let module = check_program(&[SourceFile::entry("optional.ts", source.to_string())]).unwrap();
+    let body = |name: &str| {
+        &module
+            .functions
+            .iter()
+            .find(|f| f.name == name)
+            .unwrap()
+            .body
+    };
+    let mut calls = Vec::new();
+    call_arguments(body("f"), "g", &mut calls);
+    assert!(
+        matches!(&calls[0][2].kind, hir::ExprKind::Local(name, _, _) if name == "[[present#x]]")
+    );
+    calls.clear();
+    call_arguments(body("main"), "g", &mut calls);
+    assert!(matches!(calls[0][1].kind, hir::ExprKind::Zero));
+    assert!(matches!(calls[0][2].kind, hir::ExprKind::Bool(false)));
+    assert!(matches!(calls[0][4].kind, hir::ExprKind::Bool(true)));
+    assert!(matches!(calls[0][3].kind, hir::ExprKind::Int(4)));
+}
+
+/// §412 rules 1 to 4: required arguments, lambdas, and other reads keep the diagnostic.
+/// Cost: 8 checker calls.
+#[test]
+fn optional_parameter_controls_keep_the_read_check() {
+    for source in [
+        "function g(x: u64): u64 { return x; } function f(x?: u64): u64 { return g(x); }",
+        "function g(x?: u64): u64 { return 0; } function f(x?: u64): u64 { const h = (): u64 => g(x); return h(); }",
+        "function f(x?: u64, y?: u64): u64 { return x ?? y; }",
+        "function f(x?: u64): u64 { return x; }",
+        "function f(x?: u64): u64 { x ||= 3; return 0; }",
+    ] {
+        rejects(&format!("{source} export function main(): void {{}}"), "S100", READ_MESSAGE);
     }
+    rejects(
+        "function g(x: u64): void {} export function main(): void { g(undefined); }",
+        "S012",
+        "`undefined` is legal only",
+    );
+    rejects("function f(x?: u64): u64 { const d: u64 = 1; return d ?? x; } export function main(): void {}", "S100", "left operand");
+    check_program(&[SourceFile::entry(
+        "optional.ts",
+        "function f(x?: u64): u64 { x ??= 4; return x; } export function main(): void {}"
+            .to_string(),
+    )])
+    .unwrap();
+}
+
+/// §412 rule 3: the default call occurs only in the absent arm.
+/// Cost: 1 checker call.
+#[test]
+fn optional_parameter_default_is_conditional() {
+    let module = check_program(&[SourceFile::entry("optional.ts", "function d(): u64 { return 7; } function f(x?: u64): u64 { return x ?? d(); } export function main(): void {}".to_string())]).unwrap();
+    let f = module.functions.iter().find(|f| f.name == "f").unwrap();
+    let hir::Stmt::Return {
+        value: Some(value), ..
+    } = &f.body[0]
+    else {
+        panic!("{:?}", f.body);
+    };
+    let hir::ExprKind::Cond { cond, then, els } = &value.kind else {
+        panic!("{value:?}");
+    };
+    assert!(matches!(cond.kind, hir::ExprKind::Local(..)));
+    assert!(matches!(then.kind, hir::ExprKind::Local(..)));
+    assert!(matches!(els.kind, hir::ExprKind::Call { .. }));
+}
+
+/// §412 rule 5: constraint calls fill an omitted optional method parameter.
+/// Cost: 2 checker calls.
+#[test]
+fn optional_parameter_interface_suffix() {
+    let source = "interface I { m(): u64; } class C implements I { m(a?: u64): u64 { return a ?? 7; } } function call<T extends I>(t: T): u64 { return t.m(); } export function main(): void { print(`${call(new C())}`); }";
+    let module = check_program(&[SourceFile::entry("optional.ts", source.to_string())]).unwrap();
+    let mut calls = Vec::new();
+    for function in &module.functions {
+        call_arguments(&function.body, "*", &mut calls);
+    }
+    assert!(calls.iter().any(|args| args.len() == 2
+        && matches!(args[0].kind, hir::ExprKind::Zero)
+        && matches!(args[1].kind, hir::ExprKind::Bool(false))));
+    rejects(
+        &source
+            .replace("m(a?: u64)", "m(a: u64)")
+            .replace("return a ?? 7", "return a"),
+        "S100",
+        "interface requires",
+    );
+}
+
+/// §412 rules 1 and 2: inference checks optional arguments before the call loop.
+/// Cost: 3 checker calls.
+#[test]
+fn optional_parameter_prechecked_arguments() {
+    let source = "function g<T>(v: T, x?: u64): u64 { return x ?? 7; }
+        function f(x?: u64): u64 { return g(1, x); }
+        export function main(): void { print(`${f()} ${g(1, undefined)}`); }";
+    let module = check_program(&[SourceFile::entry("optional.ts", source.to_string())]).unwrap();
+    let f = module.functions.iter().find(|f| f.name == "f").unwrap();
+    let mut calls = Vec::new();
+    call_arguments(&f.body, "*", &mut calls);
+    assert!(calls.iter().any(|args| args.len() == 3
+        && matches!(&args[2].kind, hir::ExprKind::Local(name, _, _) if name == "[[present#x]]")));
+
+    for argument in ["x", "undefined"] {
+        rejects(&format!("function g<T>(v: T, x: u64): u64 {{ return x; }} function f(x?: u64): u64 {{ return g(1, {argument}); }} export function main(): void {{}}"), if argument == "x" { "S100" } else { "S012" }, if argument == "x" { READ_MESSAGE } else { "`undefined` is legal only" });
+    }
+}
+
+/// §412 rule 4: a loop can run zero times. Cost: 2 checker calls.
+#[test]
+fn optional_default_in_loop_does_not_give_a_fact_after_loop() {
+    let source = "function f(run: boolean, x?: u64): u64 { while (run) { x ??= 7; } return x; } export function main(): void {}";
+    rejects(source, "S100", READ_MESSAGE);
+    check_program(&[SourceFile::entry(
+        "optional.ts",
+        source.replace("return x;", "x ??= 7; return x;"),
+    )])
+    .unwrap();
+}
+
+/// §412 rules 1 and 3: parentheses preserve the optional parameter. Cost: 3 checker calls.
+#[test]
+fn parenthesized_optional_arguments_and_defaults_have_read_controls() {
+    let source = "function g(x?: u64): u64 { return (x) ?? 7; } function f(x?: u64): u64 { return g((x)); } export function main(): void {}";
+    check_program(&[SourceFile::entry("optional.ts", source.to_string())]).unwrap();
+    rejects(
+        &source.replace("return (x) ?? 7;", "return (x);"),
+        "S100",
+        READ_MESSAGE,
+    );
+    rejects(
+        &source
+            .replace("g(x?: u64)", "g(x: u64)")
+            .replace("return (x) ?? 7;", "return x;"),
+        "S100",
+        READ_MESSAGE,
+    );
+}
+
+/// §412.2: `x ?? d` with a presence fact has a left type that is not nullable.
+/// Cost: 2 checker calls.
+#[test]
+fn nullish_on_a_present_optional_parameter_is_not_nullable() {
+    let source = "function f(x?: u64): u64 { if (x !== undefined) { return x ?? 7; } return 0; } export function main(): void {}";
+    rejects(source, "S100", "left operand");
+    check_program(&[SourceFile::entry(
+        "optional.ts",
+        source.replace("x ?? 7", "x"),
+    )])
+    .unwrap();
+}
+
+/// §412.2: generic declarations retain the read and undefined sites.
+/// Cost: 4 checker calls.
+#[test]
+fn generic_required_parameter_uses_declared_type() {
+    absence_sites(
+        "function show<T>(v: T): T { return v; }",
+        "show",
+        "function show(v: u64): u64 { return v; }",
+    );
+}
+
+/// §412.2: function values retain the read and undefined sites.
+/// Cost: 4 checker calls.
+#[test]
+fn function_value_required_parameter_retains_read_sites() {
+    absence_sites(
+        "const show = (v: u64 = 3): void => {};",
+        "show",
+        "function show(v: u64): void {}",
+    );
+}
+
+/// §412.2: generic constructors retain the read and undefined sites.
+/// Cost: 4 checker calls.
+#[test]
+fn generic_constructor_required_parameter_uses_declared_type() {
+    absence_sites(
+        "class G<T> { v: T; constructor(v: T) { this.v = v; } }",
+        "new G",
+        "class G { v: u64; constructor(v: u64) { this.v = v; } }",
+    );
+}
+
+fn absence_sites(declaration: &str, callee: &str, concrete: &str) {
+    use super::rejection::RejectionSite;
+    for argument in ["x", "undefined"] {
+        for (declaration, control) in [(declaration, false), (concrete, true)] {
+            let source = format!("{declaration} function f(x?: u64): void {{ {callee}({argument}); }} export function main(): void {{}}");
+            super::rejection_total::clear_reached();
+            let errors = check_program(&[SourceFile::entry("optional.ts", source)]).unwrap_err();
+            let expected = match (control, argument) {
+                (true, "x") => RejectionSite::RequiredOptionalArgument,
+                (true, _) => RejectionSite::RequiredUndefinedArgument,
+                (false, "x") => RejectionSite::OptionalParameterRead,
+                (false, _) => RejectionSite::UndefinedValue,
+            };
+            assert!(
+                super::rejection_total::take_reached()
+                    .iter()
+                    .any(|(site, _, _)| *site == expected),
+                "{expected:?}: {errors:?}"
+            );
+        }
+    }
+}
+
+/// §412 rules 1 and 2: later stores do not change an earlier argument's presence.
+/// Cost: 3 checker calls.
+#[test]
+fn inferred_argument_presence_precedes_later_stores() {
+    for source in [
+        "function log<T>(tag: T, before?: u64, after?: u64): u64 { return before ?? 0; } function f(x?: u64): u64 { return log(1, x, x ??= 5); }",
+        "function log<T>(tag: T, before?: u64, after?: u64): u64 { return before ?? 0; } function f(x?: u64): u64 { return log(1, x, x = 5); }",
+        "class B<T> { constructor(tag: T, before?: u64, after?: u64) {} } function f(x?: u64): B<u64> { return new B(1, x, x ??= 5); }",
+    ] {
+        let module = check_program(&[SourceFile::entry("optional.ts", format!("{source} export function main(): void {{}}"))]).unwrap();
+        let f = module.functions.iter().find(|f| f.name == "f").unwrap();
+        let hir::Stmt::Return { value: Some(value), .. } = &f.body[0] else { panic!("{:?}", f.body) };
+        let args = match &value.kind {
+            hir::ExprKind::Call { args, .. } | hir::ExprKind::New { args, .. } => args,
+            _ => panic!("{value:?}"),
+        };
+        assert!(matches!(&args[2].kind, hir::ExprKind::Local(name, _, _) if name == "[[present#x]]"), "{args:?}");
+    }
+}
+
+/// §412 rule 3: a rejected fallback prevents another nullish diagnostic.
+/// Cost: 2 checker calls.
+#[test]
+fn rejected_optional_fallback_has_error_type() {
+    let source =
+        "function f(x?: u64, y?: u64): u64 { return x ?? y ?? 1; } export function main(): void {}";
+    let errors =
+        check_program(&[SourceFile::entry("optional.ts", source.to_string())]).unwrap_err();
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    check_program(&[SourceFile::entry(
+        "optional.ts",
+        source.replace("x ?? y ?? 1", "x ?? 1"),
+    )])
+    .unwrap();
 }

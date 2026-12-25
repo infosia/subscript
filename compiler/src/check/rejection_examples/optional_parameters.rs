@@ -67,6 +67,16 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
             "function f(x?: i32): boolean { const absent = x === undefined; const g = (): boolean => absent; return g(); }",
             "The presence of an optional parameter is a fact of the body of its function. A lambda reads a value that the body gives it."
         ),
+        RejectionSite::DefaultOptionalArgument => optional_example!(
+            "function g(x: u64 = 5): u64 { return x; } function f(x?: u64): u64 { return g(x); }",
+            "function g(x: u64 = 5): u64 { return x; } function f(x?: u64): u64 { return x !== undefined ? g(x) : g(); }",
+            "A parameter with a default takes a value. Test presence first, then pass the value or omit the argument."
+        ),
+        RejectionSite::AbsentOptionalFallback => optional_example!(
+            "function f(x?: u64, d?: u64): string { return `${x ?? d}`; }",
+            "function f(x?: u64, d?: u64): string { if (d !== undefined) { return `${x ?? d}`; } return `absent`; }",
+            "The fallback must have a value of its type. Test the fallback parameter first."
+        ),
         RejectionSite::OptionalParameterRead => optional_example!(
             "function f(x?: i32): string { return `${x}`; }",
             "function f(x?: i32): string { return x !== undefined ? `${x}` : \"absent\"; }",

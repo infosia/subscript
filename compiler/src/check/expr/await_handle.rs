@@ -70,7 +70,7 @@ impl<'p> Checker<'p> {
         name: String,
         sig: &FnSig<'p>,
         call: &ast::CallExpression,
-        inferred: Option<Vec<Option<hir::Expr>>>,
+        inferred: Option<Vec<Option<crate::check::inference::CheckedArgument>>>,
         fx: &mut FnCtx<'p>,
     ) -> hir::Expr {
         let pos = self.pos(call.span);

@@ -49,8 +49,10 @@ this section is the optional parameter.
 2. **A call can omit the argument.** An optional parameter counts as a
    parameter with a default in the argument count of a call. An omitted
    optional parameter is absent. An argument at its position is a value
-   of type `T`, and the parameter is then present. Absence has no other
-   spelling: an `undefined` argument stays rejected.
+   of type `T`, and the parameter is then present. *(Amended by §412:
+   an `undefined` argument at an optional parameter position is an
+   absence, and an optional parameter with no fact passes its absence
+   on.)*
 3. **The presence test is a comparison with `undefined`.**
    `name === undefined`, `name !== undefined`, and the `==` and `!=`
    forms (§144) are legal on an optional parameter, in the body of the
@@ -63,7 +65,8 @@ this section is the optional parameter.
    the rules of the non-null fact of a local (§124, §159, §162, §227,
    §315, §372, §376, §377). A read with no fact is rejected, with a
    diagnostic that names the test. A compound assignment and an
-   increment are reads.
+   increment are reads. *(Amended by §412: an argument at an optional
+   parameter position, `x ?? d`, and `x ??= d` are not such reads.)*
 5. **The type of the parameter is `T` in each tier.** The checker does
    not make a type `T | undefined`. An assignment of `undefined` and a
    comparison with `null` stay rejected.
@@ -98,7 +101,8 @@ this section is the optional parameter.
      parameter where the fact holds in it (§372).
 9. **A class method with an optional parameter implements an interface
    member that declares the parameter** (§208). A call through the
-   constraint passes the argument.
+   constraint passes the argument. *(Amended by §412: the method can
+   have optional parameters after the parameters of the member.)*
 10. **The messages agree with the accepted forms.** The S012 message of
     an optional parameter does not name `T | null` for a value type.
     The S011 block of a value type with `null` gives the optional
@@ -162,14 +166,15 @@ Red first, at the pin, for each item that states it.
 
 ### 406.5 Open
 
-1. A call cannot pass an absence on: `g(size)` with no fact, and an
-   `undefined` argument, are rejected. `tsc` accepts each.
+1. Closed by §412. A call cannot pass an absence on: `g(size)` with
+   no fact, and an `undefined` argument, are rejected. `tsc` accepts
+   each.
 2. An optional parameter of a reference type, of a lambda, and of a
    function type stays rejected.
-3. `x ?? d` and `x ??= d` on an optional parameter with no fact are
+3. Closed by §412. `x ?? d` and `x ??= d` on an optional parameter with no fact are
    rejected with the read diagnostic. `tsc` accepts each. The accepted
    form is `x !== undefined ? x : d`.
-4. A class method `m(a?: u64)` does not implement an interface member
+4. Closed by §412. A class method `m(a?: u64)` does not implement an interface member
    `m()` with fewer parameters (S100, a type mismatch). `tsc` accepts
    it. The message does not show the `?`.
 5. A message for an optional field (`x?: i32` in a class) names
