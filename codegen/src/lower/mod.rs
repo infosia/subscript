@@ -371,6 +371,7 @@ pub(crate) struct ModLower<'a, M: Module> {
     pub rt: RtFns,
     pub opts: LowerOptions,
     pub fns: HashMap<FnKey, FuncId>,
+    pub environment_classifier: Option<FuncId>,
     pub fn_slot: HashMap<FnKey, u32>,
     pub slots: Vec<Option<FuncId>>,
     /// Session function keys and their stable slot numbers (compiler.md §393 rules 2–5).
@@ -1339,6 +1340,7 @@ pub(crate) fn lower_lir_module_with_positions<M: Module>(
         rt,
         opts,
         fns: HashMap::new(),
+        environment_classifier: None,
         fn_slot: HashMap::new(),
         slots: vec![None; slot_keys.len()],
         slot_keys,
@@ -1779,6 +1781,7 @@ pub(crate) fn lower_lir_module_with_positions<M: Module>(
         }
     }
     func::define_async_runner(&mut ml)?;
+    func::classifier::define(&mut ml)?;
 
     let main = match lirm.entry {
         Some(entry) => {

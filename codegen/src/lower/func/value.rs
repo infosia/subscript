@@ -80,29 +80,22 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         environment: Value,
     ) -> Result<Value, String> {
         let present = self.builder.ins().icmp_imm(IntCC::NotEqual, environment, 0);
-        let mut borrowed = self.builder.ins().iconst(types::I8, 0);
-        let functions = self
-            .ml
-            .lir
-            .functions
-            .iter()
-            .filter(|function| {
-                !function.is_async
-                    && function
-                        .parameters
-                        .iter()
-                        .any(|parameter| parameter.kind == l::ParameterKind::Capture)
-            })
-            .map(|function| function.id)
-            .collect::<Vec<_>>();
-        for function in functions {
-            let id = self.ml.func_id(&FnKey::LirFunction(function))?;
-            let reference = self.ml.module.declare_func_in_func(id, self.builder.func);
-            let address = self.builder.ins().func_addr(types::I64, reference);
-            let matches = self.builder.ins().icmp(IntCC::Equal, code, address);
-            borrowed = self.builder.ins().bor(borrowed, matches);
-        }
-        Ok(self.builder.ins().band(present, borrowed))
+        // compiler.md §414 rule 2: a null environment makes no call.
+        let classify = self.builder.create_block();
+        let done = self.builder.create_block();
+        self.builder.append_block_param(done, types::I8);
+        let zero = self.builder.ins().iconst(types::I8, 0);
+        self.builder
+            .ins()
+            .brif(present, classify, &[], done, &[BlockArg::Value(zero)]);
+        self.builder.switch_to_block(classify);
+        let id = classifier::declare(self.ml)?;
+        let reference = self.ml.module.declare_func_in_func(id, self.builder.func);
+        let call = self.builder.ins().call(reference, &[code]);
+        let borrowed = self.builder.inst_results(call)[0];
+        self.builder.ins().jump(done, &[BlockArg::Value(borrowed)]);
+        self.builder.switch_to_block(done);
+        Ok(self.builder.block_params(done)[0])
     }
 
     pub(super) fn relocate_closure_environment(

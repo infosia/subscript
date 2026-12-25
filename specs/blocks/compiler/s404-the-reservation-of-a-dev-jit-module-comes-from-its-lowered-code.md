@@ -152,7 +152,8 @@ gate full 799d09354c97d35f846d3ce4db58bf2f522854c7 dirty:9 debug 4572/0/10 relea
 
 1. The first reservation of a module of many callbacks is too small, so
    the module is built two or three times: 26.7 s against 12.0 s when the
-   first reservation holds it (backlog item 67, an owner decision).
+   first reservation holds it. *(Closed by §414: the module builds
+   one time.)*
 2. One build of the development tier is far slower than linear in the
-   count of functions (backlog item 68).
+   count of functions. *(Closed by §414.)*
 3. The items of §404.4.

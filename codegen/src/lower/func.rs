@@ -921,6 +921,9 @@ pub(super) fn take_defined_function_texts() -> Vec<(String, String)> {
     DEFINED_FUNCTION_TEXTS.with(|texts| std::mem::take(&mut *texts.borrow_mut()))
 }
 
+pub(super) mod classifier;
+#[cfg(test)]
+mod classifier_tests;
 #[cfg(test)]
 mod collection_poll_tests;
 #[cfg(test)]

@@ -739,3 +739,27 @@ fn aligned_source_value_box_payload_address_is_a_multiple_of_sixteen() {
     // SAFETY: V's first field is an initialized i32 in the live box.
     assert_eq!(unsafe { payload.read() }, 3);
 }
+
+// compiler.md §414 rule 4: cost is two module builds; elapsed time is reported.
+#[test]
+fn lambda_received_by_async_function_uses_its_generation_classifier() {
+    let started = std::time::Instant::now();
+    let before = "async function later(f: (x: i32) => i32, v: i32): Promise<i32> { await Context.suspend(); const r = f(v); await Context.suspend(); return r + f(v); }\n\
+                  async function later2(f: (x: i32) => i32, v: i32): Promise<i32> { const r = await later(f, v); return r + f(1); }\n\
+                  export async function main(): Promise<void> { const k: i32 = 7; print(`${await later2((x: i32): i32 => x + k, 1)}`); }";
+    let mut session = ReloadSession::new(&src(before)).expect("session");
+    session.call_main().expect("old callback");
+    while session.async_unfinished() != 0 {
+        session.async_step().expect("step");
+    }
+    assert_eq!(session.take_output(), b"24\n");
+    session
+        .reload(&src(&before.replace("x + k", "x + k * 2")))
+        .expect("body swap");
+    session.call_main().expect("new callback");
+    while session.async_unfinished() != 0 {
+        session.async_step().expect("step");
+    }
+    assert_eq!(session.take_output(), b"45\n");
+    eprintln!("cost: {:?}", started.elapsed());
+}

@@ -2,7 +2,7 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§407 by 2026-12-06, and those of §408–§413 on
+those of §371–§407 by 2026-12-06, and those of §408–§414 on
 2026-12-25. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
@@ -112,26 +112,6 @@ No item is open in this group.
     and `JSON.parse<D>` (§409.7 items 1, 2).
 
 ## 3. Gate and test infrastructure
-
-67. Development tier: the first reservation of a module of many
-    callbacks is too small (the slope of the corpus, 49 bytes for each
-    LIR instruction; such a module needs about 350), so the module is
-    built two or three times: 100 functions with one callback each take
-    26.7 s, and 12.0 s when the first reservation holds them (§404.5
-    item 1). A reservation costs address space only (§110.2). Owner
-    decision: how the first reservation reaches a module of this shape.
-68. Development tier: one build is far slower than linear in the
-    count of functions that pass a capturing lambda to a callback
-    member (§404.5 item 2). Measured at `98f9e2ed` with the release
-    CLI, `run`, N functions with one
-    `a.forEach((v) => { s += v; })` each: N = 100 0.87 s, N = 200
-    3.77 s, N = 400 27.1 s. The same N = 400 with a `for…of` loop:
-    0.19 s; with a lambda that captures nothing: 0.25 s; with a
-    capturing lambda that the function calls: 1.20 s. `check` of
-    N = 100 takes 0.06 s, and the ship emission of N = 400 takes
-    0.33 s, so the time is in the development tier after the LIR.
-    The count includes the builds of item 67. The cause is not
-    measured. Medium.
 
 20. Platform runs not recorded: §298.4 item 1 (`cl`), §280.4 item 3
     (Windows), §226.4 items 1–3 (x86-64), §225.4 item 1, C4029 (§183),
@@ -268,6 +248,8 @@ tier alone ranks below groups 2 to 5a.
 - A method lookup by class: §411.4 items 1, 2.
 - An optional parameter passes its absence on: §412.6 items 2–6.
 - The C type of a storage and of its pointer: §413.3 items 1–4.
+- The environment classifier of the development tier: §414.3
+  items 1–3.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

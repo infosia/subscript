@@ -2,8 +2,8 @@
 
 ## 414. The development tier classifies an environment in one function
 
-*(Added 2026-12-25.)* Origin: `specs/tracking/backlog.md` item 68
-(§404.5 item 2), and the measurement round
+*(Added 2026-12-25.)* Origin: `specs/tracking/backlog.md` items 67 and 68
+(§404.6 items 1 and 2), and the measurement round
 `specs/tracking/m68-dev-tier-build-time.md`.
 
 Problem, measured at `98f9e2ed` with the release CLI, `run`. Each
@@ -74,3 +74,61 @@ program has N functions and a `main` that calls each one.
    `run` of the N = 400 callback program takes less than 1 s, with
    one build. The gate does not time it (core principle 15).
 5. `tools/gate.sh full` passes. No golden moves.
+
+### 414.3 Open
+
+1. The classifier is a chain of one comparison for each synchronous
+   function with a capture parameter, as the inline chain was. One
+   call costs about 116 ns in a module of 400 such functions. A form
+   where the function value carries the fact is not measured.
+   Contrived: a hot loop in a module of hundreds of capturing
+   lambdas.
+2. `codegen/src/layout.rs` scans each LIR function for the
+   environment layout one time for each function: 643,204 entries
+   and 0.003 s for N = 400 (`m68-dev-tier-build-time.md`). MINOR.
+3. The first `run` of `cb100.ts` took 0.52 s in one measurement and
+   0.07 s in each later one. The cause is not measured.
+
+### 414.4 Phase Review
+
+Evidence: `specs/tracking/s414-dev-tier-environment-classifier.md`.
+The contract pin is `65a1fa70`.
+
+Form. `codegen/src/lower/func/classifier.rs` declares one function
+with local linkage at the first site of a module build, and defines
+it after the bodies of the module. Each site in
+`codegen/src/lower/func/value.rs` branches on the null test and
+calls it. The reload path, the symbol check, and the LIR verifier
+do not change.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| Red: the comparisons in a module of eight capturing callbacks, at the pin | 192 (the test expects 8) |
+| The same now | 8, in one function |
+| `run`, N = 100, 200, 400, 800, release CLI | 0.07 s, 0.14 s, 0.29 s, 0.63 s (the pin: 0.87 s, 3.70 s, 27.1 s, not run) |
+| The builds of the N = 400 module | 1, with a first reservation of 975,484 bytes |
+| `call400.ts` (a capturing lambda that the function calls) | 0.20 s (the pin: 1.20 s) |
+| One classification in a module of 400 capturing lambdas | about 116 ns (the pin: about 119 ns) |
+| One classification in a module of one lambda | about 1 ns more than the pin |
+| The reload test with a classifier that returns 0 | fails |
+| Five review programs of closures and environments | dev, the dev tier of the pin, ship, and `node` equal |
+| A reload session of three generations with stored lambdas | equal to the lowering of the pin |
+| `tools/gate.sh full` | `debug 4643/0/10 release 4620/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0` |
+| `tools/hygiene.sh` | exit 0 |
+
+Rounds. One measurement round and two codex rounds (gpt-6.1-sol,
+medium): the measurement (6 min), the form (5 min), and the two
+tests of the review (2 min).
+
+Phase Review: a fresh reviewer read the diff of round 1. CRITICAL 0,
+MAJOR 0, MINOR 4.
+
+- MINOR, fixed. The reload test of rule 4 passed with a classifier
+  that returns 0. It now passes a lambda to an async function that
+  calls it after a suspension.
+- MINOR, fixed. The test of rule 3 had no positive control.
+- MINOR, fixed: two texts of the tracking note.
+- The corrections of round 2 have no second review. No review ran
+  the Linux or Windows host.
