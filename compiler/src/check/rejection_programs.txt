@@ -2813,7 +2813,7 @@ END FILE
 END PROGRAM
 PROGRAM	optional-parameter			0
 FILE	E	target/s154/forms/optional-parameter/main.ts
-function f(x?:string):void {}
+function f(x?:string | null):void {}
 export function main(): void {  }
 END FILE
 END PROGRAM
@@ -7671,7 +7671,7 @@ END PROGRAM
 PROGRAM	optional-parameter-witness-2			0
 FILE	E	target/s154/forms/optional-parameter-witness-2/main.ts
 export {};
-function opt2(a:i32,b?:string):void {} opt2(0);
+function opt2(a:i32,b?:string | null):void {} opt2(0);
 END FILE
 END PROGRAM
 PROGRAM	default-export-declaration-witness-2			0
@@ -7824,7 +7824,7 @@ END PROGRAM
 PROGRAM	optional-parameter-witness-3			0
 FILE	E	target/s154/forms/optional-parameter-witness-3/main.ts
 export {};
-function opt2(a:i32,b?:string):void {} opt2(1);
+function opt2(a:i32,b?:string | null):void {} opt2(1);
 END FILE
 END PROGRAM
 PROGRAM	default-export-declaration-witness-4			0
@@ -7977,7 +7977,7 @@ END PROGRAM
 PROGRAM	optional-parameter-witness-4			0
 FILE	E	target/s154/forms/optional-parameter-witness-4/main.ts
 export {};
-function opt2(a:i32,b?:string):void {} opt2(2);
+function opt2(a:i32,b?:string | null):void {} opt2(2);
 END FILE
 END PROGRAM
 PROGRAM	default-export-declaration-witness-6			0
@@ -8130,7 +8130,7 @@ END PROGRAM
 PROGRAM	optional-parameter-witness-5			0
 FILE	E	target/s154/forms/optional-parameter-witness-5/main.ts
 export {};
-function opt2(a:i32,b?:string):void {} opt2(3);
+function opt2(a:i32,b?:string | null):void {} opt2(3);
 END FILE
 END PROGRAM
 PROGRAM	default-export-declaration-witness-8			0
@@ -10451,10 +10451,10 @@ FILE	E	main.ts
 class N { v: i32 = 1; } export function main(): void { let head: N | null = null; let cur = head; cur = new N(); }
 END FILE
 END PROGRAM
-PROGRAM	s406-optional-class			0
+PROGRAM	s415-optional-nullable-class			0
 FILE	E	main.ts
 class Box { v: i32 = 1; }
-function f(b?: Box): i32 { return 0; }
+function f(b?: Box | null): i32 { return 0; }
 export function main(): void { print(`${f(new Box())}`); }
 END FILE
 END PROGRAM
@@ -10464,9 +10464,9 @@ function f<T>(x?: T): i32 { return 0; }
 export function main(): void {}
 END FILE
 END PROGRAM
-PROGRAM	s406-optional-function-type			0
+PROGRAM	s415-optional-nullable-function-type			0
 FILE	E	main.ts
-function f(g?: () => i32): i32 { return 0; }
+function f(g?: (() => i32) | null): i32 { return 0; }
 export function main(): void {}
 END FILE
 END PROGRAM

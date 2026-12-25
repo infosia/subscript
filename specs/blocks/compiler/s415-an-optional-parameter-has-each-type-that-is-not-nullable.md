@@ -116,3 +116,72 @@ Red first, at the pin, for each item that states it.
 
 - §406 rules 1 and 8: the type of an optional parameter.
 - `collisions.md` C7.
+
+### 415.5 Open
+
+1. An argument of type `T | undefined` at an optional parameter
+   position is rejected: `f(m.get("a"))` with `m: Map<string, A>`.
+   `tsc` accepts it. The message gives the test of the value and
+   the two calls. Realistic.
+2. A truth test and an optional chain of an optional parameter stay
+   rejected, as for `A | null` (C24): `if (a)`, `!a`, `a && a.x`,
+   `a ? a.x : 0`, `a?.x`, `cb?.()`. `tsc` accepts each. The message
+   names the test `a !== undefined`. Realistic.
+3. `name?: T | null` and a type that names a type parameter stay
+   rejected (rule 6). `tsc` accepts each.
+4. A read with no fact that `tsc` rejects (`a.x`, `a[0]`, `return a`)
+   prints the block "TypeScript accepts" of the template literal
+   form. The pin has it for a value type. MINOR.
+5. An S009 diagnostic of a lambda that assigns the parameter prints
+   the name `[[present#s]]`. The pin has it for a value type. MINOR.
+6. `a ?? null`, `f(c ? new A() : undefined)`, and a parameter
+   `a: A | undefined` have messages that do not name `a?: A` or the
+   form to write. MINOR.
+
+### 415.6 Phase Review
+
+Evidence: `specs/tracking/s415-optional-reference-parameter.md`. The
+contract pin is `3e4e9e60`.
+
+Form. The gate of the type in `compiler/src/check/signatures.rs`
+accepts each type that is not nullable and names no type parameter.
+The presence parameter, the presence fact, and the `Zero` argument
+of §406 carry the rest. No tier changes.
+
+Measured.
+
+| Item | Result |
+|---|---|
+| Red, `a559` at the pin | 40 errors, 23 of them S012 |
+| `a559` | dev, ship, interpreter, and `node` equal the golden; `tsc` accepts |
+| A read with no fact, about 65 forms; the fact, about 90 forms | no form is accepted here and rejected by `tsc` |
+| Absent and present parameters of 17 types in 9 kinds of function, with a collection in the body | dev, ship, and `node` equal |
+| 1,000,000 calls, `a?: A` against `a: A \| null = null` | the same peak memory and the same time |
+| `check` of 1,395 `.ts` files, the pin against the new CLI | 4 differ, each expected |
+| `tools/gate.sh full` | `debug 4647/0/10 release 4624/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit 0` |
+| `tools/hygiene.sh` | exit 0 |
+
+Rounds. Three codex rounds (gpt-6.1-sol, medium): the form (11 min),
+the review items (7 min), and the entry `r659` (4 min). Two starts
+of round 1 stopped: acceptance item 1 named an interface type, which
+is a constraint only, and the file set did not name a test that
+stated the former limit.
+
+Phase Review: a fresh reviewer read the diff of round 1. CRITICAL 0,
+MAJOR 1, MINOR 9.
+
+- MAJOR, fixed. The message of a type that names a type parameter
+  gave `T | null`, which is not the type of the parameter. The case
+  has its own site and gives the written type. Rules 6 and 7 of the
+  contract state it.
+- MINOR, fixed. Round 1 added a site for a member read with the
+  class `TscRejects`; `tsc` accepts programs that reach it. The site
+  is removed.
+- MINOR, fixed. `r640` had a second error.
+- MINOR, fixed. `a!.x`, and an argument of type `T | undefined`, had
+  messages that named no form that checks.
+- MINOR, fixed: the tests of rule 6, one test that hid its rows, and
+  the texts of the tracking note.
+- MINOR, open: §415.5 items 4 to 6.
+- The corrections of rounds 2 and 3 have no second review. No review
+  ran the Linux or Windows host.

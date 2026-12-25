@@ -354,7 +354,7 @@ pub(crate) struct ParamSig<'p> {
     pub name: String,
     pub state: TypeState,
     pub initializer: Option<Initializer<'p>>,
-    /// An optional parameter of a value type (compiler.md §406 rule 1).
+    /// An optional parameter of a non-nullable type (compiler.md §415 rule 1).
     pub optional: bool,
     pub has_default: bool,
 }

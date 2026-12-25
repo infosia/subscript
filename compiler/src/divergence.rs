@@ -659,7 +659,7 @@ pub enum Divergence {
     AsyncGeneratorFunction,
     /// An async function must declare its suspendable return view with an explicit Promise<T> annotation.
     AsyncReturnAnnotationMissing,
-    /// An optional parameter implies undefined. Only a function declaration, a method, or a constructor can declare one, of a value type.
+    /// An optional parameter implies undefined. Only a function declaration, a method, or a constructor can declare one, of a non-nullable type with no type parameter.
     OptionalParameter,
     /// An Error message must be a string; a nominal literal alias needs explicit formatting.
     ErrorMessageType,

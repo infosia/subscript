@@ -113,7 +113,7 @@ impl<'p> Checker<'p> {
         // compiler.md §406 rule 4: a logical assignment reads its target.
         // The read diagnostic is the only one of the expression.
         if let Place::Local(local) = &place {
-            if self.reject_optional_parameter_read(local, fx) {
+            if self.reject_optional_parameter_read(local, fx, false) {
                 return Checked::Expr(self.err_expr(pos));
             }
         }

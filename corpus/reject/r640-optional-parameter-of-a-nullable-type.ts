@@ -1,5 +1,5 @@
-// corpus: reject/r640-optional-parameter-of-a-class
-// purpose: compiler.md §406 rule 8: an optional parameter of a reference class stays rejected.
+// corpus: reject/r640-optional-parameter-of-a-nullable-type
+// purpose: compiler.md §415 rule 6: a nullable optional parameter has two absences.
 // exercises: optional-parameter, reference-class
 // questions: compiler.md §406 rules 1 and 8
 // tsc: accepts
@@ -8,8 +8,8 @@ class Box {
   value: i32 = 1;
 }
 
-function size(box?: Box): i32 {
-  return box !== undefined ? box.value : 0;
+function size(box?: Box | null): i32 {
+  return 0;
 }
 
 export function main(): void {

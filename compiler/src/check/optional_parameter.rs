@@ -1,4 +1,4 @@
-//! compiler.md §406: an optional parameter of a value type is absent or a value.
+//! compiler.md §415: an optional parameter is absent or a non-nullable value.
 use super::*;
 use crate::check::rejection::RejectionSite;
 use crate::hir::ExprKind;
@@ -36,31 +36,15 @@ pub(crate) enum OptionalPlace {
 /// The site and the message of `?` on the parameter `name` of the type
 /// `ty` at `place` (compiler.md §406 rule 8). `ty` is the source text of
 /// the annotation, so the suggested form checks when a program writes it.
-/// `wrap` is true when `ty` needs parentheses before `| null`, as a
-/// function type does. `nullable` is true when `ty | null` is an accepted
-/// type.
 pub(crate) fn place_rejection(
     place: OptionalPlace,
     name: &str,
     ty: &str,
-    wrap: bool,
-    nullable: bool,
 ) -> (RejectionSite, String) {
     match place {
-        OptionalPlace::Function if nullable => {
-            let member = if wrap {
-                format!("({ty})")
-            } else {
-                ty.to_string()
-            };
-            (
-                RejectionSite::OptionalParameter,
-                format!("an optional parameter of type `{ty}` implies `undefined`; write `{name}: {member} | null = null`"),
-            )
-        }
         OptionalPlace::Function => (
             RejectionSite::OptionalParameter,
-            format!("an optional parameter needs a value type, and `{ty}` is not one; give `{name}` a default value"),
+            format!("an optional parameter of type `{ty}` has a `null` absence and an `undefined` absence; write `{name}: {ty} = null`"),
         ),
         OptionalPlace::Lambda => (
             RejectionSite::OptionalLambdaParameter,
@@ -112,6 +96,34 @@ pub(crate) struct PresenceBinding {
 }
 
 impl<'p> Checker<'p> {
+    /// Rejects an undefined result as an optional argument (§415 rule 7).
+    pub(crate) fn reject_optional_undefined_argument(&mut self, checked: &mut hir::Expr) {
+        let ty = self.type_name(&checked.ty);
+        self.reject_subset(
+            RejectionSite::NullableNominalAssignment,
+            format!("the argument has the type `{ty}`, and an optional parameter takes a value or the `undefined` token; test the value first: `const v = …; if (v !== undefined) {{ f(v); }} else {{ f(); }}`"),
+            checked.pos.clone(),
+        );
+        checked.ty = Type::Error;
+    }
+
+    /// The type parameter named by a type (compiler.md §415 rule 6).
+    pub(crate) fn optional_type_parameter(&self, ty: &Type) -> Option<String> {
+        if let Type::TypeParameter(parameter) = ty {
+            return Some(parameter.name.clone());
+        }
+        if let Type::Class(id) = ty {
+            if let Some((_, args)) = self.instance_arguments.get(id) {
+                if let Some(name) = args.iter().find_map(|ty| self.optional_type_parameter(ty)) {
+                    return Some(name);
+                }
+            }
+        }
+        ty.contained_types()
+            .into_iter()
+            .find_map(|ty| self.optional_type_parameter(ty))
+    }
+
     /// Rejects `?` on the parameter `name` of the type `ty` at `place`
     /// (compiler.md §406 rule 8). `written` is the annotation; the message
     /// prints its source text. A type that already has a diagnostic gets
@@ -128,17 +140,23 @@ impl<'p> Checker<'p> {
         if place == OptionalPlace::Function && apparent == Type::Error {
             return;
         }
-        let nullable =
-            !matches!(apparent, Type::TypeParameter(_) | Type::Error) && self.allows_nullable(ty);
+        let nullable = matches!(apparent, Type::Nullable(..));
         let text = written
             .and_then(|written| self.prog.snippet(written.span()))
             .unwrap_or_else(|| self.type_name(ty));
-        // A function type takes parentheses before `| null`.
-        let wrap = matches!(
-            written,
-            Some(ast::TSType::TSFunctionType(_) | ast::TSType::TSConstructorType(_))
-        );
-        let (site, message) = place_rejection(place, name, &text, wrap, nullable);
+        let parameter = self.optional_type_parameter(ty);
+        let (site, message) = if place == OptionalPlace::Function && !nullable {
+            let member = if matches!(apparent, Type::Func(..)) {
+                format!("({text})")
+            } else {
+                text.clone()
+            };
+            let parameter = parameter.as_deref().unwrap_or(&text);
+            (RejectionSite::OptionalTypeParameter,
+                format!("an optional parameter of type `{text}` names the type parameter `{parameter}`, so it has no presence parameter; write `{name}: {member} | null = null`"))
+        } else {
+            place_rejection(place, name, &text)
+        };
         self.reject_subset(site, message, pos);
     }
 
@@ -216,6 +234,7 @@ impl<'p> Checker<'p> {
         &mut self,
         expr: &hir::Expr,
         fx: &FnCtx<'p>,
+        _member: bool,
     ) -> bool {
         let ExprKind::Local(name, _, _) = &expr.kind else {
             return false;
@@ -589,6 +608,6 @@ impl<'p> Checker<'p> {
 }
 
 /// The read message of compiler.md §406 rule 4.
-fn optional_read_message(name: &str) -> String {
+pub(crate) fn optional_read_message(name: &str) -> String {
     format!("`{name}` is an optional parameter, so a read needs the presence fact; read it where `{name} !== undefined` holds")
 }

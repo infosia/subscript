@@ -1876,6 +1876,14 @@ impl<'p> Checker<'p> {
             }
             self.generic_callback_context = saved_context;
             self.optional_argument_read = saved_optional;
+            if params.get(i).is_some_and(|p| p.optional)
+                && matches!(
+                    self.apparent_type(&checked.ty),
+                    Type::Nullable(_, crate::types::Absence::Undefined)
+                )
+            {
+                self.reject_optional_undefined_argument(&mut checked);
+            }
             if let Some(param_ty) = param_ty {
                 self.require_expr_assignable(&mut checked, &param_ty, fx, "the argument");
                 if self.transfers_async_origins(&param_ty) {

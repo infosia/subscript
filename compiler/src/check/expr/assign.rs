@@ -601,7 +601,7 @@ impl<'p> Checker<'p> {
         }
         // compiler.md §406 rule 4: a compound assignment and an increment are reads.
         if let (true, Place::Local(local)) = (arithmetic, &place) {
-            self.reject_optional_parameter_read(local, fx);
+            self.reject_optional_parameter_read(local, fx, false);
         }
         fx.arithmetic_write = previous_arithmetic;
         if let Some(context) = &mut fx.field_initializer {

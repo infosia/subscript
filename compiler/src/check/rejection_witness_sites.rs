@@ -427,6 +427,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::RequiredUndefinedArgument,
     RejectionSite::RequiredOptionalArgument,
     RejectionSite::OptionalParameterRead,
+    RejectionSite::OptionalTypeParameter,
     RejectionSite::OptionalParameterNullTest,
     RejectionSite::OptionalParameterUndefinedStore,
     RejectionSite::NamedParameterAnnotationMissing,

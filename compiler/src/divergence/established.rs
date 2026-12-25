@@ -480,7 +480,7 @@ pub(super) const ASYNCRETURNANNOTATIONMISSING: DivergenceEntry = DivergenceEntry
 pub(super) const OPTIONALPARAMETER: DivergenceEntry = DivergenceEntry {
     ts: "function apply(cb:(x?:i32)=>void):void { cb(); }\nexport function main(): void {  }",
     subscript: "function apply(cb: (x: i32) => void): void { cb(0); }",
-    why: "An optional parameter implies undefined. Only a function declaration, a method, or a constructor can declare one, of a value type.",
+    why: "An optional parameter implies undefined. Only a function declaration, a method, or a constructor can declare one, of a non-nullable type with no type parameter.",
     collision: "C7",
 };
 

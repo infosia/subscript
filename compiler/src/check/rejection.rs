@@ -887,6 +887,7 @@ rejection_classes! {
         RuleCode::S100,
         Diverges(Divergence::FunctionReturnAnnotationMissingForm),
     ),
+    Self::OptionalTypeParameter => (RuleCode::S012, Diverges(Divergence::OptionalParameter)),
     Self::OptionalParameter => (RuleCode::S012, Diverges(Divergence::OptionalParameter)),
     Self::OptionalLambdaParameter => (RuleCode::S012, Diverges(Divergence::OptionalParameter)),
     Self::OptionalInterfaceMethodParameter => (RuleCode::S012, Diverges(Divergence::OptionalParameter)),

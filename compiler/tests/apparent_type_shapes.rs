@@ -672,6 +672,7 @@ const ALLOWLIST: &[AllowGroup] = &[
         ("opaque.rs", "generic_overlap", 0x626b3dfee7ea20d1),
         ("opaque.rs", "generic_union", 0x00bd1f8d43511104),
         ("opaque.rs", "involves_type_parameter", 0x73713f5554ee1dc7),
+        ("optional_parameter.rs", "optional_type_parameter", 0xfcb3dd49b0c37dc9),
         ("initializer.rs", "default_contains_class_parameter", 0xd076751c8d5a2849),
         ("opaque.rs", "is_type_parameter", 0x291d692ffcac9b32),
         ("opaque.rs", "is_unconstrained_type_parameter", 0xc11d80573c40a67b),

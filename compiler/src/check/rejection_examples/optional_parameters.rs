@@ -17,15 +17,20 @@ macro_rules! optional_example {
 
 pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
     match site {
+        RejectionSite::OptionalTypeParameter => optional_example!(
+            "function f<T>(xs?: T[]): i32 { return 0; }",
+            "function f<T>(xs: T[] | null = null): i32 { return 0; }",
+            "A type that names a type parameter has no presence parameter. Use a nullable parameter with a null default."
+        ),
         RejectionSite::OptionalParameter => optional_example!(
-            "function f(name?: string): i32 { return 0; }",
+            "function f(name?: string | null): i32 { return 0; }",
             "function f(name: string | null = null): i32 { return 0; }",
-            "An optional parameter of a type that is not a value type implies `undefined`, which has no representation. A nullable type with a `null` default has one."
+            "A nullable optional parameter has two absences. A nullable parameter with a null default has one."
         ),
         RejectionSite::OptionalLambdaParameter => optional_example!(
             "const g = (x?: i32): i32 => 0;",
             "function g(x?: i32): i32 { return x !== undefined ? x : 0; }",
-            "A lambda has no presence parameter. A function declaration can declare an optional parameter of a value type."
+            "A lambda has no presence parameter. A function declaration can declare an optional parameter of a non-nullable type."
         ),
         RejectionSite::OptionalInterfaceMethodParameter => optional_example!(
             "interface I { m(x?: i32): i32; }",

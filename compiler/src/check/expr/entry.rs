@@ -734,14 +734,14 @@ impl<'p> Checker<'p> {
                 self.check_object_form(object, (ctx, kind), fx, pos)
             }
             ast::Expression::TSAsExpression(a) if a.type_annotation.is_const_type_reference() => {
-                self.reject_expr_form(e, pos)
+                self.reject_expr_form(e, pos, fx)
             }
             ast::Expression::TSTypeAssertion(a) if a.type_annotation.is_const_type_reference() => {
-                self.reject_expr_form(e, pos)
+                self.reject_expr_form(e, pos, fx)
             }
             ast::Expression::TSAsExpression(a) => self.check_as(a, fx, pos),
             ast::Expression::PrivateInExpression(_) | ast::Expression::ImportExpression(_) => {
-                self.reject_expr_form(e, pos)
+                self.reject_expr_form(e, pos, fx)
             }
             // compiler.md §204 rule 3: `x satisfies T` is `x`, checked as
             // the initializer of a `T` local. An operand that holds an
@@ -750,7 +750,7 @@ impl<'p> Checker<'p> {
             ast::Expression::TSSatisfiesExpression(s) => self.check_satisfies_expression(s, fx),
             ast::Expression::YieldExpression(y) => self.check_yield(y, fx, pos),
             ast::Expression::AwaitExpression(a) => self.check_await_expression(a, ctx, fx, pos),
-            other => self.reject_expr_form(other, pos),
+            other => self.reject_expr_form(other, pos, fx),
         }
     }
 
@@ -767,7 +767,7 @@ impl<'p> Checker<'p> {
         self.track_async_call_result(value, fx)
     }
 
-    fn reject_expr_form(&mut self, e: &ast::Expression, pos: Pos) -> hir::Expr {
+    fn reject_expr_form(&mut self, e: &ast::Expression, pos: Pos, fx: &FnCtx<'p>) -> hir::Expr {
         match e {
             ast::Expression::TSAsExpression(a) if a.type_annotation.is_const_type_reference() => {
                 self.reject_subset(
@@ -804,6 +804,16 @@ impl<'p> Checker<'p> {
             }
             ast::Expression::TSNonNullExpression(t) => {
                 let p = self.pos(t.span);
+                if let ast::Expression::Identifier(id) = super::unparen_expr(&t.expression) {
+                    if self.optional_parameter_binding(&id.name, fx).is_some() {
+                        self.reject_subset(
+                            RejectionSite::NonNullAssertionExpression,
+                            crate::check::optional_parameter::optional_read_message(&id.name),
+                            p.clone(),
+                        );
+                        return self.err_expr(p);
+                    }
+                }
                 self.reject_subset(
                     RejectionSite::NonNullAssertionExpression,
                     "the `!` assertion is not in the decided surface; narrow with a null check",

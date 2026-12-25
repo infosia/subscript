@@ -505,7 +505,7 @@ fn rule_8_optional_forms_stay_rejected_and_name_a_form_that_checks() {
     rejects(
         "function f(x?: A | null): void {}",
         "S012",
-        "give `x` a default value",
+        "write `x: A | null = null`",
     );
     accepts("function f(x: A | null = null): A { return x ?? \"a\"; }");
     rejects(

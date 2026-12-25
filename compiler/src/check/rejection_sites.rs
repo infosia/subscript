@@ -470,6 +470,7 @@ pub(crate) enum RejectionSite {
     RequiredUndefinedArgument,
     RequiredOptionalArgument,
     OptionalParameterRead,
+    OptionalTypeParameter,
     OptionalParameterNullTest,
     OptionalParameterUndefinedStore,
     NamedParameterAnnotationMissing,

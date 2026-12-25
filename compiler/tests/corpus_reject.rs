@@ -612,7 +612,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S100,
         8,
     ),
-    ("r640-optional-parameter-of-a-class.ts", RuleCode::S012, 11),
+    (
+        "r640-optional-parameter-of-a-nullable-type.ts",
+        RuleCode::S012,
+        11,
+    ),
     (
         "r641-undefined-argument-at-a-required-parameter.ts",
         RuleCode::S012,
@@ -652,6 +656,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ),
     (
         "r658-nullish-default-is-an-absent-parameter.ts",
+        RuleCode::S100,
+        7,
+    ),
+    (
+        "r659-reference-optional-parameter-read-without-the-fact.ts",
         RuleCode::S100,
         7,
     ),

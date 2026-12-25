@@ -689,7 +689,11 @@ impl<'p> Checker<'p> {
             self.reject_null_fact_read(&expr, typed_use, fx);
             // compiler.md §406 rule 4: a read needs the presence fact.
             if self.optional_argument_read.take().as_deref() != Some(id.name.as_str())
-                && self.reject_optional_parameter_read(&expr, fx)
+                && self.reject_optional_parameter_read(
+                    &expr,
+                    fx,
+                    matches!(typed_use, Some(super::super::staying::TypedUse::Member)),
+                )
             {
                 expr.ty = Type::Error;
             }

@@ -750,27 +750,13 @@ impl<'p> Checker<'p> {
         format!("[[pattern#{id}.parameter]]")
     }
 
-    /// True for the type of an optional parameter: an integer, a float,
-    /// `boolean`, an enum, a string-literal alias, or a `@ValueType`
-    /// class (compiler.md §406 rule 1).
+    /// True for a non-nullable type with no type parameter (compiler.md §415 rule 1).
     pub(crate) fn is_optional_parameter_type(&self, ty: &Type) -> bool {
-        matches!(
-            self.apparent_type(ty),
-            Type::I8
-                | Type::U8
-                | Type::I16
-                | Type::U16
-                | Type::I32
-                | Type::U32
-                | Type::I64
-                | Type::U64
-                | Type::F16
-                | Type::F32
-                | Type::F64
-                | Type::Bool
-                | Type::Enum(_)
-                | Type::StringAlias(_)
-        ) || self.is_value_class(ty)
+        self.optional_type_parameter(ty).is_none()
+            && !matches!(
+                self.apparent_type(ty),
+                Type::Nullable(..) | Type::TypeParameter(_) | Type::Error
+            )
     }
 
     pub(crate) fn resolve_param_pat(
@@ -851,8 +837,7 @@ impl<'p> Checker<'p> {
                     );
                     Type::Error
                 };
-                // §406 rule 1: an optional parameter of a function, a method, or
-                // a constructor has a value type.
+                // compiler.md §415 rule 1: the type is not nullable and names no type parameter.
                 let optional = parameter.optional
                     && place == OptionalPlace::Function
                     && parameter.initializer.is_none()
