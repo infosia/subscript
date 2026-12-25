@@ -452,3 +452,4 @@ Every section, with its status:
 | §409 | A value class has a nullable form | active | [`s409-a-value-class-has-a-nullable-form.md`](compiler/s409-a-value-class-has-a-nullable-form.md) |
 | §410 | An array extension copies its range once | active | [`s410-an-array-extension-copies-its-range-once.md`](compiler/s410-an-array-extension-copies-its-range-once.md) |
 | §411 | A method lookup takes the class of its receiver | active | [`s411-a-method-lookup-takes-the-class-of-its-receiver.md`](compiler/s411-a-method-lookup-takes-the-class-of-its-receiver.md) |
+| §412 | An optional parameter passes its absence on | active | [`s412-an-optional-parameter-passes-its-absence-on.md`](compiler/s412-an-optional-parameter-passes-its-absence-on.md) |
