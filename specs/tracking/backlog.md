@@ -122,7 +122,8 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §410 did not run on that host.
+    `525f516d`: §407 to §416 did not run on that host. The Windows
+    gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
 
@@ -175,14 +176,39 @@ No open item.
     the quota (blocks or bytes), the fields of the record, and one
     budget or three for the three parts. On hold for an owner
     decision. Medium each.
-38. The conservative scan keeps an object alive if an integer equals
-    its address (§342.5 item 1). Exact reference layouts are large.
-39. A cycle of unfinished tasks is not reclaimed (§348.5 item 4).
+72. The pauses of one host call have no limit. Measured at
+    `9001b817` (`m5a-collector-measurements.md` part D; ship tier,
+    3,000 calls of a frame function, 200,000 live objects, the
+    default budget): one call has at most 13 pauses, and their sum
+    is at most 4.2 to 4.4 ms. The largest single pause is 0.53 to
+    0.62 ms. Half the budget gives 24 pauses and the same sum. The
+    poll on a loop backedge starts the next step inside the same
+    call. The collection record has no count of pauses. Open design
+    question: a limit for one host call in the automatic level, or
+    the host-timed level as the answer. Owner decision.
 40. A program cannot release a string, a closure environment, or a
-    regex value before a collection (§358.6 item 3). Medium.
-41. Not measured or not selected: §353.6 item 2, §357.5 items 3, 4,
-    §355.5 item 4, §356.5 item 3 (a minor collection), §348.5 items
-    1, 6, §359.4 (an in-place `map`, a receiver from a runtime
+    regex value before a collection (§358.6 item 3). Measured at
+    `9001b817` (part A): with no collection, one iteration keeps
+    111.9 bytes for two template strings and their concatenation,
+    16 bytes for an environment, and 48 bytes for a regex. In the
+    manual level these bytes never return. Medium.
+38. The conservative scan keeps an object alive if an integer equals
+    its address (§342.5 item 1). Measured at `9001b817` (part B):
+    1,000,000 holders with counters, random integers, and random
+    `f64` values keep 0 of 1,000,000 dead objects, in each of 60
+    runs. Holders whose high half equals the high half of the block
+    addresses keep 233 to 244. An address in a scalar array, in a
+    string, or an interior address keeps none. Exact reference
+    layouts are large. Contrived.
+39. A cycle of unfinished tasks is not reclaimed (§348.5 item 4).
+    Measured at `9001b817` (part C): two methods that await each
+    other keep 112 bytes and 3 allocations for each pair. The
+    program has a deadlock. A task that waits on a host completion
+    keeps 64 bytes, and they return when the host completes it
+    (§348.5 item 6). Contrived.
+41. Not measured or not selected: §353.6 item 2, §357.5 item 4,
+    §355.5 item 4, §356.5 item 3 (a minor collection), §348.5 item
+    1, §359.4 (an in-place `map`, a receiver from a runtime
     method), §359.6 item 2.
 
 ## 5b. Development tier only
