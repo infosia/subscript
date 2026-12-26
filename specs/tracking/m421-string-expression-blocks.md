@@ -143,5 +143,5 @@ before the collection of a frame to 8, 5, 5, and
 The ship tier translates a C trigraph in string data:
 `print("What??!")` prints `What|` and bytes past the literal. The
 development tier prints the text. The C emitter writes `?` as it
-is, and the C compiles with `-std=c11`. Backlog item 74.
+is, and the C compiles with `-std=c11`. §422 corrects it.
 

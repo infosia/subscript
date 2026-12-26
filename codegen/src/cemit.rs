@@ -492,6 +492,7 @@ fn c_string_literal(bytes: &[u8]) -> String {
         match byte {
             b'"' => result.push_str("\\\""),
             b'\\' => result.push_str("\\\\"),
+            b'?' => result.push_str("\\?"),
             0x20..=0x7e => result.push(char::from(*byte)),
             other => {
                 let _ = write!(result, "\\{other:03o}");
@@ -500,6 +501,35 @@ fn c_string_literal(bytes: &[u8]) -> String {
     }
     result.push('"');
     result
+}
+
+#[test]
+fn c_string_literal_escapes_question_marks() {
+    let mut input = vec![b'a'; 3999];
+    input.extend_from_slice(b"??= ??/ ??' ??( ??) ??! ??< ??> ??- ???= ??");
+    let literal = c_string_literal(&input);
+    assert!(!literal.as_bytes().windows(2).any(|pair| pair == b"??"));
+    assert!(literal.contains("\\?\"\n\"\\?="));
+    assert_eq!(c_string_literal(b"?"), "\"\\?\"");
+}
+
+#[test]
+fn position_file_names_escape_question_marks() {
+    let mut positions = PositionTable::new();
+    positions.add(&Pos {
+        file: "what??!.ts".into(),
+        line: 1,
+        col: 1,
+    });
+    let hir = subscript_compiler::check_program(&[subscript_compiler::SourceFile::new(
+        "test.ts",
+        "export function main(): void {}",
+    )])
+    .expect("check");
+    let module = crate::lir::lower_module(&hir).expect("lower");
+    let metadata = render_allocation_metadata_definitions(&module, &positions);
+    assert!(metadata.contains("what\\?\\?!.ts"));
+    assert!(!metadata.contains("??"));
 }
 
 #[test]

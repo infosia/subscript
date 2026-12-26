@@ -49,6 +49,8 @@ impl<'m> Emitter<'m> {
             self.long_string_data,
             "static const unsigned char {symbol}[] = {{"
         );
+        // Hexadecimal byte tokens contain only printable ASCII digits, a-f, x, and punctuation.
+        // They cannot contain question marks, quotes, or backslashes.
         for chunk in bytes.chunks(16) {
             self.long_string_data.push_str("    ");
             for byte in chunk {
@@ -472,6 +474,8 @@ impl<'m> Emitter<'m> {
         if !self.module.foreign_functions.is_empty() {
             source.push_str(CALLBACK_VIEW);
         }
+        // The view name is a C identifier, so it cannot contain a question mark,
+        // a quote, or a backslash.
         for (view, [data, len]) in &self.callback_views {
             let runtime = "subscript_callback_string_view";
             let _ = writeln!(source, "_Static_assert(sizeof({view}) == sizeof({runtime}) && _Alignof({view}) == _Alignof({runtime}) && offsetof({view}, {data}) == offsetof({runtime}, data) && offsetof({view}, {len}) == offsetof({runtime}, len) && sizeof((({view}*)0)->{data}) == sizeof((({runtime}*)0)->data) && sizeof((({view}*)0)->{len}) == sizeof((({runtime}*)0)->len), \"callback string-view layout: {view}\");");
