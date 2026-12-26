@@ -238,7 +238,7 @@ golden moved.
 
 1. The dev tier and the interpreter have no sweep in steps (rule 14).
 2. The large blocks are released at the end, in one pause.
-3. The count and the time of the pauses inside one frame of a host
+3. *(Closed by §417, 2026-12-26.)* The count and the time of the pauses inside one frame of a host
    are not measured: the workloads run each frame inside one call.
 4. A program with 1.5 MiB live and 16 MiB of headroom runs 2 to 10 %
    longer than with a budget of 0: the cycle in steps starts at 7/8

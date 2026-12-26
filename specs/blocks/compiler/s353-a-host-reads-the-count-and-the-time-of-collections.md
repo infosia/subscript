@@ -40,7 +40,8 @@ Problem:
    Context started or since the last reset. `max_ns` and
    `max_words_read` are each the largest of one collection, and they
    can come from different collections. Before the first collection
-   each field is zero.
+   each field is zero. *(Amended by §417.)* The record has the field
+   `pauses` at its end.
 3. **Two functions.**
    `subscript_rt_ctx_collection_stats(ctx, out)` writes the record.
    `subscript_rt_ctx_reset_collection_stats(ctx)` sets each field to

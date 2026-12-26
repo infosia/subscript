@@ -407,3 +407,35 @@ All 18 samples complete 3000 frames with trap kind 0. Reserved bytes remain belo
 The default-budget maximum frame pause sum ranges from 4.217416 to 4.397041 ms at N = 200000.
 The largest single pause ranges from 0.534750 to 0.622916 ms.
 Not measured: real application frame deadlines, other programs, or the development tier.
+
+## E. The host-timed level with one step for each frame
+
+The program and the frame loop of part D, at `9001b817`, ship tier.
+The host sets mode 0. After each call of `tick`, outside the script
+bracket, it calls `subscript_rt_ctx_collect_step` one time if a cycle
+is in progress, or if the live bytes grew by more than the headroom
+since the end of the last cycle. The host reads the clock around the
+step. One sample for each row; the row of the default budget has two.
+
+| N | Budget, words | Headroom, MiB | Frames with a pause | Cycles | Largest pause, ms | Frame median / p99 / max, ms | Largest reserved, MiB |
+|---:|---:|---:|---:|---:|---:|---|---:|
+| 20,000 | 50,000 | 16 | 575 | 72 | 0.55 | 0.26 / 0.62 / 1.09 | 39.3 |
+| 200,000 | 50,000 | 16 | 1,353 | 48 | 0.65 to 0.73 | 0.36 / 0.88 / 1.15 to 1.17 | 77.5 |
+| 200,000 | 25,000 | 16 | 1,889 | 32 | 0.48 | 0.38 / 0.77 / 1.08 | 118.7 |
+| 200,000 | 50,000 | 4 | 2,263 | 88 | 0.78 | 0.48 / 0.94 / 1.16 | 54.7 |
+| 200,000 | 200,000 | 16 | 629 | 70 | 1.85 | 0.27 / 1.73 / 2.12 | 50.3 |
+
+Each frame has at most one pause. At N = 200,000 and the default
+budget the largest frame is 1.15 to 1.17 ms, against 4.3 to 4.6 ms in
+the automatic level (part D). The reserved bytes are larger with the
+same headroom (77.5 against 54.5 MiB), because one step for each
+frame makes a cycle 28 frames long. A headroom of 4 MiB gives the
+reserved bytes of the automatic level. Half the budget makes the
+cycle longer and the reserved bytes larger.
+
+The record counts a cycle that the host steps in
+`automatic_collections`.
+
+Not measured: a host that runs more than one step in a frame with
+time left, and the development tier.
+
