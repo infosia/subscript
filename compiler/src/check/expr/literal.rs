@@ -970,6 +970,33 @@ impl<'p> Checker<'p> {
     }
 }
 
+// A string sum splices its operands without changing interpolation expressions.
+impl Checker<'_> {
+    pub(super) fn append_string_parts(&self, parts: &mut Vec<TplPart>, mut operand: hir::Expr) {
+        let incoming = match operand.kind {
+            ExprKind::Template(parts) => parts,
+            ExprKind::Str(text) => vec![TplPart::Text(text)],
+            ExprKind::Cast(inner) => {
+                if self.apparent_type(&operand.ty) == Type::Str
+                    && matches!(self.apparent_type(&inner.ty), Type::StringAlias(_))
+                {
+                    vec![TplPart::Expr(*inner)]
+                } else {
+                    operand.kind = ExprKind::Cast(inner);
+                    vec![TplPart::Expr(operand)]
+                }
+            }
+            _ => vec![TplPart::Expr(operand)],
+        };
+        for part in incoming {
+            match (parts.last_mut(), part) {
+                (Some(TplPart::Text(previous)), TplPart::Text(text)) => previous.push_str(&text),
+                (_, part) => parts.push(part),
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::literal_default_type;

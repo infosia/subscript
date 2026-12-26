@@ -33,6 +33,7 @@ mod abi;
 mod aggregate;
 mod async_callable;
 mod async_count;
+mod template;
 pub(crate) use async_callable::define_async_callable;
 mod boundary;
 mod boundary_receive;

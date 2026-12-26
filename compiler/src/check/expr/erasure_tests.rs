@@ -122,3 +122,49 @@ fn an_empty_array_operand_of_satisfies_has_no_context() {
     let annotated = main_body("const xs: i32[] = [1];\nprint(`${xs}`);");
     assert_eq!(literal[0], annotated[0]);
 }
+
+// Cost: three checker calls; no code generation.
+#[test]
+fn string_sum_is_one_template() {
+    for (source, expected) in [
+        ("a + b + c", vec!["a", "b", "c"]),
+        ("a + (b + c)", vec!["a", "b", "c"]),
+        (
+            "a + `x${i}` + \"y\" + \"z\"",
+            vec!["a", "text:x", "i", "text:yz"],
+        ),
+    ] {
+        let prefix =
+            "function sum(a: string, b: string, c: string, i: i32): void { const result = ";
+        let module = check_program(&[SourceFile::new("sum.ts", format!("{prefix}{source}; }}"))])
+            .expect("check string sum");
+        let hir::Stmt::Let { init, .. } = &module.functions[0].body[0] else {
+            panic!("result declaration");
+        };
+        assert_eq!(
+            init.pos,
+            crate::diag::Pos::new("sum.ts", 1, prefix.len() as u32 + 1)
+        );
+        let hir::ExprKind::Template(parts) = &init.kind else {
+            panic!("one template");
+        };
+        let actual: Vec<_> = parts
+            .iter()
+            .map(|part| match part {
+                hir::TplPart::Text(text) => format!("text:{text}"),
+                hir::TplPart::Expr(expr) => {
+                    let hir::ExprKind::Local(name, ..) = &expr.kind else {
+                        panic!("local operand")
+                    };
+                    let offset = source.find(name.as_str()).expect("operand in source");
+                    assert_eq!(
+                        expr.pos,
+                        crate::diag::Pos::new("sum.ts", 1, (prefix.len() + offset + 1) as u32)
+                    );
+                    name.clone()
+                }
+            })
+            .collect();
+        assert_eq!(actual, expected);
+    }
+}

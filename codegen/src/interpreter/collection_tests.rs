@@ -916,3 +916,61 @@ export function main(): void {
         assert_eq!((pos.line, pos.col), (9, 3), "{collection:?}");
     }
 }
+
+/// Cost: measured wall time 0.05 s on the development host.
+/// Results are not retained. Collection is off, so all result blocks remain live.
+#[test]
+fn s421_interpreter_counts() {
+    let files = [SourceFile::new(
+        "strings.ts",
+        include_str!("../../tests/support/string_expression.ts"),
+    )];
+    let module = crate::lir::lower_module(&check_program(&files).unwrap()).unwrap();
+    let mut interpreter = Interpreter::new(&module).unwrap();
+    assert!(interpreter
+        .context
+        .set_collection(subscript_runtime::context::CollectionMode::Off, 0));
+    if let Some(init) = module.initializer {
+        interpreter.call_function(init, Vec::new()).unwrap();
+    }
+    for row in 0..9 {
+        let name = format!("form{row}");
+        let function = module
+            .functions
+            .iter()
+            .find(|f| f.source_name == name)
+            .unwrap();
+        let before = interpreter.context.live_count();
+        for _ in 0..1_000 {
+            interpreter.call_function(function.id, Vec::new()).unwrap();
+        }
+        let count = interpreter.context.live_count() - before;
+        eprintln!("interpreter {name}: {count}");
+        assert_eq!(
+            count,
+            if row == 7 {
+                0
+            } else if row == 6 {
+                3_000
+            } else {
+                1_000
+            },
+            "{name}"
+        );
+    }
+}
+
+/// Cost: one interpreter run; no native compilation.
+#[test]
+fn interpreter_string_parts_match_development_golden() {
+    let files = [SourceFile::new(
+        "a562.ts",
+        include_str!("../../../corpus/accept/a562-string-expression-parts.ts"),
+    )];
+    let hir = check_program(&files).unwrap();
+    let lir = crate::lir::lower_module(&hir).unwrap();
+    assert_eq!(
+        super::interpret(&lir).unwrap(),
+        include_bytes!("../../../corpus/accept/a562-string-expression-parts.expected")
+    );
+}

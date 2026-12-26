@@ -6,17 +6,26 @@ fn module(alias: &str, body: &str) -> hir::Module {
     check_program(&[SourceFile::new("test.ts", format!("type Mode = {alias}; function f(m: Mode, m2: Mode, s: string, n: string | null): void {{ {body} }}"))]).unwrap_or_else(|e| panic!("{body}: {e:?}"))
 }
 
-fn conversions(child: hir::HirChild<'_>) -> usize {
+fn alias_string_operands(child: hir::HirChild<'_>) -> usize {
     let (own, children) = match child {
         hir::HirChild::Expr(e) => (
             usize::from(
                 matches!(&e.kind, hir::ExprKind::Cast(inner) if matches!(inner.ty, Type::StringAlias(_)) && e.ty == Type::Str),
-            ),
+            ) + match &e.kind {
+                // String sums keep aliases as template parts without an allocating cast.
+                hir::ExprKind::Template(parts) => parts.iter().filter(|part| {
+                    matches!(part, hir::TplPart::Expr(inner) if matches!(inner.ty, Type::StringAlias(_)))
+                }).count(),
+                _ => 0,
+            },
             e.children(),
         ),
         hir::HirChild::Stmt(s) => (0, s.children()),
     };
-    own + children.into_iter().map(conversions).sum::<usize>()
+    own + children
+        .into_iter()
+        .map(alias_string_operands)
+        .sum::<usize>()
 }
 
 #[test]
@@ -41,7 +50,7 @@ fn operand_places_record_conversions_for_plain_and_wire_aliases() {
                 function
                     .body
                     .iter()
-                    .map(|s| conversions(hir::HirChild::Stmt(s)))
+                    .map(|s| alias_string_operands(hir::HirChild::Stmt(s)))
                     .sum::<usize>(),
                 count,
                 "{body}"
@@ -152,7 +161,7 @@ fn literal_operands_keep_integer_comparisons_and_nonmember_diagnostics() {
             assert_eq!(
                 f.body
                     .iter()
-                    .map(|s| conversions(hir::HirChild::Stmt(s)))
+                    .map(|s| alias_string_operands(hir::HirChild::Stmt(s)))
                     .sum::<usize>(),
                 0,
                 "{literal}"
@@ -164,7 +173,7 @@ fn literal_operands_keep_integer_comparisons_and_nonmember_diagnostics() {
         assert_eq!(
             f.body
                 .iter()
-                .map(|s| conversions(hir::HirChild::Stmt(s)))
+                .map(|s| alias_string_operands(hir::HirChild::Stmt(s)))
                 .sum::<usize>(),
             2,
         );
@@ -223,7 +232,7 @@ fn readonly_fields_follow_the_literal_operand_table() {
         assert_eq!(
             f.body
                 .iter()
-                .map(|s| conversions(hir::HirChild::Stmt(s)))
+                .map(|s| alias_string_operands(hir::HirChild::Stmt(s)))
                 .sum::<usize>(),
             count,
             "{body}"

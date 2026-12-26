@@ -684,8 +684,8 @@ fn host_calls_with_no_poll_reclaim_at_the_outermost_exit_in_the_ship_tier() {
 }
 
 /// The allocations of the first call of [`STEP`]. The dev JIT test of
-/// acceptance 3 reads 8 for the first call and 7 for each later call.
-const STEP_ALLOCATIONS: u64 = 8;
+/// acceptance 3 reads 7 for the first call and 6 for each later call.
+const STEP_ALLOCATIONS: u64 = 7;
 
 /// Runs [`STEP`] in a reload session with `mode` and the default minimum
 /// headroom: one call, then the other calls of [`HOST_CALLS`]. Each call of
@@ -709,22 +709,22 @@ fn dev_host_calls(mode: CollectionMode) -> (usize, usize, usize) {
 
 /// Acceptance 3 in the dev JIT. A reload session calls the export as a host
 /// does, with mode 1 and the default minimum headroom of 16 MiB, and reads
-/// live allocations. A call makes 8 allocations of about 8 KiB in all, so
-/// 10,000 calls allocate more than twice the headroom. With rule 8 at most
+/// live allocations. The first call makes 7 allocations of about 8 KiB
+/// in all; later calls reuse its literal and make 6. The 10,000 calls
+/// allocate more than twice the headroom. With rule 8 at most
 /// the allocations of the calls whose requested bytes fit in one headroom
 /// stay (`compiler.md` §346 rule 2); the dev tier holds the request (§346
 /// rule 2a). That is under half of them. Control: with mode 0 the allocations of each call stay.
-/// Measured: 13,525 of 70,001 allocations stay with mode 1, and 70,001
-/// with mode 0. Cost: two dev JIT compiles and 20,000 calls, under 1 s
+/// Measured: 11,545 live allocations with mode 1, versus 60,001 with mode 0.
+/// Cost: two dev JIT compiles and 20,000 calls, under 1 s
 /// (release).
 #[test]
 fn host_calls_with_no_poll_reclaim_at_the_outermost_exit_in_the_dev_jit() {
     let (base, one, off) = dev_host_calls(CollectionMode::Off);
     assert!(one > 0, "a call allocates");
-    // The first call makes 8 allocations and each later call 7, so the
-    // bound is seven eighths of the first call for each call.
+    // The first call includes one interned literal. Later calls reuse it.
     assert!(
-        off >= base + one * HOST_CALLS as usize * 7 / 8,
+        off >= base + one * HOST_CALLS as usize * 6 / 7,
         "off {off}, base {base}, one call {one}"
     );
     let (base, one, live) = dev_host_calls(CollectionMode::Automatic);

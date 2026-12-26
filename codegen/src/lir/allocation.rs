@@ -543,7 +543,13 @@ export function main(): void {
         let call = |kind: &l::InstructionKind| matches!(kind, l::InstructionKind::Call(_));
         assert_eq!(facts(&module, "add", binary), vec![Never]);
         assert_eq!(facts(&module, "same", binary), vec![Never]);
-        assert_eq!(facts(&module, "join", binary), vec![Can]);
+        assert_eq!(
+            facts(&module, "join", |kind| matches!(
+                kind,
+                l::InstructionKind::Template(_)
+            )),
+            vec![Can]
+        );
         assert!(facts(&module, "make", |kind| {
             matches!(kind, l::InstructionKind::AllocateClass(_))
         })

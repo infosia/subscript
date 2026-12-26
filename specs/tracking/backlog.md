@@ -17,7 +17,13 @@ implementation commit of that section.
 
 ## 1. Wrong output, a stopped process, or a failed build on accepted code
 
-No item is open in this group.
+74. The ship tier translates a C trigraph in string data. Reported
+    by the Phase Review of §421 at `e4e107db`: `print("What??!")`
+    prints `What|` and bytes past the literal in the ship tier,
+    and the text in the development tier. The C emitter
+    (`c_string_literal`) writes `?` as it is, the C compiles with
+    `-std=c11`, and the length stays the source length. No corpus
+    entry has a trigraph. Small.
 
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
@@ -106,7 +112,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §420 did not run on that host. The Windows
+    `525f516d`: §407 to §421 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -153,11 +159,10 @@ No open item.
     `9001b817` (part A): with no collection, one iteration keeps
     111.9 bytes for two template strings and their concatenation,
     16 bytes for an environment, and 48 bytes for a regex. In the
-    manual level these bytes never return. §421 removes the blocks
-    that have no name. The range of `Context.free` waits for an
-    owner decision: a lambda and a `RegExp` (`tsc` accepts both),
-    and a string (`tsc` rejects it; a literal is one block for the
-    Context, and some operations return their receiver). Medium.
+    manual level these bytes never return. §421 removed the blocks
+    that have no name. Owner decision of 2026-12-26: `Context.free`
+    accepts a lambda and a `RegExp`, and a string stays rejected.
+    Medium.
 38. The conservative scan keeps an object alive if an integer equals
     its address (§342.5 item 1). Measured at `9001b817` (part B):
     1,000,000 holders with counters, random integers, and random
@@ -252,6 +257,7 @@ tier alone ranks below groups 2 to 5a.
 - The count of pauses in the collection record: §417.5 items 1, 2.
 - The top-level flow before the bodies: §418.4, §418.5 items 4
   and 5, §419.4 items 1 to 3, §420.4 items 1 to 3.
+- A string expression: §421.4 items 1 to 5.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

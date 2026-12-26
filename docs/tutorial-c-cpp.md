@@ -1701,11 +1701,11 @@ script:init step=0.25
 host:state entities=1 flags=3 layer=1
 host:frame=0 index=2
 script:update x=0.25,step=0.25
-host:frame=0 allocations-before=16 allocations-after=5
+host:frame=0 allocations-before=8 allocations-after=2
 host:state entities=1 flags=3 layer=2
 host:frame=1 index=3
 script:update x=0.5,step=0.25
-host:frame=1 allocations-before=12 allocations-after=5
+host:frame=1 allocations-before=5 allocations-after=2
 ...
 script:shutdown
 ```
@@ -1713,8 +1713,8 @@ script:shutdown
 The `allocations` lines show the collection from outside. A frame
 allocates much less than the 16 MiB minimum headroom, so no automatic
 collection runs in it. Each frame leaves its garbage live until the
-host collects, and the collection returns the count to 5. Without the
-host collection, the same run counts 16, 23, and 30 live allocations
+host collects, and the collection returns the count to 2. Without the
+host collection, the same run counts 8, 11, and 14 live allocations
 after frames 0, 1, and 2, until the allocated bytes make a collection
 due.
 

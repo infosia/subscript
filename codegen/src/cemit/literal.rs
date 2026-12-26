@@ -325,9 +325,14 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
     ) -> Result<(), String> {
         let destination = result.ok_or_else(|| internal("template has no result"))?;
         if parts.is_empty() {
-            if !operands.is_empty() || !instruction.traps.is_empty() {
-                return Err(internal("empty template carries operands or traps"));
+            if !operands.is_empty() {
+                return Err(internal("empty template carries operands"));
             }
+            let trap = instruction
+                .traps
+                .first()
+                .ok_or_else(|| internal("empty template has no allocation trap"))?;
+            self.consume(trap);
             let pos = self.emitter.pos_id(&instruction.pos);
             let empty = self.emitter.runtime_call(
                 "void*",
@@ -345,18 +350,148 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     format!("{pos}u"),
                 ],
             );
-            return self.assign(out, Some(destination), &empty);
+            self.assign(out, Some(destination), &empty)?;
+            self.emit_pending_check(out);
+            return Ok(());
         }
-        let mut trap_index = 0usize;
-        let mut accumulated: Option<String> = None;
-        for part in parts {
-            let piece = match part {
+        if let [l::TemplatePart::Operand {
+            index: a,
+            format: l::FormatKind::Str,
+        }, l::TemplatePart::Operand {
+            index: b,
+            format: l::FormatKind::Str,
+        }] = parts
+        {
+            let trap = instruction
+                .traps
+                .first()
+                .ok_or_else(|| internal("concat has no allocation trap"))?;
+            self.consume(trap);
+            let pos = self.emitter.pos_id(&trap.pos);
+            let call = self.emitter.runtime_call(
+                "void*",
+                "subscript_rt_str_concat",
+                &[
+                    "void*".into(),
+                    "const void*".into(),
+                    "const void*".into(),
+                    "uint32_t".into(),
+                ],
+                &[
+                    "ctx".into(),
+                    operands[*a as usize].clone(),
+                    operands[*b as usize].clone(),
+                    format!("{pos}u"),
+                ],
+            );
+            self.assign(out, Some(destination), &call)?;
+            self.emit_pending_check(out);
+            return Ok(());
+        }
+        if parts.len() >= 2 {
+            let trap = instruction
+                .traps
+                .first()
+                .ok_or_else(|| internal("template has no allocation trap"))?;
+            self.consume(trap);
+            let mut pointers = Vec::new();
+            let mut lengths = Vec::new();
+            for part in parts {
+                match part {
+                    l::TemplatePart::Text(text) => {
+                        pointers.push(self.emitter.language_string_pointer(text.as_bytes()));
+                        lengths.push(format!("{}ull", text.len()));
+                    }
+                    l::TemplatePart::Operand { index, format } => {
+                        let value = &operands[*index as usize];
+                        if *format == l::FormatKind::Str {
+                            pointers.push(value.clone());
+                            lengths.push("UINT64_MAX".into());
+                        } else if let l::FormatKind::StringAlias(alias) = format {
+                            let index = self.string_alias_index(*alias, value)?;
+                            pointers.push(format!("sub_alias_{}[{index}].data", alias.0));
+                            lengths.push(format!("sub_alias_{}[{index}].len", alias.0));
+                        } else {
+                            let buffer = self.fresh();
+                            let length = self.fresh();
+                            let _ = writeln!(out, "    unsigned char {buffer}[32];");
+                            let (kind, bits) = match format {
+                                l::FormatKind::I32 => (0, format!("(uint64_t)(int64_t)({value})")),
+                                l::FormatKind::U32 => (1, format!("(uint64_t)({value})")),
+                                l::FormatKind::I64 => (2, format!("(uint64_t)({value})")),
+                                l::FormatKind::U64 => (3, value.clone()),
+                                l::FormatKind::Bool => (6, format!("(uint64_t)({value})")),
+                                other => {
+                                    let wide = if *other == l::FormatKind::F16 {
+                                        self.emitter.runtime_call(
+                                            "double",
+                                            "subscript_rt_f16_to_f64",
+                                            &["uint16_t".into()],
+                                            std::slice::from_ref(value),
+                                        )
+                                    } else {
+                                        format!("(double)({value})")
+                                    };
+                                    let temporary = self.fresh();
+                                    let bits = self.fresh();
+                                    let _ = writeln!(out, "    double {temporary} = {wide}; uint64_t {bits}; memcpy(&{bits}, &{temporary}, 8);");
+                                    (if *other == l::FormatKind::F32 { 4 } else { 5 }, bits)
+                                }
+                            };
+                            let call = self.emitter.runtime_call(
+                                "uint64_t",
+                                "subscript_rt_fmt_into",
+                                &[
+                                    "uint32_t".into(),
+                                    "uint64_t".into(),
+                                    "unsigned char*".into(),
+                                ],
+                                &[format!("{kind}u"), bits, buffer.clone()],
+                            );
+                            let _ = writeln!(out, "    uint64_t {length} = {call};");
+                            pointers.push(buffer);
+                            lengths.push(length);
+                        }
+                    }
+                }
+            }
+            let ptrs = self.fresh();
+            let lens = self.fresh();
+            let _ = writeln!(
+                out,
+                "    const uint8_t* {ptrs}[] = {{{}}}; uint64_t {lens}[] = {{{}}};",
+                pointers.join(","),
+                lengths.join(",")
+            );
+            let pos = self.emitter.pos_id(&instruction.pos);
+            let call = self.emitter.runtime_call(
+                "void*",
+                "subscript_rt_str_join",
+                &[
+                    "void*".into(),
+                    "const void*".into(),
+                    "const void*".into(),
+                    "uint64_t".into(),
+                    "uint32_t".into(),
+                ],
+                &[
+                    "ctx".into(),
+                    ptrs,
+                    lens,
+                    format!("{}ull", parts.len()),
+                    format!("{pos}u"),
+                ],
+            );
+            self.assign(out, Some(destination), &call)?;
+            self.emit_pending_check(out);
+            Ok(())
+        } else {
+            let piece = match &parts[0] {
                 l::TemplatePart::Text(text) => {
                     let trap = instruction
                         .traps
-                        .get(trap_index)
+                        .first()
                         .ok_or_else(|| internal("template text has no allocation trap"))?;
-                    trap_index += 1;
                     self.consume(trap);
                     let pos = self.emitter.pos_id(&trap.pos);
                     let data = self.emitter.language_string_pointer(text.as_bytes());
@@ -378,61 +513,48 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     )
                 }
                 l::TemplatePart::Operand { index, format } => {
-                    let index = *index as usize;
                     if *format == l::FormatKind::Str {
-                        operands[index].clone()
+                        operands[*index as usize].clone()
                     } else {
                         let trap = instruction
                             .traps
-                            .get(trap_index)
+                            .first()
                             .ok_or_else(|| internal("template format has no allocation trap"))?;
-                        trap_index += 1;
                         self.consume(trap);
-                        self.format_value(*format, &operands[index], trap)?
+                        self.format_value(*format, &operands[*index as usize], trap)?
                     }
                 }
             };
-            let piece_name = self.fresh();
-            let _ = writeln!(out, "    void* {piece_name} = {piece};");
+            self.assign(out, Some(destination), &piece)?;
             self.emit_pending_check(out);
-            accumulated = Some(if let Some(previous) = accumulated {
-                let trap = instruction
-                    .traps
-                    .get(trap_index)
-                    .ok_or_else(|| internal("template concat has no allocation trap"))?;
-                trap_index += 1;
-                self.consume(trap);
-                let pos = self.emitter.pos_id(&trap.pos);
-                let call = self.emitter.runtime_call(
-                    "void*",
-                    "subscript_rt_str_concat",
-                    &[
-                        "void*".into(),
-                        "const void*".into(),
-                        "const void*".into(),
-                        "uint32_t".into(),
-                    ],
-                    &["ctx".into(), previous, piece_name, format!("{pos}u")],
-                );
-                let concat = self.fresh();
-                let _ = writeln!(out, "    void* {concat} = {call};");
-                self.emit_pending_check(out);
-                concat
-            } else {
-                piece_name
-            });
+            Ok(())
         }
-        if trap_index != instruction.traps.len() {
-            return Err(internal(format!(
-                "template consumed {trap_index} of {} traps",
-                instruction.traps.len()
-            )));
-        }
-        self.assign(
-            out,
-            Some(destination),
-            accumulated.as_deref().unwrap_or("NULL"),
-        )
+    }
+
+    fn string_alias_index(
+        &self,
+        alias: subscript_compiler::types::StringAliasId,
+        value: &str,
+    ) -> Result<String, String> {
+        let definition = self
+            .emitter
+            .module
+            .string_aliases
+            .get(alias.0)
+            .ok_or_else(|| internal(format!("string alias {} is missing", alias.0)))?;
+        let index = if let Some(wires) = &definition.wire_values {
+            let expression = wires
+                .iter()
+                .enumerate()
+                .rev()
+                .fold("0".to_string(), |else_, (index, wire)| {
+                    format!("(({value}) == {wire} ? {index} : ({else_}))")
+                });
+            expression
+        } else {
+            format!("(uint32_t)({value})")
+        };
+        Ok(index)
     }
 
     pub(super) fn format_value(
@@ -443,24 +565,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
     ) -> Result<String, String> {
         let pos = self.emitter.pos_id(&trap.pos);
         if let l::FormatKind::StringAlias(alias) = format {
-            let definition = self
-                .emitter
-                .module
-                .string_aliases
-                .get(alias.0)
-                .ok_or_else(|| internal(format!("string alias {} is missing", alias.0)))?;
-            let index = if let Some(wires) = &definition.wire_values {
-                let expression = wires
-                    .iter()
-                    .enumerate()
-                    .rev()
-                    .fold("0".to_string(), |else_, (index, wire)| {
-                        format!("(({value}) == {wire} ? {index} : ({else_}))")
-                    });
-                expression
-            } else {
-                format!("(uint32_t)({value})")
-            };
+            let index = self.string_alias_index(alias, value)?;
             return Ok(self.emitter.runtime_call(
                 "void*",
                 "subscript_rt_str_lit",

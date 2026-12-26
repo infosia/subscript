@@ -738,10 +738,20 @@ impl<'p> Checker<'p> {
         }
         let mk = |op: BinOp, ty: Type| hir::Expr {
             pending_work: None,
-            kind: ExprKind::Binary {
-                op,
-                left: Box::new(left.clone()),
-                right: Box::new(right.clone()),
+            kind: if op == BinOp::Add
+                && self.apparent_type(&ty) == Type::Str
+                && use_kind == BinUse::Expression
+            {
+                let mut parts = Vec::new();
+                self.append_string_parts(&mut parts, left.clone());
+                self.append_string_parts(&mut parts, right.clone());
+                ExprKind::Template(parts)
+            } else {
+                ExprKind::Binary {
+                    op,
+                    left: Box::new(left.clone()),
+                    right: Box::new(right.clone()),
+                }
             },
             ty,
             pos: pos.clone(),

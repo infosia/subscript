@@ -598,6 +598,15 @@ impl Interpreter<'_> {
         operands: &[Value],
         instruction: &l::Instruction,
     ) -> Result<*mut u8, InterpretError> {
+        if let [l::TemplatePart::Operand {
+            index,
+            format: l::FormatKind::Str,
+        }] = parts
+        {
+            if let Some(Value::Handle(handle)) = operands.get(*index as usize) {
+                return Ok(*handle);
+            }
+        }
         let mut bytes = Vec::new();
         for part in parts {
             match part {

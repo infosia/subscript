@@ -95,3 +95,54 @@ Problem, measured at `5a3a40f3`:
   value (backlog item 40).
 - A string method that returns a new string.
 - `Array.prototype.join` and `JSON.stringify`.
+
+### 421.4 Open
+
+1. `s += a + b` makes two blocks: the sum, and the new value of
+   `s`. A compound assignment is not a tree of rule 1.
+2. The interpreter returns the part of a template with one string
+   part, as the native tiers do. Rule 6 names the native tiers
+   only.
+3. A template with two string parts and no text calls the
+   concatenation of two strings in the native tiers. It makes one
+   block. The measurement note has the reason.
+4. No test injects an allocation failure into the interpreter for
+   a template.
+5. `cl` did not compile the new C form. The form uses the split
+   of a long literal that the tree had before.
+
+### 421.5 Phase Review
+
+Eight rounds of the coding agent and two passes of a reviewer
+with no context. Three rounds stopped with no change: the
+contract did not name the trap site policy of the HIR (rule 10
+came from that stop), a sentence of the handoff asked for a
+position that no consumer reads, and one round ended with no
+stated reason. The work then went in rounds of one layer each.
+
+| Pass | Finding | Fix |
+|---|---|---|
+| 1 (whole change) | MAJOR 1, not from this change: the ship tier translates a C trigraph in string data. MINOR 10: the empty template had no trap site in the LIR and the comparison test exempted it; a string alias operand of `+` made a block; the accept entry did not have each part type; the interpreter count test did not have rule 6; two test files did the work of the corpus harness again; code with no use; two runtime entries in the host header; conventions; the note; a deleted measured comment. | Round D. The trigraph is backlog item 74. |
+| 2 (round D only) | MINOR 4: no test injects an allocation failure into the empty template; three texts. | Round E. |
+
+No CRITICAL or MAJOR of this section is open. Pass 1 found no
+program whose text differs from the pin or between the native
+tiers, the trigraph excepted. It verified the parts that an
+`await`, a generator, and a collection cross.
+
+Measured:
+
+- `tools/gate.sh full` on the tree of round C: exit 1. Two tests
+  of `cli/tests/example_hosts.rs` compared the counts that the
+  example hosts print. The counts went down; round D updated the
+  two goldens and the tutorial.
+- `tools/gate.sh full` on the tree of round D: `debug 4674/0/10
+  release 4651/0/10 skips 2/0 clippy 5/10/12 goldens-moved 4 exit
+  0`. Round E added one test and changed three texts; after it
+  `subscript-codegen` has 1,360 passed and `subscript-runtime`
+  719, and the gate did not run again.
+- The counts and the times are in the measurement note.
+- `node` on `a562`: two lines differ, the least and the greatest
+  `i64` and `u64` (C3).
+- `tools/hygiene.sh`: exit 0.
+

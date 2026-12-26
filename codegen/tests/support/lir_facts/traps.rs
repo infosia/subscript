@@ -192,28 +192,26 @@ pub(super) fn collect_trap_expression(
             }
         }
         lifetime::expression(node, hir, &walk.in_place, expected);
-        if !matches!(&node.kind, hir::ExprKind::Template(parts) if parts.is_empty()) {
-            for site in node.trap_sites(hir) {
-                *expected.entry(hir_trap_key(&site)).or_default() += 1;
-            }
-            if let hir::ExprKind::Call {
-                callee: hir::Callee::Arr(operation @ (hir::ArrFn::Map | hir::ArrFn::Filter)),
-                args,
-                ..
-            } = &node.kind
+        for site in node.trap_sites(hir) {
+            *expected.entry(hir_trap_key(&site)).or_default() += 1;
+        }
+        if let hir::ExprKind::Call {
+            callee: hir::Callee::Arr(operation @ (hir::ArrFn::Map | hir::ArrFn::Filter)),
+            args,
+            ..
+        } = &node.kind
+        {
+            // compiler.md §359 rule 12: an in-place `filter` has no
+            // capacity allocation.
+            if static_array_callback(*operation, args).is_some()
+                && !super::in_place::is_in_place(&walk.in_place, node)
             {
-                // compiler.md §359 rule 12: an in-place `filter` has no
-                // capacity allocation.
-                if static_array_callback(*operation, args).is_some()
-                    && !super::in_place::is_in_place(&walk.in_place, node)
+                if let Some(site) = node
+                    .trap_sites(hir)
+                    .into_iter()
+                    .find(|site| matches!(site, hir::TrapSite::Call { .. }))
                 {
-                    if let Some(site) = node
-                        .trap_sites(hir)
-                        .into_iter()
-                        .find(|site| matches!(site, hir::TrapSite::Call { .. }))
-                    {
-                        *expected.entry(hir_trap_key(&site)).or_default() += 1;
-                    }
+                    *expected.entry(hir_trap_key(&site)).or_default() += 1;
                 }
             }
         }

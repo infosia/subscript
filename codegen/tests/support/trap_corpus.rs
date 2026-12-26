@@ -157,6 +157,7 @@ pub fn trap_expectation(id: &str) -> (TrapKind, u32, u32) {
         "t50-wire-entry-unknown-value" => (TrapKind::WireEnumUnknownValue, 8, 27),
         "t51-bytes-into-range" => (TrapKind::IndexOutOfBounds, 18, 3),
         "t123-scalar-bytes-range" => (TrapKind::IndexOutOfBounds, 10, 22),
+        "t124-string-expression-second-part" => (TrapKind::IndexOutOfBounds, 11, 29),
         "t52-static-map-callback-fault" | "t53-value-map-callback-fault" => {
             (TrapKind::IndexOutOfBounds, 9, 18)
         }
@@ -277,7 +278,7 @@ pub fn allocation_failure_count(id: &str) -> Option<u64> {
         "t26-allocation-failure-new" | "t28-allocation-failure-array-literal" => Some(2),
         "t29-allocation-failure-push-grow" => Some(3),
         "t30-allocation-failure-string-concat" => Some(4),
-        "t31-allocation-failure-template" => Some(5),
+        "t31-allocation-failure-template" => Some(3),
         "t32-allocation-failure-generator-frame" => Some(2),
         "t33-allocation-failure-json-raw-new" => Some(4),
         "t35-allocation-failure-map-new" | "t36-allocation-failure-set-new" => Some(2),

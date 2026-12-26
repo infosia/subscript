@@ -22,7 +22,7 @@ const uint64_t subscript_alloc_class_count = 10u;
 const subscript_alloc_position_info subscript_alloc_positions[] = {
     { "", 0u, 0u },
     { "a15-manual-lifetime.ts", 19u, 28u },
-    { "a15-manual-lifetime.ts", 21u, 20u },
+    { "a15-manual-lifetime.ts", 21u, 9u },
     { "a15-manual-lifetime.ts", 22u, 3u },
 };
 const uint64_t subscript_alloc_position_count = 4u;

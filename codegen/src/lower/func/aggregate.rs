@@ -313,36 +313,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         let position = self.position_id(position);
         let position = self.iconst(types::I32, position);
         if let l::FormatKind::StringAlias(alias) = format {
-            let table = self.ml.string_alias_table_data(alias)?;
-            let global = self
-                .ml
-                .module
-                .declare_data_in_func(table, self.builder.func);
-            let base = self.builder.ins().symbol_value(types::I64, global);
-            let definition = self
-                .ml
-                .lir
-                .string_aliases
-                .get(alias.0)
-                .ok_or_else(|| internal(format!("string alias {} is missing", alias.0)))?;
-            let index = if let Some(wire_values) = &definition.wire_values {
-                let mut selected = self.iconst(types::I64, 0);
-                for (index, wire) in wire_values.iter().enumerate() {
-                    let equal = self
-                        .builder
-                        .ins()
-                        .icmp_imm(IntCC::Equal, value, i64::from(*wire));
-                    let index = self.iconst(types::I64, index as i64);
-                    selected = self.builder.ins().select(equal, index, selected);
-                }
-                selected
-            } else {
-                self.builder.ins().uextend(types::I64, value)
-            };
-            let offset = self.builder.ins().ishl_imm(index, 4);
-            let entry = self.builder.ins().iadd(base, offset);
-            let pointer = self.builder.ins().load(types::I64, flags(), entry, 0);
-            let length = self.builder.ins().load(types::I64, flags(), entry, 8);
+            let (pointer, length) = self.string_alias_view(alias, value)?;
             let result = self
                 .call_runtime(
                     self.ml.rt.str_lit,
@@ -399,6 +370,44 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         Ok(result)
     }
 
+    pub(super) fn string_alias_view(
+        &mut self,
+        alias: subscript_compiler::types::StringAliasId,
+        value: Value,
+    ) -> Result<(Value, Value), String> {
+        let table = self.ml.string_alias_table_data(alias)?;
+        let global = self
+            .ml
+            .module
+            .declare_data_in_func(table, self.builder.func);
+        let base = self.builder.ins().symbol_value(types::I64, global);
+        let definition = self
+            .ml
+            .lir
+            .string_aliases
+            .get(alias.0)
+            .ok_or_else(|| internal(format!("string alias {} is missing", alias.0)))?;
+        let index = if let Some(wire_values) = &definition.wire_values {
+            let mut selected = self.iconst(types::I64, 0);
+            for (index, wire) in wire_values.iter().enumerate() {
+                let equal = self
+                    .builder
+                    .ins()
+                    .icmp_imm(IntCC::Equal, value, i64::from(*wire));
+                let index = self.iconst(types::I64, index as i64);
+                selected = self.builder.ins().select(equal, index, selected);
+            }
+            selected
+        } else {
+            self.builder.ins().uextend(types::I64, value)
+        };
+        let offset = self.builder.ins().ishl_imm(index, 4);
+        let entry = self.builder.ins().iadd(base, offset);
+        let pointer = self.builder.ins().load(types::I64, flags(), entry, 0);
+        let length = self.builder.ins().load(types::I64, flags(), entry, 8);
+        Ok((pointer, length))
+    }
+
     pub(super) fn template(
         &mut self,
         parts: &[l::TemplatePart],
@@ -406,55 +415,37 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         traps: &[l::Trap],
         pos: &Pos,
     ) -> Result<RV, String> {
-        let mut trap_cursor = 0usize;
-        let mut accumulated = None;
-        for part in parts {
-            let piece = match part {
-                l::TemplatePart::Text(text) => {
-                    let trap = traps.get(trap_cursor);
-                    trap_cursor += usize::from(trap.is_some());
-                    let piece =
-                        self.string_literal(text, trap.map_or(&[], std::slice::from_ref), pos)?;
-                    self.expect_scalar(piece)?
-                }
-                l::TemplatePart::Operand { index, format } => {
-                    let index = *index as usize;
-                    let value = *operands
-                        .get(index)
-                        .ok_or_else(|| internal("template operand index is out of range"))?;
-                    let trap = (*format != l::FormatKind::Str)
-                        .then(|| traps.get(trap_cursor))
-                        .flatten();
-                    trap_cursor += usize::from(trap.is_some());
-                    self.format_value(value, *format, trap, pos)?
-                }
-            };
-            accumulated = Some(match accumulated {
-                None => piece,
-                Some(previous) => {
-                    let trap = traps.get(trap_cursor);
-                    trap_cursor += usize::from(trap.is_some());
-                    let position = trap.map_or(pos, |trap| &trap.pos);
-                    let position = self.position_id(position);
-                    let position = self.iconst(types::I32, position);
-                    let result = self
-                        .call_runtime(
-                            self.ml.rt.str_concat,
-                            &[self.ctx, previous, piece, position],
-                            false,
-                        )?
-                        .ok_or_else(|| internal("template concatenation has no result"))?;
-                    if let Some(trap) = trap {
-                        self.emit_trap(trap, TrapOperand::Pending)?;
-                    }
-                    result
-                }
-            });
+        if let [l::TemplatePart::Operand {
+            index: a,
+            format: l::FormatKind::Str,
+        }, l::TemplatePart::Operand {
+            index: b,
+            format: l::FormatKind::Str,
+        }] = parts
+        {
+            let a = self.expect_scalar(operands[*a as usize])?;
+            let b = self.expect_scalar(operands[*b as usize])?;
+            let position = self.position_id(pos);
+            let position = self.iconst(types::I32, position);
+            let result = self
+                .call_runtime(self.ml.rt.str_concat, &[self.ctx, a, b, position], false)?
+                .ok_or_else(|| internal("concat has no result"))?;
+            for trap in traps {
+                self.emit_trap(trap, TrapOperand::Pending)?;
+            }
+            return Ok(RV::Scalar(result));
         }
-        if let Some(value) = accumulated {
-            Ok(RV::Scalar(value))
-        } else {
-            self.string_literal("", traps, pos)
+        if parts.len() >= 2 {
+            return self.join_template(parts, operands, traps, pos);
+        }
+        match parts.first() {
+            None => self.string_literal("", traps, pos),
+            Some(l::TemplatePart::Text(text)) => self.string_literal(text, traps, pos),
+            Some(l::TemplatePart::Operand { index, format }) => {
+                let value = operands[*index as usize];
+                let result = self.format_value(value, *format, traps.first(), pos)?;
+                Ok(RV::Scalar(result))
+            }
         }
     }
 }

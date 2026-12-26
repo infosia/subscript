@@ -1061,6 +1061,97 @@ pub unsafe extern "C" fn subscript_rt_str_replace_all(
     ctx.alloc_str(&out, pos_id)
 }
 
+/// Formats one primitive into caller storage (at least 32 bytes).
+/// Kinds 0 through 6 select i32, u32, i64, u64, f32, f64, and boolean.
+/// Float bits encode an f64; kind 4 narrows it to f32.
+///
+/// # Safety
+/// `dst` must point to 32 writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn subscript_rt_fmt_into(kind: u32, bits: u64, dst: *mut u8) -> u64 {
+    let mut integer = [0; crate::fmt::INTEGER_BUFFER_SIZE];
+    let mut float = ryu_js::Buffer::new();
+    let bytes: &[u8] = match kind {
+        0 => crate::fmt::fmt_i32_into(bits as i32, &mut integer),
+        1 => crate::fmt::fmt_u32_into(bits as u32, &mut integer),
+        2 => crate::fmt::fmt_i64_into(bits as i64, &mut integer),
+        3 => crate::fmt::fmt_u64_into(bits, &mut integer),
+        4 => crate::fmt::fmt_f32_into(f64::from_bits(bits) as f32, &mut float).as_bytes(),
+        5 => crate::fmt::fmt_f64_into(f64::from_bits(bits), &mut float).as_bytes(),
+        _ => {
+            if bits == 0 {
+                b"false"
+            } else {
+                b"true"
+            }
+        }
+    };
+    // SAFETY: the caller supplies 32 writable bytes. Every format fits.
+    unsafe {
+        std::ptr::copy_nonoverlapping(bytes.as_ptr(), dst, bytes.len());
+    }
+    bytes.len() as u64
+}
+/// Joins raw views and string handles with one Context allocation.
+/// `pos` identifies the source position used for an allocation failure.
+/// A length of `u64::MAX` selects a string handle rather than a raw range.
+///
+/// # Safety
+/// The context and both arrays must be live. Each range must be readable.
+/// A length of `u64::MAX` denotes a live string handle.
+#[no_mangle]
+pub unsafe extern "C" fn subscript_rt_str_join(
+    ctx: *mut Context,
+    ptrs: *const *const u8,
+    lens: *const u64,
+    count: u64,
+    pos: u32,
+) -> *mut u8 {
+    // SAFETY: the caller supplies live arrays, context, and readable ranges. Handles remain live during allocation.
+    let ctx = unsafe { &mut *ctx };
+    let mut total = 0usize;
+    for i in 0..count as usize {
+        // SAFETY: the caller supplies live arrays, context, and readable ranges. Handles remain live during allocation.
+        let p = unsafe { *ptrs.add(i) };
+        // SAFETY: the caller supplies live arrays, context, and readable ranges. Handles remain live during allocation.
+        let n = unsafe { *lens.add(i) };
+        let n = if n == u64::MAX {
+            // SAFETY: the caller supplies live arrays, context, and readable ranges. Handles remain live during allocation.
+            unsafe { ctx.str_bytes(p).len() }
+        } else {
+            n as usize
+        };
+        let Some(next) = total.checked_add(n) else {
+            ctx.trap(
+                TrapKind::AllocationFailure,
+                "string concatenation length is not representable",
+                pos,
+            );
+            return std::ptr::null_mut();
+        };
+        total = next;
+    }
+    let source = ctx as *const Context;
+    ctx.alloc_str_with(total, pos, |dst| {
+        let mut at = 0;
+        for i in 0..count as usize {
+            // SAFETY: the caller supplies live arrays, context, and readable ranges. Handles remain live during allocation.
+            let p = unsafe { *ptrs.add(i) };
+            // SAFETY: the caller supplies live arrays, context, and readable ranges. Handles remain live during allocation.
+            let n = unsafe { *lens.add(i) };
+            let bytes = if n == u64::MAX {
+                // SAFETY: the caller supplies live arrays, context, and readable ranges. Handles remain live during allocation.
+                unsafe { (*source).str_bytes(p) }
+            } else {
+                // SAFETY: the caller supplies live arrays, context, and readable ranges. Handles remain live during allocation.
+                unsafe { std::slice::from_raw_parts(p, n as usize) }
+            };
+            dst[at..at + bytes.len()].copy_from_slice(bytes);
+            at += bytes.len();
+        }
+    })
+}
+
 #[cfg(test)]
 mod view_tests {
     use super::{alloc_str_from_view, subscript_rt_str_from_view};
@@ -1111,6 +1202,58 @@ mod view_tests {
                 assert_eq!(ctx.str_bytes(copied), b"");
             }
             assert!(!ctx.trapped());
+        }
+    }
+}
+
+#[cfg(test)]
+mod template_tests {
+    use super::*;
+
+    #[test]
+    fn formats_all_primitive_kinds_into_caller_storage() {
+        let cases = [
+            (0, i32::MIN as u64, "-2147483648"),
+            (1, u32::MAX as u64, "4294967295"),
+            (2, i64::MIN as u64, "-9223372036854775808"),
+            (3, u64::MAX, "18446744073709551615"),
+            (4, (0.1f32 as f64).to_bits(), "0.1"),
+            (
+                4,
+                (-999999950000000000000f32 as f64).to_bits(),
+                "-999999950000000000000",
+            ),
+            (
+                5,
+                (-0.0000012345678901234567f64).to_bits(),
+                "-0.0000012345678901234567",
+            ),
+            (5, f64::NAN.to_bits(), "NaN"),
+            (6, 0, "false"),
+            (6, 1, "true"),
+        ];
+        for (kind, bits, expected) in cases {
+            let mut buffer = [0; 32];
+            // SAFETY: the buffer supplies 32 writable bytes.
+            let length = unsafe { subscript_rt_fmt_into(kind, bits, buffer.as_mut_ptr()) };
+            assert_eq!(&buffer[..length as usize], expected.as_bytes());
+        }
+    }
+
+    #[test]
+    fn joins_raw_ranges_and_string_handles() {
+        let mut ctx = Context::new();
+        // SAFETY: the context, arrays, and ranges stay live for each call.
+        unsafe {
+            let source = ctx.alloc_str("é".as_bytes(), 0);
+            let mut next = 0;
+            let handle = subscript_rt_str_iter_code_point(&mut *ctx, source, 0, &mut next, 0);
+            assert_eq!(handle as usize & 1, 1);
+            let pointers = [b"a".as_ptr(), handle.cast_const(), b"!".as_ptr()];
+            let lengths = [1, u64::MAX, 1];
+            let result =
+                subscript_rt_str_join(&mut *ctx, pointers.as_ptr(), lengths.as_ptr(), 3, 7);
+            assert_eq!(ctx.str_bytes(result), "aé!".as_bytes());
         }
     }
 }

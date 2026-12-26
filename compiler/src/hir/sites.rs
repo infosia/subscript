@@ -543,23 +543,11 @@ impl Expr {
                 sites
             }
             K::Template(parts) => {
-                if parts.is_empty() {
-                    return vec![allocation(&self.pos)];
+                if matches!(parts.as_slice(), [TplPart::Expr(expr)] if expr.ty == Type::Str) {
+                    Vec::new()
+                } else {
+                    vec![allocation(&self.pos)]
                 }
-                let mut sites = Vec::new();
-                for (index, part) in parts.iter().enumerate() {
-                    match part {
-                        TplPart::Text(_) => sites.push(allocation(&self.pos)),
-                        TplPart::Expr(expr) if expr.ty != Type::Str => {
-                            sites.push(allocation(&expr.pos));
-                        }
-                        TplPart::Expr(_) => {}
-                    }
-                    if index != 0 {
-                        sites.push(allocation(&self.pos));
-                    }
-                }
-                sites
             }
             K::Int(_)
             | K::Float(_)

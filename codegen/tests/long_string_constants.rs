@@ -92,6 +92,10 @@ fn check_case(bytes: usize, mixed: bool, form: StringForm) -> String {
                 }),
                 "alias formatting must read the table through its discriminant"
             );
+        } else if matches!(form, StringForm::Template) {
+            assert!(c[data_end..].contains("[] = {sub_long_string_0,"));
+            assert!(c[data_end..].contains(&format!("[] = {{{bytes}ull,")));
+            assert!(c[data_end..].contains("subscript_rt_str_join(ctx,"));
         } else {
             assert!(c[data_end..].contains("ctx, sub_long_string_0,"));
             assert!(c.contains(&format!("sub_long_string_0, {bytes}ull,")));
@@ -191,7 +195,7 @@ fn long_data_keeps_context_interning_and_allocation_traps() {
                         panic!("{tier}: the first evaluation must report an allocation trap");
                     };
                     let (line, col) = match form {
-                        StringForm::Alias => (4, 13),
+                        StringForm::Alias => (4, 10),
                         StringForm::Literal | StringForm::Template => (2, 10),
                     };
                     assert_eq!(report.rule, subscript_runtime::TrapKind::AllocationFailure);
@@ -210,4 +214,38 @@ fn long_data_keeps_context_interning_and_allocation_traps() {
             }
         }
     }
+}
+
+/// Cost: one development JIT run and one ship C compilation/run; measured 0.444 s total (warm build).
+#[test]
+fn empty_template_allocation_failure_has_template_position() {
+    use subscript_codegen::{run_c_aot_with_alloc_failure, run_jit_with_alloc_failure};
+
+    let files = [SourceFile::new(
+        "empty-template.ts",
+        "function text(): string {\n  return ``;\n}\nexport function main(): void { text(); }\n",
+    )];
+    let start = Instant::now();
+    for (tier, result) in [
+        ("dev", run_jit_with_alloc_failure(&files, 1)),
+        ("ship", run_c_aot_with_alloc_failure(&files, 1)),
+    ] {
+        let subscript_codegen::RunError::Trap(report) = result.unwrap_err() else {
+            panic!("{tier}: expected an allocation trap");
+        };
+        assert_eq!(
+            report.rule,
+            subscript_runtime::TrapKind::AllocationFailure,
+            "{tier}"
+        );
+        assert_eq!(
+            report.pos,
+            subscript_compiler::Pos::new("empty-template.ts", 2, 10),
+            "{tier}"
+        );
+    }
+    eprintln!(
+        "empty template allocation failure: {:.3}s",
+        start.elapsed().as_secs_f64()
+    );
 }

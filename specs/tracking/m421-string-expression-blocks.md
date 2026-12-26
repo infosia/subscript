@@ -83,3 +83,65 @@ The largest reserved memory of a run was 534,036,480 bytes.
 
 The development tier (estimate of the round: 100 to 160 lines in
 three files) and the interpreter (20 to 40 lines).
+
+## The landed form (§421)
+
+The HIR holds a tree of `+` on strings as one template, and the
+trap site policy gives a template one allocation site. The three
+tiers lower that form.
+
+Live allocations after 1,000 evaluations, collection off, no
+warm-up (the first evaluation is in the count):
+
+| Form | Ship, `e4e107db` | Ship, §421 |
+|---|---:|---:|
+| `` `a${i}` `` | 2,001 | 1,000 |
+| `` `a${i}-${name}:${x}!` `` | 8,003 | 1,000 |
+| `` `a${i}b${i}c${i}d${i}` `` | 11,003 | 1,000 |
+| `a + b + c` | 2,000 | 1,000 |
+| `a + b + c + d + e` | 4,000 | 1,000 |
+| `` "n" + `${i}` `` | 2,001 | 1,000 |
+| Two templates and their sum | 5,000 | 3,000 |
+| `` `${s}` `` | 0 | 0 |
+
+The development tier has the counts of the ship tier. At
+`e4e107db` the interpreter gave 1,000 for a template and 2,000
+for `a + b + c`.
+
+User time of 1,000,000 evaluations, ship tier, collection off,
+three runs (seconds). The first run of each cell includes the
+first launch of the executable.
+
+| Form | `e4e107db` | §421 |
+|---|---|---|
+| `` `a${i}` `` | 0.059 / 0.036 / 0.035 | 0.047 / 0.028 / 0.026 |
+| `` `a${i}-${name}:${x}!` `` | 0.213 / 0.189 / 0.189 | 0.108 / 0.081 / 0.081 |
+| `` `a${i}b${i}c${i}d${i}` `` | 0.232 / 0.207 / 0.207 | 0.100 / 0.074 / 0.073 |
+| `a + b + c` | 0.042 / 0.025 / 0.023 | 0.030 / 0.020 / 0.016 |
+| `a + b + c + d + e` | 0.062 / 0.038 / 0.038 | 0.041 / 0.024 / 0.021 |
+| `` "n" + `${i}` `` | 0.056 / 0.036 / 0.035 | 0.046 / 0.028 / 0.025 |
+| Two templates and their sum | 0.113 / 0.087 / 0.087 | 0.093 / 0.066 / 0.067 |
+
+`a + b` with two strings, 20,000,000 evaluations, wall seconds.
+The join of two ranges was slower than the concatenation in the
+development tier, so two string parts with no text keep the
+concatenation call (one block).
+
+| Tier | `e4e107db` | Join | Concatenation (landed) |
+|---|---|---|---|
+| Development | 1.80 / 1.80 / 1.80 | 1.93 / 1.94 / 1.95 | 1.81 / 1.80 / 1.81 |
+| Ship | 0.52 / 0.26 / 0.25 | 0.55 / 0.27 / 0.27 | 0.31 / 0.22 / 0.22 |
+
+The LIR snapshot moved for 157 entries: each entry with a
+template or a sum of strings. Two example hosts print counts, and
+both went down: `examples/host` from 16, 12, 12 live allocations
+before the collection of a frame to 8, 5, 5, and
+`examples/context-per-scene` from 320 live bytes to 192.
+
+## Found in the review, not from this change
+
+The ship tier translates a C trigraph in string data:
+`print("What??!")` prints `What|` and bytes past the literal. The
+development tier prints the text. The C emitter writes `?` as it
+is, and the C compiles with `-std=c11`. Backlog item 74.
+

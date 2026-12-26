@@ -526,13 +526,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                         }
                     }
                 }
-                let traps = if lowered_parts.is_empty() {
-                    Vec::new()
-                } else {
-                    convert_traps(
-                        &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
-                    )
-                };
+                let traps = convert_traps(
+                    &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                );
                 self.emit(
                     l::InstructionKind::Template(lowered_parts),
                     operands,

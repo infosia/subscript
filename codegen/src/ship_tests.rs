@@ -1363,7 +1363,7 @@ fn allocation_corpus_object_request_counts_match_across_tiers() {
         (
             "t31-allocation-failure-template",
             include_str!("../../corpus/trap/t31-allocation-failure-template.ts"),
-            6,
+            3,
         ),
         (
             "t32-allocation-failure-generator-frame",
@@ -1643,4 +1643,76 @@ fn configured_runs_build_once_and_run_each_entry() {
         run_c_aot_configured_runs(&files, config, &[&[]]),
         Err(RunError::Internal(_))
     ));
+}
+
+/// Cost: measured wall time 0.05 s on the development host.
+/// Results are not retained; collection is off, so their blocks remain live.
+#[test]
+fn s421_dev_counts() {
+    let files = sources(include_str!("../tests/support/string_expression.ts"));
+    let config = crate::RunConfig {
+        collection: Some((subscript_runtime::context::CollectionMode::Off, 0)),
+        ..Default::default()
+    };
+    let mut dev = crate::ReloadSession::new_configured(&files, config).unwrap();
+    for row in 0..9 {
+        let before = dev.live_allocations();
+        for _ in 0..1_000 {
+            dev.call_export(&format!("form{row}")).unwrap();
+        }
+        let count = dev.live_allocations() - before;
+        eprintln!("dev form{row}: {count}");
+        assert_eq!(
+            count,
+            match row {
+                6 => 3_000,
+                7 => 0,
+                _ => 1_000,
+            },
+            "form{row}"
+        );
+    }
+}
+
+/// Cost: measured wall time 0.45 s on the development host.
+/// Results are not retained; collection is off, so their blocks remain live.
+#[test]
+fn s421_ship_counts() {
+    let files = sources(include_str!("../tests/support/string_expression.ts"));
+    let emitted = crate::emit_c_without_main(&check_program(&files).unwrap()).unwrap();
+    let mut body = String::new();
+    for row in 0..9 {
+        body.push_str(&format!("{{ uint64_t before=subscript_rt_ctx_live_allocations(ctx); for(int i=0;i<1000;i++) subscript_export_form{row}(ctx); printf(\"%llu\\n\",(unsigned long long)(subscript_rt_ctx_live_allocations(ctx)-before)); }}\n"));
+    }
+    let entry = host_entry(
+        r#"
+#include <stdio.h>
+int main(void) {
+    subscript_rt_context* ctx=subscript_rt_ctx_new();
+    subscript_rt_ctx_set_collection(ctx,0,0);
+    subscript_rt_ctx_enter_script(ctx);
+    subscript_init(ctx);
+    ROWS
+    subscript_rt_ctx_exit_script(ctx);
+    subscript_rt_ctx_release(ctx);
+    return 0;
+}
+"#,
+        &emitted.host_header,
+    )
+    .unwrap()
+    .replace("ROWS", &body);
+    let run = run_c_aot_with_entry(&files, &entry);
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let counts: Vec<usize> = String::from_utf8(run.stdout)
+        .unwrap()
+        .split_whitespace()
+        .map(|s| s.parse().unwrap())
+        .collect();
+    eprintln!("ship: {counts:?}");
+    assert_eq!(counts, [1000, 1000, 1000, 1000, 1000, 1000, 3000, 0, 1000]);
 }

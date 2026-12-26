@@ -69,6 +69,8 @@ pub(crate) fn register_runtime(builder: &mut JITBuilder) {
         subscript_rt_str_from_view,
         subscript_rt_str_len,
         subscript_rt_str_concat,
+        subscript_rt_str_join,
+        subscript_rt_fmt_into,
         subscript_rt_str_slice,
         subscript_rt_str_eq,
         subscript_rt_fmt_i32,
