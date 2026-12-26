@@ -459,3 +459,4 @@ Every section, with its status:
 | §416 | An optional parameter of a reference type is a `T | undefined` value | active | [`s416-an-optional-parameter-of-a-reference-type-is-a-t-or-undefined-value.md`](compiler/s416-an-optional-parameter-of-a-reference-type-is-a-t-or-undefined-value.md) |
 | §417 | The collection record counts the pauses | active | [`s417-the-collection-record-counts-the-pauses.md`](compiler/s417-the-collection-record-counts-the-pauses.md) |
 | §418 | The top-level flow runs before the bodies | active | [`s418-the-top-level-flow-runs-before-the-bodies.md`](compiler/s418-the-top-level-flow-runs-before-the-bodies.md) |
+| §419 | A reader that meets a field in progress names the annotation | active | [`s419-a-reader-that-meets-a-field-in-progress-names-the-annotation.md`](compiler/s419-a-reader-that-meets-a-field-in-progress-names-the-annotation.md) |
