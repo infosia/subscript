@@ -36,7 +36,9 @@ constant and a field with a default are in most programs.
    fractional literal is `f64`.
 2. If the initializer has no type that a local takes, the declaration
    is rejected as a local is: for example, `[]` and `null`.
-3. The type of an unannotated declaration is decided when the checker
+3. *(Amended by §418: the top-level flow decides the type of a
+   global at its declaration; an earlier demand keeps this rule.)*
+   The type of an unannotated declaration is decided when the checker
    first needs it: at the declaration, or at an earlier read, also a
    read in a lambda body (`const f = () => later; const later = 1;`,
    which `tsc` accepts). The checker checks the initializer once and

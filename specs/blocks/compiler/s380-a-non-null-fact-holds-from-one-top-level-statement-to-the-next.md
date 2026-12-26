@@ -90,7 +90,8 @@ top level of a module. `tsc` accepts each row.
 
 ### 380.4 Not in this section
 
-- A static initializer, and an initializer of a global with no
+- *(The second part is closed by §418; a static initializer keeps
+  this result, as `tsc` does.)* A static initializer, and an initializer of a global with no
   type annotation. The checker reads each with no carried fact: a
   read of `gt.x` there is S011, and `tsc` accepts.
 - A fact of a global in a function body after a declaration at the

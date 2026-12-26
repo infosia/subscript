@@ -67,7 +67,7 @@ level of a module.
 
 ### 379.4 Not in this section
 
-- An initializer of a module global with no type annotation. The
+- *(Closed by §418.)* An initializer of a module global with no type annotation. The
   checker reads it before the top-level flow: `const v = gt !== null
   ? gt.x : 0;` after `let gt: A | null = null;` is accepted, and
   `tsc` gives TS2339. With a type annotation it is rejected.

@@ -458,3 +458,4 @@ Every section, with its status:
 | §415 | An optional parameter has each type that is not nullable | active | [`s415-an-optional-parameter-has-each-type-that-is-not-nullable.md`](compiler/s415-an-optional-parameter-has-each-type-that-is-not-nullable.md) |
 | §416 | An optional parameter of a reference type is a `T | undefined` value | active | [`s416-an-optional-parameter-of-a-reference-type-is-a-t-or-undefined-value.md`](compiler/s416-an-optional-parameter-of-a-reference-type-is-a-t-or-undefined-value.md) |
 | §417 | The collection record counts the pauses | active | [`s417-the-collection-record-counts-the-pauses.md`](compiler/s417-the-collection-record-counts-the-pauses.md) |
+| §418 | The top-level flow runs before the bodies | active | [`s418-the-top-level-flow-runs-before-the-bodies.md`](compiler/s418-the-top-level-flow-runs-before-the-bodies.md) |
