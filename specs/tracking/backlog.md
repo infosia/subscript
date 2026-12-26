@@ -157,25 +157,6 @@ No open item.
 
 ## 5a. The collector and the memory surface
 
-37. Pauses with no budget at the end of a cycle. Measured at
-    `cba5670b` (2026-12-03; release build, arm64, median of three;
-    a sweep step of 250,000 small slots is 0.18 ms):
-    - dead large blocks (§357.5 item 2): 0.04 ms for 1,000, 0.38 ms
-      for 10,000, 5.3 ms for 100,000 blocks of 4 KiB; 0.87 ms for
-      10,000 blocks of 64 KiB. The release of each block is most of
-      the time;
-    - completed tasks with a holder (§356.5 item 4): 1.5 ms for
-      10,000, 17.6 ms for 100,000;
-    - an operation root (§356.5 item 5): 1.2 ms for 100,000
-      elements, 12.8 ms for 1,000,000.
-    A prototype released the large blocks in the sweep steps with an
-    ordered table: the end pause for dead blocks went to 0.004 ms,
-    and the longest pause and the cycle time grew (9.1 ms and
-    16.7 ms for 100,000 blocks). Open design questions: the table
-    of the large blocks (stable slots with a position), the unit of
-    the quota (blocks or bytes), the fields of the record, and one
-    budget or three for the three parts. On hold for an owner
-    decision. Medium each.
 40. A program cannot release a string, a closure environment, or a
     regex value before a collection (§358.6 item 3). Measured at
     `9001b817` (part A): with no collection, one iteration keeps
@@ -305,6 +286,13 @@ tier alone ranks below groups 2 to 5a.
 
 ## Left out: owner hold or rejection
 
+- Pauses with no budget at the end of a cycle (§357.5 item 2,
+  §356.5 items 4, 5; owner decision 2026-12-26: not now). At 10,000
+  blocks, tasks, or elements each is 0.4 to 1.5 ms, the length of a
+  step. At 100,000 they are 5.3, 17.6, and 12.8 ms (measured at
+  `cba5670b`). The prototype of the large blocks made the longest
+  pause longer. The work starts again when a `CollectionStats`
+  record of a host shows an end pause above 1 ms.
 - A C cast from an embedded-header link to its extension reads wrong
   values (§187 rule 14, §187.3 item 13; owner hold 2026-11-18).
 - Rare `tsc` forms on hold: §240.4 items 3, 7, §244.4 item 1, §245.4
