@@ -674,6 +674,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S011,
         11,
     ),
+    (
+        "r662-a-reader-meets-a-field-in-progress.ts",
+        RuleCode::S100,
+        8,
+    ),
     ("r626-null-store-try-finally.ts", RuleCode::S011, 11),
     ("r627-null-store-try-finally.ts", RuleCode::S011, 11),
     ("r617-cursor-null-inferred-loop.ts", RuleCode::S011, 12),
@@ -1777,4 +1782,14 @@ fn finalizer_jump_entries_show_the_null_check_after_the_target() {
         let rendered = render_diagnostics(&files, &errors[..1]);
         assert!(rendered.contains(EXPECTED), "{file}: {rendered}");
     }
+}
+
+#[test]
+fn field_reader_names_the_annotation() {
+    let files = reject_sources(
+        &corpus_dir().join("reject"),
+        "r662-a-reader-meets-a-field-in-progress.ts",
+    );
+    let errors = check_entry(&files);
+    assert_eq!(errors[0].message, "the type of field `s` is read before its initializer has a type; add a type annotation to the field");
 }

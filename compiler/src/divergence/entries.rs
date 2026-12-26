@@ -413,6 +413,7 @@ impl Divergence {
             Divergence::MapGroupByArraySource => builtin_calls::MAP_GROUP_BY_ARRAY_SOURCE,
             Divergence::MapGroupByVoidKey => builtin_calls::MAP_GROUP_BY_VOID_KEY,
 
+            Divergence::FieldTypeReadInProgress => established::FIELDTYPEREADINPROGRESS,
             Divergence::NullInitializerInference => established::NULLINITIALIZERINFERENCE,
             Divergence::UsingBindingResourceType => established::USINGBINDINGRESOURCETYPE,
             Divergence::MirrorExportList => established::MIRROREXPORTLIST,

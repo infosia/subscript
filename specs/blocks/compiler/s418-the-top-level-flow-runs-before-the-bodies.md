@@ -186,6 +186,7 @@ module.
   JSON.stringify(this.doc); }` with `Doc.owner: Editor | null`).
   Before this section each was S014. An annotation on the field
   makes the program accepted.
+  §419 gives the diagnostic its own site, with the annotation.
 
 ### 418.5 Open
 
@@ -200,6 +201,7 @@ module.
    JSON walk and generator. Not started.
 2. The cycle diagnostic does not tell the user to add a type
    annotation. Realistic, a message only.
+   Closed: §419.
 3. A program that S005 already rejects gets one more S100 cycle
    diagnostic if the value of the wrong class is inside a field
    initializer with no annotation of one of the two classes:
@@ -207,6 +209,7 @@ module.
    = "p"; }` with `class Enemy { hp = 5; threat = 3; }`. The
    structural comparison for the relation to `tsc` decides the
    field that is in progress. Contrived.
+   Closed: §419 rule 4.
 4. The check time doubles for each level of a chain of generators
    with no annotation that a retried loop calls: 13 levels take
    0.28 s. Contrived.

@@ -137,6 +137,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::FieldTypeWithoutInitializer => WitnessEntry::General { files: &["s156-constructor-field-type"], variant: Some(Divergence::FieldTypeWithoutInitializer), reason: "" },
         RejectionSite::ParameterPropertyTypeAnnotation => WitnessEntry::General { files: &["s198-parameter-property-type"], variant: Some(Divergence::ParameterPropertyTypeAnnotation), reason: "" },
         RejectionSite::FunctionValueParameterAnnotationNeeded => WitnessEntry::General { files: &["s156-function-value-parameter"], variant: Some(Divergence::FunctionValueParameterAnnotationNeeded), reason: "" },
+        RejectionSite::FieldTypeReadInProgress => WitnessEntry::General { files: &["field-type-read-in-progress", "s419-field-reader.ts"], variant: Some(Divergence::FieldTypeReadInProgress), reason: "" },
         RejectionSite::InitializerTypeCycle => WitnessEntry::General { files: &["s156-cycle"], variant: None, reason: "" },
         RejectionSite::ValueTypeRestrictedConstructor => WitnessEntry::General { files: &["s155-value-private-bare", "s155-value-private-options", "s155-value-protected-bare", "s155-value-protected-options"], variant: None, reason: "" },
         RejectionSite::OptionalFunctionTypeParameter => WitnessEntry::General { files: &["s155-optional-field", "s155-optional-initialized-field", "s155-optional-one", "s155-optional-two", "s155-optional-argument"], variant: Some(Divergence::OptionalParameter), reason: "" },

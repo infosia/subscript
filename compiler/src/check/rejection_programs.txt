@@ -10734,3 +10734,8 @@ export function main(): void { print(f(1)); }
 // alternative: function f(size?: u64, d?: u64): string { if (d !== undefined) { const a = size ?? d; return `${a}`; } return "n"; }
 END FILE
 END PROGRAM
+PROGRAM	field-type-read-in-progress			0
+FILE	E	main.ts
+class C { v = 3; s = JSON.stringify(new C()); } export function main(): void {}
+END FILE
+END PROGRAM

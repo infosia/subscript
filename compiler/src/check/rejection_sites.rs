@@ -663,6 +663,7 @@ pub(crate) enum RejectionSite {
     FunctionValueParameterAnnotationNeeded,
     GenericClassDefaultParameterAnnotationNeeded,
     InitializerTypeCycle,
+    FieldTypeReadInProgress,
     StaticFieldTypeWithoutInitializer,
     UnassignedFieldTypeWithoutInitializer,
     FieldTypeWithoutInitializer,

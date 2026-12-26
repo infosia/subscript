@@ -1631,3 +1631,7 @@ s311-InterfaceCallSignature.ts	InterfaceCallSignature		S100		§311 rule 8
 interface `C` has a member form outside the decided surface
 export {}; @ValueType class C {} interface C {(): i32;}
 ===
+s419-field-reader.ts	FieldTypeReadInProgress		S100		
+the type of field `s` is read before its initializer has a type; add a type annotation to the field
+class C { v = 3; s = JSON.stringify(new C()); } export function main(): void {}
+===

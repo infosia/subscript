@@ -945,3 +945,10 @@ pub(super) const PROVENANCEDUPLICATESCALARPAIR: DivergenceEntry = DivergenceEntr
                 why: "One parameter has one recorded C shape.",
                 collision: "compiler.md §23.3",
             };
+
+pub(super) const FIELDTYPEREADINPROGRESS: DivergenceEntry = DivergenceEntry {
+    ts: "class C { v = 3; s = JSON.stringify(new C()); } export function main(): void {}",
+    subscript: "class C { v = 3; s: string = JSON.stringify(new C()); } export function main(): void {}",
+    why: "A field type reader needs the field type before its initializer has a type. An annotation supplies that type.",
+    collision: "compiler.md §419",
+};

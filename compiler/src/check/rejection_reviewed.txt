@@ -48,6 +48,7 @@ FieldAssignmentAfterUnreachableReturn	field-assignment-after-unreachable-return,
 FieldAssignmentMissingNoNormalExit	field-assignment-missing-no-normal-exit,field-assignment-missing-no-normal-exit-witness-2,field-assignment-missing-no-normal-exit-witness-3,field-assignment-missing-no-normal-exit-witness-4
 FieldAssignmentNestedEveryNormalExit	field-all-exits-0,field-all-exits-1,field-all-exits-2,field-all-exits-3,field-assignment-nested-every-normal-exit,field-assignment-nested-every-normal-exit-witness-2,field-assignment-nested-every-normal-exit-witness-3,field-assignment-nested-every-normal-exit-witness-4,field-assignment-nested-every-normal-exit-witness-5,field-enum-exhaustive
 FieldDefiniteAssertionUnassigned	context-affine-instance-field,field-definite-assertion-unassigned
+FieldTypeReadInProgress	field-type-read-in-progress,s419-field-reader.ts
 FileModuleImportForm	s185-bare,s185-default,s185-namespace
 FileModuleNumberArray	s185-f64-data,s185-i32-data
 FileModuleReexport	s185-reexport,s312-FileModuleReexport.ts

@@ -86,3 +86,55 @@ error[S100]: initializer type depends on its own undecided type
 
 - §418.5 items 2 and 3 are closed.
 - §418.4, last item: the diagnostic is the one of this section.
+
+### 419.4 Open
+
+1. A program whose field type depends on the read reaches the
+   site, and `tsc` rejects it: `class C { v = 3; s =
+   JSON.parse<C>("{}").s; }` is TS7022. The block states that
+   TypeScript accepts. The walk does not know whether the result
+   type depends on the field. `s = JSON.parse<C>("{}")` and `s =
+   JSON.parse<C>("{}").v` are accepted by `tsc`. Contrived.
+2. The direct fields of a Worker message class do not go through
+   the walk of rule 1 (`validate_message_class` decides them as a
+   member read does). A message class that sends itself from a
+   field initializer keeps `InitializerTypeCycle`, and then gets
+   "internal error: class `M` field `r` has no decided type". The
+   checker of `171b8515` gives the same two diagnostics; `tsc`
+   accepts. Contrived.
+3. After the diagnostic of this section, a later `JSON.stringify`
+   of the same class gives S014 "cannot serialize": the field has
+   the error type by then. The checker of `171b8515` gives the same
+   second diagnostic. Realistic, a second message only.
+
+### 419.5 Phase Review
+
+One pass of a reviewer with no context, on the tree of round 1,
+with 37 probes against the checker of `171b8515` and `tsc`:
+CRITICAL 0, MAJOR 0, MINOR 6.
+
+- Fixed in round 2: the control of rule 4 did not depend on a
+  decided field (it fails now if the test of the field state
+  always answers "in progress"); the test of the field state
+  existed two times.
+- Fixed in the record: §418.4 and §418.5 name this section.
+- Recorded: §419.4 items 1 to 3.
+
+`tsc` accepts each form that the reviewer measured at the site,
+item 1 of §419.4 excepted: `JSON.parse<C>` as the value and one
+member of it, a static initializer, a second class with array and
+nullable fields, an array global, a function result, a generic
+class, `Context.bytesOf`, and two classes that read each other.
+
+Measured:
+
+- `tools/gate.sh full` on the tree of round 1: `debug 4663/0/10
+  release 4640/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit
+  0`. Round 2 changed one test and one helper; after it,
+  `subscript-compiler` has 2,149 passed and 1 ignored, and the
+  gate did not run again.
+- `check` of the 1,400 files of `corpus/` and `examples/` against
+  the checker of `171b8515`: no exit status differs; the text
+  differs for `r662` only.
+- `tools/hygiene.sh`: exit 0.
+

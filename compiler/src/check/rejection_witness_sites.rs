@@ -58,6 +58,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::BlockLambdaReturnAnnotationMissing,
     RejectionSite::GenericClassDefaultParameterAnnotationNeeded,
     RejectionSite::InitializerTypeCycle,
+    RejectionSite::FieldTypeReadInProgress,
     RejectionSite::FunctionValueParameterAnnotationNeeded,
     RejectionSite::StaticFieldTypeWithoutInitializer,
     RejectionSite::UnassignedFieldTypeWithoutInitializer,

@@ -1657,3 +1657,4 @@ RequiredUndefinedArgument	s412-required-undefined	S012	`undefined` is legal only
 RequiredOptionalArgument	s412-required-optional	S100	`size` is an optional parameter, so a read needs the presence fact; read it where `size !== undefined` holds
 AbsentOptionalFallback	s412-absent-fallback	S100	`d` is an optional parameter, so a read needs the presence fact; read it where `d !== undefined` holds
 DefaultOptionalArgument	s412-default-optional	S100	`size` is an optional parameter, so a read needs the presence fact; read it where `size !== undefined` holds
+FieldTypeReadInProgress	field-type-read-in-progress	S100	the type of field `s` is read before its initializer has a type; add a type annotation to the field

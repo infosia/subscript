@@ -643,6 +643,13 @@ impl<'p> Checker<'p> {
         ty == Type::Error || ty.function_type().is_some()
     }
 
+    pub(super) fn field_type_in_progress(&self, class: ClassId, name: &str) -> bool {
+        self.class_sigs[class.0]
+            .fields
+            .get(name)
+            .is_some_and(|sig| matches!(sig.state, TypeState::InProgress))
+    }
+
     /// Decide only the direct fields that a class reader reads (§418 rule 4).
     pub(super) fn demand_class_fields(&mut self, id: ClassId) {
         for field in self.classes[id.0].fields.clone() {
@@ -685,12 +692,14 @@ impl<'p> Checker<'p> {
                         && (!completion || checker.boundary_classes.contains(&id)) =>
                 {
                     for field in checker.classes[id.0].fields.clone() {
-                        let in_progress = checker.class_sigs[id.0]
-                            .fields
-                            .get(&field.name)
-                            .is_some_and(|sig| matches!(sig.state, TypeState::InProgress));
+                        let in_progress = checker.field_type_in_progress(id, &field.name);
                         let ty = if in_progress {
-                            checker.cycle(field.pos)
+                            checker.reject_subset(
+                                RejectionSite::FieldTypeReadInProgress,
+                                format!("the type of field `{}` is read before its initializer has a type; add a type annotation to the field", field.name),
+                                field.pos,
+                            );
+                            Type::Error
                         } else {
                             checker.decide_field(id, &field.name, field.pos)
                         };

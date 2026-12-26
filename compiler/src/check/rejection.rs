@@ -1309,6 +1309,7 @@ rejection_classes! {
         RuleCode::S100,
         Diverges(Divergence::GenericClassDefaultParameterAnnotationNeeded),
     ),
+    Self::FieldTypeReadInProgress => (RuleCode::S100, Diverges(Divergence::FieldTypeReadInProgress)),
     Self::InitializerTypeCycle => (RuleCode::S100, TscRejects),
     Self::LambdaReturnCoverage => (
         RuleCode::S100,

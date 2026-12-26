@@ -525,6 +525,8 @@ pub enum Divergence {
 
     /// A bare null initializer supplies no inferred type, so the declaration needs an explicit nullable annotation.
     NullInitializerInference,
+    /// A field type reader needs an annotation while its initializer type is in progress.
+    FieldTypeReadInProgress,
     /// A using binding must name a reference resource class with a disposal hook, optionally nullable.
     UsingBindingResourceType,
     /// A mirror declares the ambient C surface directly and cannot declare an export list.
@@ -1316,6 +1318,7 @@ impl Divergence {
         Divergence::MapGroupByArraySource,
         Divergence::MapGroupByVoidKey,
         Divergence::NullInitializerInference,
+        Divergence::FieldTypeReadInProgress,
         Divergence::UsingBindingResourceType,
         Divergence::FunctionBodyMissing,
         Divergence::StaticFieldInitializerMissing,
