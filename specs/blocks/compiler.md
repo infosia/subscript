@@ -462,3 +462,4 @@ Every section, with its status:
 | §419 | A reader that meets a field in progress names the annotation | active | [`s419-a-reader-that-meets-a-field-in-progress-names-the-annotation.md`](compiler/s419-a-reader-that-meets-a-field-in-progress-names-the-annotation.md) |
 | §420 | The accessor of a field type decides the field | active | [`s420-the-accessor-of-a-field-type-decides-the-field.md`](compiler/s420-the-accessor-of-a-field-type-decides-the-field.md) |
 | §421 | A string expression makes one block | active | [`s421-a-string-expression-makes-one-block.md`](compiler/s421-a-string-expression-makes-one-block.md) |
+| §422 | The ship tier keeps a question mark in string data | active | [`s422-the-ship-tier-keeps-a-question-mark-in-string-data.md`](compiler/s422-the-ship-tier-keeps-a-question-mark-in-string-data.md) |
