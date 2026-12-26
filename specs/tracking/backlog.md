@@ -153,7 +153,11 @@ No open item.
     `9001b817` (part A): with no collection, one iteration keeps
     111.9 bytes for two template strings and their concatenation,
     16 bytes for an environment, and 48 bytes for a regex. In the
-    manual level these bytes never return. Medium.
+    manual level these bytes never return. §421 removes the blocks
+    that have no name. The range of `Context.free` waits for an
+    owner decision: a lambda and a `RegExp` (`tsc` accepts both),
+    and a string (`tsc` rejects it; a literal is one block for the
+    Context, and some operations return their receiver). Medium.
 38. The conservative scan keeps an object alive if an integer equals
     its address (§342.5 item 1). Measured at `9001b817` (part B):
     1,000,000 holders with counters, random integers, and random
