@@ -815,7 +815,7 @@ fn declare_rt<M: Module>(module: &mut M, call_conv: CallConv) -> Result<RtFns, S
         for function in RegexFn::ALL {
             use RegexFn as R;
             let (params, ret): (&[types::Type], types::Type) = match function {
-                R::New => (&[I64, I64, I64, I32], I64),
+                R::Literal | R::New => (&[I64, I64, I64, I32], I64),
                 R::Test => (&[I64, I64, I64, I32], I32),
                 R::Source | R::Flags | R::ToString => (&[I64, I64, I32], I64),
                 R::Global

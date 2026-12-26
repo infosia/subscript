@@ -1090,7 +1090,7 @@ pub enum StrFn {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum RegexFn {
-    /// `new RegExp(pattern, flags)` and a regex literal.
+    /// `new RegExp(pattern, flags)`.
     New,
     /// `re.test(subject)`.
     Test,
@@ -1126,6 +1126,8 @@ pub enum RegexFn {
     Sticky,
     /// `re.toString()`.
     ToString,
+    /// Makes a regex value that lives for the Context lifetime.
+    Literal,
 }
 
 /// Argument spelling of one [`StrFn`] parameter after the receiver.

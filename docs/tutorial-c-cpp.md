@@ -312,7 +312,10 @@ for each one):
 |---|---|---|---|
 | Automatic (the default) | The Context | Script code has no release code. The Context reclaims unreachable memory at polls that the compiler places, and at the outermost exit of a host call. | Most hosts |
 | Host-timed | The host | Mode 0. The host calls `subscript_rt_ctx_collect(ctx)` at a point it selects, for example between two frames. No automatic collection runs. | A frame loop with a fixed collection point |
-| Manual | The script | Mode 0, and the host does not collect. Script code releases an object or an array at once with `Context.free(value)`. | An audio callback, a control step, or any place that allows no pause |
+| Manual | The script | Mode 0, and the host does not collect. Script code releases an object, array, function environment, or regex value at once with `Context.free(value)`. | An audio callback, a control step, or any place that allows no pause |
+
+`Context.free` releases nothing for a regex literal or a function without an owned environment.
+A copy of a function value shares its environment.
 
 `Context.free` and a script `Context.collect()` are valid at each level.
 
@@ -339,10 +342,11 @@ The parts of the model:
 
 - A **Context** is an owning arena your host creates and releases.
   Every `new` allocates in it.
-- `Context.free(x)` releases its argument at once, like `free`. A
-  collection also reclaims an allocation that nothing reaches.
-  `Context.free` accepts a reference-class instance, a `Map`, a `Set`,
-  and a dynamic array of an uncounted element type. For an array it
+- `Context.free(x)` releases its argument at once.
+  It does not release what a field or an element refers to.
+  A collection also reclaims an allocation that nothing reaches.
+  `Context.free` accepts a reference-class instance, `Map`, `Set`, function value, `RegExp`,
+  or dynamic array of an uncounted element type. For an array it
   releases two allocations, the header and the buffer, and the elements
   stay. `Context.free` does not accept a string. The last holder of a
   dynamic array of handles or generators releases it, and

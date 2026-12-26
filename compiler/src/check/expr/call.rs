@@ -467,6 +467,12 @@ impl<'p> Checker<'p> {
             }
             *parameter = ParamSig::positional(checked.ty.clone());
         }
+        if matches!(
+            self.apparent_type(&checked.ty),
+            Type::Func(_) | Type::RegExp
+        ) {
+            *parameter = ParamSig::positional(checked.ty.clone());
+        }
         Some(vec![Some(crate::check::inference::CheckedArgument {
             value: checked,
             presence: None,

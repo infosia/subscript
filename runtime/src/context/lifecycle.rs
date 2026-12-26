@@ -1367,6 +1367,10 @@ impl Context {
     /// Removes Context-lifetime string-intern entries before their ordinary
     /// allocation is retired through the exported delete path.
     pub(super) fn clear_string_interns_on_delete(&mut self, payload: usize) {
+        #[cfg(test)]
+        self.stats
+            .string_intern_scans
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         self.interned.retain(|_, handle| *handle != payload);
         self.astral_code_points
             .retain(|_, handle| *handle != payload);
@@ -1394,7 +1398,7 @@ impl Context {
     /// is undefined per Q6/§8.1b and handled as a no-op (never a trap,
     /// never relied upon).
     pub(super) fn arena_release(&mut self, payload: usize) {
-        self.arena_free(payload, None);
+        self.arena_free(payload, None, false);
     }
 
     /// [`Context::arena_release`]. With `program_free` set to the position
@@ -1405,7 +1409,7 @@ impl Context {
     // Inlined so that the constant `program_free` of each caller folds
     // away, and a release with `None` has no array check.
     #[inline(always)]
-    fn arena_free(&mut self, payload: usize, program_free: Option<u32>) {
+    fn arena_free(&mut self, payload: usize, program_free: Option<u32>, private_string: bool) {
         if let Some((ci, bi)) = self.arena_lookup_slot(payload) {
             let (block, class) = {
                 let chunk = &self.chunks[ci];
@@ -1424,6 +1428,12 @@ impl Context {
                 return;
             }
             if let Some(pos_id) = program_free {
+                if class_id == CLASS_REGEX {
+                    if self.regex.is_literal(payload) {
+                        return;
+                    }
+                    crate::regexops::free_strings(self, payload, pos_id);
+                }
                 if is_array_class(class_id) && !self.free_array_buffer(payload, pos_id) {
                     return;
                 }
@@ -1431,7 +1441,9 @@ impl Context {
             // compiler.md §357 rule 8: a block to release that the program
             // releases during a sweep.
             let to_release = self.header_to_release(state);
-            self.release_class_state(class_id, payload);
+            if !private_string {
+                self.release_class_state(class_id, payload);
+            }
             // SAFETY: the live-grid check above proves `block` is still
             // owned. Container clearing only retires its separate child
             // allocations, so the state word and payload free-list link
@@ -1460,7 +1472,9 @@ impl Context {
             // SAFETY: removing the exact live record proves `a.base`
             // heads an owned allocation whose class-id word is readable.
             let class_id = unsafe { header_class_id(a.base) };
-            self.release_class_state(class_id, payload);
+            if !private_string {
+                self.release_class_state(class_id, payload);
+            }
             self.live_bytes_counter = self.live_bytes_counter.saturating_sub(a.payload_size);
             self.note_release(a.payload_size);
             // compiler.md §356 rule 9: the mark does not read a payload that
@@ -1603,6 +1617,15 @@ impl Context {
         self.release_payload(payload, pos_id, false);
     }
 
+    /// Releases a live private string that was never interned.
+    pub(crate) fn delete_private_string(&mut self, payload: usize) {
+        if self.uses_ship_arena() {
+            self.arena_free(payload, None, true);
+        } else {
+            let _ = self.dispose_dev_allocation(payload);
+        }
+    }
+
     /// [`Context::delete`]. With `program_free`, a live array also releases
     /// its buffer (compiler.md §358 rule 2) after the one lookup that finds
     /// the header.
@@ -1612,7 +1635,7 @@ impl Context {
             self.release_reference_holder(payload, pos_id);
         }
         if self.uses_ship_arena() {
-            self.arena_free(payload, program_free.then_some(pos_id));
+            self.arena_free(payload, program_free.then_some(pos_id), false);
             return;
         }
         let Some(allocation) = self.allocations.get(&payload) else {
@@ -1635,6 +1658,12 @@ impl Context {
         };
         // SAFETY: exact live-map membership proves the header is readable.
         let class_id = unsafe { header_class_id(allocation.base) };
+        if program_free && class_id == CLASS_REGEX {
+            if self.regex.is_literal(payload) {
+                return;
+            }
+            crate::regexops::free_strings(self, payload, pos_id);
+        }
         if program_free && is_array_class(class_id) && !self.free_array_buffer(payload, pos_id) {
             return;
         }

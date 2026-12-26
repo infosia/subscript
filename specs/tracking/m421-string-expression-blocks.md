@@ -14,7 +14,7 @@ chain `a + b + c` makes one block for each `+`. A program cannot
 release a block that it cannot name, at any collection level.
 
 `Context.free` of a string does not close this: the argument is
-the last block only. That decision is separate (backlog item 40).
+the last block only. §423 has that decision.
 
 ## Prototype
 

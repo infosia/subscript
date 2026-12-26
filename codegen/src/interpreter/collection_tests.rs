@@ -974,3 +974,55 @@ fn interpreter_string_parts_match_development_golden() {
         include_bytes!("../../../corpus/accept/a562-string-expression-parts.expected")
     );
 }
+
+/// Cost: measured wall time under 0.6 s on the development host.
+/// Collection is off. Free keeps the caller's Promise owner; the control adds one owner per environment.
+#[test]
+fn s423_interpreter_counts() {
+    let files = [SourceFile::new(
+        "free.ts",
+        include_str!("../../tests/support/free_closure_regex.ts"),
+    )];
+    let module = crate::lir::lower_module(&check_program(&files).unwrap()).unwrap();
+    let mut interpreter = Interpreter::new(&module).unwrap();
+    assert!(interpreter
+        .context
+        .set_collection(subscript_runtime::context::CollectionMode::Off, 0));
+    interpreter
+        .context
+        .set_freed_handle_diagnostics(true, 0, 1048576);
+    if let Some(init) = module.initializer {
+        interpreter.call_function(init, Vec::new()).unwrap();
+    }
+    for row in 0..7 {
+        let name = format!("form{row}");
+        let function = module
+            .functions
+            .iter()
+            .find(|f| f.source_name == name)
+            .unwrap();
+        let owners_before: u32 = interpreter
+            .async_handles
+            .borrow()
+            .values()
+            .map(|h| h.borrow().owners)
+            .sum();
+        let before = interpreter.context.live_count();
+        for _ in 0..1_000 {
+            interpreter.call_function(function.id, Vec::new()).unwrap();
+        }
+        let count = interpreter.context.live_count() - before;
+        let owners_after: u32 = interpreter
+            .async_handles
+            .borrow()
+            .values()
+            .map(|h| h.borrow().owners)
+            .sum();
+        assert_eq!(
+            owners_after,
+            owners_before + if row == 5 { 1000 } else { 0 }
+        );
+        eprintln!("interpreter {name}: {count}");
+        assert_eq!(count, [0, 1000, 0, 3000, 0, 1000, 0][row], "{name}");
+    }
+}

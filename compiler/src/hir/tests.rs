@@ -1090,3 +1090,30 @@ fn reload_declaration_hash_class_coverage() {
         pos: _,                // file identity is hashed; line and column only locate diagnostics.
     } = module.classes.pop().expect("V");
 }
+
+#[test]
+fn regex_text_reads_have_one_allocation_site() {
+    let module = crate::check_program(&[crate::SourceFile::new(
+        "regex-sites.ts",
+        "function source(r: RegExp): string { return r.source; } function flags(r: RegExp): string { return r.flags; } export function main(): void {}",
+    )]).expect("regex text reads check");
+    for name in ["source", "flags"] {
+        let function = module.functions.iter().find(|f| f.name == name).unwrap();
+        let Stmt::Return {
+            value: Some(expression),
+            ..
+        } = &function.body[0]
+        else {
+            panic!("return expression")
+        };
+        assert_eq!(
+            expression
+                .trap_sites(&module)
+                .iter()
+                .filter(|site| matches!(site, TrapSite::Allocation { .. }))
+                .count(),
+            1,
+            "{name}"
+        );
+    }
+}

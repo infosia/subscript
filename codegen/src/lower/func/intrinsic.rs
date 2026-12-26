@@ -78,15 +78,32 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     RV::None
                 }
                 "UnsafeDelete" => {
-                    let value = self.expect_scalar(
-                        *operands
-                            .first()
-                            .ok_or_else(|| internal("UnsafeDelete has no operand"))?,
-                    )?;
+                    let operand = *operands
+                        .first()
+                        .ok_or_else(|| internal("UnsafeDelete has no operand"))?;
+                    let done = self.builder.create_block();
+                    let value = if matches!(
+                        parameter_types.first(),
+                        Some(l::ValueType::Data(Type::Func(_)))
+                    ) {
+                        let (code, environment) = self.expect_pair(operand)?;
+                        let borrowed = self.borrowed_closure_environment(code, environment)?;
+                        let present = self.builder.ins().icmp_imm(IntCC::NotEqual, environment, 0);
+                        let owned = self.builder.ins().icmp_imm(IntCC::Equal, borrowed, 0);
+                        let release = self.builder.ins().band(present, owned);
+                        let free = self.builder.create_block();
+                        self.builder.ins().brif(release, free, &[], done, &[]);
+                        self.builder.switch_to_block(free);
+                        environment
+                    } else {
+                        self.expect_scalar(operand)?
+                    };
                     let position = self.position_id(pos);
                     let position = self.iconst(types::I32, position);
                     self.call_runtime(self.ml.rt.delete, &[self.ctx, value, position], false)?;
                     self.trap_check();
+                    self.builder.ins().jump(done, &[]);
+                    self.builder.switch_to_block(done);
                     RV::None
                 }
                 "Unreachable" => {

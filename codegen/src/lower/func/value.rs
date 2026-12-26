@@ -74,7 +74,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         Ok(self.address_offset(base, i64::from(offset)))
     }
 
-    fn borrowed_closure_environment(
+    pub(super) fn borrowed_closure_environment(
         &mut self,
         code: Value,
         environment: Value,

@@ -106,7 +106,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §422 did not run on that host. The Windows
+    `525f516d`: §407 to §423 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -148,15 +148,6 @@ No open item.
 
 ## 5a. The collector and the memory surface
 
-40. A program cannot release a string, a closure environment, or a
-    regex value before a collection (§358.6 item 3). Measured at
-    `9001b817` (part A): with no collection, one iteration keeps
-    111.9 bytes for two template strings and their concatenation,
-    16 bytes for an environment, and 48 bytes for a regex. In the
-    manual level these bytes never return. §421 removed the blocks
-    that have no name. Owner decision of 2026-12-26: `Context.free`
-    accepts a lambda and a `RegExp`, and a string stays rejected.
-    Medium.
 38. The conservative scan keeps an object alive if an integer equals
     its address (§342.5 item 1). Measured at `9001b817` (part B):
     1,000,000 holders with counters, random integers, and random
@@ -253,6 +244,8 @@ tier alone ranks below groups 2 to 5a.
   and 5, §419.4 items 1 to 3, §420.4 items 1 to 3.
 - A string expression: §421.4 items 1 to 5.
 - A question mark in string data: §422.4 items 1, 2.
+- `Context.free` of a function value and a regex value: §423.5
+  items 1 to 6.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

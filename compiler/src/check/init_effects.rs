@@ -665,7 +665,8 @@ impl<'a> ModuleEffectScanner<'a> {
             }
             C::Regex(function) => {
                 if match function {
-                    hir::RegexFn::New
+                    hir::RegexFn::Literal
+                    | hir::RegexFn::New
                     | hir::RegexFn::Test
                     | hir::RegexFn::Source
                     | hir::RegexFn::Flags

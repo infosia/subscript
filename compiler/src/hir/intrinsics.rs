@@ -95,7 +95,7 @@ impl AmbientFn {
             }
             AmbientFn::Collect => "Explicitly collects unreachable Context allocations.",
             AmbientFn::UnsafeDelete => {
-                "Immediately releases a reference-class instance, a `Map`, a `Set`, or a dynamic array of an uncounted element type. An array releases its buffer, not its elements."
+                "Immediately releases a reference-class instance, a `Map`, a `Set`, a function value, a `RegExp`, or a dynamic array of an uncounted element type. An array releases its buffer, not its elements. A function releases an owned environment. A frame environment and a regex literal release nothing."
             }
         }
     }
@@ -625,7 +625,7 @@ impl DateFn {
 
 impl RegexFn {
     /// Every regex intrinsic in discriminant order.
-    pub const ALL: [RegexFn; 18] = [
+    pub const ALL: [RegexFn; 19] = [
         RegexFn::New,
         RegexFn::Test,
         RegexFn::Source,
@@ -644,12 +644,14 @@ impl RegexFn {
         RegexFn::HasIndices,
         RegexFn::Sticky,
         RegexFn::ToString,
+        RegexFn::Literal,
     ];
 
     /// Opaque runtime symbol used by both execution tiers.
     #[must_use]
     pub fn symbol(self) -> &'static str {
         match self {
+            RegexFn::Literal => "subscript_rt_regex_literal",
             RegexFn::New => "subscript_rt_regex_new",
             RegexFn::Test => "subscript_rt_regex_test",
             RegexFn::Source => "subscript_rt_regex_source",
@@ -676,7 +678,8 @@ impl RegexFn {
     pub fn can_trap(self) -> bool {
         matches!(
             self,
-            RegexFn::New
+            RegexFn::Literal
+                | RegexFn::New
                 | RegexFn::Test
                 | RegexFn::Source
                 | RegexFn::Flags
@@ -701,7 +704,9 @@ impl RegexFn {
     #[must_use]
     pub(crate) fn api_signature(self) -> &'static str {
         match self {
-            RegexFn::New => "new RegExp(pattern: string, flags?: string): RegExp",
+            RegexFn::Literal | RegexFn::New => {
+                "new RegExp(pattern: string, flags?: string): RegExp"
+            }
             RegexFn::Test => "test(subject: string): boolean",
             RegexFn::Source => "source: string",
             RegexFn::Flags => "flags: string",
@@ -728,10 +733,12 @@ impl RegexFn {
     #[must_use]
     pub(crate) fn api_summary(self) -> &'static str {
         match self {
-            RegexFn::New => "Compiles or reuses a Context-cached ECMAScript pattern.",
+            RegexFn::Literal | RegexFn::New => {
+                "Compiles or reuses a Context-cached ECMAScript pattern."
+            }
             RegexFn::Test => "Tests for a budgeted match and records its capture extents.",
-            RegexFn::Source => "Returns the constructor pattern text.",
-            RegexFn::Flags => "Returns flags in canonical `dgimsuv` order.",
+            RegexFn::Source => "Allocates a copy of the constructor pattern text.",
+            RegexFn::Flags => "Allocates flags in canonical `dgimsuv` order.",
             RegexFn::Global => "Returns whether the flags contain `g`.",
             RegexFn::IgnoreCase => "Returns whether the flags contain `i`.",
             RegexFn::Multiline => "Returns whether the flags contain `m`.",

@@ -92,7 +92,7 @@ Problem, measured at `5a3a40f3`:
 ### 421.3 Not in this section
 
 - `Context.free` of a string, a closure environment, or a regex
-  value (backlog item 40).
+  value (§423).
 - A string method that returns a new string.
 - `Array.prototype.join` and `JSON.stringify`.
 

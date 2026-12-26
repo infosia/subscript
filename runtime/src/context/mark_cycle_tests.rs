@@ -1309,3 +1309,24 @@ fn a_cycle_that_becomes_late_during_the_tries_of_the_end_is_counted() {
     assert!(ctx.is_live(head));
     assert_checks_pass(&ctx, 1);
 }
+
+#[test]
+fn explicit_regex_free_during_collection_steps() {
+    let mut ctx = ship();
+    let pattern = ctx.alloc_str(b"abc", 0);
+    let flags = ctx.alloc_str(b"i", 0);
+    let live = crate::regexops::new(&mut ctx, pattern, flags, 0);
+    let garbage = crate::regexops::new(&mut ctx, pattern, flags, 0);
+    let mut roots = Roots::new(&mut ctx, &[live as usize]);
+    assert!(ctx.set_collection(CollectionMode::Off, 0));
+    assert_eq!(ctx.collect_step(1), 1);
+    ctx.free_value(live as usize, 0);
+    roots.set(0, 0);
+    ctx.free_value(garbage as usize, 0);
+    assert!(!ctx.is_live(live as usize));
+    assert!(!ctx.is_live(garbage as usize));
+    finish_cycle(&mut ctx, 1);
+    assert_checks_pass(&ctx, 1);
+    assert_eq!(ctx.live_count(), 0);
+    assert_eq!(ctx.live_bytes(), 0);
+}

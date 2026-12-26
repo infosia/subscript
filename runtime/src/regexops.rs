@@ -48,6 +48,7 @@ impl CaptureMatch {
 struct RegexValue {
     compiled: Arc<Regex>,
     global: bool,
+    literal: bool,
     last_match: Option<CaptureMatch>,
 }
 
@@ -178,6 +179,10 @@ impl RegexStore {
 
     pub(crate) fn remove_value(&mut self, handle: usize) {
         self.values.remove(&handle);
+    }
+
+    pub(crate) fn is_literal(&self, handle: usize) -> bool {
+        self.values.get(&handle).is_some_and(|value| value.literal)
     }
 
     #[cfg(test)]
@@ -324,10 +329,36 @@ pub(crate) fn new(
         RegexValue {
             compiled,
             global: flags.global,
+            literal: false,
             last_match: None,
         },
     );
     handle
+}
+
+/// Creates a module literal. Tiers must use this entry for hidden literal globals.
+pub(crate) fn literal(
+    ctx: &mut Context,
+    pattern: *const u8,
+    flags: *const u8,
+    pos_id: u32,
+) -> *mut u8 {
+    let handle = new(ctx, pattern, flags, pos_id);
+    if let Some(value) = ctx.regex_store().values.get_mut(&(handle as usize)) {
+        value.literal = true;
+    }
+    handle
+}
+
+/// Releases the two private strings before the live regex header.
+pub(crate) fn free_strings(ctx: &mut Context, payload: usize, _pos_id: u32) {
+    // SAFETY: the caller found a live CLASS_REGEX allocation.
+    let (source, flags) = unsafe {
+        let header = &*(payload as *const RegexHeader);
+        (header.source, header.flags)
+    };
+    ctx.delete_private_string(source as usize);
+    ctx.delete_private_string(flags as usize);
 }
 
 /// Tests for a match and records its capture extents.
@@ -346,7 +377,10 @@ pub(crate) fn source(ctx: &mut Context, regex: *const u8, pos_id: u32) -> *mut u
         return std::ptr::null_mut();
     }
     // SAFETY: a registered live RegExp handle has this payload layout.
-    unsafe { (*(regex as *const RegexHeader)).source }
+    let stored = unsafe { (*(regex as *const RegexHeader)).source };
+    // SAFETY: the live header owns this string; allocation does not collect.
+    let bytes = unsafe { ctx.str_view(stored) };
+    ctx.alloc_str(bytes, pos_id)
 }
 
 /// Returns a RegExp's canonical flags string handle.
@@ -355,12 +389,19 @@ pub(crate) fn flags(ctx: &mut Context, regex: *const u8, pos_id: u32) -> *mut u8
         return std::ptr::null_mut();
     }
     // SAFETY: a registered live RegExp handle has this payload layout.
-    unsafe { (*(regex as *const RegexHeader)).flags }
+    let stored = unsafe { (*(regex as *const RegexHeader)).flags };
+    // SAFETY: the live header owns this string; allocation does not collect.
+    let bytes = unsafe { ctx.str_view(stored) };
+    ctx.alloc_str(bytes, pos_id)
 }
 
 /// Tests the canonical flag bytes without allocation.
 pub(crate) fn has_flag(ctx: &mut Context, regex: *const u8, flag: u8, pos_id: u32) -> i32 {
-    let flags = flags(ctx, regex, pos_id);
+    if matcher(ctx, regex, pos_id).is_none() {
+        return 0;
+    }
+    // SAFETY: the registered live header owns this string.
+    let flags = unsafe { (*(regex as *const RegexHeader)).flags };
     if flags.is_null() {
         return 0;
     }
@@ -370,14 +411,14 @@ pub(crate) fn has_flag(ctx: &mut Context, regex: *const u8, flag: u8, pos_id: u3
 
 /// Joins the existing source and flag renderings with slash delimiters.
 pub(crate) fn to_string(ctx: &mut Context, regex: *const u8, pos_id: u32) -> *mut u8 {
-    let source = source(ctx, regex, pos_id);
-    if source.is_null() {
+    if matcher(ctx, regex, pos_id).is_none() {
         return std::ptr::null_mut();
     }
-    let flags = flags(ctx, regex, pos_id);
-    if flags.is_null() {
-        return std::ptr::null_mut();
-    }
+    // SAFETY: the registered live header owns both private strings.
+    let (source, flags) = unsafe {
+        let header = &*(regex as *const RegexHeader);
+        (header.source, header.flags)
+    };
     let mut result = vec![b'/'];
     // SAFETY: source and flags returned live string handles.
     unsafe {
@@ -649,6 +690,35 @@ pub(crate) fn match_boundary(
 mod tests {
     use super::*;
 
+    // Cost: zero intern-table scans for 100 regex frees and renderings,
+    // independent of the 1,000 interned literals, in both allocation tiers.
+    #[test]
+    fn private_strings_do_not_scan_literal_interns() {
+        for mut ctx in [Context::new(), Context::new_releasing()] {
+            let literals: Vec<String> = (0..1000).map(|i| format!("literal{i}")).collect();
+            for text in &literals {
+                // SAFETY: the backing strings remain live throughout the test.
+                unsafe { ctx.intern_literal(text.as_ptr(), text.len(), 0) };
+            }
+            let before = ctx
+                .stats
+                .string_intern_scans
+                .load(std::sync::atomic::Ordering::SeqCst);
+            for _ in 0..100 {
+                let r = regex(&mut ctx, "x", "g");
+                assert!(!to_string(&mut ctx, r, 0).is_null());
+                ctx.free_value(r as usize, 0);
+            }
+            assert_eq!(
+                ctx.stats
+                    .string_intern_scans
+                    .load(std::sync::atomic::Ordering::SeqCst),
+                before
+            );
+            assert!(!ctx.trapped());
+        }
+    }
+
     fn string(ctx: &mut Context, text: &str) -> *mut u8 {
         ctx.alloc_str(text.as_bytes(), 0)
     }
@@ -691,6 +761,91 @@ mod tests {
                 .map(|word| ctx.str_bytes(*word as *const u8).to_vec())
                 .collect()
         }
+    }
+
+    #[test]
+    fn explicit_free_releases_three_requests_and_keeps_the_cache() {
+        for mut ctx in [Context::new(), Context::new_releasing()] {
+            let pattern = string(&mut ctx, "abc");
+            let flags = string(&mut ctx, "i");
+            let count = ctx.live_count();
+            let bytes = ctx.requested_bytes();
+            for _ in 0..3 {
+                let handle = new(&mut ctx, pattern, flags, 0);
+                assert_eq!(ctx.live_count(), count + 3);
+                assert_eq!(ctx.requested_bytes(), bytes + 16 + 8 + 3 + 8 + 1);
+                ctx.free_value(handle as usize, 0);
+                assert_eq!(ctx.live_count(), count);
+                assert_eq!(ctx.requested_bytes(), bytes);
+                assert!(ctx.regex_store().values.is_empty());
+                assert!(ctx
+                    .regex_store()
+                    .compiled
+                    .contains_key(&("abc".into(), "i".into())));
+                assert_eq!(ctx.regex_store().compilations, 1);
+            }
+        }
+    }
+
+    #[test]
+    fn metadata_copies_survive_explicit_free() {
+        for mut ctx in [Context::new(), Context::new_releasing()] {
+            let handle = regex(&mut ctx, "abc", "ig");
+            let source = source(&mut ctx, handle, 0);
+            let flags = flags(&mut ctx, handle, 0);
+            ctx.free_value(handle as usize, 0);
+            assert!(ctx.is_live(source as usize));
+            assert!(ctx.is_live(flags as usize));
+            // SAFETY: both copies remain live after the regex free.
+            unsafe {
+                assert_eq!(ctx.str_bytes(source), b"abc");
+                assert_eq!(ctx.str_bytes(flags), b"gi");
+            }
+        }
+    }
+
+    #[test]
+    fn literal_free_keeps_all_blocks_and_match_state() {
+        for mut ctx in [Context::new(), Context::new_releasing()] {
+            assert!(ctx.set_freed_handle_diagnostics(true, 0, usize::MAX));
+            let pattern = string(&mut ctx, "abc");
+            let flags = string(&mut ctx, "i");
+            // SAFETY: the Context and both input strings are live.
+            let handle =
+                unsafe { crate::ffi::subscript_rt_regex_literal(&mut *ctx, pattern, flags, 0) };
+            let subject = string(&mut ctx, "ABC");
+            let count = ctx.live_count();
+            let bytes = ctx.requested_bytes();
+            for _ in 0..2 {
+                ctx.free_value(handle as usize, 0);
+                assert_eq!(ctx.live_count(), count);
+                assert_eq!(ctx.requested_bytes(), bytes);
+                assert!(!ctx.trapped());
+                assert_eq!(test(&mut ctx, handle, subject, 0), 1);
+            }
+        }
+    }
+
+    #[test]
+    fn second_free_has_the_object_diagnostic() {
+        let mut ctx = Context::new();
+        assert!(ctx.set_freed_handle_diagnostics(true, 0, usize::MAX));
+        let handle = regex(&mut ctx, "abc", "");
+        ctx.free_value(handle as usize, 0);
+        ctx.free_value(handle as usize, 42);
+        let actual = ctx
+            .trap_record()
+            .map(|r| (r.kind, r.message.clone(), r.pos_id));
+        ctx.clear_trap();
+        let object = ctx.alloc(16, 900, 0);
+        ctx.free_value(object as usize, 0);
+        ctx.free_value(object as usize, 42);
+        assert_eq!(
+            actual,
+            ctx.trap_record()
+                .map(|r| (r.kind, r.message.clone(), r.pos_id))
+        );
+        assert_eq!(actual.map(|r| r.0), Some(TrapKind::DoubleDelete));
     }
 
     #[test]

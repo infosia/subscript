@@ -363,8 +363,13 @@ if !warnings.is_empty() {
 - `W004` — a value-type copy is written through and never read.
 
 `WarnCode::ALL` lists them, and `WarnCode::explanation()` returns
-the one-line rule. `render_warnings` uses the same shape as
-`render_diagnostics`:
+the one-line rule.
+
+`Context.free` accepts a function value or `RegExp` and rejects a string.
+It releases nothing for a regex literal or a function without an owned environment.
+A copy of a function value shares its environment.
+
+`render_warnings` uses the same shape as `render_diagnostics`:
 
 ```text
 warning[W004]: `bag` is a value-type parameter copy that is written through but never read

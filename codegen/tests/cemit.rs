@@ -694,6 +694,20 @@ fn compare_trap_runs(
     TrapCaseOutcome { line, failures }
 }
 
+/// The four non-owning forms accept a second free with diagnostics on.
+/// Cost: measured wall time 0.10 s on the development host.
+fn s423_non_owning_frees_with_diagnostics() {
+    let text = include_str!("support/free_closure_regex.ts").replace(
+        "export function main(): void {}",
+        "export function main(): void { form6(); form6(); }",
+    );
+    let files = vec![SourceFile::new("s423.ts", text)];
+    let mut config = RunConfig::default();
+    config.freed_handle_diagnostics = true;
+    config.collection = Some((subscript_runtime::context::CollectionMode::Off, 0));
+    run_jit_configured(&files, config).unwrap();
+}
+
 fn trap_corpus_entries_match_dev_stdout_on_both_tiers() {
     let trap = trap_corpus::corpus_trap();
     let ids = trap_corpus::trap_ids(&trap);
@@ -1734,6 +1748,7 @@ fn main() -> std::process::ExitCode {
             operations::promise_race_entry_passes_the_completion_size,
         ],
         main_thread: [
+            s423_non_owning_frees_with_diagnostics,
             trap_corpus_entries_match_dev_stdout_on_both_tiers,
         ],
     ])

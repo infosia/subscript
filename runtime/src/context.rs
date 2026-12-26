@@ -506,6 +506,7 @@ pub(crate) struct ArenaStats {
     // compiler.md §348 acceptance 6: unreachable objects that the step of
     // rule 3 reads.
     completed_task_objects_read: std::sync::atomic::AtomicUsize,
+    pub(crate) string_intern_scans: std::sync::atomic::AtomicUsize,
     container_delete_entries: std::sync::atomic::AtomicUsize,
 }
 
@@ -933,7 +934,7 @@ pub struct Context {
     // compiler.md §356 rules 1 to 9: the state of a mark in steps.
     mark_cycle: mark_cycle::MarkCycle,
     #[cfg(test)]
-    stats: std::sync::Arc<ArenaStats>,
+    pub(crate) stats: std::sync::Arc<ArenaStats>,
 }
 
 impl Drop for Context {

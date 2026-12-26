@@ -229,61 +229,84 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         let name = operation.semantic_name.clone();
         let runtime_symbol = operation.runtime_symbol().map(str::to_owned);
         match intrinsic.family {
-            l::IntrinsicFamily::Ambient => match name.as_str() {
-                "Print" => self.emit_simple_runtime_intrinsic(
-                    out,
-                    instruction,
-                    target,
-                    "subscript_rt_print",
-                    operands,
-                    operand_types,
-                    false,
-                    result,
-                ),
-                "Collect" => self.emit_simple_runtime_intrinsic(
-                    out,
-                    instruction,
-                    target,
-                    "subscript_rt_collect_at",
-                    operands,
-                    operand_types,
-                    true,
-                    result,
-                ),
-                "UnsafeDelete" => self.emit_simple_runtime_intrinsic(
-                    out,
-                    instruction,
-                    target,
-                    "subscript_rt_delete",
-                    operands,
-                    operand_types,
-                    true,
-                    result,
-                ),
-                "Unreachable" => {
-                    let trap = instruction
-                        .traps
-                        .iter()
-                        .find(|trap| trap.kind == l::TrapKind::Unreachable)
-                        .ok_or_else(|| internal("Unreachable has no trap"))?
-                        .clone();
-                    self.consume(&trap);
-                    let pos = self.emitter.pos_id(&trap.pos);
-                    let call = self.emitter.runtime_call(
-                        "void",
-                        "subscript_rt_trap",
-                        &["void*".into(), "uint32_t".into(), "uint32_t".into()],
-                        &[
-                            "ctx".into(),
-                            format!("{}u", TrapKind::UnreachableReached as u32),
-                            format!("{pos}u"),
-                        ],
-                    );
-                    let _ = writeln!(out, "    {call};\n    goto unwind;");
-                    Ok(())
+            l::IntrinsicFamily::Ambient => {
+                match name.as_str() {
+                    "Print" => self.emit_simple_runtime_intrinsic(
+                        out,
+                        instruction,
+                        target,
+                        "subscript_rt_print",
+                        operands,
+                        operand_types,
+                        false,
+                        result,
+                    ),
+                    "Collect" => self.emit_simple_runtime_intrinsic(
+                        out,
+                        instruction,
+                        target,
+                        "subscript_rt_collect_at",
+                        operands,
+                        operand_types,
+                        true,
+                        result,
+                    ),
+                    "UnsafeDelete"
+                        if matches!(
+                            operand_types.first(),
+                            Some(l::ValueType::Data(Type::Func(_)))
+                        ) =>
+                    {
+                        let value = &operands[0];
+                        let _ = writeln!(out, "    if (({value}).env != NULL && !sub_borrowed_environment({value})) {{");
+                        self.emit_simple_runtime_intrinsic(
+                            out,
+                            instruction,
+                            target,
+                            "subscript_rt_delete",
+                            &[format!("({value}).env")],
+                            &[l::ValueType::Data(Type::Object)],
+                            true,
+                            result,
+                        )?;
+                        out.push_str("    }\n");
+                        Ok(())
+                    }
+                    "UnsafeDelete" => self.emit_simple_runtime_intrinsic(
+                        out,
+                        instruction,
+                        target,
+                        "subscript_rt_delete",
+                        operands,
+                        operand_types,
+                        true,
+                        result,
+                    ),
+                    "Unreachable" => {
+                        let trap = instruction
+                            .traps
+                            .iter()
+                            .find(|trap| trap.kind == l::TrapKind::Unreachable)
+                            .ok_or_else(|| internal("Unreachable has no trap"))?
+                            .clone();
+                        self.consume(&trap);
+                        let pos = self.emitter.pos_id(&trap.pos);
+                        let call = self.emitter.runtime_call(
+                            "void",
+                            "subscript_rt_trap",
+                            &["void*".into(), "uint32_t".into(), "uint32_t".into()],
+                            &[
+                                "ctx".into(),
+                                format!("{}u", TrapKind::UnreachableReached as u32),
+                                format!("{pos}u"),
+                            ],
+                        );
+                        let _ = writeln!(out, "    {call};\n    goto unwind;");
+                        Ok(())
+                    }
+                    other => Err(internal(format!("unknown Ambient intrinsic {other}"))),
                 }
-                other => Err(internal(format!("unknown Ambient intrinsic {other}"))),
-            },
+            }
             l::IntrinsicFamily::Math => {
                 let symbol = runtime_symbol
                     .as_deref()

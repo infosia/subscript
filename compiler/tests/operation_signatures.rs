@@ -186,7 +186,13 @@ mod lifetime_sites {
             signature.target,
             OperationSignatureTarget::Ambient(AmbientFn::UnsafeDelete)
         ) {
-            return vec![0];
+            // §423: classify a function environment before the runtime lookup.
+            // Its Call site checks the conditional release result.
+            return if matches!(signature.parameter_types.first(), Some(Type::Func(_))) {
+                Vec::new()
+            } else {
+                vec![0]
+            };
         }
         let stored = stored_indices(&signature.target);
         signature

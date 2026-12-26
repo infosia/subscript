@@ -18,6 +18,24 @@ pub unsafe extern "C" fn subscript_rt_regex_new(
     crate::regexops::new(unsafe { &mut *ctx }, pattern, flags, pos_id)
 }
 
+/// Creates the persistent value of a module regex literal.
+///
+/// Tiers must call this entry for hidden literal globals, and `regex_new` for constructors.
+///
+/// # Safety
+///
+/// Shared contract; `pattern` and `flags` are live string handles.
+#[no_mangle]
+pub unsafe extern "C" fn subscript_rt_regex_literal(
+    ctx: *mut Context,
+    pattern: *const u8,
+    flags: *const u8,
+    pos_id: u32,
+) -> *mut u8 {
+    // SAFETY: shared contract.
+    crate::regexops::literal(unsafe { &mut *ctx }, pattern, flags, pos_id)
+}
+
 /// `RegExp.test`, with distinguishable budget-exhaustion trapping.
 ///
 /// # Safety
@@ -34,7 +52,7 @@ pub unsafe extern "C" fn subscript_rt_regex_test(
     crate::regexops::test(unsafe { &mut *ctx }, regex, subject, pos_id)
 }
 
-/// Returns `RegExp.source` without allocating.
+/// Returns `RegExp.source` as a new string.
 ///
 /// # Safety
 ///
@@ -49,7 +67,7 @@ pub unsafe extern "C" fn subscript_rt_regex_source(
     crate::regexops::source(unsafe { &mut *ctx }, regex, pos_id)
 }
 
-/// Returns canonical `RegExp.flags` without allocating.
+/// Returns canonical `RegExp.flags` as a new string.
 ///
 /// # Safety
 ///

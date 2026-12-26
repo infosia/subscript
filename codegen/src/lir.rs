@@ -567,6 +567,7 @@ fn intrinsic_runtime_symbol(family: l::IntrinsicFamily, name: &str) -> Option<&'
         (l::IntrinsicFamily::String, "Normalize") => "subscript_rt_str_normalize",
         (l::IntrinsicFamily::String, "GraphemeLength") => "subscript_rt_str_grapheme_length",
         (l::IntrinsicFamily::String, "SliceGraphemes") => "subscript_rt_str_slice_graphemes",
+        (l::IntrinsicFamily::Regex, "Literal") => "subscript_rt_regex_literal",
         (l::IntrinsicFamily::Regex, "New") => "subscript_rt_regex_new",
         (l::IntrinsicFamily::Regex, "Test") => "subscript_rt_regex_test",
         (l::IntrinsicFamily::Regex, "Source") => "subscript_rt_regex_source",

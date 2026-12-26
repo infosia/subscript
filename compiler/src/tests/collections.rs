@@ -1025,8 +1025,16 @@ fn context_free_takes_an_uncounted_dynamic_array() {
         "function release<T>(values: T[]): void { Context.free(values); }\nexport function main(): void {\n  release<i32>([1]);\n}\n",
     )
     .expect("an uncounted instance of a generic array is accepted");
+    // The nullable function type itself is valid. Only the free call rejects it.
+    check_one("function release(a: (() => i32) | null): void {} export function main(): void {}")
+        .expect("a nullable function parameter is valid without Context.free");
     // A parameter keeps its declared type; a `const` local narrows.
-    for ty in ["i32[] | null", "FixedArray<i32, 2>", "string"] {
+    for ty in [
+        "i32[] | null",
+        "FixedArray<i32, 2>",
+        "string",
+        "(() => i32) | null",
+    ] {
         let err = check_one(&format!(
             "function release(a: {ty}): void {{\n  Context.free(a);\n}}\nexport function main(): void {{}}\n"
         ))

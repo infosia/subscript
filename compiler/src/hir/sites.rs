@@ -223,17 +223,28 @@ impl Expr {
                 ..
             } => {
                 let mut sites = Vec::new();
+                if matches!(callee, Callee::Regex(RegexFn::Source | RegexFn::Flags)) {
+                    sites.push(allocation(&self.pos));
+                }
                 if *box_fill {
                     sites.push(lifetime(&args[0].pos));
                 }
                 if matches!(callee, Callee::Ambient(AmbientFn::UnsafeDelete)) {
-                    sites.push(TrapSite::DevOnlyRelease {
-                        operand: LifetimeOperand::Argument(0),
-                        pos: self.pos.clone(),
-                    });
+                    // Function environments require classification before the runtime lookup.
+                    // Their call site consumes the trap from the object release.
+                    if !args
+                        .first()
+                        .is_some_and(|argument| matches!(argument.ty, Type::Func(_)))
+                    {
+                        sites.push(TrapSite::DevOnlyRelease {
+                            operand: LifetimeOperand::Argument(0),
+                            pos: self.pos.clone(),
+                        });
+                    }
                     if args.first().is_some_and(|argument| {
                         matches!(&argument.ty,
                         Type::Map(_, value) if value.counted_type().is_some())
+                        || matches!(argument.ty, Type::Func(_))
                         || matches!(argument.ty, Type::Class(id) if module.classes.get(id.0).is_some_and(|class| class.fields.iter().any(|field| field.ty.counted_type().is_some())))
                     }) {
                         sites.push(call(&self.pos));

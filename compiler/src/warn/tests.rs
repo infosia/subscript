@@ -732,3 +732,17 @@ fn s303_rule7_self_call_warning_spelling() {
     );
     eprintln!("measured checker and warning cost: {:?}", start.elapsed());
 }
+
+#[test]
+fn function_and_regex_use_after_free_warn() {
+    for (declaration, use_value) in [
+        ("const value = (): i32 => 1;", "value()"),
+        ("const value = new RegExp(\"x\");", "value.test(\"x\")"),
+    ] {
+        let result = warnings(&format!(
+            "export function main(): void {{ {declaration} Context.free(value); {use_value}; }}"
+        ));
+        assert_eq!(result.len(), 1, "{result:?}");
+        assert_eq!(result[0].code, WarnCode::W002);
+    }
+}

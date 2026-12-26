@@ -121,6 +121,8 @@ pub fn trap_expectation(id: &str) -> (TrapKind, u32, u32) {
         "t19-array-compound-second-write-oob" => (TrapKind::IndexOutOfBounds, 16, 3),
         "t20-narrow-null" => (TrapKind::NullNarrowing, 20, 29),
         "t21-narrow-class-mismatch" => (TrapKind::ClassMismatch, 27, 33),
+        "t125-double-free-closure-q6" => (TrapKind::DoubleDelete, 13, 3),
+        "t126-regex-test-after-free-q6" => (TrapKind::UseAfterDelete, 12, 3),
         "t22-double-delete-q6" => (TrapKind::DoubleDelete, 19, 3),
         "t23-use-after-delete-q6" => (TrapKind::UseAfterDelete, 23, 12),
         // compiler.md §358 rule 7: the second free, and the element read.
@@ -296,6 +298,8 @@ pub fn freed_handle_diagnostic(id: &str) -> bool {
             | "t23-use-after-delete-q6"
             | "t121-double-free-array-q6"
             | "t122-element-read-after-free-q6"
+            | "t125-double-free-closure-q6"
+            | "t126-regex-test-after-free-q6"
     )
 }
 
@@ -319,12 +323,12 @@ pub fn trap_message(id: &str) -> Option<&'static str> {
         | "t73-boxed-local-narrowing-call"
         | "t74-boxed-local-narrowing-alias-store"
         | "t72-narrowing-boundary-getter" => Some("a narrowed shared location is null"),
-        "t22-double-delete-q6" | "t121-double-free-array-q6" => {
+        "t22-double-delete-q6" | "t121-double-free-array-q6" | "t125-double-free-closure-q6" => {
             Some("Context.free of an already-deleted allocation")
         }
-        "t23-use-after-delete-q6" | "t122-element-read-after-free-q6" => {
-            Some("use of a deleted allocation")
-        }
+        "t23-use-after-delete-q6"
+        | "t122-element-read-after-free-q6"
+        | "t126-regex-test-after-free-q6" => Some("use of a deleted allocation"),
         "t46-callback-userdata-freed" | "t59-registration-userdata-freed" => {
             Some("callback userdata points to a freed allocation")
         }

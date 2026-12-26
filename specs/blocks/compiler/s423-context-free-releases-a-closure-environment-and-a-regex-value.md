@@ -123,3 +123,73 @@ Problem, measured at `5a3a40f3` and the same at `b56fb24c`:
 - A string.
 - A release that the compiler adds at a last use.
 - A `Date`, a generator, and a handle.
+
+### 423.5 Open
+
+1. A conditional expression as the argument is rejected for a
+   function value and for a `RegExp`: `Context.free(c ? a : b)`
+   gives S100 at a branch, and `tsc` accepts it. The checker gives
+   the expected type `object` to each branch. A binding of the
+   conditional, then the free of the binding, is accepted. Two
+   arrays are rejected in the same way (§358). Rare.
+2. W002 warns for a use of a regex literal or of a lambda with an
+   environment in its frame after the free, and the free released
+   nothing. Rule 11 keeps the rule of W002.
+3. A lambda with an environment in its frame that code of a
+   reloaded module frees: the classifier of the development tier
+   knows the functions of its own module. By the code, the free
+   does nothing, or gives the trap of an address that the Context
+   does not own with the diagnostics on. Not run. Contrived.
+4. No test injects an allocation failure into a read of `source`
+   or `flags`. The trap site is in the policy and in the emitted
+   C.
+5. A string that a program names stays until a collection or the
+   Context release. That is the decision of this section.
+6. `codegen/src/lower/mod.rs` has 1,992 lines, `codegen/src/lir.rs`
+   1,991, and `codegen/tests/lir.rs` 1,986.
+
+### 423.6 Phase Review
+
+Four rounds of the coding agent (the runtime; the checker and the
+three tiers; the tests and the texts; the findings) and one pass
+of a reviewer with no context: CRITICAL 0, MAJOR 0, MINOR 6.
+
+| Finding | Fix |
+|---|---|
+| The free of a regex value and `toString` walked the table of string literals two times for each call: 200,000 `new RegExp` and free took 0.35 s with 1,000 literals, against 0.06 s with no free. | Round D: the free releases the two strings of the value with no walk, and `toString` reads them with no copy. A test counts the walks: 0. |
+| `Context.free(c ? a : b)` is rejected. | Open item 1. |
+| The tutorial for TypeScript had rows that §423 made wrong, and no row for a `RegExp`. Small defects in three other texts. | Round D. |
+| The two trap entries did not have the header and the output of their neighbours. | Round D. |
+| The test of a nullable `RegExp` did not test the call. | Round D deleted it: the type itself is S011. |
+
+What the reviewer verified with probes in the two native tiers,
+each with more allocation and a `Context.collect()` after the
+free: about twenty forms of a function value (returned, freed by
+a callee, read back from a field, an array, and a `Map`, a
+default parameter, in a generator and in an async function, a
+lambda group, a `then` callback); the three tests of the kind of
+an environment agree; the source and flags of a regex value are
+blocks of the value and never the block of a literal; no form is
+accepted here and rejected by `tsc`.
+
+Measured:
+
+- Red: at `b56fb24c` the checker rejects each of the ten calls of
+  `a564` with S100.
+- Live allocations after 1,000 iterations, collection off, the
+  same in the three tiers: a lambda with an owned environment 0
+  with the free and 1,000 with no free; `new RegExp` 0 and 3,000;
+  a lambda with a counted capture 0 and 1,000. The four forms
+  that own nothing: 0, and no trap for a second free with the
+  diagnostics on.
+- 200,000 iterations with 1,000 literals after round D, a harness
+  on the runtime, median of five: make and free 0.033 s, make
+  with no free 0.036 s.
+- The collection stress sweep with `a564`: mode 2 in the three
+  tiers and mode 3 of the ship tier at budgets 64, 16, and 4
+  agree.
+- `tools/gate.sh full` on the tree of round D: `debug 4691/0/10
+  release 4668/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit
+  0`. No reviewer read round D.
+- `tools/hygiene.sh`: exit 0.
+

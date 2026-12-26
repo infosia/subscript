@@ -618,6 +618,9 @@ impl Interpreter<'_> {
         };
         let value = match operation {
             // SAFETY: operands are live runtime strings.
+            "Literal" => Value::Handle(unsafe {
+                ffi::subscript_rt_regex_literal(context, handle(0)?, handle(1)?, 0)
+            }),
             "New" => Value::Handle(unsafe {
                 ffi::subscript_rt_regex_new(context, handle(0)?, handle(1)?, 0)
             }),

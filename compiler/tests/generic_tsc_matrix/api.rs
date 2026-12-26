@@ -146,7 +146,12 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
                 ("value", "x", "T"),
                 ("array", "xs", "T[]"),
                 ("nullable", "nullable", "T | null"),
+                ("function", "f", "() => T"),
+                ("regexp", "r", "RegExp"),
             ] {
+                if matches!(role, "function" | "regexp") && api.name != "Context.free" {
+                    continue;
+                }
                 for kind in &kinds::all() {
                     let mut replacements: Vec<_> = api
                         .generic
@@ -349,7 +354,10 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
                             },
                             token: "enforces length and element type",
                         })
-                    } else if api.name == "Context.free" && role == "value" {
+                    } else if api.name == "Context.free"
+                        && role == "value"
+                        && !matches!(kind.name, "regexp" | "function-return")
+                    {
                         // compiler.md §358 rule 1: the array role agrees
                         // with tsc, so only the value role diverges.
                         Some(Divergence {
@@ -392,6 +400,10 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
                             replace_parameter_names(&format!("{receiver}{extra}"), &replacement);
                         let value = if role == "array" {
                             format!("[{argument}]")
+                        } else if role == "function" {
+                            format!("(): {argument_type} => {argument}")
+                        } else if role == "regexp" {
+                            "new RegExp(\"x\")".to_string()
                         } else {
                             argument.to_string()
                         };
@@ -487,7 +499,7 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
     // §409 admits the nullable source value-class instances.
     assert_eq!(
         omissions.len(),
-        9643,
+        9640,
         "ambient instance admission changed; inspect SUBSCRIPT_API_OMISSIONS"
     );
     eprintln!(

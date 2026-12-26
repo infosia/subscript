@@ -22,7 +22,18 @@ impl Interpreter<'_> {
                 }
                 if operation == "UnsafeDelete" {
                     let pos = pos.ok_or_else(|| self.invalid(None, "free call has no position"))?;
-                    if matches!(parameter_types.first(), Some(l::ValueType::Data(Type::Map(_, value))) if value.counted_type().is_some())
+                    if let Some(Value::Callable(callable)) = operands.first() {
+                        if self
+                            .function(callable.function)?
+                            .parameters
+                            .iter()
+                            .any(|p| p.kind == l::ParameterKind::OwnedEnvironment)
+                        {
+                            if let Some(environment) = callable.captures.first() {
+                                self.free_counted_object(std::slice::from_ref(environment), pos)?;
+                            }
+                        }
+                    } else if matches!(parameter_types.first(), Some(l::ValueType::Data(Type::Map(_, value))) if value.counted_type().is_some())
                     {
                         self.free_counted_map(&operands, parameter_types, pos)?;
                     } else {

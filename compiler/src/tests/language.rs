@@ -216,7 +216,7 @@ fn each_regex_literal_site_has_one_module_global_handle() {
         assert!(matches!(
             &global.init.kind,
             hir::ExprKind::Call {
-                callee: hir::Callee::Regex(hir::RegexFn::New),
+                callee: hir::Callee::Regex(hir::RegexFn::Literal),
                 ..
             }
         ));

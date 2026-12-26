@@ -44,7 +44,7 @@
 | subscript signature | Behavior |
 |---|---|
 | `collect(): void` | Explicitly collects unreachable Context allocations. |
-| `free(value: object): void` | Immediately releases a reference-class instance, a `Map`, a `Set`, or a dynamic array of an uncounted element type. An array releases its buffer, not its elements. |
+| `free(value: object): void` | Immediately releases a reference-class instance, a `Map`, a `Set`, a function value, a `RegExp`, or a dynamic array of an uncounted element type. An array releases its buffer, not its elements. A function releases an owned environment. A frame environment and a regex literal release nothing. |
 | `bytesOf<T>(value: T): u8[]` | Returns a new byte array for eligible value storage and clears all padding bytes. |
 | `bytesInto<T>(value: T, target: u8[], offset: u32): void` | Copies eligible value storage into a byte array and clears all padding bytes. |
 | `fromBytes<T>(bytes: u8[], offset: u32): T` | Copies byte-array storage into an eligible value without initialization. |
@@ -219,8 +219,8 @@
 | `/pattern/flags: RegExp` | Compiles a checker-validated literal through the Context pattern cache. |
 | `new RegExp(pattern: string, flags?: string): RegExp` | Compiles or reuses a Context-cached ECMAScript pattern. |
 | `test(subject: string): boolean` | Tests for a budgeted match and records its capture extents. |
-| `source: string` | Returns the constructor pattern text. |
-| `flags: string` | Returns flags in canonical `dgimsuv` order. |
+| `source: string` | Allocates a copy of the constructor pattern text. |
+| `flags: string` | Allocates flags in canonical `dgimsuv` order. |
 | `matchStart(group: i32): i32` | Returns a recorded capture's start byte offset, or -1. |
 | `matchEnd(group: i32): i32` | Returns a recorded capture's end byte offset, or -1. |
 | `global: boolean` | Returns whether the flags contain `g`. |

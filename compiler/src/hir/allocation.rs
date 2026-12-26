@@ -206,11 +206,8 @@ impl RegexFn {
     #[must_use]
     pub fn can_allocate(self) -> bool {
         match self {
-            // `source` and `flags` return the strings that `new` stored. The
-            // last match is a runtime table outside the Context heap.
+            // The last match is a runtime table outside the Context heap.
             Self::Test
-            | Self::Source
-            | Self::Flags
             | Self::Search
             | Self::MatchStart
             | Self::MatchEnd
@@ -221,7 +218,14 @@ impl RegexFn {
             | Self::Unicode
             | Self::HasIndices
             | Self::Sticky => false,
-            Self::New | Self::Replace | Self::ReplaceAll | Self::Split | Self::ToString => true,
+            Self::Literal
+            | Self::New
+            | Self::Source
+            | Self::Flags
+            | Self::Replace
+            | Self::ReplaceAll
+            | Self::Split
+            | Self::ToString => true,
         }
     }
 }

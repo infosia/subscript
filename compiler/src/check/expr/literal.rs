@@ -215,7 +215,7 @@ impl<'p> Checker<'p> {
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
                             box_fill: false,
-                            callee: Callee::Regex(RegexFn::New),
+                            callee: Callee::Regex(RegexFn::Literal),
                             args: vec![
                                 hir::Expr {
                                     pending_work: None,

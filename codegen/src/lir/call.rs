@@ -296,7 +296,14 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let completion = matches!(callee, hir::Callee::Foreign(name) if self.lowering.hir.foreign_fns.iter().any(|f| f.name == *name && f.completion_result.is_some()));
         let mut call_traps: Vec<_> = convert_traps(&sites)
             .into_iter()
-            .filter(|trap| completion || trap.kind != l::TrapKind::Allocation)
+            .filter(|trap| {
+                completion
+                    || matches!(
+                        callee,
+                        hir::Callee::Regex(hir::RegexFn::Source | hir::RegexFn::Flags)
+                    )
+                    || trap.kind != l::TrapKind::Allocation
+            })
             .collect();
         if foreign {
             for (index, parameter) in params.iter().enumerate() {

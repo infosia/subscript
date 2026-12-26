@@ -1716,3 +1716,84 @@ int main(void) {
     eprintln!("ship: {counts:?}");
     assert_eq!(counts, [1000, 1000, 1000, 1000, 1000, 1000, 3000, 0, 1000]);
 }
+
+/// Cost: measured wall time under 0.6 s on the development host.
+/// Collection is off. Free releases each owned block; controls retain their blocks.
+#[test]
+fn s423_dev_counts() {
+    let files = sources(include_str!("../tests/support/free_closure_regex.ts"));
+    let config = crate::RunConfig {
+        collection: Some((subscript_runtime::context::CollectionMode::Off, 0)),
+        ..Default::default()
+    };
+    let mut dev = crate::ReloadSession::new_configured(&files, config).unwrap();
+    for row in 0..7 {
+        let before = dev.live_allocations();
+        for _ in 0..1_000 {
+            dev.call_export(&format!("form{row}")).unwrap();
+        }
+        let count = dev.live_allocations() - before;
+        eprintln!("dev form{row}: {count}");
+        assert_eq!(count, [0, 1000, 0, 3000, 0, 1000, 0][row], "form{row}");
+    }
+}
+
+/// Cost: measured wall time under 0.6 s on the development host.
+/// Collection is off. Free releases each owned block; controls retain their blocks.
+#[test]
+fn s423_ship_counts() {
+    let files = sources(include_str!("../tests/support/free_closure_regex.ts"));
+    let emitted = crate::emit_c_without_main(&check_program(&files).unwrap()).unwrap();
+    let mut body = String::new();
+    for row in 0..7 {
+        body.push_str(&format!("{{ uint64_t before=subscript_rt_ctx_live_allocations(ctx); for(int i=0;i<1000;i++) subscript_export_form{row}(ctx); printf(\"%llu\\n\",(unsigned long long)(subscript_rt_ctx_live_allocations(ctx)-before)); }}\n"));
+    }
+    let entry = host_entry(
+        r#"
+#include <stdio.h>
+int main(void) {
+    subscript_rt_context* ctx=subscript_rt_ctx_new();
+    subscript_rt_ctx_set_collection(ctx,0,0);
+    subscript_rt_ctx_enter_script(ctx);
+    subscript_init(ctx);
+    ROWS
+    subscript_rt_ctx_exit_script(ctx);
+    subscript_rt_ctx_release(ctx);
+    return 0;
+}
+"#,
+        &emitted.host_header,
+    )
+    .unwrap()
+    .replace("ROWS", &body);
+    let run = run_c_aot_with_entry(&files, &entry);
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let counts: Vec<usize> = String::from_utf8(run.stdout)
+        .unwrap()
+        .split_whitespace()
+        .map(|s| s.parse().unwrap())
+        .collect();
+    eprintln!("ship: {counts:?}");
+    assert_eq!(counts, [0, 1000, 0, 3000, 0, 1000, 0]);
+}
+
+/// Free restores the requested-byte allowance before each poll.
+/// Cost: measured wall time under 0.6 s on the development host.
+#[test]
+fn s423_free_restores_collection_headroom() {
+    let files = sources(include_str!("../tests/support/free_closure_regex.ts"));
+    let config = crate::RunConfig {
+        collection: Some((subscript_runtime::context::CollectionMode::Automatic, 256)),
+        ..Default::default()
+    };
+    let mut dev = crate::ReloadSession::new_configured(&files, config).unwrap();
+    let before = dev.collection_stats().automatic_collections;
+    dev.call_export("churn").unwrap();
+    assert_eq!(dev.collection_stats().automatic_collections, before);
+    dev.call_export("control").unwrap();
+    assert!(dev.collection_stats().automatic_collections > before);
+}

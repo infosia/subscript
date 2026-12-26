@@ -1244,7 +1244,11 @@ pub(crate) fn accepted_api() -> Vec<ApiItem> {
     for f in RegexFn::ALL.into_iter().filter(|f| {
         !matches!(
             f,
-            RegexFn::Search | RegexFn::Replace | RegexFn::ReplaceAll | RegexFn::Split
+            RegexFn::Literal
+                | RegexFn::Search
+                | RegexFn::Replace
+                | RegexFn::ReplaceAll
+                | RegexFn::Split
         )
     }) {
         out.push(ApiItem {
@@ -1803,7 +1807,7 @@ mod tests {
             assert!(has(group, signature), "{group} {signature}");
         }
 
-        let regex_rows = 1 + RegexFn::ALL.len();
+        let regex_rows = RegexFn::ALL.len();
         let expected = 12 + 7 + AmbientFn::ALL.len()
             + ContextBytesFn::ALL.len()
             + 1
