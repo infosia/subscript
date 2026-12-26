@@ -61,8 +61,8 @@ module.
    is.
    A reader that takes the type of a field as data (the JSON
    checks, `Context.bytesOf`, a Worker message, an async return, a
-   layout) decides the member types that its subject type holds
-   before it reads them: the first need of §156 rule 3. The time
+   layout) decides each field at the read (§420): the first need
+   of §156 rule 3. The time
    of a decision is never the guarantee. A sweep decides each
    member that no reader needs: before the pass, where the bodies
    start, and after each instance queue. A sweep is never inside

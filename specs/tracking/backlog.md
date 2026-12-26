@@ -139,6 +139,13 @@ No open item.
     §169.4 item 9; §325.5 items 2, 4; §326.5 item 1 (code size grows
     with the length of a fixed array of rebuilt structs); §327.5 item 1.
 
+73. The JSON check grows faster than the product of the classes
+    in one value and the JSON calls: 60 linked classes and 60 calls
+    take 0.70 s, 120 and 60 take 2.2 s, and 300 and 200 do not end
+    in 59 s (`specs/tracking/m420-field-type-accessor.md` part E).
+    Older than §418. A chain of 60 distinct classes in one JSON
+    value is a contrived size.
+
 ## 5a. The collector and the memory surface
 
 40. A program cannot release a string, a closure environment, or a
