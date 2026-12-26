@@ -1046,6 +1046,7 @@ pub unsafe extern "C" fn subscript_rt_ctx_collect(ctx: *mut Context) {
 /// an outermost exit, and the detection collection), the count of the
 /// explicit collections, the times in nanoseconds on a monotonic clock, the
 /// words that the mark read, and the live bytes after the last collection.
+/// `pauses` counts the pauses.
 /// Three fields are of the collections whose mark runs in steps
 /// (compiler.md §356 rule 17): `mark_steps`, `forced_ends`, and
 /// `max_pause_words_read`. Three fields are of the sweep in steps after
@@ -1109,6 +1110,11 @@ pub unsafe extern "C" fn subscript_rt_ctx_reset_collection_stats(ctx: *mut Conte
 /// progress, the new budget applies to its next step, and a budget of 0
 /// ends it at the next poll. A worker Context takes the budget of its
 /// parent at the spawn.
+///
+/// The budget limits one pause (`compiler.md` §417 rule 1).
+/// In automatic mode, one host call can run more than one pause.
+/// For at most one pause per frame, use mode 0 and one
+/// `subscript_rt_ctx_collect_step` call per frame (`compiler.md` §417 rule 2).
 ///
 /// The end of a collection in steps reads the roots again and marks with
 /// the budget. If mark work is left after the budget, the pause is a step,

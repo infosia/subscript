@@ -46,6 +46,8 @@ fn field(text: &str, name: &str) -> u64 {
 /// The ship tier: a pre-init hook sets mode 1 with a small headroom. The
 /// post-run hook reads the record, collects one time, and reads the record
 /// and the live bytes again.
+/// compiler.md §417 rule 4: an explicit host collection increases the pause count.
+/// Cost: 40,000 Node allocations; reuse the existing ship build of this test.
 #[test]
 fn the_ship_tier_reports_the_automatic_collections_of_a_run() {
     let scratch = std::env::temp_dir().join(format!(
@@ -69,8 +71,10 @@ fn the_ship_tier_reports_the_automatic_collections_of_a_run() {
                printf(\"automatic=%llu\\n\", (unsigned long long)stats.automatic_collections);\n\
                printf(\"explicit=%llu\\n\", (unsigned long long)stats.explicit_collections);\n\
                printf(\"max-ns=%llu\\n\", (unsigned long long)stats.max_ns);\n\
+               printf(\"pauses-before=%llu\\n\", (unsigned long long)stats.pauses);\n\
                subscript_rt_ctx_collect(ctx);\n\
                subscript_rt_ctx_collection_stats(ctx, &stats);\n\
+               printf(\"pauses-after=%llu\\n\", (unsigned long long)stats.pauses);\n\
                printf(\"explicit-after=%llu\\n\", (unsigned long long)stats.explicit_collections);\n\
                printf(\"live-after=%llu\\n\", (unsigned long long)stats.last_live_bytes_after);\n\
                printf(\"live-bytes=%llu\\n\", (unsigned long long)subscript_rt_ctx_live_bytes(ctx));\n\
@@ -96,6 +100,10 @@ fn the_ship_tier_reports_the_automatic_collections_of_a_run() {
     assert_eq!(field(&text, "explicit"), 0, "{text}");
     assert!(field(&text, "max-ns") > 0, "{text}");
     assert_eq!(field(&text, "explicit-after"), 1, "{text}");
+    assert!(
+        field(&text, "pauses-after") > field(&text, "pauses-before"),
+        "an explicit host collection increases the pause count: {text}"
+    );
     assert_eq!(
         field(&text, "live-after"),
         field(&text, "live-bytes"),

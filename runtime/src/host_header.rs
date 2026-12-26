@@ -15,7 +15,7 @@ const COLLECTION_STATS_SOURCE: &str = include_str!("context/collection_stats.rs"
 
 /// The fields of `subscript_rt_collection_stats`, in the sequence of
 /// `compiler.md` §353 rule 2. Each field is `uint64_t`.
-const COLLECTION_STATS_FIELDS: [&str; 14] = [
+const COLLECTION_STATS_FIELDS: [&str; 15] = [
     "automatic_collections",
     "explicit_collections",
     "total_ns",
@@ -30,6 +30,7 @@ const COLLECTION_STATS_FIELDS: [&str; 14] = [
     "sweep_steps",
     "max_pause_slots_swept",
     "late_sweeps",
+    "pauses",
 ];
 
 /// Context functions whose `ffi.rs` documentation the header carries: the
@@ -897,6 +898,8 @@ typedef void (*subscript_main_entry)(subscript_rt_context* ctx);
     /// `compiler.md` §353 acceptance 6: the header declares the record and
     /// the two functions, and the layout of the record is the layout of the
     /// Rust record (invariant 1).
+    // compiler.md §417 rule 4: verify each offset.
+    // Cost: zero heap objects in a Context; no build. The test renders header text.
     #[test]
     fn generated_collection_stats_match_the_rust_c_layout() {
         use crate::context::CollectionStats;
@@ -933,6 +936,7 @@ typedef void (*subscript_main_entry)(subscript_rt_context* ctx);
             core::mem::offset_of!(CollectionStats, sweep_steps),
             core::mem::offset_of!(CollectionStats, max_pause_slots_swept),
             core::mem::offset_of!(CollectionStats, late_sweeps),
+            core::mem::offset_of!(CollectionStats, pauses),
         ];
         // The C offset of field `index` of a struct of `uint64_t` fields
         // with no padding is `8 * index`.
@@ -947,9 +951,9 @@ typedef void (*subscript_main_entry)(subscript_rt_context* ctx);
         assert!(header
             .contains("void subscript_rt_ctx_reset_collection_stats(subscript_rt_context* ctx);"));
         // compiler.md §356 acceptance 6 and §357 acceptance 7: the record
-        // has 14 fields, and the header declares the two functions of the
+        // has 15 fields, and the header declares the two functions of the
         // mark in steps.
-        assert_eq!(core::mem::size_of::<CollectionStats>(), 112);
+        assert_eq!(core::mem::size_of::<CollectionStats>(), 120);
         assert!(header.contains(
             "int32_t subscript_rt_ctx_set_collection_step(subscript_rt_context* ctx, \
              uint64_t budget_words);"

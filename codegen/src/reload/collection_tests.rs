@@ -277,3 +277,20 @@ fn host_collections_clear_earlier_host_traps() {
         }
     }
 }
+
+// compiler.md §417 rule 5: two automatic calls and one explicit call give three pauses.
+// Cost: one small JIT build, one global Node allocation, no ship build.
+#[test]
+fn session_reports_three_collection_pauses() {
+    let mut session = session();
+    assert!(session.set_collection(CollectionMode::EachPoll, 0));
+    session.reset_collection_stats();
+    for _ in 0..2 {
+        session.call_export("read").expect("read");
+    }
+    session.collect().expect("explicit collection");
+    let stats = session.collection_stats();
+    assert_eq!(stats.automatic_collections, 2);
+    assert_eq!(stats.explicit_collections, 1);
+    assert_eq!(stats.pauses, 3);
+}

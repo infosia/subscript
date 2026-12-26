@@ -25,6 +25,12 @@ use super::*;
 /// `last_ns`, `max_ns`, and `total_ns`. `last_live_bytes_after` is of the
 /// last sweep that ended. The dev tier and the interpreter have no sweep
 /// steps, so there `sweep_steps` and `late_sweeps` stay zero.
+///
+/// `pauses` counts each pause that adds to `total_ns` (`compiler.md` §417 rule 4).
+/// The budget limits one pause (`compiler.md` §417 rule 1).
+/// In automatic mode, one host call can run more than one pause.
+/// For at most one pause per frame, use mode 0 and one
+/// `subscript_rt_ctx_collect_step` call per frame (`compiler.md` §417 rule 2).
 #[repr(C)]
 #[non_exhaustive]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -75,6 +81,10 @@ pub struct CollectionStats {
     /// and each outermost exit ran one sweep step (`compiler.md` §357 rule
     /// 9).
     pub late_sweeps: u64,
+    /// The pauses that add to `total_ns` (`compiler.md` §417 rule 4).
+    /// If a cycle is in progress, an explicit collection adds two: the end
+    /// of the cycle and the collection.
+    pub pauses: u64,
 }
 
 /// The state of the statistics in the collection state of a Context.
@@ -213,6 +223,7 @@ impl StatsState {
     }
 
     fn add_pause(record: &mut CollectionStats, ns: u64, words: u64) {
+        record.pauses = record.pauses.saturating_add(1);
         record.total_ns = record.total_ns.saturating_add(ns);
         record.max_ns = record.max_ns.max(ns);
         record.last_ns = ns;

@@ -52,6 +52,9 @@ Problem:
    counts the pauses of each level, of an automatic and of an
    explicit collection. Each pause that adds to `total_ns` adds one
    to `pauses`, and no other event does. A reset sets it to zero.
+   An explicit collection while a cycle is in progress is two
+   pauses with no script code between them: the end of the cycle,
+   and the collection (§356 rule 16).
 5. **The dev tier and the interpreter** run each collection in one
    pause (§356 rule 21), so there `pauses` is the sum of
    `automatic_collections` and `explicit_collections`.
@@ -71,7 +74,8 @@ Problem:
    test counts its own calls of `subscript_rt_ctx_collect_step`
    that return 0 or 1, and `pauses` equals that count. The count of
    the test does not come from the record.
-2. A runtime unit test: `subscript_rt_ctx_collect` adds one;
+2. A runtime unit test: `subscript_rt_ctx_collect` with no cycle
+   in progress adds one;
    a call of `subscript_rt_ctx_collect_step` that returns -1 adds
    nothing; a reset gives zero.
 3. A runtime unit test, in the automatic level with a budget, with
@@ -85,8 +89,8 @@ Problem:
 4. A test of the dev tier (`codegen/src/reload/collection_tests.rs`):
    after two automatic and one explicit collection, `pauses` is 3.
 5. `codegen/tests/collection_stats.rs` (ship tier, C host): the C
-   host reads `pauses` through the generated header, and it is
-   above zero after a collection.
+   host reads `pauses` through the generated header before and
+   after an explicit collection, and the second value is larger.
 6. The generated header has the field, and the layout test of
    `runtime/src/host_header.rs` covers its offset.
 7. Each test states what it costs. No test adds a ship build that
@@ -104,3 +108,45 @@ Problem:
 - A limit for the pauses of one host call in the automatic level
   (owner decision, 2026-12-26).
 - A size field of the record (§353.6 item 1).
+
+### 417.5 Open
+
+1. A cycle that the host steps with `subscript_rt_ctx_collect_step`
+   counts in `automatic_collections`, as §356 rule 17 states. The
+   name does not fit the host-timed level. MINOR.
+2. No test drives a cycle of the automatic level through the polls
+   of a script and compares `pauses` with a count of its own: no
+   observer of the pause sites exists. Acceptance 3 uses the steps
+   of the host in mode 1. The step sites are the same code
+   (`finish`, `finish_pause`, `finish_sweep_step`). MINOR.
+
+### 417.6 Phase Review
+
+One review (a subagent with no context, on the diff of round 1):
+CRITICAL 0, MAJOR 0, MINOR 7, each realistic. It verified that
+`total_ns` and `pauses` change in one function with three callers,
+and that each kind of pause adds one. Round 2 corrected the seven:
+
+1. The record text of the C tutorial and of
+   `subscript_rt_ctx_collection_stats` did not name `pauses`.
+2. The way to read the pauses of one frame named "the call"; the
+   text now names the start and the end of the frame.
+3. The new paragraphs came before the text that defines a pause and
+   the budget, and they cited rule 7.
+4. A doc comment on a re-export.
+5. The ship test asserted a value above zero, which the automatic
+   collections before it already gave; it now compares the values
+   before and after the explicit collection.
+6. An explicit collection during a cycle adds two. The field text
+   and rule 4 state it; acceptance 2 names the case with no cycle.
+7. One sentence of the Rust tutorial had more than 25 words.
+
+Round 2 changed texts and one test, and it had no second review.
+
+Gate, on the tree of round 1:
+`gate full 66b48a48ffd70a44bb246fcee7699861d57d4597 dirty:11 debug 4656/0/10 release 4633/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0`.
+After round 2: the tests of `subscript-runtime` pass, and
+`codegen/tests/collection_stats.rs` passes (2 tests).
+`tools/hygiene.sh` exits 0. The Linux and the Windows gate did not
+run.
+

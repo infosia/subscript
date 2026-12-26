@@ -554,6 +554,18 @@ if the call completed the sweep. Each call after the start that returns
 loop that calls it until it returns 0 ends. It returns -1 for a budget of 0,
 while a script call is on the stack, and in mode 2 and mode 3. In the dev tier, and in
 a Context with no step form, it runs one whole collection and returns 0.
+
+The budget limits one pause (§417 rule 1). In automatic mode, one host
+call can run more than one pause. For at most one pause per frame, use
+mode 0 and one `subscript_rt_ctx_collect_step` call per frame (§417
+rule 2).
+
+The collection record holds `pauses` and `total_ns`. The host reads the
+record at the start and at the end of the frame, with
+`subscript_rt_ctx_exit_script` inside that span. The difference of
+`pauses` gives the pause count for that frame. The difference of
+`total_ns` gives their total time in nanoseconds.
+
 This host of the host-timed level starts a cycle each 60 frames and runs
 one pause in each frame until the call returns 0:
 
@@ -581,16 +593,17 @@ poll serves it. `subscript_rt_ctx_collect_step` or
 ### The time of a collection
 
 `subscript_rt_ctx_collection_stats(ctx, &stats)` writes a
-`subscript_rt_collection_stats` record of `uint64_t` fields (§353): the
-counts of the automatic and the explicit collections, the times in
-nanoseconds (`total_ns`, `max_ns`, `last_ns`), the words that the mark
-read (`last_words_read`, `max_words_read`), and the live bytes after the
-last collection. `subscript_rt_ctx_reset_collection_stats(ctx)` sets each
-field to zero. Call both between script calls. `max_ns` is the longest
+`subscript_rt_collection_stats` record of `uint64_t` fields (§353). The
+record holds the counts of the automatic and the explicit collections
+and the times in nanoseconds (`total_ns`, `max_ns`, `last_ns`). It also
+holds the words that the mark read (`last_words_read`, `max_words_read`)
+and the live bytes after the last collection. `pauses` counts the pauses.
+`subscript_rt_ctx_reset_collection_stats(ctx)` sets each field to zero.
+Call both between script calls. `max_ns` is the longest
 single collection since the last reset. `max_ns` and `max_words_read` can
 come from different collections.
 
-Six fields at the end of the record are of the
+Six fields of the record are of the
 [collections in steps](#a-collection-in-steps) (§356 rule 17 and §357
 rule 13):
 

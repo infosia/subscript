@@ -624,3 +624,22 @@ fn the_collection_time_curve_of_the_ship_arena() {
         }
     }
 }
+
+/// compiler.md §417 rules 4 and 5: count explicit calls and refused steps.
+/// Cost: zero allocations in each Context; no build.
+#[test]
+fn one_pause_refused_step_and_reset() {
+    for mut ctx in kinds() {
+        let mut calls = 0;
+        // SAFETY: the Context is live and exclusive for each host call.
+        unsafe {
+            subscript_rt_ctx_collect(&mut *ctx);
+            calls += 1;
+            assert_eq!(ctx.collection_stats().pauses, calls);
+            assert_eq!(crate::ffi::subscript_rt_ctx_collect_step(&mut *ctx, 0), -1);
+        }
+        assert_eq!(ctx.collection_stats().pauses, calls);
+        ctx.reset_collection_stats();
+        assert_eq!(ctx.collection_stats().pauses, 0);
+    }
+}

@@ -135,10 +135,11 @@ for _ in 0..3 {
 ```
 
 The session gives the statistics of the collections of its Context
-(§353). `collection_stats()` returns a `CollectionStats` record: the
-counts of the automatic and the explicit collections, the times in
-nanoseconds, the words that the mark read, and the live bytes after the
-last collection. `reset_collection_stats()` sets each field to zero.
+(§353). `collection_stats()` returns a `CollectionStats` record with the
+counts of the automatic and the explicit collections and the times in
+nanoseconds. The record also holds the words that the mark read and the
+live bytes after the last collection. `pauses` counts the pauses.
+`reset_collection_stats()` sets each field to zero.
 `max_ns` is the longest single collection since the last reset. `max_ns`
 and `max_words_read` can come from different collections. The record is
 for the Context of the session: the collections of a Worker are not in

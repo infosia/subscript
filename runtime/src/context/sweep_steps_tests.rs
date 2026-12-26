@@ -740,3 +740,31 @@ fn mode_zero_and_a_trap_during_a_sweep_keep_the_sweep() {
     // The chain and the 200 blocks allocated during the sweep.
     assert_eq!(ctx.live_count(), 500 + 200);
 }
+
+/// compiler.md §417 rule 4: count host calls separately from the record.
+/// Cost: 9,000 small allocations per mode, no build.
+#[test]
+fn pauses_count_each_host_step_in_both_modes() {
+    use crate::ffi::subscript_rt_ctx_collect_step;
+    for mode in [CollectionMode::Off, CollectionMode::Automatic] {
+        let mut ctx = Context::new_releasing();
+        assert!(ctx.set_collection(mode, 0));
+        let head = chain_with_garbage(&mut ctx, 3_000, 2);
+        let _roots = Roots::new(&mut ctx, &[head]);
+        let mut calls = 0u64;
+        loop {
+            // SAFETY: the Context is live and exclusive for this host call.
+            let result = unsafe { subscript_rt_ctx_collect_step(&mut *ctx, 17) };
+            assert!(result == 0 || result == 1);
+            calls += 1;
+            assert_eq!(ctx.collection_stats().pauses, calls);
+            if result == 0 {
+                break;
+            }
+            assert!(calls < 100_000);
+        }
+        let stats = ctx.collection_stats();
+        assert!(stats.mark_steps > 1);
+        assert!(stats.sweep_steps > 1);
+    }
+}

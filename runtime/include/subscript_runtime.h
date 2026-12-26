@@ -265,6 +265,12 @@ typedef struct subscript_rt_async_step_report {
  * `last_ns`, `max_ns`, and `total_ns`. `last_live_bytes_after` is of the
  * last sweep that ended. The dev tier and the interpreter have no sweep
  * steps, so there `sweep_steps` and `late_sweeps` stay zero.
+ *
+ * `pauses` counts each pause that adds to `total_ns` (`compiler.md` §417 rule 4).
+ * The budget limits one pause (`compiler.md` §417 rule 1).
+ * In automatic mode, one host call can run more than one pause.
+ * For at most one pause per frame, use mode 0 and one
+ * `subscript_rt_ctx_collect_step` call per frame (`compiler.md` §417 rule 2).
  */
 typedef struct subscript_rt_collection_stats {
     /**
@@ -341,6 +347,12 @@ typedef struct subscript_rt_collection_stats {
      * 9).
      */
     uint64_t late_sweeps;
+    /**
+     * The pauses that add to `total_ns` (`compiler.md` §417 rule 4).
+     * If a cycle is in progress, an explicit collection adds two: the end
+     * of the cycle and the collection.
+     */
+    uint64_t pauses;
 } subscript_rt_collection_stats;
 
 /* Registered task record (compiler.md §169). */
@@ -587,6 +599,7 @@ int32_t subscript_rt_ctx_collect_step(subscript_rt_context* ctx, uint64_t budget
  * an outermost exit, and the detection collection), the count of the
  * explicit collections, the times in nanoseconds on a monotonic clock, the
  * words that the mark read, and the live bytes after the last collection.
+ * `pauses` counts the pauses.
  * Three fields are of the collections whose mark runs in steps
  * (compiler.md §356 rule 17): `mark_steps`, `forced_ends`, and
  * `max_pause_words_read`. Three fields are of the sweep in steps after
@@ -758,6 +771,11 @@ int32_t subscript_rt_ctx_set_collection(subscript_rt_context* ctx, int32_t mode,
  * progress, the new budget applies to its next step, and a budget of 0
  * ends it at the next poll. A worker subscript_rt_context takes the budget of its
  * parent at the spawn.
+ *
+ * The budget limits one pause (`compiler.md` §417 rule 1).
+ * In automatic mode, one host call can run more than one pause.
+ * For at most one pause per frame, use mode 0 and one
+ * `subscript_rt_ctx_collect_step` call per frame (`compiler.md` §417 rule 2).
  *
  * The end of a collection in steps reads the roots again and marks with
  * the budget. If mark work is left after the budget, the pause is a step,

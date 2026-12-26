@@ -2,8 +2,8 @@
 
 Status: triage at `2551f81a` (2026-11-17), updated by §324–§341 and from §362. The
 Open lists of §342–§361 came in at `a1677fed` (2026-11-30), and
-those of §371–§407 by 2026-12-06, and those of §408–§416 on
-2026-12-25. It
+those of §371–§407 by 2026-12-06, and those of §408–§417 by
+2026-12-26. It
 comes from the Open lists of the contract sections, `specs/tracking/`, and `specs/blocks/collisions.md`.
 The triage read the repository. It did not run the CLI, so re-measure
 an item before a section starts it.
@@ -122,7 +122,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §416 did not run on that host. The Windows
+    `525f516d`: §407 to §417 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -176,16 +176,6 @@ No open item.
     the quota (blocks or bytes), the fields of the record, and one
     budget or three for the three parts. On hold for an owner
     decision. Medium each.
-72. The pauses of one host call have no limit. Measured at
-    `9001b817` (`m5a-collector-measurements.md` part D; ship tier,
-    3,000 calls of a frame function, 200,000 live objects, the
-    default budget): one call has at most 13 pauses, and their sum
-    is at most 4.2 to 4.4 ms. The largest single pause is 0.53 to
-    0.62 ms. Half the budget gives 24 pauses and the same sum. The
-    poll on a loop backedge starts the next step inside the same
-    call. The collection record has no count of pauses. Open design
-    question: a limit for one host call in the automatic level, or
-    the host-timed level as the answer. Owner decision.
 40. A program cannot release a string, a closure environment, or a
     regex value before a collection (§358.6 item 3). Measured at
     `9001b817` (part A): with no collection, one iteration keeps
@@ -283,6 +273,7 @@ tier alone ranks below groups 2 to 5a.
 - An optional parameter of a reference type: §415.5 items 4–6.
 - An optional reference parameter as a `T | undefined` value:
   §416.5 items 1, 4–6.
+- The count of pauses in the collection record: §417.5 items 1, 2.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.
