@@ -642,7 +642,7 @@ const ALLOWLIST: &[AllowGroup] = &[
     ] },
     AllowGroup { name: "union-members", reason: "Union decomposition preserves T identity; each member then uses apparent_type (§143 rule 1c).", sites: &[
         ("expr/call.rs", "check_indirect_call_with_arguments", 0xd1d96b7d1c977bb1),
-        ("expr/call.rs", "check_method_call_on", 0x193473593e642b0b),
+        ("expr/method_call.rs", "check_method_call_on", 0x193473593e642b0b),
         ("expr/member.rs", "member_on_context", 0xb1ffa3a2183a7b30),
     ] },
     AllowGroup { name: "instance-identity", reason: "Instance keys compare declared type arguments and preserve T identity (§143 rule 1b).", sites: &[

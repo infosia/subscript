@@ -217,6 +217,8 @@ module.
 6. `compiler/src/check/expr/operator.rs` has 1,983 lines,
    `check/mod.rs` 1,974, and `check/expr/call.rs` 1,971. The limit
    is 2,000 (§5.y).
+   Closed: the split after this section brings each file to
+   1,500 lines or less.
 
 ### 418.6 Phase Review
 

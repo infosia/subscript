@@ -241,9 +241,8 @@ tier alone ranks below groups 2 to 5a.
 - The count of pauses in the collection record: §417.5 items 1, 2.
 - The top-level flow before the bodies: §418.4, §418.5 items 2 to
   5. §418.5 item 1 (the demand and the walk of a field reader are
-  two pieces of code) and item 6 (three checker files near the
-  line limit) come before the next section that changes the
-  checker.
+  two pieces of code) comes before the next section that changes
+  a reader of a field type.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

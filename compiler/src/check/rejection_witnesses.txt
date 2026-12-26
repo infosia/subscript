@@ -396,38 +396,38 @@ s005.ts	expr/array_of_and_map_copy.rs:75 check_map_copy	TS2769	S014
 type is not a permitted Map/Set key kind (Q24)
 export function main(): void { const m = new Map<i32[], i32>(new Map<i32, i32>()); }
 ===
-s006.ts	expr/call.rs:365 check_context_bytes_call		S014		
+s006.ts	expr/call.rs:537 check_context_bytes_call		S014		
 `Context.bytesOf<T>` takes exactly one type argument
 export function main(): void { Context.bytesOf(1); }
 ===
-s007.ts	expr/call.rs:373 check_context_bytes_call	TS2558	S014		
+s007.ts	expr/call.rs:537 check_context_bytes_call	TS2558	S014		
 `Context.bytesOf<T>` takes exactly one type argument
 export function main(): void { Context.bytesOf<i32, i32>(1); }
 ===
-s008.ts	expr/call.rs:446 check_context_bytes_call	TS2554	S014		
+s008.ts	expr/call.rs:537 check_context_bytes_call	TS2554	S014		
 `Context.bytesOf` expects exactly 1 argument(s), got 0
 @ValueType class Box { x: i32 = 1; }
 export function main(): void { Context.bytesOf<Box>(); }
 ===
-s009.ts	expr/call.rs:461 check_context_bytes_call	TS2556	S014		
+s009.ts	expr/call.rs:537 check_context_bytes_call	TS2556	S014		
 spread arguments require variadic parameters, which the language does not have
 @ValueType class Box { x: i32 = 1; }
 export function main(): void { const boxes: Box[] = [new Box()]; Context.bytesOf<Box>(...boxes); }
 ===
-s010.ts	expr/call.rs:1201 check_args_with_arguments	TS2556	S014		
+s010.ts	expr/call.rs:1193 check_args_with_arguments	TS2556	S014		
 spread arguments require variadic parameters, which the language does not have
 function take(x: i32): void {}
 export function main(): void { const xs: i32[] = [1]; take(...xs); }
 ===
-s011.ts	expr/call.rs:1243 check_set_source	TS2769	S014		
+s011.ts	expr/construction.rs:16 check_set_source	TS2769	S014		
 spread arguments require variadic parameters, which the language does not have
 export function main(): void { const xs: i32[] = [1]; new Set<i32>(...xs); }
 ===
-s012.ts	expr/call.rs:1273 check_set_source	TS2769	S014		
+s012.ts	expr/construction.rs:16 check_set_source	TS2769	S014		
 `new Set(source)` accepts T[], FixedArray<T, N>, Set<T>, or string; got `i32`
 export function main(): void { new Set<i32>(1); }
 ===
-s013.ts	expr/call.rs:1426 check_new		S014		
+s013.ts	expr/construction.rs:79 check_new		S014		
 `i32[]` is not a permitted Map/Set key kind (Q24)
 export function main(): void { new Map<i32[], i32>(); }
 ===
@@ -626,7 +626,7 @@ s060.ts	expr/namespace.rs:1274 date_subset_rejection	TS2339	S014
 `nope` is outside the accepted Date subset (Q20)
 export function main(): void { const d = new Date(0); d.nope(); }
 ===
-s061.ts	expr/operator.rs:45 check_unary		S014		
+s061.ts	expr/unary.rs:11 check_unary		S014		
 arithmetic on `f16` is not supported; compute via `as f32`
 export function main(): void { const x: f16 = 1.0 as f16; const y = -x; }
 ===
@@ -709,11 +709,11 @@ s080.ts	tyres.rs:466 resolve_type_ref		S014
 function take(m: Map<i32[], i32>): void {}
 export function main(): void {  }
 ===
-s081.ts	expr/operator.rs:249 check_update		S014		
+s081.ts	expr/operator.rs:50 check_update		S014		
 arithmetic on `f16` is not supported; compute via `as f32`
 export function main(): void { let x: f16 = 1.0 as f16; x++; }
 ===
-s082.ts	expr/operator.rs:1081 bin_result		S014		
+s082.ts	expr/operator.rs:632 bin_result		S014		
 arithmetic on `f16` is not supported; compute via `as f32`
 export function main(): void { const x: f16 = 1.0 as f16; const y = x + x; }
 ===
@@ -970,17 +970,17 @@ Generator<T> is single-use; array-literal spread would consume a value expressio
 function* one(): Generator<i32> { yield 1; }
 export function main(): void { const copy: string[] = [...one()]; }
 ===
-s009-b.ts	expr/call.rs:461 check_context_bytes_call		S014		
+s009-b.ts	expr/call.rs:537 check_context_bytes_call		S014		
 spread arguments require variadic parameters, which the language does not have
 @ValueType class Box { x: i32 = 1; }
 export function main(): void { Context.bytesOf<Box>(...[new Box()]); }
 ===
-s010-b.ts	expr/call.rs:1201 check_args_with_arguments		S014		
+s010-b.ts	expr/call.rs:1193 check_args_with_arguments		S014		
 spread arguments require variadic parameters, which the language does not have
 function take(x: i32): void {}
 export function main(): void { take(...[1]); }
 ===
-s011-b.ts	expr/call.rs:1243 check_set_source		S014		
+s011-b.ts	expr/construction.rs:16 check_set_source		S014		
 spread arguments require variadic parameters, which the language does not have
 export function main(): void { new Set<i32>(...[[1]]); }
 ===
@@ -1140,7 +1140,7 @@ s060-b.ts	expr/namespace.rs:1274 date_subset_rejection		S014
 `hasOwnProperty` is outside the accepted Date subset (Q20)
 export function main(): void { const d = new Date(0); d.hasOwnProperty("x"); }
 ===
-s061-b.ts	expr/operator.rs:45 check_unary	TS2322	S014		
+s061-b.ts	expr/unary.rs:11 check_unary	TS2322	S014		
 arithmetic on `f16` is not supported; compute via `as f32`
 export function main(): void { const x: f16 = 1.0 as f16; const y: string = -x; }
 ===
@@ -1189,7 +1189,7 @@ s080-b.ts	tyres.rs:466 resolve_type_ref	TS2322	S014
 `i32[]` is not a Map/Set key kind; Q24 permits sized integers, boolean, enum, f32/f64, string, Date, and reference classes
 export function main(): void { const m: Map<i32[], i32> = new Map<i32, i32>(); }
 ===
-s082-b.ts	expr/operator.rs:1081 bin_result	TS2322	S014		
+s082-b.ts	expr/operator.rs:632 bin_result	TS2322	S014		
 arithmetic on `f16` is not supported; compute via `as f32`
 export function main(): void { const x: f16 = 1.0 as f16; const y: string = x + x; }
 ===
@@ -1253,7 +1253,7 @@ a032-b.ts	DATE_STRING_REJECTIONS/Date / toLocaleTimeString	TS2769	S014
 `toLocaleTimeString` is rejected: Locale and timezone formatting is unavailable; use `toISOString` (Q20)
 export function main(): void { const d = new Date(0); d.toLocaleTimeString({}); }
 ===
-s006-c.ts	expr/call.rs:365 check_context_bytes_call	TS2554	S014		
+s006-c.ts	expr/call.rs:537 check_context_bytes_call	TS2554	S014		
 `Context.bytesOf<T>` takes exactly one type argument
 export function main(): void { Context.bytesOf(); }
 ===
@@ -1261,11 +1261,11 @@ s005-c.ts	expr/array_of_and_map_copy.rs:75 check_map_copy		S014
 type is not a permitted Map/Set key kind (Q24)
 export function main(): void { const source = new Map<i32[], i32>(); new Map<i32[], i32>(source); }
 ===
-s012-c.ts	expr/call.rs:1273 check_set_source		S014		
+s012-c.ts	expr/construction.rs:16 check_set_source		S014		
 `new Set(source)` accepts T[], FixedArray<T, N>, Set<T>, or string; got `null`
 export function main(): void { new Set<i32>(null); }
 ===
-s013-c.ts	expr/call.rs:1426 check_new	TS2322	S014		
+s013-c.ts	expr/construction.rs:79 check_new	TS2322	S014		
 `i32[]` is not a permitted Map/Set key kind (Q24)
 export function main(): void { const m: Map<i32, i32> = new Map<i32[], i32>(); }
 ===
@@ -1285,7 +1285,7 @@ s062-c.ts	json.rs:55 check_json_call		S014
 `JSON.toString` is outside the accepted JSON subset (Q28)
 export function main(): void { JSON.toString(); }
 ===
-s081-c.ts	expr/operator.rs:249 check_update	TS2322	S014		
+s081-c.ts	expr/operator.rs:50 check_update	TS2322	S014		
 arithmetic on `f16` is not supported; compute via `as f32`
 export function main(): void { let x: f16 = 1.0 as f16; const y: string = x++; }
 ===
@@ -1375,7 +1375,7 @@ export function main(): void {
   print(`${values.size}`);
 }
 ===
-r201-new-class-spread-variadic-old.ts	expr/call.rs:1201 check_args_with_arguments	TS2556	S014		
+r201-new-class-spread-variadic-old.ts	expr/call.rs:1193 check_args_with_arguments	TS2556	S014		
 spread arguments require variadic parameters, which the language does not have
 // corpus: reject/r201-new-class-spread-variadic
 // purpose: Rejects a spread argument in a class construction.
@@ -1431,7 +1431,7 @@ export function main(): void {
   consume(map.keys());
 }
 ===
-r78-call-spread-variadic-old.ts	expr/call.rs:1201 check_args_with_arguments	TS2556	S014		
+r78-call-spread-variadic-old.ts	expr/call.rs:1193 check_args_with_arguments	TS2556	S014		
 spread arguments require variadic parameters, which the language does not have
 // corpus: reject/r78-call-spread-variadic
 // purpose: Rejects call spread for its missing prerequisite.
