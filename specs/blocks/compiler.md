@@ -463,3 +463,4 @@ Every section, with its status:
 | §420 | The accessor of a field type decides the field | active | [`s420-the-accessor-of-a-field-type-decides-the-field.md`](compiler/s420-the-accessor-of-a-field-type-decides-the-field.md) |
 | §421 | A string expression makes one block | active | [`s421-a-string-expression-makes-one-block.md`](compiler/s421-a-string-expression-makes-one-block.md) |
 | §422 | The ship tier keeps a question mark in string data | active | [`s422-the-ship-tier-keeps-a-question-mark-in-string-data.md`](compiler/s422-the-ship-tier-keeps-a-question-mark-in-string-data.md) |
+| §423 | `Context.free` releases a closure environment and a regex value | active | [`s423-context-free-releases-a-closure-environment-and-a-regex-value.md`](compiler/s423-context-free-releases-a-closure-environment-and-a-regex-value.md) |

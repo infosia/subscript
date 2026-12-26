@@ -1110,10 +1110,14 @@ Accept: `a369`, `a370`. Reject: `r421`.
   `stdlib.md` §8 with the reason and the cost. Permitted surface: `length`, `slice`,
   `+`/template-literal concatenation, `===`/`!==` (by content).
 - **Q6 (`Context.free`)** — `Context.free(value: object): void` frees a
-  reference-class instance, a `Map`, a `Set`, or a dynamic array of an
-  uncounted element type immediately. An array releases its header and
-  its buffer, and not its elements; a string and an array of a counted
-  type are rejected (`compiler.md` §358). Double free and use-after-free are
+  reference-class instance, a `Map`, a `Set`, a dynamic array of an
+  uncounted element type, a function value, or a `RegExp` immediately.
+  An array releases its header and its buffer, and not its elements; a
+  string and an array of a counted type are rejected (`compiler.md`
+  §358). A function value releases the environment that it owns, and
+  each other holder of that environment is then a use after the free;
+  a regex literal and a function with no owned environment release
+  nothing (`compiler.md` §423). Double free and use-after-free are
   **undefined in both tiers by default** (trusted scripts, invariant 6).
   The development tier can be made to **trap** on them by a host-set,
   per-Context setting that is off by default (`compiler.md` §8.1a-1);

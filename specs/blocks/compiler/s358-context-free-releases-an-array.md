@@ -59,8 +59,9 @@ Problem, measured at `a3ead965`:
    identity: a copy shares the block, a literal is one block for each
    evaluation of the Context, and some string operations return
    their receiver. `tsc` also rejects a string for `object`. A
-   nullable array, a `FixedArray`, a value class, a closure, a
-   handle, a generator, and a regex value stay rejected.
+   nullable array, a `FixedArray`, a value class, a handle, and a
+   generator stay rejected. §423 accepts a function value and a
+   regex value.
 9. **A free during a mark or a sweep in steps is valid** for the two
    blocks of an array, small or large (§356 rule 9, §357 rule 8).
 10. **W002 covers an array** with no change of its rule: it follows
