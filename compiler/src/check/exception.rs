@@ -256,8 +256,8 @@ impl<'p> Checker<'p> {
     /// Whether `ty` is the Error class or holds it at any depth: as an
     /// array element, a nullable, or a field of a class that it reaches.
     /// The Error classes are not JSON types (§115.1 rule 6).
-    pub(crate) fn type_holds_error(&self, ty: &Type) -> bool {
-        fn visit(checker: &Checker<'_>, ty: &Type, seen: &mut HashSet<ClassId>) -> bool {
+    pub(crate) fn type_holds_error(&mut self, ty: &Type) -> bool {
+        fn visit(checker: &mut Checker<'_>, ty: &Type, seen: &mut HashSet<ClassId>) -> bool {
             if checker.is_error_type(ty) {
                 return true;
             }
@@ -269,11 +269,16 @@ impl<'p> Checker<'p> {
                     if !seen.insert(*id) {
                         return false;
                     }
-                    checker.classes.get(id.0).is_some_and(|class| {
-                        class.fields.iter().any(|field| {
-                            visit(checker, &checker.decided_field_type(*id, field), seen)
+                    checker
+                        .classes
+                        .get(id.0)
+                        .map(|class| crate::check::initializer::field_inputs(&class.fields))
+                        .is_some_and(|fields| {
+                            fields.iter().fold(false, |found, field| {
+                                let field_ty = checker.field_type(*id, field);
+                                visit(checker, &field_ty, seen) || found
+                            })
                         })
-                    })
                 }
                 _ => false,
             }

@@ -10739,3 +10739,11 @@ FILE	E	main.ts
 class C { v = 3; s = JSON.stringify(new C()); } export function main(): void {}
 END FILE
 END PROGRAM
+PROGRAM	mirror-field-type-annotation	TS1039,TS1046		0	tsc-mirror-files
+FILE	E	target/s154/forms/mirror-field-type-annotation/main.ts
+export function main(): void {}
+END FILE
+FILE	A	target/s154/forms/mirror-field-type-annotation/mirror.d.ts
+class C { v = 3; }
+END FILE
+END PROGRAM

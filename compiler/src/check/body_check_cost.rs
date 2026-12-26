@@ -236,3 +236,54 @@ thread_local! {
 pub(super) fn record_finalizer() {
     FINALIZER_CHECKS.with(|checks| checks.set(checks.get() + 1));
 }
+
+// Count the class entries that the projection copies or borrows.
+pub(super) trait ProjectionWork {
+    fn work(&self) -> usize;
+}
+impl ProjectionWork for &crate::hir::ClassDef {
+    fn work(&self) -> usize {
+        1
+    }
+}
+impl ProjectionWork for crate::hir::ClassDef {
+    fn work(&self) -> usize {
+        1 + self.fields.len() + self.methods.len()
+    }
+}
+thread_local! {
+    static PROJECTION_WORK: Cell<usize> = const { Cell::new(0) };
+}
+pub(super) fn record_projection(definition: &impl ProjectionWork) {
+    PROJECTION_WORK.with(|count| count.set(count.get() + definition.work()));
+}
+
+/// §420 rule 6: field projection work grows with field reads.
+/// This test guards only the class lookup of `embedded_header_projection`.
+/// It does not detect a copy in another reader.
+/// Cost: two checker calls, 30 and 60 methods, ten statements per method; no subprocess.
+#[test]
+fn field_projection_work_is_linear_in_field_reads() {
+    let mut counts = Vec::new();
+    for methods in [30, 60] {
+        let mut source = String::from("class C {");
+        for index in 0..20 {
+            source.push_str(&format!("f{index}: i32 = 1;"));
+        }
+        for index in 0..methods {
+            source.push_str(&format!("m{index}(): void {{ let a: i32 = 0;"));
+            for _ in 0..5 {
+                source.push_str("a = a + this.f0 * this.f5; this.f0 = this.f1;");
+            }
+            source.push('}');
+        }
+        source.push_str("} export function main(): void {}");
+        PROJECTION_WORK.with(|count| count.set(0));
+        crate::check_program(&[crate::SourceFile::new("main.ts", source)])
+            .expect("annotated fields");
+        counts.push(PROJECTION_WORK.with(Cell::get));
+    }
+    println!("s420 projection work: {counts:?}");
+    assert!(counts[0] > 0);
+    assert!(counts[1] <= 2 * counts[0] + 16, "{counts:?}");
+}

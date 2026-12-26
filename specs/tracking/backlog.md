@@ -106,7 +106,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §419 did not run on that host. The Windows
+    `525f516d`: §407 to §420 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -247,9 +247,7 @@ tier alone ranks below groups 2 to 5a.
   §416.5 items 1, 4–6.
 - The count of pauses in the collection record: §417.5 items 1, 2.
 - The top-level flow before the bodies: §418.4, §418.5 items 4
-  and 5, §419.4 items 1 to 3. §418.5 item 1 (the demand and the walk of a field reader are
-  two pieces of code) comes before the next section that changes
-  a reader of a field type.
+  and 5, §419.4 items 1 to 3, §420.4 items 1 to 3.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

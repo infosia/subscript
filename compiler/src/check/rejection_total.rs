@@ -561,6 +561,7 @@ fn every_subset_rejection_carries_its_divergence() {
             files,
             poison: Vec::new(),
             runner: false,
+            tsc_mirror_files: false,
             enabled_modules: Vec::new(),
         };
         paths.extend(rejection_programs::write_tsc(&program, &temporary));
@@ -1282,6 +1283,7 @@ fn accepted_first_diagnostic_without_block_fires_in_source_order() {
         files: vec![SourceFile::entry("main.ts", "")],
         poison: vec![],
         runner: false,
+        tsc_mirror_files: false,
         enabled_modules: Vec::new(),
     };
     let first = super::rejection::diagnostic(

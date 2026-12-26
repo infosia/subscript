@@ -138,6 +138,7 @@ pub(super) fn programs() -> Vec<rejection_programs::Program> {
                         files,
                         poison: Vec::new(),
                         runner: false,
+                        tsc_mirror_files: false,
                         enabled_modules: Vec::new(),
                     }
                 })

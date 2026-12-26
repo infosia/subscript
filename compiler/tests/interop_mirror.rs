@@ -734,3 +734,24 @@ fn handwritten_fixed_array_without_const_record_is_a_read_position() {
         Some(hir::ForeignTypeProvenance::ConstPointer)
     );
 }
+
+#[test]
+fn mirror_field_needs_an_annotation() {
+    let errors = check_program(&[
+        SourceFile::ambient("mirror.d.ts", "class C { v = 3; }"),
+        SourceFile::entry("main.ts", "export function main(): void {}"),
+    ])
+    .unwrap_err();
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, RuleCode::S100);
+    assert_eq!(
+        errors[0].message,
+        "field `v` of a mirror class needs a type annotation"
+    );
+    assert_eq!(errors[0].pos, Pos::new("mirror.d.ts", 1, 11));
+    check_program(&[
+        SourceFile::ambient("mirror.d.ts", "declare class C { v: i32; }"),
+        SourceFile::entry("main.ts", "export function main(): void {}"),
+    ])
+    .unwrap();
+}

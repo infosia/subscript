@@ -326,6 +326,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::GenericClassTypeArgumentCount,
     RejectionSite::DeferredInstanceArgumentsMissing,
     RejectionSite::DeferredInstanceTemplateMissing,
+    RejectionSite::MirrorFieldTypeAnnotation,
     RejectionSite::FieldTypeNotDecided,
     RejectionSite::NullableAliasNullFlow,
     RejectionSite::MirrorHeaderMissing,

@@ -8,6 +8,7 @@ pub(super) struct Program {
     pub(super) files: Vec<SourceFile>,
     pub(super) poison: Vec<String>,
     pub(super) runner: bool,
+    pub(super) tsc_mirror_files: bool,
     pub(super) enabled_modules: Vec<String>,
 }
 
@@ -45,6 +46,7 @@ pub(super) fn programs() -> Vec<Program> {
                     .map(str::to_owned)
                     .collect(),
                 runner: fields[4] == "1",
+                tsc_mirror_files: fields.contains(&"tsc-mirror-files"),
                 enabled_modules: fields
                     .iter()
                     .skip(5)
@@ -75,6 +77,18 @@ pub(super) fn check(program: &Program) -> Vec<crate::Diagnostic> {
 pub(super) fn write_tsc(program: &Program, temporary: &std::path::Path) -> Vec<std::path::PathBuf> {
     let directory = temporary.join("general").join(&program.key);
     std::fs::create_dir_all(&directory).unwrap();
+    // §420 rule 3: declaration-file diagnostics need the original mirror context.
+    if program.tsc_mirror_files {
+        return program
+            .files
+            .iter()
+            .map(|file| {
+                let path = directory.join(std::path::Path::new(&file.name).file_name().unwrap());
+                std::fs::write(&path, &file.source).unwrap();
+                path
+            })
+            .collect();
+    }
     let ambient = program
         .files
         .iter()

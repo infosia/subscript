@@ -33,78 +33,40 @@ impl Checker<'_> {
         let Some(paths) = self.prog.paths.bindings.get(binding) else {
             return Vec::new();
         };
-        // §418 rule 4: demand only fields on paths that path_stores reads.
-        let mut pending: Vec<_> = paths
-            .iter()
-            .cloned()
-            .map(|path| (ty.clone(), path))
-            .collect();
-        let mut seen = HashSet::new();
-        while let Some((mut ty, path)) = pending.pop() {
-            for step in &path.steps {
-                if !self.is_inline_value_type(&ty) {
-                    break;
-                }
-                match (self.apparent_type(&ty), step) {
-                    (Type::Class(id), PathStep::Member(name)) => {
-                        if let Some(field) = self.classes[id.0]
-                            .fields
-                            .iter()
-                            .find(|f| f.name == *name)
-                            .cloned()
-                        {
-                            ty = self.decide_field(id, &field.name, field.pos);
-                        } else {
-                            if seen.insert((id, name.clone())) {
-                                if let Some(member) = self
-                                    .prog
-                                    .paths
-                                    .members
-                                    .get(&self.classes[id.0].pos)
-                                    .and_then(|members| members.get(name))
-                                {
-                                    pending.extend(
-                                        member
-                                            .paths
-                                            .iter()
-                                            .cloned()
-                                            .map(|path| (Type::Class(id), path)),
-                                    );
-                                }
-                            }
-                            break;
-                        }
-                    }
-                    (Type::FixedArray(element, _), PathStep::Element) => ty = *element,
-                    _ => break,
-                }
-            }
-        }
-        let paths = &self.prog.paths.bindings[binding];
         // The facts of a member come from the class vector and the path
         // candidates only, so they stay valid while the class vector does
         // not change. An opaque check gives a type parameter a constraint
         // that can change, so it keeps the facts of one binding only.
         let mut local = StoringMembers::default();
-        let mut shared = self.storing_members.borrow_mut();
+        let mut shared = std::mem::take(&mut self.storing_members);
         let members = if self.opaque_params.is_empty() {
             if shared.generation != self.classes.generation() {
-                *shared = StoringMembers {
+                shared = StoringMembers {
                     generation: self.classes.generation(),
                     ..StoringMembers::default()
                 };
             }
-            &mut *shared
+            &mut shared
         } else {
             &mut local
         };
-        let mut storing =
-            |class: ClassId, member: &str| self.member_stores(members, (class, member.to_owned()));
-        paths
-            .iter()
-            .filter(|path| self.path_stores(ty, path, &mut storing))
-            .filter_map(|path| path.site.clone())
-            .collect()
+        let mut sites = Vec::new();
+        for path in paths {
+            let mut key = None;
+            let direct = self.path_stores(ty, path, &mut |class, name, terminal| {
+                key = Some(((class, name.to_owned()), terminal));
+                None
+            });
+            let stores = key.is_some_and(|(key, terminal)| {
+                self.member_stores(members, key)
+                    .is_some_and(|getter| getter || (terminal && path.end == PathEnd::Call))
+            });
+            if direct || stores {
+                sites.extend(path.site.clone());
+            }
+        }
+        self.storing_members = shared;
+        sites
     }
 
     /// True when `path` from a root of type `root` stores to the storage of
@@ -112,10 +74,10 @@ impl Checker<'_> {
     /// object of a value type. `storing` gives the read accessor flag of a
     /// member that stores through `this`.
     fn path_stores(
-        &self,
+        &mut self,
         root: &Type,
         path: &PathCandidate,
-        storing: &mut dyn FnMut(ClassId, &str) -> Option<bool>,
+        storing: &mut dyn FnMut(ClassId, &str, bool) -> Option<bool>,
     ) -> bool {
         #[cfg(test)]
         super::body_check_cost::record_path();
@@ -131,14 +93,15 @@ impl Checker<'_> {
                     let field = self
                         .classes
                         .get(id.0)
-                        .and_then(|class| class.fields.iter().find(|field| field.name == *name));
+                        .and_then(|class| class.fields.iter().find(|field| field.name == *name))
+                        .map(crate::check::initializer::field_input);
                     if let Some(field) = field {
-                        ty = self.decided_field_type(id, field);
+                        ty = self.field_type(id, &field);
                         continue;
                     }
                     // Rule 3: a read accessor that stores stores at each
                     // read; a method that stores stores when it is called.
-                    return match storing(id, name) {
+                    return match storing(id, name, index == last) {
                         Some(true) => true,
                         Some(false) => path.end == PathEnd::Call && index == last,
                         None => false,
@@ -156,7 +119,7 @@ impl Checker<'_> {
     /// The read accessor flag of `key` if the member stores through `this`
     /// (compiler.md §375 rule 4). The fact comes from the path candidates
     /// of each member and the class shapes, not from a checked body.
-    fn member_stores(&self, members: &mut StoringMembers, key: MemberKey) -> Option<bool> {
+    fn member_stores(&mut self, members: &mut StoringMembers, key: MemberKey) -> Option<bool> {
         if !members.resolved.contains(&key) {
             self.resolve_storing(members, key.clone());
         }
@@ -168,14 +131,14 @@ impl Checker<'_> {
     /// depends on at most one member: the first step that is not a field.
     /// The facts are the least fixed point over these dependencies, so
     /// recursion between members has a total fact. A worklist evaluates
-    /// each path at most twice: once to find its dependency, and once
-    /// when the dependency stores.
-    fn resolve_storing(&self, members: &mut StoringMembers, key: MemberKey) {
+    /// each path once to find its dependency. A dependent keeps whether
+    /// it calls the terminal member, so propagation needs no second scan.
+    fn resolve_storing(&mut self, members: &mut StoringMembers, key: MemberKey) {
+        let prog = self.prog;
         // Each member that the query reaches, with its read accessor flag.
         let mut found: HashMap<MemberKey, bool> = HashMap::new();
-        // The paths that depend on each member: the dependent member and
-        // the path.
-        let mut dependents: HashMap<MemberKey, Vec<(MemberKey, &PathCandidate)>> = HashMap::new();
+        // Each dependency keeps its dependent member and terminal call flag.
+        let mut dependents: HashMap<MemberKey, Vec<(MemberKey, bool)>> = HashMap::new();
         let mut stores: Vec<MemberKey> = Vec::new();
         let mut pending = vec![key];
         while let Some(key) = pending.pop() {
@@ -186,7 +149,7 @@ impl Checker<'_> {
                 .classes
                 .get(key.0 .0)
                 .filter(|class| class.is_value)
-                .and_then(|class| self.prog.paths.members.get(&class.pos))
+                .and_then(|class| prog.paths.members.get(&class.pos))
                 .and_then(|class| class.get(&key.1));
             found.insert(key.clone(), member.is_some_and(|member| member.getter));
             let Some(member) = member else {
@@ -196,16 +159,16 @@ impl Checker<'_> {
             let mut direct = false;
             for path in &member.paths {
                 let mut dependency = None;
-                direct |= self.path_stores(&this, path, &mut |class, name| {
-                    dependency = Some((class, name.to_owned()));
+                direct |= self.path_stores(&this, path, &mut |class, name, terminal| {
+                    dependency = Some(((class, name.to_owned()), terminal));
                     members.storing.get(&(class, name.to_owned())).copied()
                 });
-                if let Some(dependency) = dependency {
+                if let Some((dependency, terminal)) = dependency {
                     if !members.resolved.contains(&dependency) {
                         dependents
                             .entry(dependency.clone())
                             .or_default()
-                            .push((key.clone(), path));
+                            .push((key.clone(), terminal && path.end == PathEnd::Call));
                         pending.push(dependency);
                     }
                 }
@@ -218,14 +181,13 @@ impl Checker<'_> {
             members.storing.insert(key.clone(), found[key]);
         }
         while let Some(stored) = stores.pop() {
-            for (dependent, path) in dependents.remove(&stored).unwrap_or_default() {
+            for (dependent, call) in dependents.remove(&stored).unwrap_or_default() {
                 if members.storing.contains_key(&dependent) {
                     continue;
                 }
-                let this = Type::Class(dependent.0);
-                if self.path_stores(&this, path, &mut |class, name| {
-                    members.storing.get(&(class, name.to_owned())).copied()
-                }) {
+                // The first scan carries the terminal call fact.
+                let getter = members.storing[&stored];
+                if getter || call {
                     members.storing.insert(dependent.clone(), found[&dependent]);
                     stores.push(dependent);
                 }

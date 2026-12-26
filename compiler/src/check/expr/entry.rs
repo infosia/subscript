@@ -1040,6 +1040,8 @@ impl<'p> Checker<'p> {
             return None;
         };
         let definition = self.classes.get(extension.0)?;
+        #[cfg(test)]
+        super::super::body_check_cost::record_projection(&definition);
         if !definition.is_value || !definition.is_boundary {
             return None;
         }
@@ -1072,9 +1074,6 @@ impl<'p> Checker<'p> {
     fn reject_embedded_header_copy(&mut self, expr: &mut hir::Expr, expected: Option<&Type>) {
         if self.apparent_type(&(expr.ty)) == Type::Error {
             return;
-        }
-        for id in self.boundary_classes.clone() {
-            self.demand_class_fields(id);
         }
         let Some((extension, header)) = self.embedded_header_projection(expr) else {
             return;

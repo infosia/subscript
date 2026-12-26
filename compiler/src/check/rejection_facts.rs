@@ -637,16 +637,8 @@ impl<'p> super::Checker<'p> {
                                             |(id, name)| self.field_type_in_progress(*id, name),
                                         )
                                         && {
-                                            let source_ty = self.decide_field(
-                                                *a,
-                                                &source.name,
-                                                source.pos.clone(),
-                                            );
-                                            let target_ty = self.decide_field(
-                                                *b,
-                                                &target.name,
-                                                target.pos.clone(),
-                                            );
+                                            let source_ty = self.field_type(*a, source);
+                                            let target_ty = self.field_type(*b, target);
                                             self.ts_erased_assignable_inner(
                                                 &source_ty,
                                                 &target_ty,

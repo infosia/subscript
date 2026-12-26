@@ -101,11 +101,11 @@ impl<'p> Checker<'p> {
             };
         }
         let field_diagnostics = self.diags.len();
-        self.demand_member_types(&value.ty);
+        let holds_error = self.type_holds_error(&value.ty);
         if self.diags.len() != field_diagnostics {
             return self.err_expr(pos);
         }
-        if self.type_holds_error(&value.ty) {
+        if holds_error {
             self.reject_json_error_type("JSON.stringify", &value.ty, member_pos);
             return self.err_expr(pos);
         }
@@ -248,11 +248,11 @@ impl<'p> Checker<'p> {
             };
         }
         let field_diagnostics = self.diags.len();
-        self.demand_member_types(&target);
+        let holds_error = self.type_holds_error(&target);
         if self.diags.len() != field_diagnostics {
             return self.err_expr(pos);
         }
-        if self.type_holds_error(&target) {
+        if holds_error {
             self.reject_json_error_type("JSON.parse", &target, member_pos);
             return self.err_expr(pos);
         }
@@ -338,9 +338,9 @@ impl<'p> Checker<'p> {
     /// The first private name field that the document of `ty` reaches
     /// and whose type is not a JSON type, with that type's name. The
     /// field is not in the document, but it blocks the serializer.
-    fn json_blocking_private_field(&self, ty: &Type) -> Option<(String, String)> {
+    fn json_blocking_private_field(&mut self, ty: &Type) -> Option<(String, String)> {
         fn visit(
-            checker: &Checker<'_>,
+            checker: &mut Checker<'_>,
             ty: &Type,
             seen: &mut HashSet<ClassId>,
         ) -> Option<(String, String)> {
@@ -348,21 +348,22 @@ impl<'p> Checker<'p> {
                 Type::Array(element)
                 | Type::FixedArray(element, _)
                 | Type::Nullable(element, _) => visit(checker, element, seen),
-                Type::Class(id) if seen.insert(*id) => {
-                    checker.classes[id.0].fields.iter().find_map(|field| {
+                Type::Class(id) if seen.insert(*id) => checker.classes[id.0]
+                    .fields
+                    .iter()
+                    .map(crate::check::initializer::field_input)
+                    .collect::<Vec<_>>()
+                    .iter()
+                    .find_map(|field| {
+                        let field_ty = checker.field_type(*id, field);
                         if !crate::parse::private_name::is_private_name(&field.name) {
-                            visit(checker, &checker.decided_field_type(*id, field), seen)
-                        } else if checker.json_serializable(&checker.decided_field_type(*id, field))
-                        {
+                            visit(checker, &field_ty, seen)
+                        } else if checker.json_serializable(&field_ty) {
                             None
                         } else {
-                            Some((
-                                field.name.clone(),
-                                checker.type_name(&checker.decided_field_type(*id, field)),
-                            ))
+                            Some((field.name.clone(), checker.type_name(&field_ty)))
                         }
-                    })
-                }
+                    }),
                 _ => None,
             }
         }
@@ -372,9 +373,9 @@ impl<'p> Checker<'p> {
 
     /// The first class with a private name field that a parse target
     /// reaches, and that field: `JSON.parse` cannot set it.
-    fn json_private_name(&self, ty: &Type) -> Option<(String, String)> {
+    fn json_private_name(&mut self, ty: &Type) -> Option<(String, String)> {
         fn visit(
-            checker: &Checker<'_>,
+            checker: &mut Checker<'_>,
             ty: &Type,
             seen: &mut HashSet<ClassId>,
         ) -> Option<(String, String)> {
@@ -383,12 +384,15 @@ impl<'p> Checker<'p> {
                 | Type::FixedArray(element, _)
                 | Type::Nullable(element, _) => visit(checker, element, seen),
                 Type::Class(id) if seen.insert(*id) => {
-                    let class = &checker.classes[id.0];
-                    class.fields.iter().find_map(|field| {
+                    let name = checker.classes[id.0].name.clone();
+                    let fields =
+                        crate::check::initializer::field_inputs(&checker.classes[id.0].fields);
+                    fields.iter().find_map(|field| {
                         if crate::parse::private_name::is_private_name(&field.name) {
-                            Some((class.name.clone(), field.name.clone()))
+                            Some((name.clone(), field.name.clone()))
                         } else {
-                            visit(checker, &checker.decided_field_type(*id, field), seen)
+                            let field_ty = checker.field_type(*id, field);
+                            visit(checker, &field_ty, seen)
                         }
                     })
                 }
@@ -402,8 +406,8 @@ impl<'p> Checker<'p> {
     /// True when a parse target contains Date at any depth. JSON has no
     /// tagged Date node, so every such target is unreachable rather than
     /// merely subject to a data-dependent mismatch.
-    fn json_type_contains_date(&self, ty: &Type) -> bool {
-        fn visit(checker: &Checker<'_>, ty: &Type, seen: &mut HashSet<ClassId>) -> bool {
+    fn json_type_contains_date(&mut self, ty: &Type) -> bool {
+        fn visit(checker: &mut Checker<'_>, ty: &Type, seen: &mut HashSet<ClassId>) -> bool {
             match &checker.apparent_type(ty) {
                 Type::Date => true,
                 Type::Array(element)
@@ -411,9 +415,12 @@ impl<'p> Checker<'p> {
                 | Type::Nullable(element, _) => visit(checker, element, seen),
                 Type::Class(id) => {
                     seen.insert(*id)
-                        && checker.classes[id.0].fields.iter().any(|field| {
-                            visit(checker, &checker.decided_field_type(*id, field), seen)
-                        })
+                        && crate::check::initializer::field_inputs(&checker.classes[id.0].fields)
+                            .iter()
+                            .any(|field| {
+                                let field_ty = checker.field_type(*id, field);
+                                visit(checker, &field_ty, seen)
+                            })
                 }
                 _ => false,
             }
@@ -426,9 +433,9 @@ impl<'p> Checker<'p> {
     /// active class is provisionally accepted so recursive reference
     /// graphs terminate; every distinct field shape is still checked
     /// before success.
-    fn json_serializable(&self, ty: &Type) -> bool {
+    fn json_serializable(&mut self, ty: &Type) -> bool {
         fn visit(
-            checker: &Checker<'_>,
+            checker: &mut Checker<'_>,
             ty: &Type,
             active: &mut HashSet<ClassId>,
             done: &mut HashSet<ClassId>,
@@ -475,13 +482,10 @@ impl<'p> Checker<'p> {
                     // environment, so a function-typed private name field must
                     // reject the class. This check also rejects every other
                     // private name field type outside the JSON types.
-                    let ok = class.fields.iter().all(|field| {
-                        visit(
-                            checker,
-                            &checker.decided_field_type(*id, field),
-                            active,
-                            done,
-                        )
+                    let fields = crate::check::initializer::field_inputs(&class.fields);
+                    let ok = fields.iter().all(|field| {
+                        let field_ty = checker.field_type(*id, field);
+                        visit(checker, &field_ty, active, done)
                     });
                     active.remove(id);
                     if ok {
@@ -521,9 +525,9 @@ impl<'p> Checker<'p> {
     /// Statically detects whether the reachable field-type graph has a
     /// cycle containing a reference class. Only such serializers receive
     /// the tracked builder and Visit/Leave calls.
-    fn json_type_can_cycle(&self, ty: &Type) -> bool {
+    fn json_type_can_cycle(&mut self, ty: &Type) -> bool {
         fn walk(
-            checker: &Checker<'_>,
+            checker: &mut Checker<'_>,
             ty: &Type,
             active: &mut Vec<ClassId>,
             done: &mut HashSet<ClassId>,
@@ -542,13 +546,12 @@ impl<'p> Checker<'p> {
                         return false;
                     }
                     active.push(*id);
-                    let cyclic = json_fields(&checker.classes[id.0].fields).any(|field| {
-                        walk(
-                            checker,
-                            &checker.decided_field_type(*id, field),
-                            active,
-                            done,
-                        )
+                    let cyclic = json_fields(&crate::check::initializer::field_inputs(
+                        &checker.classes[id.0].fields,
+                    ))
+                    .any(|field| {
+                        let field_ty = checker.field_type(*id, field);
+                        walk(checker, &field_ty, active, done)
                     });
                     active.pop();
                     if !cyclic {
@@ -642,7 +645,7 @@ impl<'p> Checker<'p> {
         Ok(wrapper)
     }
 
-    fn collect_json_types(&self, ty: &Type, out: &mut Vec<Type>) {
+    fn collect_json_types(&mut self, ty: &Type, out: &mut Vec<Type>) {
         // §143 rule 2a excludes opaque graphs; keys retain the declared type at every lookup.
         if out.contains(ty) {
             return;
@@ -655,8 +658,11 @@ impl<'p> Checker<'p> {
                 self.collect_json_types(element, out)
             }
             Type::Class(id) => {
-                for field in json_fields(&self.classes[id.0].fields) {
-                    self.collect_json_types(&self.decided_field_type(*id, field), out);
+                for field in json_fields(&crate::check::initializer::field_inputs(
+                    &self.classes[id.0].fields,
+                )) {
+                    let field_ty = self.field_type(*id, field);
+                    self.collect_json_types(&field_ty, out);
                 }
             }
             _ => {}
@@ -664,7 +670,7 @@ impl<'p> Checker<'p> {
     }
 
     fn json_helper_body(
-        &self,
+        &mut self,
         ty: &Type,
         tracked: bool,
         types: &[Type],
@@ -773,7 +779,7 @@ impl<'p> Checker<'p> {
     }
 
     fn json_array_body(
-        &self,
+        &mut self,
         array_ty: &Type,
         element: &Type,
         types: &[Type],
@@ -781,8 +787,8 @@ impl<'p> Checker<'p> {
         pos: &Pos,
     ) -> Result<Vec<hir::Stmt>, RejectionFailure> {
         let locals = JsonLocals::new(pos);
-        let raw = |text: &str| {
-            hir::Stmt::Expr(self.json_call(
+        let raw = |checker: &Self, text: &str| {
+            hir::Stmt::Expr(checker.json_call(
                 JsonFn::Raw,
                 vec![locals.builder(), json_string(text, pos)],
                 Type::Void,
@@ -838,7 +844,7 @@ impl<'p> Checker<'p> {
         };
         let element_helper = names[json_type_index(types, element)?].clone();
         Ok(vec![
-            raw("["),
+            raw(self, "["),
             hir::Stmt::Let {
                 name: "index".to_string(),
                 ty: Type::I32,
@@ -852,7 +858,7 @@ impl<'p> Checker<'p> {
                 body: vec![
                     hir::Stmt::If {
                         cond: comma_condition,
-                        then: vec![raw(",")],
+                        then: vec![raw(self, ",")],
                         els: None,
                         pos: pos.clone(),
                     },
@@ -866,30 +872,34 @@ impl<'p> Checker<'p> {
                 ],
                 pos: pos.clone(),
             },
-            raw("]"),
+            raw(self, "]"),
         ])
     }
 
     fn json_object_body(
-        &self,
+        &mut self,
         id: ClassId,
         types: &[Type],
         names: &[String],
         pos: &Pos,
     ) -> Result<Vec<hir::Stmt>, RejectionFailure> {
         let locals = JsonLocals::new(pos);
-        let raw = |text: &str| {
-            hir::Stmt::Expr(self.json_call(
+        let raw = |checker: &Self, text: &str| {
+            hir::Stmt::Expr(checker.json_call(
                 JsonFn::Raw,
                 vec![locals.builder(), json_string(text, pos)],
                 Type::Void,
                 pos,
             ))
         };
-        let mut body = vec![raw("{")];
-        for (index, field) in json_fields(&self.classes[id.0].fields).enumerate() {
+        let mut body = vec![raw(self, "{")];
+        for (index, field) in json_fields(&crate::check::initializer::field_inputs(
+            &self.classes[id.0].fields,
+        ))
+        .enumerate()
+        {
             if index != 0 {
-                body.push(raw(","));
+                body.push(raw(self, ","));
             }
             body.push(hir::Stmt::Expr(self.json_call(
                 JsonFn::Str,
@@ -897,24 +907,24 @@ impl<'p> Checker<'p> {
                 Type::Void,
                 pos,
             )));
-            body.push(raw(":"));
+            body.push(raw(self, ":"));
             let field_value = hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Field {
                     obj: Box::new(locals.value(Type::Class(id))),
                     name: field.name.clone(),
                 },
-                ty: self.decided_field_type(id, field),
+                ty: self.field_type(id, field),
                 pos: pos.clone(),
             };
             body.push(hir::Stmt::Expr(script_call(
-                names[json_type_index(types, &self.decided_field_type(id, field))?].clone(),
+                names[json_type_index(types, &self.field_type(id, field))?].clone(),
                 vec![locals.builder(), field_value],
                 Type::Void,
                 pos,
             )));
         }
-        body.push(raw("}"));
+        body.push(raw(self, "}"));
         Ok(body)
     }
 
@@ -1109,7 +1119,7 @@ impl<'p> Checker<'p> {
     }
 
     fn json_validation_body(
-        &self,
+        &mut self,
         ty: &Type,
         types: &[Type],
         validators: &[String],
@@ -1185,7 +1195,7 @@ impl<'p> Checker<'p> {
                     vec![record(-1)],
                     pos,
                 )];
-                for field in &self.classes[id.0].fields {
+                for field in &crate::check::initializer::field_inputs(&self.classes[id.0].fields) {
                     let field_node = self.json_call(
                         JsonFn::ParseObjectGet,
                         vec![
@@ -1205,6 +1215,7 @@ impl<'p> Checker<'p> {
                         pos: pos.clone(),
                     });
                     let local = json_local(&format!("field_{}", field.name), Type::U64, pos);
+                    let resolved_field_ty = self.field_type(*id, field);
                     let segment = || {
                         hir::Stmt::Expr(self.json_call(
                             JsonFn::ParseField,
@@ -1218,7 +1229,7 @@ impl<'p> Checker<'p> {
                         vec![
                             self.json_leaf_record(
                                 json_u64(0, pos),
-                                &self.type_name(&self.decided_field_type(*id, field)),
+                                &self.type_name(&resolved_field_ty),
                                 -1,
                                 pos,
                             ),
@@ -1228,9 +1239,7 @@ impl<'p> Checker<'p> {
                     ));
                     body.push(json_record_false_unless(
                         script_call(
-                            validators
-                                [json_type_index(types, &self.decided_field_type(*id, field))?]
-                            .clone(),
+                            validators[json_type_index(types, &resolved_field_ty)?].clone(),
                             vec![locals.parser(), local],
                             Type::Bool,
                             pos,
@@ -1250,7 +1259,7 @@ impl<'p> Checker<'p> {
     }
 
     fn json_array_validation_body(
-        &self,
+        &mut self,
         array_ty: &Type,
         element: &Type,
         types: &[Type],
@@ -1373,7 +1382,7 @@ impl<'p> Checker<'p> {
     }
 
     fn json_construction_body(
-        &self,
+        &mut self,
         ty: &Type,
         types: &[Type],
         constructors: &[String],
@@ -1473,7 +1482,7 @@ impl<'p> Checker<'p> {
                     init,
                     pos: pos.clone(),
                 }];
-                for field in &self.classes[id.0].fields {
+                for field in &crate::check::initializer::field_inputs(&self.classes[id.0].fields) {
                     let field_node = self.json_call(
                         JsonFn::ParseObjectGet,
                         vec![
@@ -1485,21 +1494,20 @@ impl<'p> Checker<'p> {
                         pos,
                     );
                     let constructed = script_call(
-                        constructors[json_type_index(types, &self.decided_field_type(*id, field))?]
-                            .clone(),
+                        constructors[json_type_index(types, &self.field_type(*id, field))?].clone(),
                         vec![locals.parser(), field_node],
-                        self.decided_field_type(*id, field),
+                        self.field_type(*id, field),
                         pos,
                     );
                     body.push(hir::Stmt::Expr(json_assign(
                         json_field(
                             locals.value(Type::Class(*id)),
                             &field.name,
-                            self.decided_field_type(*id, field),
+                            self.field_type(*id, field),
                             pos,
                         ),
                         constructed,
-                        self.decided_field_type(*id, field),
+                        self.field_type(*id, field),
                         pos,
                     )));
                 }
@@ -1514,7 +1522,7 @@ impl<'p> Checker<'p> {
     }
 
     fn json_array_construction_body(
-        &self,
+        &mut self,
         array_ty: &Type,
         element: &Type,
         types: &[Type],

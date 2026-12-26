@@ -51,7 +51,6 @@ impl<'p> Checker<'p> {
         for (name, pos) in fields {
             self.decide_field(id, &name, pos);
         }
-        self.demand_class_fields(id);
         for member in &class.body.body {
             let ast::ClassElement::PropertyDefinition(prop) = member else {
                 continue;
@@ -66,7 +65,8 @@ impl<'p> Checker<'p> {
                 .fields
                 .iter()
                 .find(|field| field.name == key.name.as_ref() && field.is_defaulted)
-                .map(|field| self.decided_field_type(id, field));
+                .map(crate::check::initializer::field_input)
+                .map(|field| self.field_type(id, &field));
             let Some(field_ty) = field_ty else {
                 continue;
             };
@@ -493,7 +493,6 @@ impl<'p> Checker<'p> {
         for (name, pos) in fields {
             self.decide_field(id, &name, pos);
         }
-        self.demand_class_fields(id);
         let this_ty = Type::Class(id);
         let definite_uninitialized: HashSet<String> = class
             .body
@@ -527,7 +526,8 @@ impl<'p> Checker<'p> {
                         .fields
                         .iter()
                         .find(|f| f.name == key.name.as_ref())
-                        .map(|f| f.ty.clone());
+                        .map(crate::check::initializer::field_input)
+                        .map(|f| self.field_type(id, &f));
                     let Some(field_ty) = field_ty else { continue };
                     let cached = if prop.type_annotation.is_none() {
                         let mut initializer = self.class_sigs[id.0]
@@ -856,21 +856,19 @@ impl<'p> Checker<'p> {
             None => (HashSet::new(), HashSet::new(), HashSet::new()),
         };
         let class_name = self.classes[id.0].name.clone();
-        let unassigned: Vec<(String, Type, Pos)> = self.classes[id.0]
+        let mut unassigned = Vec::new();
+        for field in self.classes[id.0]
             .fields
             .iter()
-            .filter(|field| {
-                field.init.is_none()
-                    && self.apparent_type(&self.decided_field_type(id, field)) != Type::Error
-            })
-            .map(|field| {
-                (
-                    field.name.clone(),
-                    self.decided_field_type(id, field),
-                    field.pos.clone(),
-                )
-            })
-            .collect();
+            .filter(|field| field.init.is_none())
+            .map(crate::check::initializer::field_input)
+            .collect::<Vec<_>>()
+        {
+            let ty = self.field_type(id, &field);
+            if self.apparent_type(&ty) != Type::Error {
+                unassigned.push((field.name, ty, field.pos));
+            }
+        }
         for (name, ty, pos) in unassigned {
             let spelling = spellings.get(&name).cloned().unwrap_or_default();
             if spelling.abstract_member || spelling.optional || top_level.contains(&name) {
@@ -974,9 +972,13 @@ impl<'p> Checker<'p> {
         let rule_one_fields: Vec<String> = self.classes[id.0]
             .fields
             .iter()
+            .filter(|field| field.init.is_none())
+            .map(crate::check::initializer::field_input)
+            .collect::<Vec<_>>()
+            .iter()
             .filter(|field| {
-                field.init.is_none()
-                    && self.apparent_type(&self.decided_field_type(id, field)) != Type::Error
+                let ty = self.field_type(id, field);
+                self.apparent_type(&ty) != Type::Error
             })
             .filter(|field| !spellings.get(&field.name).is_some_and(|s| s.optional))
             .map(|field| field.name.clone())

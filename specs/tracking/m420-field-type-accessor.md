@@ -86,3 +86,50 @@ The accessor form converts each reader except the boundary reader,
 removes more lines than it adds, and changes no result of the
 corpus. Its cost is the copies of part A and about 2% of check
 time on a JSON-heavy program. Section §420 takes it.
+
+## The landed form (§420)
+
+Measured on the tree that §420 lands, against the checker of
+`cdbf08f1` (user seconds, three runs for the first two tables, two
+runs for the third).
+
+Classes linked by a nullable field, `JSON.stringify` of the first
+class:
+
+| Program | `cdbf08f1` | §420 |
+|---|---|---|
+| 30 classes, 30 calls | 0.105 / 0.105 / 0.105 | 0.106 / 0.105 / 0.105 |
+| 60 classes, 60 calls | 0.901 / 0.904 / 0.912 | 0.903 / 0.907 / 0.905 |
+| 120 classes, 60 calls | 2.904 / 2.915 / 2.905 | 2.950 / 2.950 / 2.933 |
+
+One class with 20 annotated `i32` fields and N methods of 10
+statements that read and write fields:
+
+| Methods | `cdbf08f1` | §420 |
+|---|---|---|
+| 30 | 0.0081 / 0.0079 / 0.0080 | 0.0078 / 0.0077 / 0.0079 |
+| 100 | 0.0211 / 0.0210 / 0.0210 | 0.0207 / 0.0204 / 0.0203 |
+| 400 | 0.0771 / 0.0769 / 0.0768 | 0.0735 / 0.0734 / 0.0733 |
+
+The first implementation round copied the class record for each
+field expression: 0.23 s, 2.51 s, and 45.6 s for those three
+programs. The Phase Review found it. The JSON programs above did
+not show it.
+
+More shapes, measured by the reviewer:
+
+| Program | `cdbf08f1` | §420 |
+|---|---|---|
+| 200 linked classes, methods read a field of the next class | 0.11 / 0.11 | 0.10 / 0.11 |
+| 100 `@ValueType` classes | 0.01 / 0.01 | 0.01 / 0.01 |
+| 50 classes, 20 JSON calls each | 0.32 / 0.46 | 0.32 / 0.32 |
+| One class with 300 fields | 0.01 / 0.01 | 0.01 / 0.01 |
+| 300 methods, 5 calls each | 0.01 / 0.01 | 0.01 / 0.01 |
+| 400 methods, with a mirror of 60 classes | 0.55 / 0.53 | 0.12 / 0.09 |
+
+The last row is faster because the embedded header check does not
+copy the set of mirror classes for each expression.
+
+A copy that a reader makes holds a field name, a type, a position,
+and flags. It holds no initializer and no body.
+

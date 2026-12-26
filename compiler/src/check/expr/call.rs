@@ -474,7 +474,7 @@ impl<'p> Checker<'p> {
     }
 
     fn context_bytes_storage_rejection(
-        &self,
+        &mut self,
         ty: &Type,
         path: Option<&str>,
         visiting: &mut std::collections::HashSet<ClassId>,
@@ -503,22 +503,23 @@ impl<'p> Checker<'p> {
                 if !visiting.insert(*id) {
                     return None;
                 }
-                for field in &class.fields {
+                let is_boundary = class.is_boundary;
+                let fields = crate::check::initializer::field_inputs(&class.fields);
+                for field in &fields {
                     let nested = path.map_or_else(
                         || field.name.clone(),
                         |prefix| format!("{prefix}.{}", field.name),
                     );
-                    if let Some(rejection) = self.context_bytes_storage_rejection(
-                        &self.decided_field_type(*id, field),
-                        Some(&nested),
-                        visiting,
-                    ) {
+                    if let Some(rejection) = {
+                        let field_ty = self.field_type(*id, field);
+                        self.context_bytes_storage_rejection(&field_ty, Some(&nested), visiting)
+                    } {
                         visiting.remove(id);
                         return Some(rejection);
                     }
                 }
                 visiting.remove(id);
-                class.is_boundary.then(|| {
+                is_boundary.then(|| {
                     (
                         path.map(str::to_string),
                         ty.clone(),
@@ -582,7 +583,6 @@ impl<'p> Checker<'p> {
                 ), member_pos);
                 return self.err_expr(pos);
             }
-            self.demand_value_fields(&target);
             let rejection = self.context_bytes_storage_rejection(
                 &target,
                 None,

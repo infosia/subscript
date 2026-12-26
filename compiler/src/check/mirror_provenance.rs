@@ -247,7 +247,6 @@ impl<'p> Checker<'p> {
                 }),
         };
         if let Some(ty) = scalar.as_ref() {
-            self.demand_completion_fields(ty);
             if let Type::Class(id) = self.apparent_type(ty) {
                 if let Some((class, field)) =
                     self.completion_struct_field_error(id, &mut HashSet::new())
@@ -258,7 +257,7 @@ impl<'p> Checker<'p> {
                 }
             }
         }
-        let supported = |ty: &Type| match self.apparent_type(ty) {
+        let mut supported = |ty: &Type| match self.apparent_type(ty) {
             Type::Str => record.value == "string",
             Type::Void
             | Type::I8
@@ -295,7 +294,7 @@ impl<'p> Checker<'p> {
 
     /// Derives completion layout eligibility from resolved class fields.
     fn completion_struct_field_error(
-        &self,
+        &mut self,
         id: crate::ClassId,
         visiting: &mut HashSet<crate::ClassId>,
     ) -> Option<(String, String)> {
@@ -303,8 +302,11 @@ impl<'p> Checker<'p> {
         if !self.boundary_classes.contains(&id) || !class.is_value || !visiting.insert(id) {
             return Some((class.name.clone(), "<layout>".into()));
         }
-        for field in &class.fields {
-            let supported = match self.apparent_type(&self.decided_field_type(id, field)) {
+        let class_name = class.name.clone();
+        let fields = crate::check::initializer::field_inputs(&class.fields);
+        for field in &fields {
+            let field_ty = self.field_type(id, field);
+            let supported = match self.apparent_type(&field_ty) {
                 Type::Bool
                 | Type::I8
                 | Type::U8
@@ -327,7 +329,7 @@ impl<'p> Checker<'p> {
                 _ => false,
             };
             if !supported {
-                return Some((class.name.clone(), field.name.clone()));
+                return Some((class_name.clone(), field.name.clone()));
             }
         }
         visiting.remove(&id);

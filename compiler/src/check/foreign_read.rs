@@ -204,9 +204,6 @@ impl<'p> Checker<'p> {
     /// admits only scalar, enum, and nested struct fields, so the read
     /// finds nothing there today.
     pub(super) fn check_foreign_result_reads(&mut self) {
-        for id in self.boundary_classes.clone() {
-            self.demand_class_fields(id);
-        }
         let headers = self
             .boundary_classes
             .iter()

@@ -13,8 +13,8 @@ use crate::check::rejection::{diagnostic, RejectionSite};
 use crate::diag::{Diagnostic, Pos};
 use crate::hir;
 use crate::types::{
-    scalar_size_align, HandleClass, HandleKind, Type, CRANELIFT_FRAME_ALIGNMENT,
-    MAX_AGGREGATE_BYTES, MAX_FRAME_BYTES,
+    scalar_size_align, HandleKind, Type, CRANELIFT_FRAME_ALIGNMENT, MAX_AGGREGATE_BYTES,
+    MAX_FRAME_BYTES,
 };
 
 use super::Checker;
@@ -193,25 +193,27 @@ fn count_async_calls(stmts: &[hir::Stmt]) -> u64 {
         .sum()
 }
 
+struct LayoutClass {
+    name: String,
+    fields: Vec<hir::Field>,
+    alignment_override: Option<hir::AlignmentOverride>,
+    pos: Pos,
+}
+
 struct Validator<'a, 'p> {
-    checker: &'a Checker<'p>,
-    classes: &'a [hir::ClassDef],
-    handle_classes: &'a [HandleClass],
+    checker: &'a mut Checker<'p>,
     states: Vec<Option<Outcome>>,
     visiting: Vec<bool>,
     diagnostics: Vec<Diagnostic>,
 }
 
 impl<'a, 'p> Validator<'a, 'p> {
-    fn new(checker: &'a Checker<'p>) -> Self {
-        let classes = &checker.classes;
-        let handle_classes = &checker.type_handle_classes;
+    fn new(checker: &'a mut Checker<'p>) -> Self {
+        let count = checker.classes.len();
         Self {
             checker,
-            classes,
-            handle_classes,
-            states: vec![None; classes.len()],
-            visiting: vec![false; classes.len()],
+            states: vec![None; count],
+            visiting: vec![false; count],
             diagnostics: Vec::new(),
         }
     }
@@ -220,7 +222,7 @@ impl<'a, 'p> Validator<'a, 'p> {
         match ty {
             Type::ConstrainedInstance(instance) => self.type_layout(&instance.instance),
             Type::Class(id) => {
-                let Some(class) = self.classes.get(id.0) else {
+                let Some(class) = self.checker.classes.get(id.0) else {
                     return Outcome::Invalid;
                 };
                 if class.is_value {
@@ -239,7 +241,12 @@ impl<'a, 'p> Validator<'a, 'p> {
         if let Some(outcome) = self.states.get(id).copied().flatten() {
             return outcome;
         }
-        let Some(class) = self.classes.get(id) else {
+        let Some(class) = self.checker.classes.get(id).map(|class| LayoutClass {
+            name: class.name.clone(),
+            fields: crate::check::initializer::field_inputs(&class.fields),
+            alignment_override: class.alignment_override.clone(),
+            pos: class.pos.clone(),
+        }) else {
             return Outcome::Invalid;
         };
         if self.visiting[id] {
@@ -255,26 +262,23 @@ impl<'a, 'p> Validator<'a, 'p> {
         let mut outcome = Outcome::Invalid;
         let mut complete = true;
         for field in &class.fields {
-            let Outcome::Layout(field_layout) = self.type_layout(
-                &self
-                    .checker
-                    .decided_field_type(crate::types::ClassId(id), field),
-            ) else {
+            let ty = self.checker.field_type(crate::types::ClassId(id), field);
+            let Outcome::Layout(field_layout) = self.type_layout(&ty) else {
                 complete = false;
                 break;
             };
             let Outcome::Layout(aligned) = round_up(size, field_layout.align) else {
-                self.class_too_large(class, field);
+                self.class_too_large(&class, field);
                 complete = false;
                 break;
             };
             let Some(end) = aligned.size.checked_add(field_layout.size) else {
-                self.class_too_large(class, field);
+                self.class_too_large(&class, field);
                 complete = false;
                 break;
             };
             if end > limit() {
-                self.class_too_large(class, field);
+                self.class_too_large(&class, field);
                 complete = false;
                 break;
             }
@@ -323,7 +327,7 @@ impl<'a, 'p> Validator<'a, 'p> {
         outcome
     }
 
-    fn class_too_large(&mut self, class: &hir::ClassDef, field: &hir::Field) {
+    fn class_too_large(&mut self, class: &LayoutClass, field: &hir::Field) {
         let diagnostic = diagnostic(
             RejectionSite::ClassFieldLayoutLimit,
             format!(
@@ -338,7 +342,11 @@ impl<'a, 'p> Validator<'a, 'p> {
 
     fn is_aggregate(&self, ty: &Type) -> bool {
         match ty {
-            Type::Class(id) => self.classes.get(id.0).is_some_and(|class| class.is_value),
+            Type::Class(id) => self
+                .checker
+                .classes
+                .get(id.0)
+                .is_some_and(|class| class.is_value),
             Type::FixedArray(..) | Type::IterResult(_) => true,
             _ => false,
         }
@@ -346,7 +354,7 @@ impl<'a, 'p> Validator<'a, 'p> {
 
     fn is_managed(&self, ty: &Type) -> bool {
         // Fact filter: does this value point to a Context allocation that the marker can reach?
-        ty.handle_kind(self.handle_classes)
+        ty.handle_kind(&self.checker.type_handle_classes)
             .is_some_and(HandleKind::is_collector_managed)
     }
 
@@ -622,6 +630,7 @@ impl<'a, 'p> Validator<'a, 'p> {
     fn expression_builds_into_destination(&self, expr: &hir::Expr) -> bool {
         match &expr.kind {
             hir::ExprKind::New { class, .. } => self
+                .checker
                 .classes
                 .get(class.0)
                 .is_some_and(|class| class.is_value),
@@ -980,32 +989,23 @@ impl<'a, 'p> Validator<'a, 'p> {
                 self.diagnostics.push(diagnostic);
             }
         }
-        for id in 0..self.classes.len() {
+        for id in 0..self.checker.classes.len() {
             self.class_layout(id);
         }
         for function in functions {
             self.validate_function(function, None);
         }
-        let class_functions: Vec<(hir::Function, Option<Type>)> = self
-            .classes
-            .iter()
-            .enumerate()
-            .flat_map(|(class_index, class)| {
-                class
-                    .ctor
-                    .iter()
-                    .cloned()
-                    .map(|constructor| (constructor, None))
-                    .chain(class.methods.iter().cloned().map(move |method| {
-                        (
-                            method,
-                            Some(Type::Class(crate::types::ClassId(class_index))),
-                        )
-                    }))
-            })
-            .collect();
-        for (function, receiver) in &class_functions {
-            self.validate_function(function, receiver.as_ref());
+        for index in 0..self.checker.classes.len() {
+            let ctor = self.checker.classes[index].ctor.take();
+            let methods = std::mem::take(&mut self.checker.classes[index].methods);
+            if let Some(function) = &ctor {
+                self.validate_function(function, None);
+            }
+            for function in &methods {
+                self.validate_function(function, Some(&Type::Class(crate::types::ClassId(index))));
+            }
+            self.checker.classes[index].ctor = ctor;
+            self.checker.classes[index].methods = methods;
         }
         let mut init_frame = FrameBudget::new();
         for global in globals {
@@ -1020,15 +1020,15 @@ impl<'a, 'p> Validator<'a, 'p> {
 
 impl Checker<'_> {
     pub(super) fn validate_layouts(&mut self) {
-        for index in 0..self.classes.len() {
-            self.demand_class_fields(crate::types::ClassId(index));
-        }
-        let diagnostics = Validator::new(self).validate(
-            &self.pending_layouts,
-            &self.functions,
-            &self.globals,
-            &self.top_level,
-        );
+        let pending = std::mem::take(&mut self.pending_layouts);
+        let functions = std::mem::take(&mut self.functions);
+        let globals = std::mem::take(&mut self.globals);
+        let top = std::mem::take(&mut self.top_level);
+        let diagnostics = Validator::new(self).validate(&pending, &functions, &globals, &top);
+        self.pending_layouts = pending;
+        self.functions = functions;
+        self.globals = globals;
+        self.top_level = top;
         self.diags.extend(diagnostics);
     }
 }

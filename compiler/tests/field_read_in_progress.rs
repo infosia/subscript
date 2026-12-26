@@ -103,3 +103,35 @@ fn field_readers_and_structural_comparison() {
         assert_eq!(errors[0].divergence, Some(Divergence::NominalClassIdentity));
     }
 }
+
+/// §420 rule 5: field diagnostics suppress JSON reader diagnostics.
+/// Cost: four checker calls; no subprocess.
+#[test]
+fn json_field_errors_suppress_reader_findings() {
+    for (call, fields) in [
+        ("JSON.parse<C>(\"{}\")", "a = missing; #p = 1;"),
+        (
+            "JSON.parse<C>(\"{}\")",
+            "a = missing; d: Date = new Date(0);",
+        ),
+        (
+            "JSON.stringify(new C())",
+            "a = missing; e: Error = new Error(\"x\");",
+        ),
+        (
+            "JSON.stringify(new C())",
+            "e: Error = new Error(\"x\"); a = missing;",
+        ),
+    ] {
+        let source = format!(
+            "class H {{ c = {call}; }} class C {{ {fields} }} export function main(): void {{}}"
+        );
+        let column = source.find("missing").unwrap() as u32 + 1;
+        let errors = check_program(&[SourceFile::entry("main.ts", source)]).unwrap_err();
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(errors[0].code, RuleCode::S016);
+        assert_eq!(errors[0].pos.line, 1);
+        assert_eq!(errors[0].pos.col, column);
+        assert_eq!(errors[0].message, "unknown name `missing`");
+    }
+}

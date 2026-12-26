@@ -1178,7 +1178,7 @@ pub(crate) struct Checker<'p> {
     pub opaque_params: HashMap<ClassId, opaque::OpaqueType>,
     /// The members of value classes that store through `this`, for the
     /// current class vector (compiler.md §375 rule 4).
-    storing_members: RefCell<path_store::StoringMembers>,
+    storing_members: path_store::StoringMembers,
     /// The generic class instances that the running opaque check made at
     /// an opaque type argument (§143 rule 2a).
     pub opaque_instances: HashSet<ClassId>,

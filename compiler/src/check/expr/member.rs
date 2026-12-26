@@ -393,12 +393,8 @@ impl<'p> Checker<'p> {
                 if self.reject_instance_modifier(id, name, write, fx, prop_pos.clone()) {
                     return self.err_expr(prop_pos);
                 }
-                let field = self.classes[id.0]
-                    .fields
-                    .iter()
-                    .find(|f| f.name == name)
-                    .map(|f| f.ty.clone());
-                if field.is_some() {
+                let has_field = self.classes[id.0].fields.iter().any(|f| f.name == name);
+                if has_field {
                     let ty = self.decide_field(id, name, prop_pos.clone());
                     let ty = self.member_value_type(id, &ty, fx);
                     return hir::Expr {

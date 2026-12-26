@@ -199,6 +199,7 @@ module.
    form that closes both: the accessor of a field type decides the
    field, and each walk takes a mutable checker. It changes each
    JSON walk and generator. Not started.
+   Closed: §420.
 2. The cycle diagnostic does not tell the user to add a type
    annotation. Realistic, a message only.
    Closed: §419.

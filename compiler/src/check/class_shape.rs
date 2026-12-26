@@ -733,7 +733,16 @@ impl<'p> Checker<'p> {
                             }
                         },
                         None => {
-                            if prop.value.is_none() {
+                            if prop.value.is_some() && self.classes[id.0].is_boundary {
+                                self.reject_subset(
+                                    RejectionSite::MirrorFieldTypeAnnotation,
+                                    format!(
+                                        "field `{}` of a mirror class needs a type annotation",
+                                        key.name
+                                    ),
+                                    pos.clone(),
+                                );
+                            } else if prop.value.is_none() {
                                 let site = if !class.body.body.iter().any(|member| {
                                     matches!(member, ast::ClassElement::MethodDefinition(_))
                                 }) {
@@ -821,7 +830,9 @@ impl<'p> Checker<'p> {
                                 named_lambda: false,
                                 lambda_defaults: None,
                                 function_value_required: None,
-                                state: if prop.value.is_some() {
+                                state: if self.classes[id.0].is_boundary {
+                                    TypeState::decided(Type::Error)
+                                } else if prop.value.is_some() {
                                     TypeState::Undecided
                                 } else {
                                     TypeState::Rejected

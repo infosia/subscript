@@ -696,7 +696,7 @@ impl<'p> Checker<'p> {
     /// payload. Value classes and FixedArray elements are descended
     /// recursively; a reference-class field is itself the offending leaf.
     fn non_transferable_message_field(
-        &self,
+        &mut self,
         ty: &Type,
         path: &str,
         pos: &Pos,
@@ -720,15 +720,12 @@ impl<'p> Checker<'p> {
                 if !visiting.insert(*id) {
                     return None;
                 }
-                let class = &self.classes[id.0];
-                let result = class.fields.iter().find_map(|field| {
+                let fields = crate::check::initializer::field_inputs(&self.classes[id.0].fields);
+                let result = fields.iter().find_map(|field| {
                     let nested = format!("{path}.{}", field.name);
+                    let field_ty = self.field_type(*id, field);
                     self.non_transferable_message_field(
-                        &self.decided_field_type(*id, field),
-                        &nested,
-                        &field.pos,
-                        false,
-                        visiting,
+                        &field_ty, &nested, &field.pos, false, visiting,
                     )
                 });
                 visiting.remove(id);
@@ -739,24 +736,24 @@ impl<'p> Checker<'p> {
     }
 
     pub(super) fn validate_message_class(&mut self, id: ClassId) -> bool {
-        self.demand_class_fields(id);
-        for field in self.classes[id.0].fields.clone() {
-            self.demand_value_fields(&self.decided_field_type(id, &field));
-        }
-        let class = self.classes[id.0].clone();
-        for field in &class.fields {
-            let path = format!("{}.{}", class.name, field.name);
-            if let Some((pos, path, ty)) = self.non_transferable_message_field(
-                &self.decided_field_type(id, field),
-                &path,
-                &field.pos,
-                true,
-                &mut std::collections::HashSet::new(),
-            ) {
+        let class_name = self.classes[id.0].name.clone();
+        let class_fields = crate::check::initializer::field_inputs(&self.classes[id.0].fields);
+        for field in &class_fields {
+            let path = format!("{}.{}", class_name, field.name);
+            if let Some((pos, path, ty)) = {
+                let field_ty = self.field_type(id, field);
+                self.non_transferable_message_field(
+                    &field_ty,
+                    &path,
+                    &field.pos,
+                    true,
+                    &mut std::collections::HashSet::new(),
+                )
+            } {
                 let type_name = self.type_name(&ty);
                 self.reject_subset(RejectionSite::WorkerMessageNotTransferable, format!(
                         "message class `{}` is not transferable: innermost field `{path}` has non-transferable type `{type_name}`",
-                        class.name
+                        class_name
                     ), pos);
                 return false;
             }

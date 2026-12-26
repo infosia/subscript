@@ -650,82 +650,23 @@ impl<'p> Checker<'p> {
             .is_some_and(|sig| matches!(sig.state, TypeState::InProgress))
     }
 
-    /// Decide only the direct fields that a class reader reads (§418 rule 4).
-    pub(super) fn demand_class_fields(&mut self, id: ClassId) {
-        for field in self.classes[id.0].fields.clone() {
-            self.decide_field(id, &field.name, field.pos);
+    pub(super) fn field_type(&mut self, id: ClassId, field: &hir::Field) -> Type {
+        if self.field_type_in_progress(id, &field.name) {
+            self.reject_subset(RejectionSite::FieldTypeReadInProgress,
+                format!("the type of field `{}` is read before its initializer has a type; add a type annotation to the field", field.name), field.pos.clone());
+            if let Some(sig) = self.class_sigs[id.0].fields.get_mut(&field.name) {
+                sig.state = TypeState::Rejected;
+            }
+            return Type::Error;
+        }
+        if self.class_sigs[id.0].fields.contains_key(&field.name) {
+            self.decide_field(id, &field.name, field.pos.clone())
+        } else {
+            field.ty.clone()
         }
     }
 
-    /// Match the JSON and type_holds_error walks (§418 rule 4).
-    /// These walks enter arrays, fixed arrays, nullables, and class fields only.
-    pub(super) fn demand_member_types(&mut self, ty: &Type) {
-        self.demand_data_fields(ty, false, false);
-    }
-
-    /// Match context_bytes_storage_rejection and non_transferable_message_field.
-    /// These walks enter fixed arrays and value-class fields only (§418 rule 4).
-    pub(super) fn demand_value_fields(&mut self, ty: &Type) {
-        self.demand_data_fields(ty, true, false);
-    }
-
-    /// Match completion_struct_field_error: boundary value-class fields only.
-    pub(super) fn demand_completion_fields(&mut self, ty: &Type) {
-        self.demand_data_fields(ty, true, true);
-    }
-
-    fn demand_data_fields(&mut self, ty: &Type, value_only: bool, completion: bool) {
-        fn visit(
-            checker: &mut Checker<'_>,
-            ty: &Type,
-            seen: &mut HashSet<Type>,
-            value_only: bool,
-            completion: bool,
-        ) {
-            let ty = checker.apparent_type(ty);
-            if !seen.insert(ty.clone()) {
-                return;
-            }
-            match ty {
-                Type::Class(id)
-                    if (!value_only || checker.classes[id.0].is_value)
-                        && (!completion || checker.boundary_classes.contains(&id)) =>
-                {
-                    for field in checker.classes[id.0].fields.clone() {
-                        let in_progress = checker.field_type_in_progress(id, &field.name);
-                        let ty = if in_progress {
-                            checker.reject_subset(
-                                RejectionSite::FieldTypeReadInProgress,
-                                format!("the type of field `{}` is read before its initializer has a type; add a type annotation to the field", field.name),
-                                field.pos,
-                            );
-                            Type::Error
-                        } else {
-                            checker.decide_field(id, &field.name, field.pos)
-                        };
-                        if checker.apparent_type(&ty) == Type::Error {
-                            if let Some(sig) = checker.class_sigs[id.0].fields.get_mut(&field.name)
-                            {
-                                if matches!(sig.state, TypeState::InProgress) {
-                                    sig.state = TypeState::Rejected;
-                                }
-                            }
-                        }
-                        visit(checker, &ty, seen, value_only, completion);
-                    }
-                }
-                Type::FixedArray(element, _) if !completion => {
-                    visit(checker, &element, seen, value_only, completion)
-                }
-                Type::Array(element) | Type::Nullable(element, _) if !value_only => {
-                    visit(checker, &element, seen, value_only, completion)
-                }
-                _ => {}
-            }
-        }
-        visit(self, ty, &mut HashSet::new(), value_only, completion);
-    }
-
+    // §420 rule 3: mirror signatures decide these fields; this read never decides them.
     pub(super) fn decided_field_type(&self, id: ClassId, field: &hir::Field) -> Type {
         match self.class_sigs[id.0]
             .fields
@@ -1205,4 +1146,23 @@ impl<'p> Checker<'p> {
         signature.lambda_defaults = Some(defaults.clone());
         Some(defaults)
     }
+}
+
+/// Copies field facts for §420 readers without copying initializer bodies.
+pub(super) fn field_input(field: &hir::Field) -> hir::Field {
+    hir::Field {
+        written_non_null: field.written_non_null,
+        name: field.name.clone(),
+        ty: field.ty.clone(),
+        is_defaulted: field.is_defaulted,
+        is_absence_capable: field.is_absence_capable,
+        init: None,
+        foreign_provenance: None,
+        pos: field.pos.clone(),
+    }
+}
+
+/// Copies only the facts that field readers use (§420 rule 6).
+pub(super) fn field_inputs(fields: &[hir::Field]) -> Vec<hir::Field> {
+    fields.iter().map(field_input).collect()
 }

@@ -240,8 +240,9 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: Pos,
     ) -> hir::Expr {
-        self.demand_class_fields(class_id);
-        let class = self.classes[class_id.0].clone();
+        let class_name = self.classes[class_id.0].name.clone();
+        let class_fields =
+            crate::check::initializer::field_inputs(&self.classes[class_id.0].fields);
         let property_diagnostics = self.diags.len();
         let mut provided: Vec<(String, DescriptorProp<'_>, Pos)> = Vec::new();
         for prop in &object.properties {
@@ -302,12 +303,12 @@ impl<'p> Checker<'p> {
                 );
                 continue;
             }
-            if !class.fields.iter().any(|field| field.name == name) {
+            if !class_fields.iter().any(|field| field.name == name) {
                 self.reject_subset(
                     RejectionSite::DescriptorLiteralUnknownMember,
                     format!(
                         "descriptor class `{}` has no declared property `{name}`",
-                        class.name
+                        class_name
                     ),
                     prop_pos,
                 );
@@ -319,34 +320,32 @@ impl<'p> Checker<'p> {
         if self.diags.len() != property_diagnostics {
             return self.err_expr(pos);
         }
-        let mut fields = Vec::with_capacity(class.fields.len());
-        for field in &class.fields {
+        let mut fields = Vec::with_capacity(class_fields.len());
+        for field in &class_fields {
             let explicit = provided
                 .iter()
                 .find(|(name, _, _)| name == &field.name)
                 .map(|(_, value, _)| *value);
             let mut checked = match explicit {
-                Some(DescriptorProp::Expr(value)) => Some(self.check_expr_as(
-                    value,
-                    Some(&self.decided_field_type(class_id, field)),
-                    kind,
-                    fx,
-                )),
+                Some(DescriptorProp::Expr(value)) => Some({
+                    let field_ty = self.field_type(class_id, field);
+                    self.check_expr_as(value, Some(&field_ty), kind, fx)
+                }),
                 Some(DescriptorProp::Shorthand(ident)) => Some(self.check_ident(ident, None, fx)),
                 None if field.is_defaulted => None,
                 None if field.is_absence_capable => {
-                    let sentinel =
-                        match &self.apparent_type(&self.decided_field_type(class_id, field)) {
-                            Type::StringAlias(id) => self
-                                .string_aliases
-                                .get(id.0)
-                                .map_or(-1, hir::StringAliasDef::absence_discriminant),
-                            _ => -1,
-                        };
+                    let field_ty = self.field_type(class_id, field);
+                    let sentinel = match &self.apparent_type(&field_ty) {
+                        Type::StringAlias(id) => self
+                            .string_aliases
+                            .get(id.0)
+                            .map_or(-1, hir::StringAliasDef::absence_discriminant),
+                        _ => -1,
+                    };
                     Some(hir::Expr {
                         pending_work: None,
                         kind: ExprKind::Int(sentinel),
-                        ty: self.decided_field_type(class_id, field),
+                        ty: self.field_type(class_id, field),
                         pos: pos.clone(),
                     })
                 }
@@ -359,7 +358,7 @@ impl<'p> Checker<'p> {
                         if object.properties.iter().any(|property| matches!(property, ast::ObjectPropertyKind::ObjectProperty(value) if !value.method && value.kind == ast::PropertyKind::Init && matches!(&value.key, ast::PropertyKey::StringLiteral(key) if key.value.as_str() == field.name.as_str()))) { RejectionSite::DescriptorRequiredMemberQuotedKey } else { RejectionSite::DescriptorRequiredMemberMissing },
                         format!(
                             "descriptor literal for `{}` is missing required member `{}`",
-                            class.name, field.name
+                            class_name, field.name
                         ),
                         pos.clone(),
                     );
@@ -367,12 +366,8 @@ impl<'p> Checker<'p> {
                 }
             };
             if let Some(checked) = &mut checked {
-                self.require_expr_assignable(
-                    checked,
-                    &self.decided_field_type(class_id, field),
-                    fx,
-                    "the descriptor member",
-                );
+                let field_ty = self.field_type(class_id, field);
+                self.require_expr_assignable(checked, &field_ty, fx, "the descriptor member");
             }
             fields.push(checked);
         }

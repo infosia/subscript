@@ -179,18 +179,6 @@ impl<'p> Checker<'p> {
     /// `Type::Error`: it gives a handle, but its value type depends on the
     /// call.
     fn leaf_handle(&mut self, leaf: &ast::Expression, fx: &FnCtx<'p>) -> Option<Type> {
-        if let ast::Expression::StaticMemberExpression(member) = leaf {
-            if let Some(class) = self.receiver_class(&member.object, fx) {
-                if let Some(field) = self.classes[class.0]
-                    .fields
-                    .iter()
-                    .find(|field| field.name == member.property.name.as_ref())
-                    .cloned()
-                {
-                    self.decide_field(class, &field.name, field.pos);
-                }
-            }
-        }
         let handle =
             |ty: Type| matches!(self.apparent_type(&ty), Type::AsyncHandle(_)).then_some(ty);
         match leaf {
@@ -204,7 +192,11 @@ impl<'p> Checker<'p> {
                     .fields
                     .iter()
                     .find(|candidate| candidate.name == field.name.as_ref())
-                    .and_then(|candidate| handle(self.decided_field_type(class, candidate)))
+                    .map(crate::check::initializer::field_input)
+                    .and_then(|candidate| {
+                        let ty = self.field_type(class, &candidate);
+                        matches!(self.apparent_type(&ty), Type::AsyncHandle(_)).then_some(ty)
+                    })
             }
             ast::Expression::CallExpression(call) => {
                 let callee = &call.callee;
