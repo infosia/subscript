@@ -733,7 +733,7 @@ readonly field are not shared: no code can store them after
 initialization, so they keep their narrowing as a `const` local does
 (§304 rule 3, §322). The statements at the top level of a module are
 one flow with the same rules: a fact of a global goes from one
-statement to the next and ends at a call (§380; `a533`, `r591`). A local binding keeps its narrowing: a lambda
+statement to the next and ends at a call (§380; `a533`, `r591`). A global with no annotation gets its type at its declaration in that flow (§418; `a561`, `r661`). A local binding keeps its narrowing: a lambda
 captures only `const` locals and bindings with no assignment (§371), by value. A field of a boundary box that a
 local holds is shared, because another name can hold the same box. The program narrows again after the call
 or copies the value to a `const` local first.

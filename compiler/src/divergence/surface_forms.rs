@@ -486,9 +486,9 @@ pub(super) const LIBGLOBALCALL: DivergenceEntry = DivergenceEntry {
 };
 
 pub(super) const GENERATORYIELDTYPENOTKNOWNFORM: DivergenceEntry = DivergenceEntry {
-    ts: "export function before(): void { gen(); } function* gen() { yield 1; }\nexport function main(): void { gen(); }",
-    subscript: "export function before(): void { gen(); } function* gen(): Generator<i32> { yield 1; }",
-    why: "The yield type comes from the generator body.",
+    ts: "function* gen() { gen(); yield 1; }\nexport function main(): void { gen(); }",
+    subscript: "function* gen(): Generator<i32> { gen(); yield 1; }",
+    why: "The generator calls itself before its body decides the yield type.",
     collision: "C24", // row 27,
 };
 

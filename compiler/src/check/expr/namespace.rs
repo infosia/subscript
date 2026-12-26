@@ -724,7 +724,11 @@ impl<'p> Checker<'p> {
                 let result = class.fields.iter().find_map(|field| {
                     let nested = format!("{path}.{}", field.name);
                     self.non_transferable_message_field(
-                        &field.ty, &nested, &field.pos, false, visiting,
+                        &self.decided_field_type(*id, field),
+                        &nested,
+                        &field.pos,
+                        false,
+                        visiting,
                     )
                 });
                 visiting.remove(id);
@@ -735,11 +739,15 @@ impl<'p> Checker<'p> {
     }
 
     pub(super) fn validate_message_class(&mut self, id: ClassId) -> bool {
+        self.demand_class_fields(id);
+        for field in self.classes[id.0].fields.clone() {
+            self.demand_value_fields(&self.decided_field_type(id, &field));
+        }
         let class = self.classes[id.0].clone();
         for field in &class.fields {
             let path = format!("{}.{}", class.name, field.name);
             if let Some((pos, path, ty)) = self.non_transferable_message_field(
-                &field.ty,
+                &self.decided_field_type(id, field),
                 &path,
                 &field.pos,
                 true,

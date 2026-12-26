@@ -247,6 +247,7 @@ impl<'p> Checker<'p> {
                 }),
         };
         if let Some(ty) = scalar.as_ref() {
+            self.demand_completion_fields(ty);
             if let Type::Class(id) = self.apparent_type(ty) {
                 if let Some((class, field)) =
                     self.completion_struct_field_error(id, &mut HashSet::new())
@@ -303,7 +304,7 @@ impl<'p> Checker<'p> {
             return Some((class.name.clone(), "<layout>".into()));
         }
         for field in &class.fields {
-            let supported = match self.apparent_type(&field.ty) {
+            let supported = match self.apparent_type(&self.decided_field_type(id, field)) {
                 Type::Bool
                 | Type::I8
                 | Type::U8

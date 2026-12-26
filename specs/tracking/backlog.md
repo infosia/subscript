@@ -36,22 +36,6 @@ No item is open in this group.
     read is accepted where `tsc` gives TS2339 (§403.5 item 1). The
     diagnostic of a copy in the branch has the class of a form that
     `tsc` accepts (§378.4). Small each.
-59. An initializer of a global with no type annotation has no fact
-    of the top-level flow: `gt = new A(); const v = gt.x;` is S011
-    (§380.4), and `const v = gt !== null ? gt.x : 0;` after a null
-    declaration is accepted where `tsc` gives TS2339 (§379.4).
-    Realistic. A measurement round at `a418256f` (2026-12-03) built
-    two prototypes: a second check in source order, and an early
-    inference through the operand types with no narrowing. Each
-    made the member reads agree with `tsc`. Each kept the early
-    type of the global (`const p = gt;` stays `A | null`, `tsc` has
-    `A`) and gave each diagnostic of an initializer two times (14
-    tests fail). The form needs one final type for each consumer
-    and one owner for the diagnostics and the deferred work of an
-    initializer. Open design question: compute the top-level flow
-    before the consumers of the type, or check each consumer again
-    after a type changes. On hold for an owner decision. A static
-    initializer has the same result in `tsc` (TS18047); it stays.
 16. The capture forms that §371, §374, §376, and §387 do not have:
     a lambda that leaves, an async arrow, and a binding of a counted
     type with a write that can run after the lambda need a shared
@@ -122,7 +106,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §417 did not run on that host. The Windows
+    `525f516d`: §407 to §418 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -255,6 +239,11 @@ tier alone ranks below groups 2 to 5a.
 - An optional reference parameter as a `T | undefined` value:
   §416.5 items 1, 4–6.
 - The count of pauses in the collection record: §417.5 items 1, 2.
+- The top-level flow before the bodies: §418.4, §418.5 items 2 to
+  5. §418.5 item 1 (the demand and the walk of a field reader are
+  two pieces of code) and item 6 (three checker files near the
+  line limit) come before the next section that changes the
+  checker.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

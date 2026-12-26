@@ -56,6 +56,7 @@ mod exports;
 mod expr;
 pub(crate) mod fallthrough;
 mod field_initializer;
+mod fn_sig;
 mod foreign_read;
 mod function_value;
 mod generics;
@@ -68,6 +69,7 @@ mod receiver_capture;
 #[cfg(test)]
 mod receiver_capture_tests;
 mod result_dependency;
+mod top_level_flow;
 use initializer::{DeferredExpression, Initializer, TypeState};
 mod instance_chain;
 use instance_chain::InstanceArguments;
@@ -375,26 +377,7 @@ impl<'p> ParamSig<'p> {
     }
 }
 
-/// A resolved function signature.
-#[derive(Debug, Clone)]
-pub(crate) struct FnSig<'p> {
-    /// The cached result pattern before caller substitution (compiler.md §335 rule 1b).
-    pub result_template: Option<Type>,
-    /// True when the source signature declares type parameters.
-    pub generic: bool,
-    pub params: Vec<ParamSig<'p>>,
-    /// Return type; `Generator<Y>` for generators once the yield type is
-    /// inferred from the body.
-    pub ret: Type,
-    pub is_generator: bool,
-    /// True for a Q34 poll-driven async function. `ret` is the fulfilled
-    /// type inside the required source-level `Promise<ret>` annotation.
-    pub is_async: bool,
-    /// True once a generator's yield type has been inferred (generators
-    /// are checked in source order; a call before that point is
-    /// rejected).
-    pub yield_known: bool,
-}
+use fn_sig::FnSig;
 
 /// Checker-side class information (the HIR `ClassDef` holds the fields;
 /// this holds callable signatures).
@@ -1464,6 +1447,12 @@ pub(crate) struct Checker<'p> {
     task_group_local: bool,
     task_group_parameters: bool,
     deciding_type: bool,
+    /// The body queue phase (§418 rules 4 and 8).
+    body_phase: top_level_flow::BodyPhase,
+    /// Generator decisions in progress or complete (§418 rule 7).
+    flow_generator_started: transaction::Map<String, ()>,
+    /// Completed generator bodies await their source position (§418 rules 7 and 9).
+    flow_generators: transaction::Map<String, hir::Function>,
     /// Unannotated lambda results currently being inferred (§290).
     lambda_result_inference: Vec<initializer::LambdaResultInference>,
     result_dependencies: result_dependency::ResultDependencies,

@@ -1636,52 +1636,53 @@ impl<'p> Checker<'p> {
                 pos.clone(),
             );
         } else {
-            self.reject_subset(
-                if equality_operator.is_some() && (lt == Type::Null || rt == Type::Null) {
-                    RejectionSite::NonNullableNullEquality
-                } else if matches!((&lt, &rt), (Type::Enum(_), _) | (_, Type::Enum(_))) {
-                    if equality_operator.is_some()
-                        && matches!((&lt, &rt), (Type::Enum(a), Type::Enum(b)) if a != b)
-                    {
-                        RejectionSite::BinaryInvalidOperand
-                    } else if (matches!(lt, Type::Enum(_)) && rt.is_numeric())
-                        || (matches!(rt, Type::Enum(_)) && lt.is_numeric())
-                        || matches!((&lt, &rt), (Type::Enum(_), Type::Enum(_)))
-                        || (op == B::Addition && (lt == Type::Str || rt == Type::Str))
-                    {
-                        RejectionSite::BinaryEnumOperand
-                    } else {
-                        RejectionSite::BinaryInvalidOperand
-                    }
-                } else if lt == Type::Str
-                    && rt == Type::Str
-                    && matches!(
-                        op,
-                        B::LessThan | B::LessEqualThan | B::GreaterThan | B::GreaterEqualThan
-                    )
+            let site = if equality_operator.is_some() && (lt == Type::Null || rt == Type::Null) {
+                RejectionSite::NonNullableNullEquality
+            } else if matches!((&lt, &rt), (Type::Enum(_), _) | (_, Type::Enum(_))) {
+                if equality_operator.is_some()
+                    && matches!((&lt, &rt), (Type::Enum(a), Type::Enum(b)) if a != b)
                 {
-                    RejectionSite::StringRelationalOperand
-                } else if lt == Type::Str || rt == Type::Str {
-                    if op == B::Addition {
-                        RejectionSite::BinaryStringOperand
-                    } else {
-                        RejectionSite::BinaryInvalidOperand
-                    }
-                } else if lt == Type::Bool
-                    && rt == Type::Bool
-                    && matches!(
-                        op,
-                        B::LessThan | B::LessEqualThan | B::GreaterThan | B::GreaterEqualThan
-                    )
+                    RejectionSite::BinaryInvalidOperand
+                } else if (matches!(lt, Type::Enum(_)) && rt.is_numeric())
+                    || (matches!(rt, Type::Enum(_)) && lt.is_numeric())
+                    || matches!((&lt, &rt), (Type::Enum(_), Type::Enum(_)))
+                    || (op == B::Addition && (lt == Type::Str || rt == Type::Str))
                 {
-                    RejectionSite::BooleanRelationalOperand
-                } else if equality_operator.is_some()
-                    && (self.ts_erased_comparable(&lt, &rt) || self.ts_erased_comparable(&rt, &lt))
-                {
-                    RejectionSite::ErasedAssignableEquality
+                    RejectionSite::BinaryEnumOperand
                 } else {
                     RejectionSite::BinaryInvalidOperand
-                },
+                }
+            } else if lt == Type::Str
+                && rt == Type::Str
+                && matches!(
+                    op,
+                    B::LessThan | B::LessEqualThan | B::GreaterThan | B::GreaterEqualThan
+                )
+            {
+                RejectionSite::StringRelationalOperand
+            } else if lt == Type::Str || rt == Type::Str {
+                if op == B::Addition {
+                    RejectionSite::BinaryStringOperand
+                } else {
+                    RejectionSite::BinaryInvalidOperand
+                }
+            } else if lt == Type::Bool
+                && rt == Type::Bool
+                && matches!(
+                    op,
+                    B::LessThan | B::LessEqualThan | B::GreaterThan | B::GreaterEqualThan
+                )
+            {
+                RejectionSite::BooleanRelationalOperand
+            } else if equality_operator.is_some()
+                && (self.ts_erased_comparable(&lt, &rt) || self.ts_erased_comparable(&rt, &lt))
+            {
+                RejectionSite::ErasedAssignableEquality
+            } else {
+                RejectionSite::BinaryInvalidOperand
+            };
+            self.reject_subset(
+                site,
                 equality_operator.map_or_else(
                     || {
                         let fix = if op == B::Addition {

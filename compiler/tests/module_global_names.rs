@@ -319,7 +319,7 @@ fn symbol_bearing_error_paths_render_source_names() {
         ("class C { static f(x: i32): void {} } C.f();", "C.f"),
         ("function f<T>(x: T): T { return x; } f<i32>();", "f<i32>"),
         ("class C { f<T>(x: T): T { return x; } } new C().f<i32>();", "f<i32>"),
-        ("function g(): void { f(); } function* f() { yield 1; }", "f"),
+        ("function* f() { f(); yield 1; }", "f"),
     ] {
         let errors = check_program(&[SourceFile::entry("main.ts", source)]).expect_err("invalid call");
         assert!(errors.iter().any(|e| e.message.contains(spelling)), "{errors:?}");

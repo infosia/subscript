@@ -520,7 +520,7 @@ pub(super) enum TsRelation {
 impl<'p> super::Checker<'p> {
     /// TypeScript assignability after the prelude erases sized numeric types.
     pub(super) fn ts_erased_assignable(
-        &self,
+        &mut self,
         from: &crate::types::Type,
         to: &crate::types::Type,
     ) -> bool {
@@ -530,7 +530,7 @@ impl<'p> super::Checker<'p> {
     /// TypeScript comparability of two equality operands after the prelude
     /// erases sized numeric types (compiler.md §195.11 rule 3).
     pub(super) fn ts_erased_comparable(
-        &self,
+        &mut self,
         from: &crate::types::Type,
         to: &crate::types::Type,
     ) -> bool {
@@ -539,7 +539,7 @@ impl<'p> super::Checker<'p> {
 
     /// Nominal assignments compare the collected structural class signatures too.
     pub(super) fn ts_nominal_assignable(
-        &self,
+        &mut self,
         from: &crate::types::Type,
         to: &crate::types::Type,
     ) -> bool {
@@ -547,7 +547,7 @@ impl<'p> super::Checker<'p> {
     }
 
     fn ts_erased_assignable_inner(
-        &self,
+        &mut self,
         from: &crate::types::Type,
         to: &crate::types::Type,
         seen: &mut Vec<(crate::types::Type, crate::types::Type)>,
@@ -605,13 +605,13 @@ impl<'p> super::Checker<'p> {
                     && self.ts_erased_assignable_inner(b, d, seen, structural_classes, relation)
             }
             (Type::Class(a), Type::Class(b)) => match (
-                self.instance_arguments.get(a),
-                self.instance_arguments.get(b),
+                self.instance_arguments.get(a).cloned(),
+                self.instance_arguments.get(b).cloned(),
             ) {
                 (Some((a, xs)), Some((b, ys))) => {
                     a == b
                         && xs.len() == ys.len()
-                        && xs.iter().zip(ys).all(|(x, y)| {
+                        && xs.iter().zip(&ys).all(|(x, y)| {
                             self.ts_erased_assignable_inner(
                                 x,
                                 y,
@@ -622,53 +622,64 @@ impl<'p> super::Checker<'p> {
                         })
                 }
                 _ if structural_classes => {
-                    self.classes[b.0].fields.iter().all(|target| {
+                    let targets = self.classes[b.0].fields.clone();
+                    targets.iter().all(|target| {
                         self.class_sigs[a.0]
                             .modifiers
                             .structural_member_is_public(&target.name)
                             && self.class_sigs[b.0]
                                 .modifiers
                                 .structural_member_is_public(&target.name)
-                            && self.classes[a.0].fields.iter().any(|source| {
-                                source.name == target.name
-                                    && self.ts_erased_assignable_inner(
-                                        &source.ty,
-                                        &target.ty,
+                            && self.classes[a.0].fields.clone().iter().any(|source| {
+                                source.name == target.name && {
+                                    let source_ty =
+                                        self.decide_field(*a, &source.name, source.pos.clone());
+                                    let target_ty =
+                                        self.decide_field(*b, &target.name, target.pos.clone());
+                                    self.ts_erased_assignable_inner(
+                                        &source_ty,
+                                        &target_ty,
                                         seen,
                                         structural_classes,
                                         relation,
                                     )
+                                }
                             })
-                    }) && self.class_sigs[b.0].methods.iter().all(|(name, target)| {
-                        self.class_sigs[a.0]
-                            .modifiers
-                            .structural_member_is_public(name)
-                            && self.class_sigs[b.0]
+                    }) && self.class_sigs[b.0]
+                        .methods
+                        .clone()
+                        .iter()
+                        .all(|(name, target)| {
+                            self.class_sigs[a.0]
                                 .modifiers
                                 .structural_member_is_public(name)
-                            && self.class_sigs[a.0]
-                                .methods
-                                .get(name)
-                                .is_some_and(|source| {
-                                    source.params.len() == target.params.len()
-                                        && source.params.iter().zip(&target.params).all(|(x, y)| {
-                                            self.ts_erased_assignable_inner(
-                                                y.ty(),
-                                                x.ty(),
+                                && self.class_sigs[b.0]
+                                    .modifiers
+                                    .structural_member_is_public(name)
+                                && self.class_sigs[a.0].methods.get(name).cloned().is_some_and(
+                                    |source| {
+                                        source.params.len() == target.params.len()
+                                            && source.params.iter().zip(&target.params).all(
+                                                |(x, y)| {
+                                                    self.ts_erased_assignable_inner(
+                                                        y.ty(),
+                                                        x.ty(),
+                                                        seen,
+                                                        structural_classes,
+                                                        relation,
+                                                    )
+                                                },
+                                            )
+                                            && self.ts_erased_assignable_inner(
+                                                &source.ret,
+                                                &target.ret,
                                                 seen,
                                                 structural_classes,
                                                 relation,
                                             )
-                                        })
-                                        && self.ts_erased_assignable_inner(
-                                            &source.ret,
-                                            &target.ret,
-                                            seen,
-                                            structural_classes,
-                                            relation,
-                                        )
-                                })
-                    })
+                                    },
+                                )
+                        })
                 }
                 _ => false,
             },

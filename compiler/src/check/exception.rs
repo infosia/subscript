@@ -270,10 +270,9 @@ impl<'p> Checker<'p> {
                         return false;
                     }
                     checker.classes.get(id.0).is_some_and(|class| {
-                        class
-                            .fields
-                            .iter()
-                            .any(|field| visit(checker, &field.ty, seen))
+                        class.fields.iter().any(|field| {
+                            visit(checker, &checker.decided_field_type(*id, field), seen)
+                        })
                     })
                 }
                 _ => false,

@@ -193,7 +193,8 @@ fn count_async_calls(stmts: &[hir::Stmt]) -> u64 {
         .sum()
 }
 
-struct Validator<'a> {
+struct Validator<'a, 'p> {
+    checker: &'a Checker<'p>,
     classes: &'a [hir::ClassDef],
     handle_classes: &'a [HandleClass],
     states: Vec<Option<Outcome>>,
@@ -201,9 +202,12 @@ struct Validator<'a> {
     diagnostics: Vec<Diagnostic>,
 }
 
-impl<'a> Validator<'a> {
-    fn new(classes: &'a [hir::ClassDef], handle_classes: &'a [HandleClass]) -> Self {
+impl<'a, 'p> Validator<'a, 'p> {
+    fn new(checker: &'a Checker<'p>) -> Self {
+        let classes = &checker.classes;
+        let handle_classes = &checker.type_handle_classes;
         Self {
+            checker,
             classes,
             handle_classes,
             states: vec![None; classes.len()],
@@ -251,7 +255,11 @@ impl<'a> Validator<'a> {
         let mut outcome = Outcome::Invalid;
         let mut complete = true;
         for field in &class.fields {
-            let Outcome::Layout(field_layout) = self.type_layout(&field.ty) else {
+            let Outcome::Layout(field_layout) = self.type_layout(
+                &self
+                    .checker
+                    .decided_field_type(crate::types::ClassId(id), field),
+            ) else {
                 complete = false;
                 break;
             };
@@ -1012,7 +1020,10 @@ impl<'a> Validator<'a> {
 
 impl Checker<'_> {
     pub(super) fn validate_layouts(&mut self) {
-        let diagnostics = Validator::new(&self.classes, &self.type_handle_classes).validate(
+        for index in 0..self.classes.len() {
+            self.demand_class_fields(crate::types::ClassId(index));
+        }
+        let diagnostics = Validator::new(self).validate(
             &self.pending_layouts,
             &self.functions,
             &self.globals,

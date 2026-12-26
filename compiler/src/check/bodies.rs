@@ -1,47 +1,13 @@
 use super::*;
 use crate::check::rejection::RejectionSite;
-use crate::check::top_level_facts::TopLevelFacts;
 
 impl<'p> Checker<'p> {
     // ----- pass C: bodies -----
 
     pub(super) fn check_bodies(&mut self, file: usize) {
-        let module = &self.prog.files[file].module;
-        // compiler.md §379 rule 1, §380 rule 1: the statements at the top
-        // level are one flow. Each statement has its own context, so the
-        // facts of the places with a global root pass from one to the next.
-        let mut facts = TopLevelFacts::default();
-        for item in &module.body {
-            match item {
-                ast::Statement::ExportDeclaration(export) => {
-                    self.check_body_decl(&export.declaration, true, &mut facts)
-                }
-                item if item.as_declaration().is_some() => {
-                    if let Some(declaration) = item.as_declaration() {
-                        self.check_body_decl(declaration, false, &mut facts);
-                    }
-                }
-                item if !item.is_module_declaration() => {
-                    let s = item;
-                    let mut fx = FnCtx::new(
-                        Type::Void,
-                        false,
-                        None,
-                        Evaluation::AtOnce,
-                        self.diags.clone(),
-                    );
-                    facts.enter(&mut fx);
-                    let mut out = Vec::new();
-                    self.check_stmt(s, &mut fx, &mut out);
-                    facts.leave(&fx);
-                    let out = if has_dispose_binding(&out) {
-                        using_scope::structure(out, &mut self.next_using_switch_id)
-                    } else {
-                        out
-                    };
-                    self.top_level.extend(out);
-                }
-                _ => {}
+        for item in &self.prog.files[file].module.body {
+            if let Some(decl) = module_decl(item) {
+                self.check_body_decl(decl, matches!(item, ast::Statement::ExportDeclaration(_)));
             }
         }
     }
@@ -85,6 +51,7 @@ impl<'p> Checker<'p> {
         for (name, pos) in fields {
             self.decide_field(id, &name, pos);
         }
+        self.demand_class_fields(id);
         for member in &class.body.body {
             let ast::ClassElement::PropertyDefinition(prop) = member else {
                 continue;
@@ -99,7 +66,7 @@ impl<'p> Checker<'p> {
                 .fields
                 .iter()
                 .find(|field| field.name == key.name.as_ref() && field.is_defaulted)
-                .map(|field| field.ty.clone());
+                .map(|field| self.decided_field_type(id, field));
             let Some(field_ty) = field_ty else {
                 continue;
             };
@@ -145,20 +112,14 @@ impl<'p> Checker<'p> {
         }
     }
 
-    /// Checks a declaration at the top level of a module. `facts` holds
-    /// the facts of the top-level flow (compiler.md §379 rules 1 and 2,
-    /// §380 rules 1 to 4). The declaration of a module global reads and
-    /// changes them, and a class declaration applies the code of its
-    /// static initializers to them. A function declaration runs no code.
-    fn check_body_decl(
-        &mut self,
-        decl: &ast::Declaration,
-        exported: bool,
-        facts: &mut TopLevelFacts,
-    ) {
+    fn check_body_decl(&mut self, decl: &ast::Declaration, exported: bool) {
         match decl {
             ast::Declaration::FunctionDeclaration(f) if f.type_parameters.is_none() => {
                 let name = self.declaration_symbol(self.cur_file, f.declaration_name().as_ref());
+                if let Some(function) = self.flow_generators.remove(&name) {
+                    self.functions.push(function);
+                    return;
+                }
                 let pos = self.pos(f.declaration_name_span());
                 let Some(sig) = self.fn_sigs.get(&name).cloned() else {
                     return;
@@ -172,94 +133,7 @@ impl<'p> Checker<'p> {
             ast::Declaration::ClassDeclaration(c) if c.type_parameters.is_none() => {
                 let name = self.declaration_symbol(self.cur_file, c.declaration_name().as_ref());
                 if let Some(&id) = self.class_ids.get(&name) {
-                    let first = self.globals.len();
                     self.check_class_body(id, c, c.declare);
-                    self.run_static_initializers(first, facts);
-                }
-            }
-            ast::Declaration::VariableDeclaration(v) => {
-                if v.kind == ast::VariableDeclarationKind::Var {
-                    let pos = self.pos(v.span);
-                    self.reject_subset(
-                        RejectionSite::ModuleVarDeclaration,
-                        "`var` is not in the language; use `let` or `const`",
-                        pos,
-                    );
-                    return;
-                }
-                for d in &v.declarations {
-                    let ast::BindingPattern::BindingIdentifier(binding) = &d.id else {
-                        continue;
-                    };
-                    let name = self.declaration_symbol(self.cur_file, binding.name.as_ref());
-                    let Some(mut sig) = self.global_sigs.get(&name).cloned() else {
-                        continue;
-                    };
-                    let pos = self.pos(binding.span);
-                    let mut fx = FnCtx::new(
-                        Type::Void,
-                        false,
-                        None,
-                        Evaluation::AtOnce,
-                        self.diags.clone(),
-                    );
-                    facts.enter(&mut fx);
-                    let cached = self.finish_initializer(&mut sig.initializer);
-                    let init = if let Some(value) = cached {
-                        value
-                    } else {
-                        match &d.init {
-                            Some(init) => {
-                                fx.with_synthetic_owner(
-                                    SyntheticOwnerKind::Initializer(self.pos(init.span())),
-                                    |fx| {
-                                        let mut e = self.check_expr(init, Some(sig.ty()), fx);
-                                        self.require_expr_assignable(
-                                            &mut e,
-                                            sig.ty(),
-                                            fx,
-                                            "the initializer",
-                                        );
-                                        e
-                                    },
-                                )
-                                .0
-                            }
-                            None => {
-                                self.reject_subset(
-                                    RejectionSite::ModuleInitializerMissing,
-                                    "module-level variables require an initializer",
-                                    pos.clone(),
-                                );
-                                hir::Expr {
-                                    pending_work: None,
-                                    kind: hir::ExprKind::Null,
-                                    ty: Type::Error,
-                                    pos: pos.clone(),
-                                }
-                            }
-                        }
-                    };
-                    let literal_null = matches!(
-                        d.init.as_ref().map(super::expr::unparen_expr),
-                        Some(ast::Expression::NullLiteral(_))
-                    );
-                    self.declare_top_level_global(
-                        (&super::expr::global_path_key(&name), sig.ty(), sig.mutable),
-                        (literal_null, self.pos(v.span).line),
-                        &init,
-                        &mut fx,
-                    );
-                    facts.leave(&fx);
-                    self.globals.push(hir::Global {
-                        symbol: hir::Symbol::from_full_text(name.clone()),
-                        name: source_name(&name),
-                        ty: sig.ty().clone(),
-                        mutable: sig.mutable,
-                        init,
-                        initializer_index: self.top_level.len(),
-                        pos,
-                    });
                 }
             }
             _ => {}
@@ -619,6 +493,7 @@ impl<'p> Checker<'p> {
         for (name, pos) in fields {
             self.decide_field(id, &name, pos);
         }
+        self.demand_class_fields(id);
         let this_ty = Type::Class(id);
         let definite_uninitialized: HashSet<String> = class
             .body
@@ -645,72 +520,6 @@ impl<'p> Checker<'p> {
                         continue;
                     };
                     if prop.r#static {
-                        let name = key.name.to_string();
-                        let Some(mut signature) =
-                            self.class_sigs[id.0].static_fields.get(&name).cloned()
-                        else {
-                            continue;
-                        };
-                        let pos = self.pos(key.span);
-                        let mut fx = FnCtx::new(
-                            Type::Void,
-                            false,
-                            None,
-                            Evaluation::AtOnce,
-                            self.diags.clone(),
-                        );
-                        fx.lexical_class = Some(id);
-                        fx.frames[0].missing_this_site = Some(RejectionSite::ThisStaticField);
-                        let cached = self.finish_initializer(&mut signature.initializer);
-                        let init = if let Some(value) = cached {
-                            value
-                        } else {
-                            match &prop.value {
-                                Some(value) => {
-                                    fx.with_synthetic_owner(
-                                        SyntheticOwnerKind::Initializer(self.pos(value.span())),
-                                        |fx| {
-                                            let mut expression =
-                                                self.check_expr(value, Some(signature.ty()), fx);
-                                            self.require_expr_assignable(
-                                                &mut expression,
-                                                signature.ty(),
-                                                fx,
-                                                "the static field initializer",
-                                            );
-                                            expression
-                                        },
-                                    )
-                                    .0
-                                }
-                                None => {
-                                    self.reject_subset(
-                                        RejectionSite::StaticFieldInitializerMissing,
-                                        "static fields require an initializer",
-                                        pos.clone(),
-                                    );
-                                    hir::Expr {
-                                        pending_work: None,
-                                        kind: hir::ExprKind::Null,
-                                        ty: Type::Error,
-                                        pos: pos.clone(),
-                                    }
-                                }
-                            }
-                        };
-                        self.globals.push(hir::Global {
-                            symbol: hir::Symbol::from_full_text(static_member_symbol(
-                                id,
-                                &self.classes[id.0].name,
-                                &name,
-                            )),
-                            name: format!("{}.{}", self.classes[id.0].name, source_name(&name)),
-                            ty: signature.ty().clone(),
-                            mutable: signature.mutable,
-                            init,
-                            initializer_index: self.top_level.len(),
-                            pos,
-                        });
                         continue;
                     }
                     let Some(value) = &prop.value else { continue };
@@ -1050,8 +859,17 @@ impl<'p> Checker<'p> {
         let unassigned: Vec<(String, Type, Pos)> = self.classes[id.0]
             .fields
             .iter()
-            .filter(|field| field.init.is_none() && self.apparent_type(&field.ty) != Type::Error)
-            .map(|field| (field.name.clone(), field.ty.clone(), field.pos.clone()))
+            .filter(|field| {
+                field.init.is_none()
+                    && self.apparent_type(&self.decided_field_type(id, field)) != Type::Error
+            })
+            .map(|field| {
+                (
+                    field.name.clone(),
+                    self.decided_field_type(id, field),
+                    field.pos.clone(),
+                )
+            })
             .collect();
         for (name, ty, pos) in unassigned {
             let spelling = spellings.get(&name).cloned().unwrap_or_default();
@@ -1156,7 +974,10 @@ impl<'p> Checker<'p> {
         let rule_one_fields: Vec<String> = self.classes[id.0]
             .fields
             .iter()
-            .filter(|field| field.init.is_none() && self.apparent_type(&field.ty) != Type::Error)
+            .filter(|field| {
+                field.init.is_none()
+                    && self.apparent_type(&self.decided_field_type(id, field)) != Type::Error
+            })
             .filter(|field| !spellings.get(&field.name).is_some_and(|s| s.optional))
             .map(|field| field.name.clone())
             .collect();

@@ -15,6 +15,10 @@ pub(crate) struct PendingInstanceShape {
 }
 
 impl<'p> Checker<'p> {
+    fn queue_instance_body(&self) -> bool {
+        self.deciding_type || self.body_phase == top_level_flow::BodyPhase::Queued
+    }
+
     // ----- generic monomorphization (in HIR: templates never survive) -----
 
     /// Assigns an instance symbol from its template identity and nominal argument types.
@@ -296,7 +300,7 @@ impl<'p> Checker<'p> {
         }
         let saved_file = self.cur_file;
         let saved_subst = std::mem::take(&mut self.subst);
-        let saved_context = self.suspend_container_context();
+        let saved_context = self.enter_independent_body();
         self.cur_file = file;
         for (param, arg) in type_params.iter().zip(args) {
             self.subst.insert(param.clone(), arg.instance_type());
@@ -307,7 +311,7 @@ impl<'p> Checker<'p> {
             .push(diagnostics..self.diags.len());
         self.cur_file = saved_file;
         self.subst = saved_subst;
-        self.leave_container_context(saved_context);
+        self.leave_independent_body(saved_context);
     }
 
     /// Instantiates a generic function at explicit type arguments and
@@ -357,7 +361,7 @@ impl<'p> Checker<'p> {
         }
         let saved_file = self.cur_file;
         let saved_subst = std::mem::take(&mut self.subst);
-        let saved_context = self.suspend_container_context();
+        let saved_context = self.enter_independent_body();
         self.cur_file = template.file;
         for (param, arg) in template.type_params.iter().zip(args) {
             self.subst.insert(param.clone(), arg.instance_type());
@@ -383,10 +387,10 @@ impl<'p> Checker<'p> {
         }
         self.decide_function_parameters(&name);
         let sig = self.fn_sigs[&name].clone();
-        if check_body && self.deciding_type {
+        if check_body && self.queue_instance_body() {
             self.defer_function_body(&template.function, &name, None, false, &pos);
         }
-        let function = (check_body && !self.deciding_type)
+        let function = (check_body && !self.queue_instance_body())
             .then(|| {
                 self.check_function(
                     &template.function,
@@ -406,7 +410,7 @@ impl<'p> Checker<'p> {
             .push(diagnostics..self.diags.len());
         self.cur_file = saved_file;
         self.subst = saved_subst;
-        self.leave_container_context(saved_context);
+        self.leave_independent_body(saved_context);
         self.instance_chain.pop();
         Some(name)
     }
@@ -478,7 +482,7 @@ impl<'p> Checker<'p> {
         }
         let saved_file = self.cur_file;
         let saved_subst = std::mem::take(&mut self.subst);
-        let saved_context = self.suspend_container_context();
+        let saved_context = self.enter_independent_body();
         self.cur_file = template.file;
         for (param, arg) in template.type_params.iter().zip(args) {
             self.subst.insert(param.clone(), arg.instance_type());
@@ -520,7 +524,7 @@ impl<'p> Checker<'p> {
         } else {
             self.class_sigs[id.0].methods[&instance].clone()
         };
-        if check_body && self.deciding_type {
+        if check_body && self.queue_instance_body() {
             self.defer_function_body(
                 &template.function,
                 &function_name,
@@ -529,7 +533,7 @@ impl<'p> Checker<'p> {
                 &pos,
             );
         }
-        let function = (check_body && !self.deciding_type)
+        let function = (check_body && !self.queue_instance_body())
             .then(|| {
                 self.check_function(
                     &template.function,
@@ -556,7 +560,7 @@ impl<'p> Checker<'p> {
             .push(diagnostics..self.diags.len());
         self.cur_file = saved_file;
         self.subst = saved_subst;
-        self.leave_container_context(saved_context);
+        self.leave_independent_body(saved_context);
         self.instance_chain.pop();
         Some(instance)
     }
@@ -630,7 +634,7 @@ impl<'p> Checker<'p> {
         }
         let saved_file = self.cur_file;
         let saved_subst = std::mem::take(&mut self.subst);
-        let saved_context = self.suspend_container_context();
+        let saved_context = self.enter_independent_body();
         self.cur_file = template.file;
         for (param, arg) in template.type_params.iter().zip(args) {
             self.subst.insert(param.clone(), arg.instance_type());
@@ -651,7 +655,7 @@ impl<'p> Checker<'p> {
             .push(diagnostics..self.diags.len());
         self.cur_file = saved_file;
         self.subst = saved_subst;
-        self.leave_container_context(saved_context);
+        self.leave_independent_body(saved_context);
         self.instance_chain.pop();
         Some(id)
     }
@@ -689,8 +693,9 @@ impl<'p> Checker<'p> {
 
     /// Resolves the members of instance `id` and checks or queues its body.
     fn complete_instance(&mut self, id: ClassId, template: &GenericClass<'p>, check_body: bool) {
+        let context = self.enter_independent_body();
         self.resolve_class_shape(id, &template.class, template.declared);
-        if check_body && (!self.signatures_resolved || self.deciding_type) {
+        if check_body && (!self.signatures_resolved || self.queue_instance_body()) {
             self.pending_instance_bodies
                 .push((id, self.instance_chain.clone()));
         } else if check_body && template.is_descriptor {
@@ -698,6 +703,7 @@ impl<'p> Checker<'p> {
         } else if check_body {
             self.check_class_body(id, &template.class, template.declared);
         }
+        self.leave_independent_body(context);
     }
 
     /// Completes each instance that an alias named while the aliases
@@ -714,7 +720,7 @@ impl<'p> Checker<'p> {
             };
             let saved_file = self.cur_file;
             let saved_subst = std::mem::take(&mut self.subst);
-            let saved_context = self.suspend_container_context();
+            let saved_context = self.enter_independent_body();
             let saved_chain = std::mem::replace(&mut self.instance_chain, pending.chain);
             self.cur_file = template.file;
             self.subst = template
@@ -739,7 +745,7 @@ impl<'p> Checker<'p> {
             self.instance_chain = saved_chain;
             self.cur_file = saved_file;
             self.subst = saved_subst;
-            self.leave_container_context(saved_context);
+            self.leave_independent_body(saved_context);
         }
     }
 
@@ -764,7 +770,7 @@ impl<'p> Checker<'p> {
             };
             let saved_file = self.cur_file;
             let saved_subst = std::mem::take(&mut self.subst);
-            let saved_context = self.suspend_container_context();
+            let saved_context = self.enter_independent_body();
             self.cur_file = template.file;
             self.subst = template
                 .type_params
@@ -792,7 +798,7 @@ impl<'p> Checker<'p> {
             self.instance_chain = saved_chain;
             self.cur_file = saved_file;
             self.subst = saved_subst;
-            self.leave_container_context(saved_context);
+            self.leave_independent_body(saved_context);
         }
     }
 

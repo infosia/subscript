@@ -345,7 +345,7 @@ END FILE
 END PROGRAM
 PROGRAM	a-s042			0
 FILE	E	target/s154/forms/a-s042/main.ts
-export function before(): void { gen(); } function* gen() { yield 1; }
+function* gen() { gen(); yield 1; }
 export function main(): void { gen(); }
 END FILE
 END PROGRAM

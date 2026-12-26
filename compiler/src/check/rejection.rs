@@ -680,6 +680,7 @@ rejection_classes! {
     Self::GenericClassTypeArgumentCount => (RuleCode::S100, TscRejects),
     Self::DeferredInstanceArgumentsMissing => (RuleCode::S100, TscRejects),
     Self::DeferredInstanceTemplateMissing => (RuleCode::S100, TscRejects),
+    Self::FieldTypeNotDecided => (RuleCode::S100, TscRejects),
     Self::NullableAliasNullFlow => (RuleCode::S100, TscRejects),
     Self::MirrorHeaderMissing => {
         (RuleCode::S100, Diverges(Divergence::MirrorHeaderMissing))

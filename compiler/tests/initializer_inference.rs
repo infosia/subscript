@@ -610,6 +610,7 @@ fn only_whole_direct_initializers_defer_supplied_arguments() {
 fn recursive_function_values_need_a_default_without_the_signature_dependency() {
     for source in [
         "const h = f; function f(n: i32, k = h): void {}",
+        "function f0(k = h): void {} const h = f; function f(n: i32, k = h): void {} export function main(): void {}",
         "function f(n: i32, k = f): void {}",
     ] {
         let diagnostics = check_program(&[SourceFile::entry("main.ts", source)]).unwrap_err();

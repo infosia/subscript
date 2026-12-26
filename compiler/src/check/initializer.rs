@@ -185,6 +185,8 @@ impl<'p> Checker<'p> {
     }
 
     fn decide_initializer(&mut self, source: &mut Initializer<'p>, fx: &mut FnCtx<'p>) -> Type {
+        let value_decision = self.function_value_decision;
+        let context = self.enter_independent_body();
         let file = std::mem::replace(&mut self.cur_file, source.file);
         let subst = std::mem::replace(&mut self.subst, source.subst.clone());
         let deciding = std::mem::replace(&mut self.deciding_type, true);
@@ -192,8 +194,7 @@ impl<'p> Checker<'p> {
         let root_call = matches!(root, ast::Expression::CallExpression(_)).then(|| root.span());
         let initializer_root = self.initializer_root.replace(root.span());
         let call = std::mem::replace(&mut self.initializer_call, root_call);
-        let direct_value =
-            self.function_value_decision && matches!(root, ast::Expression::Identifier(_));
+        let direct_value = value_decision && matches!(root, ast::Expression::Identifier(_));
         let function_value = std::mem::replace(&mut self.function_value_decision, direct_value);
         let diagnostics = self.diags.len();
         let pending = self.deferred_expressions.take();
@@ -222,10 +223,20 @@ impl<'p> Checker<'p> {
         self.initializer_call = call;
         self.cur_file = file;
         self.subst = subst;
+        self.leave_independent_body(context);
         ty
     }
 
     pub(crate) fn decide_global(&mut self, name: &str, pos: Pos) -> Type {
+        self.decide_global_with_entry(name, pos, None)
+    }
+
+    pub(super) fn decide_global_with_entry(
+        &mut self,
+        name: &str,
+        pos: Pos,
+        entry: Option<FnCtx<'p>>,
+    ) -> Type {
         let Some(sig) = self.global_sigs.get(name).cloned() else {
             return Type::Error;
         };
@@ -241,6 +252,7 @@ impl<'p> Checker<'p> {
             }
             TypeState::Undecided => {}
         }
+        // compiler.md §418 rules 2 and 3: only this decision receives the declaration facts.
         if let Some(sig) = self.global_sigs.get_mut(name) {
             sig.state = TypeState::InProgress;
         }
@@ -253,6 +265,10 @@ impl<'p> Checker<'p> {
                 Evaluation::AtOnce,
                 self.diags.clone(),
             );
+            if let Some(entry) = &entry {
+                fx.narrowed = entry.narrowed.clone();
+                fx.ended_shared_narrowing = entry.ended_shared_narrowing.clone();
+            }
             fx.lexical_class = source.class;
             if source.class.is_some() {
                 fx.frames[0].missing_this_site = Some(RejectionSite::ThisStaticField);
@@ -570,6 +586,169 @@ impl<'p> Checker<'p> {
         );
     }
 
+    pub(super) fn decide_member_types(&mut self) {
+        // Source order controls decisions; recursive reads decide dependencies.
+        for file in 0..self.prog.files.len() {
+            if self.prog.files[file].dts {
+                continue;
+            }
+            self.cur_file = file;
+            for item in &self.prog.files[file].module.body {
+                let Some(decl) = module_decl(item) else {
+                    continue;
+                };
+                if let ast::Declaration::FunctionDeclaration(f) = decl {
+                    let symbol = self.declaration_symbol(file, f.declaration_name());
+                    self.decide_function_parameters(&symbol);
+                }
+            }
+        }
+        let mut index = 0;
+        while index < self.classes.len() {
+            let id = ClassId(index);
+            self.decide_class_member_types(id);
+            index += 1;
+        }
+    }
+
+    pub(super) fn decide_class_member_types(&mut self, id: ClassId) {
+        let fields: Vec<_> = self.classes[id.0]
+            .fields
+            .iter()
+            .filter(|field| {
+                self.class_sigs[id.0]
+                    .fields
+                    .get(&field.name)
+                    .is_some_and(|sig| matches!(sig.state, TypeState::Undecided))
+            })
+            .map(|f| (f.name.clone(), f.pos.clone()))
+            .collect();
+        for (name, pos) in fields {
+            self.decide_field(id, &name, pos);
+        }
+        self.decide_class_parameters(id);
+    }
+
+    pub(super) fn callable_field(&mut self, id: ClassId, name: &str) -> bool {
+        let Some(field) = self.classes[id.0]
+            .fields
+            .iter()
+            .find(|field| field.name == name)
+        else {
+            return false;
+        };
+        let pos = field.pos.clone();
+        let ty = self.decide_field(id, name, pos);
+        let ty = self.apparent_type(&ty);
+        ty == Type::Error || ty.function_type().is_some()
+    }
+
+    /// Decide only the direct fields that a class reader reads (§418 rule 4).
+    pub(super) fn demand_class_fields(&mut self, id: ClassId) {
+        for field in self.classes[id.0].fields.clone() {
+            self.decide_field(id, &field.name, field.pos);
+        }
+    }
+
+    /// Match the JSON and type_holds_error walks (§418 rule 4).
+    /// These walks enter arrays, fixed arrays, nullables, and class fields only.
+    pub(super) fn demand_member_types(&mut self, ty: &Type) {
+        self.demand_data_fields(ty, false, false);
+    }
+
+    /// Match context_bytes_storage_rejection and non_transferable_message_field.
+    /// These walks enter fixed arrays and value-class fields only (§418 rule 4).
+    pub(super) fn demand_value_fields(&mut self, ty: &Type) {
+        self.demand_data_fields(ty, true, false);
+    }
+
+    /// Match completion_struct_field_error: boundary value-class fields only.
+    pub(super) fn demand_completion_fields(&mut self, ty: &Type) {
+        self.demand_data_fields(ty, true, true);
+    }
+
+    fn demand_data_fields(&mut self, ty: &Type, value_only: bool, completion: bool) {
+        fn visit(
+            checker: &mut Checker<'_>,
+            ty: &Type,
+            seen: &mut HashSet<Type>,
+            value_only: bool,
+            completion: bool,
+        ) {
+            let ty = checker.apparent_type(ty);
+            if !seen.insert(ty.clone()) {
+                return;
+            }
+            match ty {
+                Type::Class(id)
+                    if (!value_only || checker.classes[id.0].is_value)
+                        && (!completion || checker.boundary_classes.contains(&id)) =>
+                {
+                    for field in checker.classes[id.0].fields.clone() {
+                        let in_progress = checker.class_sigs[id.0]
+                            .fields
+                            .get(&field.name)
+                            .is_some_and(|sig| matches!(sig.state, TypeState::InProgress));
+                        let ty = if in_progress {
+                            checker.cycle(field.pos)
+                        } else {
+                            checker.decide_field(id, &field.name, field.pos)
+                        };
+                        if checker.apparent_type(&ty) == Type::Error {
+                            if let Some(sig) = checker.class_sigs[id.0].fields.get_mut(&field.name)
+                            {
+                                if matches!(sig.state, TypeState::InProgress) {
+                                    sig.state = TypeState::Rejected;
+                                }
+                            }
+                        }
+                        visit(checker, &ty, seen, value_only, completion);
+                    }
+                }
+                Type::FixedArray(element, _) if !completion => {
+                    visit(checker, &element, seen, value_only, completion)
+                }
+                Type::Array(element) | Type::Nullable(element, _) if !value_only => {
+                    visit(checker, &element, seen, value_only, completion)
+                }
+                _ => {}
+            }
+        }
+        visit(self, ty, &mut HashSet::new(), value_only, completion);
+    }
+
+    pub(super) fn decided_field_type(&self, id: ClassId, field: &hir::Field) -> Type {
+        match self.class_sigs[id.0]
+            .fields
+            .get(&field.name)
+            .map(|sig| &sig.state)
+        {
+            Some(TypeState::Undecided | TypeState::InProgress) => {
+                let error = diagnostic(
+                    RejectionSite::FieldTypeNotDecided,
+                    format!(
+                        "internal error: class `{}` field `{}` has no decided type",
+                        self.classes[id.0].name, field.name
+                    ),
+                    field.pos.clone(),
+                );
+                if !self
+                    .diags
+                    .0
+                    .borrow()
+                    .iter()
+                    .any(|d| d.message == error.message && d.pos == error.pos)
+                {
+                    self.diags.push(error);
+                }
+                Type::Error
+            }
+            Some(TypeState::Decided(ty)) => ty.clone(),
+            Some(TypeState::Rejected) => Type::Error,
+            None => field.ty.clone(),
+        }
+    }
+
     pub(super) fn decide_declarations(&mut self) {
         // Source order controls decisions; recursive reads decide dependencies.
         for file in 0..self.prog.files.len() {
@@ -581,40 +760,18 @@ impl<'p> Checker<'p> {
                 let Some(decl) = module_decl(item) else {
                     continue;
                 };
-                match decl {
-                    ast::Declaration::VariableDeclaration(v) => {
-                        for d in &v.declarations {
-                            if let ast::BindingPattern::BindingIdentifier(b) = &d.id {
-                                let symbol = self.declaration_symbol(file, &b.name);
-                                self.decide_global(&symbol, self.pos(b.span));
-                            }
+                if let ast::Declaration::VariableDeclaration(v) = decl {
+                    for d in &v.declarations {
+                        if let ast::BindingPattern::BindingIdentifier(b) = &d.id {
+                            let symbol = self.declaration_symbol(file, &b.name);
+                            self.decide_global(&symbol, self.pos(b.span));
                         }
                     }
-                    ast::Declaration::FunctionDeclaration(f) => {
-                        let symbol = self.declaration_symbol(file, f.declaration_name());
-                        self.decide_function_parameters(&symbol);
-                    }
-                    _ => {}
                 }
             }
         }
-        let mut index = 0;
-        while index < self.classes.len() {
+        for index in 0..self.classes.len() {
             let id = ClassId(index);
-            let fields: Vec<_> = self.classes[index]
-                .fields
-                .iter()
-                .filter(|field| {
-                    self.class_sigs[index]
-                        .fields
-                        .get(&field.name)
-                        .is_some_and(|sig| matches!(sig.state, TypeState::Undecided))
-                })
-                .map(|f| (f.name.clone(), f.pos.clone()))
-                .collect();
-            for (name, pos) in fields {
-                self.decide_field(id, &name, pos);
-            }
             let statics: Vec<_> = self.class_sigs[index]
                 .static_fields
                 .keys()
@@ -640,8 +797,6 @@ impl<'p> Checker<'p> {
                     self.class_sigs[index].static_fields.insert(name, sig);
                 }
             }
-            self.decide_class_parameters(id);
-            index += 1;
         }
     }
 

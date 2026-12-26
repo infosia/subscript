@@ -336,7 +336,7 @@ fn an_enum_with_no_member_has_no_exhaustive_switch() {
     .expect("a switch over the one member ends the return flow");
 }
 
-type CheckerObserver = Box<dyn Fn(&super::Checker<'_>)>;
+type CheckerObserver = Box<dyn Fn(&mut super::Checker<'_>)>;
 
 thread_local! {
     static OBSERVER: std::cell::RefCell<Option<CheckerObserver>> =
@@ -345,7 +345,7 @@ thread_local! {
 
 /// Calls the observer that the current test installed, after the bodies
 /// of the program are checked.
-pub(super) fn observe_checker(checker: &super::Checker<'_>) {
+pub(super) fn observe_checker(checker: &mut super::Checker<'_>) {
     OBSERVER.with_borrow(|observer| {
         if let Some(observer) = observer {
             observer(checker);
@@ -356,7 +356,7 @@ pub(super) fn observe_checker(checker: &super::Checker<'_>) {
 /// Checks `source` and gives what `observe` reads from each checker run.
 fn observed<T: 'static>(
     source: &str,
-    observe: impl Fn(&super::Checker<'_>) -> T + 'static,
+    observe: impl Fn(&mut super::Checker<'_>) -> T + 'static,
 ) -> Vec<T> {
     let results = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
     let sink = std::rc::Rc::clone(&results);

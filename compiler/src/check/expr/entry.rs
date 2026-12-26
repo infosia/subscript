@@ -1040,22 +1040,27 @@ impl<'p> Checker<'p> {
             return None;
         };
         let definition = self.classes.get(extension.0)?;
+        if !definition.is_value || !definition.is_boundary {
+            return None;
+        }
         let first = definition.fields.first()?;
-        let Type::Class(header) = self.apparent_type(&first.ty) else {
+        let Type::Class(header) = self.apparent_type(&self.decided_field_type(extension, first))
+        else {
             return None;
         };
         let nullable = Type::nullable(Type::Class(header));
-        let used_as_link = self.classes.iter().any(|class| {
-            class.is_boundary && class.fields.iter().any(|field| field.ty == nullable)
+        let used_as_link = self.classes.iter().enumerate().any(|(index, class)| {
+            class.is_boundary
+                && class.fields.iter().any(|field| {
+                    self.decided_field_type(crate::types::ClassId(index), field) == nullable
+                })
         }) || self.foreign_defs.iter().any(|function| {
             function
                 .params
                 .iter()
                 .any(|parameter| parameter.ty == nullable)
         });
-        (definition.is_value
-            && definition.is_boundary
-            && first.name == *name
+        (first.name == *name
             && self
                 .classes
                 .get(header.0)
@@ -1067,6 +1072,9 @@ impl<'p> Checker<'p> {
     fn reject_embedded_header_copy(&mut self, expr: &mut hir::Expr, expected: Option<&Type>) {
         if self.apparent_type(&(expr.ty)) == Type::Error {
             return;
+        }
+        for id in self.boundary_classes.clone() {
+            self.demand_class_fields(id);
         }
         let Some((extension, header)) = self.embedded_header_projection(expr) else {
             return;

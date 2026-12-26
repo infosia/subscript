@@ -363,6 +363,7 @@ pub(crate) enum RejectionSite {
     GenericClassTypeArgumentCount,
     DeferredInstanceArgumentsMissing,
     DeferredInstanceTemplateMissing,
+    FieldTypeNotDecided,
     NullableAliasNullFlow,
     MirrorHeaderMissing,
     MirrorParameterTargetMissing,

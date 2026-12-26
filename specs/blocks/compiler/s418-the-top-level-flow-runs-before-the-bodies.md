@@ -177,3 +177,80 @@ module.
   fails there. A chain of 100 is accepted. Contrived.
 - A fact of a global after a call (C17).
 - A forward demand where `tsc` uses a fact of a later statement.
+- A field initializer that reads its own class as data: `class C {
+  v = 3; s = JSON.stringify(new C()); }` is S100 "initializer type
+  depends on its own undecided type", one time. `tsc` accepts,
+  because the result type is `string` for every field type. The
+  same holds through a second class that holds the first one
+  (`class Editor { doc = new Doc(); snapshot =
+  JSON.stringify(this.doc); }` with `Doc.owner: Editor | null`).
+  Before this section each was S014. An annotation on the field
+  makes the program accepted.
+
+### 418.5 Open
+
+1. The demand of rule 4 and the walk of a reader are two pieces of
+   code. No build check compares them. If a walk reads more than
+   its demand, the total check reports "internal error: class …
+   field … has no decided type" on the program that reaches it. If
+   a demand decides more than its walk, a program gets a cycle
+   diagnostic that is not real; only the test rows detect that. A
+   form that closes both: the accessor of a field type decides the
+   field, and each walk takes a mutable checker. It changes each
+   JSON walk and generator. Not started.
+2. The cycle diagnostic does not tell the user to add a type
+   annotation. Realistic, a message only.
+3. A program that S005 already rejects gets one more S100 cycle
+   diagnostic if the value of the wrong class is inside a field
+   initializer with no annotation of one of the two classes:
+   `class Player { hp = 10; threat = weigh(new Enemy()) + 1; name
+   = "p"; }` with `class Enemy { hp = 5; threat = 3; }`. The
+   structural comparison for the relation to `tsc` decides the
+   field that is in progress. Contrived.
+4. The check time doubles for each level of a chain of generators
+   with no annotation that a retried loop calls: 13 levels take
+   0.28 s. Contrived.
+5. Two classes that construct each other in field initializers,
+   read by `JSON.stringify` at the top level, stop the checker
+   with a stack overflow. The same program in `main` stops the
+   checker before this section. Contrived.
+6. `compiler/src/check/expr/operator.rs` has 1,983 lines,
+   `check/mod.rs` 1,974, and `check/expr/call.rs` 1,971. The limit
+   is 2,000 (§5.y).
+
+### 418.6 Phase Review
+
+Seven rounds of the coding agent and six passes of a reviewer with
+no context. Each pass read the cumulative diff, or the diff of the
+last round, and ran probes against the checker of `a1c1d416` and
+`tsc`.
+
+| Pass | Finding | Fix |
+|---|---|---|
+| 1 | MAJOR 2: `JSON.stringify` of a class with a field with no annotation is S014 in the pass; a generator called above its declaration in a retried loop is S100. MINOR 6. | Field types before the pass; the generator state in the loop transaction. |
+| 2 | MAJOR 1: the same S014 for a generic instance that the pass creates. MINOR 2. | Member types at the creation of an instance (taken out again after pass 3). |
+| 3 | MAJOR 3: a cycle that is not real for a generic class whose member reads its own global; the internal error reached two ways. MINOR 2. | Rule 4 as it stands: a reader demands; the time of a decision is no guarantee. |
+| 4 | MAJOR 2: the demand decides more than the walk reads (descriptor literal, parameter defaults). MINOR 3. | The demand follows the forms of the walk; a reader of direct fields decides those fields only. |
+| 5 | CRITICAL 1: a read of a later field of an ordinary class reports the internal error (`embedded_header_projection` reads the first field before it tests the class kind). MINOR 4. | The test before the read; the same at two more readers. |
+| 6 | MINOR 1 (item 3 of §418.5). | Recorded. |
+
+No CRITICAL or MAJOR is open. The MINOR findings that are not
+fixed are §418.5 items 2 to 5 and the last item of §418.4.
+
+Measured on the last tree:
+
+- `tools/gate.sh full`: `debug 4661/0/10 release 4638/0/10 skips
+  2/0 clippy 5/10/12 goldens-moved 1 exit 0`. The moved golden is
+  the LIR block of `a561`. The gate passed after rounds 2, 3, and
+  4 also, and detected none of the findings of passes 1 to 3.
+- `check` of the 1,399 files of `corpus/` and `examples/` against
+  the checker of `a1c1d416`: the results differ for `a561` and
+  `r661` only.
+- 261 accepted corpus entries with each top-level class moved to
+  the end of the file: no result differs from the checker of
+  `a1c1d416`, and no internal error.
+- `tools/hygiene.sh`: exit 0.
+
+Pass 6 read the changes of round 7 only. No pass read the whole
+diff after round 3.
+

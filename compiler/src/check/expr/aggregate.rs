@@ -240,6 +240,7 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: Pos,
     ) -> hir::Expr {
+        self.demand_class_fields(class_id);
         let class = self.classes[class_id.0].clone();
         let property_diagnostics = self.diags.len();
         let mut provided: Vec<(String, DescriptorProp<'_>, Pos)> = Vec::new();
@@ -325,23 +326,27 @@ impl<'p> Checker<'p> {
                 .find(|(name, _, _)| name == &field.name)
                 .map(|(_, value, _)| *value);
             let mut checked = match explicit {
-                Some(DescriptorProp::Expr(value)) => {
-                    Some(self.check_expr_as(value, Some(&field.ty), kind, fx))
-                }
+                Some(DescriptorProp::Expr(value)) => Some(self.check_expr_as(
+                    value,
+                    Some(&self.decided_field_type(class_id, field)),
+                    kind,
+                    fx,
+                )),
                 Some(DescriptorProp::Shorthand(ident)) => Some(self.check_ident(ident, None, fx)),
                 None if field.is_defaulted => None,
                 None if field.is_absence_capable => {
-                    let sentinel = match &self.apparent_type(&field.ty) {
-                        Type::StringAlias(id) => self
-                            .string_aliases
-                            .get(id.0)
-                            .map_or(-1, hir::StringAliasDef::absence_discriminant),
-                        _ => -1,
-                    };
+                    let sentinel =
+                        match &self.apparent_type(&self.decided_field_type(class_id, field)) {
+                            Type::StringAlias(id) => self
+                                .string_aliases
+                                .get(id.0)
+                                .map_or(-1, hir::StringAliasDef::absence_discriminant),
+                            _ => -1,
+                        };
                     Some(hir::Expr {
                         pending_work: None,
                         kind: ExprKind::Int(sentinel),
-                        ty: field.ty.clone(),
+                        ty: self.decided_field_type(class_id, field),
                         pos: pos.clone(),
                     })
                 }
@@ -362,7 +367,12 @@ impl<'p> Checker<'p> {
                 }
             };
             if let Some(checked) = &mut checked {
-                self.require_expr_assignable(checked, &field.ty, fx, "the descriptor member");
+                self.require_expr_assignable(
+                    checked,
+                    &self.decided_field_type(class_id, field),
+                    fx,
+                    "the descriptor member",
+                );
             }
             fields.push(checked);
         }

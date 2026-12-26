@@ -44,9 +44,10 @@ impl BoundaryClasses for MirrorClasses<'_, '_> {
                 class
                     .fields
                     .iter()
+                    .filter(|_| self.checker.boundary_classes.contains(&id))
                     .map(|field| {
                         (
-                            field.ty.clone(),
+                            self.checker.decided_field_type(id, field),
                             field
                                 .foreign_provenance
                                 .as_ref()
@@ -163,7 +164,10 @@ impl Scan<'_, '_> {
                         .foreign_provenance
                         .as_ref()
                         .is_some_and(|value| value.cannot_write());
-                    let shape = with_constant(field_shape(&self.classes, &field.ty), constant);
+                    let shape = with_constant(
+                        field_shape(&self.classes, &checker.decided_field_type(s, field)),
+                        constant,
+                    );
                     let nested = shape
                         .nested()
                         .filter(|nested| checker.boundary_classes.contains(nested));
@@ -200,6 +204,9 @@ impl<'p> Checker<'p> {
     /// admits only scalar, enum, and nested struct fields, so the read
     /// finds nothing there today.
     pub(super) fn check_foreign_result_reads(&mut self) {
+        for id in self.boundary_classes.clone() {
+            self.demand_class_fields(id);
+        }
         let headers = self
             .boundary_classes
             .iter()
@@ -242,10 +249,12 @@ impl Scan<'_, '_> {
         for class in classes {
             let definition = &checker.classes[class.0];
             for field in &definition.fields {
-                let Type::FixedArray(element, _) = checker.apparent_type(&field.ty) else {
+                let Type::FixedArray(element, _) =
+                    checker.apparent_type(&checker.decided_field_type(class, field))
+                else {
                     continue;
                 };
-                let shape = field_shape(&self.classes, &field.ty);
+                let shape = field_shape(&self.classes, &checker.decided_field_type(class, field));
                 let supported = shape == FieldShape::Bytes
                     || (matches!(checker.apparent_type(&element), Type::Class(_))
                         && matches!(shape, FieldShape::Embedded(_)));
@@ -415,7 +424,11 @@ impl Scan<'_, '_> {
                     }
                     _ => format!("{}.{}", checker.classes[class.0].name, field.name),
                 };
-                rejected.extend(self.callback_reads(&field.ty, &callback, &field.pos));
+                rejected.extend(self.callback_reads(
+                    &checker.decided_field_type(class, field),
+                    &callback,
+                    &field.pos,
+                ));
             }
         }
         rejected

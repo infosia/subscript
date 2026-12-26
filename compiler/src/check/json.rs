@@ -100,11 +100,20 @@ impl<'p> Checker<'p> {
                 pos,
             };
         }
+        let field_diagnostics = self.diags.len();
+        self.demand_member_types(&value.ty);
+        if self.diags.len() != field_diagnostics {
+            return self.err_expr(pos);
+        }
         if self.type_holds_error(&value.ty) {
             self.reject_json_error_type("JSON.stringify", &value.ty, member_pos);
             return self.err_expr(pos);
         }
-        if !self.json_serializable(&value.ty) {
+        let serializable = self.json_serializable(&value.ty);
+        if self.diags.len() != field_diagnostics {
+            return self.err_expr(pos);
+        }
+        if !serializable {
             if let Some(rejection) = crate::ambient::json_rejection(&value.ty) {
                 self.emit_api_rejection(rejection, "JSON.stringify", member_pos);
                 return self.err_expr(pos);
@@ -238,6 +247,11 @@ impl<'p> Checker<'p> {
                 pos,
             };
         }
+        let field_diagnostics = self.diags.len();
+        self.demand_member_types(&target);
+        if self.diags.len() != field_diagnostics {
+            return self.err_expr(pos);
+        }
         if self.type_holds_error(&target) {
             self.reject_json_error_type("JSON.parse", &target, member_pos);
             return self.err_expr(pos);
@@ -261,7 +275,11 @@ impl<'p> Checker<'p> {
             self.emit_api_rejection(rejection, actual, member_pos);
             return self.err_expr(pos);
         }
-        if !self.json_serializable(&target) {
+        let serializable = self.json_serializable(&target);
+        if self.diags.len() != field_diagnostics {
+            return self.err_expr(pos);
+        }
+        if !serializable {
             let name = self.type_name(&target);
             self.reject_subset(
                 RejectionSite::JsonParseDomain,
@@ -333,11 +351,15 @@ impl<'p> Checker<'p> {
                 Type::Class(id) if seen.insert(*id) => {
                     checker.classes[id.0].fields.iter().find_map(|field| {
                         if !crate::parse::private_name::is_private_name(&field.name) {
-                            visit(checker, &field.ty, seen)
-                        } else if checker.json_serializable(&field.ty) {
+                            visit(checker, &checker.decided_field_type(*id, field), seen)
+                        } else if checker.json_serializable(&checker.decided_field_type(*id, field))
+                        {
                             None
                         } else {
-                            Some((field.name.clone(), checker.type_name(&field.ty)))
+                            Some((
+                                field.name.clone(),
+                                checker.type_name(&checker.decided_field_type(*id, field)),
+                            ))
                         }
                     })
                 }
@@ -366,7 +388,7 @@ impl<'p> Checker<'p> {
                         if crate::parse::private_name::is_private_name(&field.name) {
                             Some((class.name.clone(), field.name.clone()))
                         } else {
-                            visit(checker, &field.ty, seen)
+                            visit(checker, &checker.decided_field_type(*id, field), seen)
                         }
                     })
                 }
@@ -389,10 +411,9 @@ impl<'p> Checker<'p> {
                 | Type::Nullable(element, _) => visit(checker, element, seen),
                 Type::Class(id) => {
                     seen.insert(*id)
-                        && checker.classes[id.0]
-                            .fields
-                            .iter()
-                            .any(|field| visit(checker, &field.ty, seen))
+                        && checker.classes[id.0].fields.iter().any(|field| {
+                            visit(checker, &checker.decided_field_type(*id, field), seen)
+                        })
                 }
                 _ => false,
             }
@@ -454,10 +475,14 @@ impl<'p> Checker<'p> {
                     // environment, so a function-typed private name field must
                     // reject the class. This check also rejects every other
                     // private name field type outside the JSON types.
-                    let ok = class
-                        .fields
-                        .iter()
-                        .all(|field| visit(checker, &field.ty, active, done));
+                    let ok = class.fields.iter().all(|field| {
+                        visit(
+                            checker,
+                            &checker.decided_field_type(*id, field),
+                            active,
+                            done,
+                        )
+                    });
                     active.remove(id);
                     if ok {
                         done.insert(*id);
@@ -517,8 +542,14 @@ impl<'p> Checker<'p> {
                         return false;
                     }
                     active.push(*id);
-                    let cyclic = json_fields(&checker.classes[id.0].fields)
-                        .any(|field| walk(checker, &field.ty, active, done));
+                    let cyclic = json_fields(&checker.classes[id.0].fields).any(|field| {
+                        walk(
+                            checker,
+                            &checker.decided_field_type(*id, field),
+                            active,
+                            done,
+                        )
+                    });
                     active.pop();
                     if !cyclic {
                         done.insert(*id);
@@ -625,7 +656,7 @@ impl<'p> Checker<'p> {
             }
             Type::Class(id) => {
                 for field in json_fields(&self.classes[id.0].fields) {
-                    self.collect_json_types(&field.ty, out);
+                    self.collect_json_types(&self.decided_field_type(*id, field), out);
                 }
             }
             _ => {}
@@ -873,11 +904,11 @@ impl<'p> Checker<'p> {
                     obj: Box::new(locals.value(Type::Class(id))),
                     name: field.name.clone(),
                 },
-                ty: field.ty.clone(),
+                ty: self.decided_field_type(id, field),
                 pos: pos.clone(),
             };
             body.push(hir::Stmt::Expr(script_call(
-                names[json_type_index(types, &field.ty)?].clone(),
+                names[json_type_index(types, &self.decided_field_type(id, field))?].clone(),
                 vec![locals.builder(), field_value],
                 Type::Void,
                 pos,
@@ -1187,7 +1218,7 @@ impl<'p> Checker<'p> {
                         vec![
                             self.json_leaf_record(
                                 json_u64(0, pos),
-                                &self.type_name(&field.ty),
+                                &self.type_name(&self.decided_field_type(*id, field)),
                                 -1,
                                 pos,
                             ),
@@ -1197,7 +1228,9 @@ impl<'p> Checker<'p> {
                     ));
                     body.push(json_record_false_unless(
                         script_call(
-                            validators[json_type_index(types, &field.ty)?].clone(),
+                            validators
+                                [json_type_index(types, &self.decided_field_type(*id, field))?]
+                            .clone(),
                             vec![locals.parser(), local],
                             Type::Bool,
                             pos,
@@ -1452,20 +1485,21 @@ impl<'p> Checker<'p> {
                         pos,
                     );
                     let constructed = script_call(
-                        constructors[json_type_index(types, &field.ty)?].clone(),
+                        constructors[json_type_index(types, &self.decided_field_type(*id, field))?]
+                            .clone(),
                         vec![locals.parser(), field_node],
-                        field.ty.clone(),
+                        self.decided_field_type(*id, field),
                         pos,
                     );
                     body.push(hir::Stmt::Expr(json_assign(
                         json_field(
                             locals.value(Type::Class(*id)),
                             &field.name,
-                            field.ty.clone(),
+                            self.decided_field_type(*id, field),
                             pos,
                         ),
                         constructed,
-                        field.ty.clone(),
+                        self.decided_field_type(*id, field),
                         pos,
                     )));
                 }

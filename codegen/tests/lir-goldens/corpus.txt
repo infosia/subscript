@@ -106286,6 +106286,604 @@ fn f23 "<lambda a560-optional-reference-parameter-is-an-undefined-value.ts:40:64
   b0 Some("entry"):
     %1: Data(I32) = Binary(Add)(%0, Integer(6):I32) @ a560-optional-reference-parameter-is-an-undefined-value.ts:40:81
     -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a560-optional-reference-parameter-is-an-undefined-value.ts", line: 40, col: 81 } }
+===== a561-a-global-with-no-annotation-reads-the-top-level-flow =====
+module initializer=Some(FunctionId(8))
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "A" value=false descriptor=false boundary=false align=None @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:7
+  field d3 "x": I32 defaulted=false absence=false foreign=None @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+class c2 "S" value=false descriptor=false boundary=false align=None @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:7
+class c3 "Node2" value=false descriptor=false boundary=false align=None @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:7
+  field d4 "v": I32 defaulted=false absence=false foreign=None @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:15
+  field d5 "next": Nullable(Class(ClassId(3))) defaulted=false absence=false foreign=None @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:27
+global g0 "gt_store": Nullable(Class(ClassId(1))) mutable=true @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:5
+global g1 "v_store": I32 mutable=false @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:58
+global g2 "gt_default": Nullable(Class(ClassId(1))) mutable=true @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:5
+global g3 "v_default": I32 mutable=false @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:91
+global g4 "gt_copy": Nullable(Class(ClassId(1))) mutable=true @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:5
+global g5 "p_copy": Class(ClassId(1)) mutable=false @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:56
+global g6 "q_copy": I32 mutable=false @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:80
+global g7 "S.a": Nullable(Class(ClassId(1))) mutable=true @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:18
+global g8 "v_static": I32 mutable=false @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:61
+global g9 "gt_body": Nullable(Class(ClassId(1))) mutable=true @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:53
+global g10 "p_body": Class(ClassId(1)) mutable=false @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:104
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseArrayLen"
+intrinsic Json.26 "ParseArrayGet"
+intrinsic Json.27 "ParseObjectGet"
+intrinsic Json.28 "ParseFailure"
+intrinsic Json.29 "ParseRecord"
+intrinsic Json.30 "ParseField"
+intrinsic Json.31 "ParseIndex"
+intrinsic Json.32 "ParseRelabel"
+intrinsic Json.33 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "mk" kind=Free exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:8:10
+  value %0: Data(Class(ClassId(1))) name=None
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    %0: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 8, col: 34 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:8:34
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    StoreAddress(%1, Integer(1):I32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    %2: Data(Nullable(Class(ClassId(1)))) = Coerce(%0) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:8:27
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 8, col: 27 } }
+fn f2 "first" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:10
+  value %0: Data(Generator(I32)) name=None
+  value %1: Data(I32) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  value %5: Data(IterResult(I32)) name=None
+  value %6: Data(Bool) name=None
+  value %7: Data(I32) name=None
+  value %8: Data(I32) name=None
+  b0 Some("entry"):
+    %0: Data(Generator(I32)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Generator(I32))) })() traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 67 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:67
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Constant(Constant { ty: I32, kind: Integer(0) })], ownership: [false] })
+  b1(%1: Data(I32)) Some("generator-for-of.next"):
+    %5: Data(IterResult(I32)) = Call(CallTarget { kind: BuiltinMethod(GeneratorNext), parameter_types: [Data(Generator(I32))], return_type: Some(Data(IterResult(I32))) })(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 67 } }, Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 41 } }, Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 41 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:41
+    %6: Data(Bool) = LoadField(IterDone)(%5) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:41
+    -> ConditionalBranch { condition: Value(ValueId(6)), then_target: BlockTarget { block: BlockId(3), arguments: [Value(ValueId(1))], ownership: [false] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b2 Some("generator-for-of.body"):
+    %7: Data(I32) = LoadField(IterValue)(%5) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:41
+    %8: Data(I32) = Binary(Add)(%1, %7) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:76
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:76
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(8))], ownership: [false] })
+  b3(%2: Data(I32)) Some("generator-for-of.exhausted"):
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(2))], ownership: [false] })
+  b4(%3: Data(I32)) Some("generator-for-of.consumer-exit"):
+    -> Unreachable { pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 10 } }
+  b5(%4: Data(I32)) Some("generator-for-of.exit"):
+    AsyncHandleArrayRelease(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 41 } }, Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 41 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:41
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 96 } }
+fn f3 "gen" kind=Free exported=false generator=true async=false -> Generator(I32) entry=b0 @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:118
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 118 } }]
+  cleanup None: []
+  cleanup Some(BlockId(0)): []
+  value %0: Data(I32) name=None
+  value %1: Data(Bool) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:118
+    %0: Data(I32) = Copy(Integer(1):I32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:126
+    -> Suspend { kind: Yield(Some(ValueId(0))), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 126 }, successor: BlockId(1), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [] }
+  b1 Some("yield.resume"):
+    %1: Data(Bool) = GeneratorIsClosing() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:17:126
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] } }
+  b2 Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 126 } }
+  b3 Some("generator.next"):
+    -> Return { value: None, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 17, col: 118 } }
+fn f4 "readGlobal" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:10
+  value %0: Data(Class(ClassId(1))) name=None
+  value %1: Data(I32) name=None
+  b0 Some("entry"):
+    %0: Data(Class(ClassId(1))) = LoadGlobal(GlobalId(10))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:37
+    %1: Data(I32) = LoadField(Class(FieldId(3)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 19, col: 37 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:44
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 19, col: 30 } }
+fn f5 "walk" kind=Free exported=false generator=true async=false -> Generator(I32) entry=b0 @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:66
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 66 } }]
+  cleanup None: []
+  cleanup Some(BlockId(5)): [ValueId(11)]
+  param %0 "root": Data(Class(ClassId(3))) kind=Explicit storage=None @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:71
+  value %0: Data(Class(ClassId(3))) name=Some("root")
+  value %1: Data(Nullable(Class(ClassId(3)))) name=None
+  value %2: Data(Class(ClassId(3))) name=None
+  value %3: Data(Nullable(Class(ClassId(3)))) name=None
+  value %4: Data(Class(ClassId(3))) name=None
+  value %5: Data(Nullable(Class(ClassId(3)))) name=None
+  value %6: Data(Bool) name=None
+  value %7: Data(Class(ClassId(3))) name=None
+  value %8: Data(Generator(I32)) name=None
+  value %9: Data(Class(ClassId(3))) name=None
+  value %10: Data(Nullable(Class(ClassId(3)))) name=None
+  value %11: Data(Generator(I32)) name=None
+  value %12: Data(Class(ClassId(3))) name=None
+  value %13: Data(Nullable(Class(ClassId(3)))) name=None
+  value %14: Data(Generator(I32)) name=None
+  value %15: Data(Class(ClassId(3))) name=None
+  value %16: Data(Nullable(Class(ClassId(3)))) name=None
+  value %17: Data(Generator(I32)) name=None
+  value %18: Data(Class(ClassId(3))) name=None
+  value %19: Data(Nullable(Class(ClassId(3)))) name=None
+  value %20: Data(Generator(I32)) name=None
+  value %21: Data(IterResult(I32)) name=None
+  value %22: Data(Bool) name=None
+  value %23: Data(I32) name=None
+  value %24: Data(Class(ClassId(3))) name=None
+  value %25: Data(Nullable(Class(ClassId(3)))) name=None
+  value %26: Data(Generator(I32)) name=None
+  value %27: Data(Bool) name=None
+  value %28: Data(Class(ClassId(3))) name=None
+  value %29: Data(Nullable(Class(ClassId(3)))) name=None
+  value %30: Data(Generator(I32)) name=None
+  value %31: Data(Class(ClassId(3))) name=None
+  value %32: Data(Nullable(Class(ClassId(3)))) name=None
+  value %33: Data(Generator(I32)) name=None
+  value %34: Data(Class(ClassId(3))) name=None
+  value %35: Data(Nullable(Class(ClassId(3)))) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:66
+    %1: Data(Nullable(Class(ClassId(3)))) = Coerce(%0) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:90
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b1(%2: Data(Class(ClassId(3))), %3: Data(Nullable(Class(ClassId(3))))) Some("while.cond"):
+    %6: Data(Bool) = Binary(Ne)(%3, Null:Null) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:123
+    -> ConditionalBranch { condition: Value(ValueId(6)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [Value(ValueId(2)), Value(ValueId(3))], ownership: [false, false] } }
+  b2 Some("while.body"):
+    %7: Data(Class(ClassId(3))) = NarrowNonNull(Local)(%3) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:162
+    %8: Data(Generator(I32)) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(Class(ClassId(3)))], return_type: Some(Data(Generator(I32))) })(%7) traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 155 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:155
+    -> Branch(BlockTarget { block: BlockId(4), arguments: [Value(ValueId(2)), Value(ValueId(3)), Value(ValueId(8))], ownership: [false, false, true] })
+  b3(%4: Data(Class(ClassId(3))), %5: Data(Nullable(Class(ClassId(3))))) Some("while.exit"):
+    -> Return { value: None, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 66 } }
+  b4(%9: Data(Class(ClassId(3))), %10: Data(Nullable(Class(ClassId(3)))), %11: Data(Generator(I32))) Some("generator-for-of.next"):
+    %21: Data(IterResult(I32)) = Call(CallTarget { kind: BuiltinMethod(GeneratorNext), parameter_types: [Data(Generator(I32))], return_type: Some(Data(IterResult(I32))) })(%11) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 155 } }, Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 139 } }, Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 139 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:139
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:139
+    %22: Data(Bool) = LoadField(IterDone)(%21) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:139
+    -> ConditionalBranch { condition: Value(ValueId(22)), then_target: BlockTarget { block: BlockId(6), arguments: [Value(ValueId(9)), Value(ValueId(10)), Value(ValueId(11))], ownership: [false, false, true] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
+  b5 Some("generator-for-of.body"):
+    %23: Data(I32) = LoadField(IterValue)(%21) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:139
+    -> Suspend { kind: Yield(Some(ValueId(23))), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 170 }, successor: BlockId(9), resume_value: None, arguments: [Value(ValueId(9)), Value(ValueId(10)), Value(ValueId(11))], ownership: [false, false, true], invalidates: [], traps: [] }
+  b6(%12: Data(Class(ClassId(3))), %13: Data(Nullable(Class(ClassId(3)))), %14: Data(Generator(I32))) Some("generator-for-of.exhausted"):
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(12)), Value(ValueId(13)), Value(ValueId(14))], ownership: [false, false, true] })
+  b7(%15: Data(Class(ClassId(3))), %16: Data(Nullable(Class(ClassId(3)))), %17: Data(Generator(I32))) Some("generator-for-of.consumer-exit"):
+    -> Unreachable { pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 66 } }
+  b8(%18: Data(Class(ClassId(3))), %19: Data(Nullable(Class(ClassId(3)))), %20: Data(Generator(I32))) Some("generator-for-of.exit"):
+    AsyncHandleArrayRelease(%20) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 139 } }, Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 139 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:139
+    %34: Data(Class(ClassId(3))) = NarrowNonNull(Local)(%19) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:187
+    %35: Data(Nullable(Class(ClassId(3)))) = LoadField(Class(FieldId(5)))(%34) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 187 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:191
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:191
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(18)), Value(ValueId(35))], ownership: [false, false] })
+  b9(%24: Data(Class(ClassId(3))), %25: Data(Nullable(Class(ClassId(3)))), %26: Data(Generator(I32))) Some("yield.resume"):
+    %27: Data(Bool) = GeneratorIsClosing() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:170
+    -> ConditionalBranch { condition: Value(ValueId(27)), then_target: BlockTarget { block: BlockId(10), arguments: [Value(ValueId(24)), Value(ValueId(25)), Value(ValueId(26))], ownership: [false, false, true] }, else_target: BlockTarget { block: BlockId(11), arguments: [Value(ValueId(24)), Value(ValueId(25)), Value(ValueId(26))], ownership: [false, false, true] } }
+  b10(%28: Data(Class(ClassId(3))), %29: Data(Nullable(Class(ClassId(3)))), %30: Data(Generator(I32))) Some("generator.close"):
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:170
+    GeneratorClose(%30) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:170
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:170
+    AsyncHandleArrayRelease(%30) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 170 } }, Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 170 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:170
+    -> Return { value: None, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 170 } }
+  b11(%31: Data(Class(ClassId(3))), %32: Data(Nullable(Class(ClassId(3)))), %33: Data(Generator(I32))) Some("generator.next"):
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:66
+    -> Branch(BlockTarget { block: BlockId(4), arguments: [Value(ValueId(31)), Value(ValueId(32)), Value(ValueId(33))], ownership: [false, false, true] })
+fn f6 "values" kind=Free exported=false generator=true async=false -> Generator(I32) entry=b0 @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:211
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 211 } }]
+  cleanup None: []
+  cleanup Some(BlockId(0)): []
+  param %0 "n": Data(Class(ClassId(3))) kind=Explicit storage=None @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:218
+  value %0: Data(Class(ClassId(3))) name=Some("n")
+  value %1: Data(I32) name=None
+  value %2: Data(Class(ClassId(3))) name=None
+  value %3: Data(Bool) name=None
+  value %4: Data(Class(ClassId(3))) name=None
+  value %5: Data(Class(ClassId(3))) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:211
+    %1: Data(I32) = LoadField(Class(FieldId(4)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 236 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:238
+    -> Suspend { kind: Yield(Some(ValueId(1))), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 230 }, successor: BlockId(1), resume_value: None, arguments: [Value(ValueId(0))], ownership: [false], invalidates: [], traps: [] }
+  b1(%2: Data(Class(ClassId(3)))) Some("yield.resume"):
+    %3: Data(Bool) = GeneratorIsClosing() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:230
+    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(2), arguments: [Value(ValueId(2))], ownership: [false] }, else_target: BlockTarget { block: BlockId(3), arguments: [Value(ValueId(2))], ownership: [false] } }
+  b2(%4: Data(Class(ClassId(3)))) Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 230 } }
+  b3(%5: Data(Class(ClassId(3)))) Some("generator.next"):
+    -> Return { value: None, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 21, col: 211 } }
+fn f7 "main" kind=Free exported=true generator=false async=false -> Void entry=b0 @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:23:17
+  b0 Some("entry"):
+    -> Return { value: None, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 23, col: 17 } }
+fn f8 "<module initializer>" kind=ModuleInitializer exported=false generator=false async=false -> Void entry=b0 @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:5
+  value %0: Data(Nullable(Class(ClassId(1)))) name=None
+  value %1: Data(Class(ClassId(1))) name=None
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %3: Data(Nullable(Class(ClassId(1)))) name=None
+  value %4: Data(Nullable(Class(ClassId(1)))) name=None
+  value %5: Data(Class(ClassId(1))) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(I32) name=None
+  value %8: Data(Str) name=None
+  value %9: Data(Nullable(Class(ClassId(1)))) name=None
+  value %10: Data(Nullable(Class(ClassId(1)))) name=None
+  value %11: Data(Bool) name=None
+  value %12: Data(Class(ClassId(1))) name=None
+  value %13: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %14: Data(Nullable(Class(ClassId(1)))) name=None
+  value %15: Data(Nullable(Class(ClassId(1)))) name=None
+  value %16: Data(Class(ClassId(1))) name=None
+  value %17: Data(I32) name=None
+  value %18: Data(I32) name=None
+  value %19: Data(I32) name=None
+  value %20: Data(Str) name=None
+  value %21: Data(Nullable(Class(ClassId(1)))) name=None
+  value %22: Data(Class(ClassId(1))) name=None
+  value %23: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %24: Data(Nullable(Class(ClassId(1)))) name=None
+  value %25: Data(Nullable(Class(ClassId(1)))) name=None
+  value %26: Data(Class(ClassId(1))) name=None
+  value %27: Data(Class(ClassId(1))) name=None
+  value %28: Data(I32) name=None
+  value %29: Data(I32) name=None
+  value %30: Data(Str) name=None
+  value %31: Data(Nullable(Class(ClassId(1)))) name=None
+  value %32: Data(Class(ClassId(1))) name=None
+  value %33: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %34: Data(Nullable(Class(ClassId(1)))) name=None
+  value %35: Data(Nullable(Class(ClassId(1)))) name=None
+  value %36: Data(Class(ClassId(1))) name=None
+  value %37: Data(I32) name=None
+  value %38: Data(I32) name=None
+  value %39: Data(Str) name=None
+  value %40: Data(I32) name=None
+  value %41: Data(Str) name=None
+  value %42: Data(Nullable(Class(ClassId(1)))) name=None
+  value %43: Data(Class(ClassId(1))) name=None
+  value %44: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %45: Data(Nullable(Class(ClassId(1)))) name=None
+  value %46: Data(Nullable(Class(ClassId(1)))) name=None
+  value %47: Data(Class(ClassId(1))) name=None
+  value %48: Data(I32) name=None
+  value %49: Data(Str) name=None
+  value %50: Data(Class(ClassId(3))) name=None
+  value %51: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %52: Data(Nullable(Class(ClassId(3)))) name=None
+  value %53: Address(AddressType { pointee: Nullable(Class(ClassId(3))), array_base: None }) name=None
+  value %54: Data(Generator(I32)) name=None
+  value %55: Data(IterResult(I32)) name=None
+  value %56: Data(Bool) name=None
+  value %57: Data(I32) name=None
+  value %58: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(1)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 9, col: 26 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:26
+    StoreGlobal(GlobalId(0))(%0) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:5
+    %1: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 9, col: 43 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:43
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%1) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    StoreAddress(%2, Integer(1):I32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    %3: Data(Nullable(Class(ClassId(1)))) = Coerce(%1) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:32
+    StoreGlobal(GlobalId(0))(%3) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:32
+    %4: Data(Nullable(Class(ClassId(1)))) = LoadGlobal(GlobalId(0))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:68
+    %5: Data(Class(ClassId(1))) = NarrowNonNull(SharedRead)(%4) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 9, col: 68 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:68
+    %6: Data(I32) = LoadField(Class(FieldId(3)))(%5) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 9, col: 68 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:77
+    StoreGlobal(GlobalId(1))(%6) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:9:58
+    %7: Data(I32) = LoadGlobal(GlobalId(1))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:10:17
+    %8: Data(Str) = Template([Text("store: "), Operand { index: 0, format: I32 }])(%7) traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 10, col: 7 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 10, col: 17 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 10, col: 7 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:10:7
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%8) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:10:1
+    %9: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(1)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 11, col: 28 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:28
+    StoreGlobal(GlobalId(2))(%9) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:5
+    %10: Data(Nullable(Class(ClassId(1)))) = LoadGlobal(GlobalId(2))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:38
+    %11: Data(Bool) = Binary(Eq)(%10, Null:Null) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:38
+    -> ConditionalBranch { condition: Value(ValueId(11)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %12: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 11, col: 74 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:74
+    %13: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%12) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    StoreAddress(%13, Integer(1):I32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    %14: Data(Nullable(Class(ClassId(1)))) = Coerce(%12) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:61
+    StoreGlobal(GlobalId(2))(%14) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:61
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [], ownership: [] })
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [], ownership: [] })
+  b3 Some("if.join"):
+    %15: Data(Nullable(Class(ClassId(1)))) = LoadGlobal(GlobalId(2))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:103
+    %16: Data(Class(ClassId(1))) = NarrowNonNull(SharedRead)(%15) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 11, col: 103 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:103
+    %17: Data(I32) = LoadField(Class(FieldId(3)))(%16) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 11, col: 103 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:114
+    %18: Data(I32) = Binary(Add)(%17, Integer(1):I32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:103
+    StoreGlobal(GlobalId(3))(%18) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:11:91
+    %19: Data(I32) = LoadGlobal(GlobalId(3))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:12:19
+    %20: Data(Str) = Template([Text("default: "), Operand { index: 0, format: I32 }])(%19) traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 12, col: 7 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 12, col: 19 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 12, col: 7 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:12:7
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%20) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:12:1
+    %21: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(1)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 13, col: 25 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:25
+    StoreGlobal(GlobalId(4))(%21) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:5
+    %22: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 13, col: 41 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:41
+    %23: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%22) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    StoreAddress(%23, Integer(1):I32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    %24: Data(Nullable(Class(ClassId(1)))) = Coerce(%22) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:31
+    StoreGlobal(GlobalId(4))(%24) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:31
+    %25: Data(Nullable(Class(ClassId(1)))) = LoadGlobal(GlobalId(4))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:65
+    %26: Data(Class(ClassId(1))) = NarrowNonNull(SharedRead)(%25) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 13, col: 65 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:65
+    StoreGlobal(GlobalId(5))(%26) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:56
+    %27: Data(Class(ClassId(1))) = LoadGlobal(GlobalId(5))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:89
+    %28: Data(I32) = LoadField(Class(FieldId(3)))(%27) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 13, col: 89 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:96
+    StoreGlobal(GlobalId(6))(%28) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:13:80
+    %29: Data(I32) = LoadGlobal(GlobalId(6))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:14:16
+    %30: Data(Str) = Template([Text("copy: "), Operand { index: 0, format: I32 }])(%29) traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 14, col: 7 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 14, col: 16 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 14, col: 7 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:14:7
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%30) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:14:1
+    %31: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(1)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 15, col: 32 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:32
+    StoreGlobal(GlobalId(7))(%31) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:18
+    %32: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 15, col: 46 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:46
+    %33: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    StoreAddress(%33, Integer(1):I32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    %34: Data(Nullable(Class(ClassId(1)))) = Coerce(%32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:42
+    StoreGlobal(GlobalId(7))(%34) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:42
+    %35: Data(Nullable(Class(ClassId(1)))) = LoadGlobal(GlobalId(7))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:74
+    %36: Data(Class(ClassId(1))) = NarrowNonNull(SharedRead)(%35) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 15, col: 74 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:74
+    %37: Data(I32) = LoadField(Class(FieldId(3)))(%36) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 15, col: 74 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:76
+    StoreGlobal(GlobalId(8))(%37) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:15:61
+    %38: Data(I32) = LoadGlobal(GlobalId(8))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:16:18
+    %39: Data(Str) = Template([Text("static: "), Operand { index: 0, format: I32 }])(%38) traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 16, col: 7 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 16, col: 18 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 16, col: 7 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:16:7
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%39) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:16:1
+    %40: Data(I32) = Call(CallTarget { kind: Function(FunctionId(2)), parameter_types: [], return_type: Some(Data(I32)) })() traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 18, col: 21 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:18:21
+    %41: Data(Str) = Template([Text("generator: "), Operand { index: 0, format: I32 }])(%40) traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 18, col: 7 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 18, col: 21 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 18, col: 7 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:18:7
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%41) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:18:1
+    %42: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(1)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 19, col: 73 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:73
+    StoreGlobal(GlobalId(9))(%42) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:53
+    %43: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 19, col: 89 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:89
+    %44: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%43) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    StoreAddress(%44, Integer(1):I32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:7:11
+    %45: Data(Nullable(Class(ClassId(1)))) = Coerce(%43) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:79
+    StoreGlobal(GlobalId(9))(%45) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:79
+    %46: Data(Nullable(Class(ClassId(1)))) = LoadGlobal(GlobalId(9))() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:113
+    %47: Data(Class(ClassId(1))) = NarrowNonNull(SharedRead)(%46) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 19, col: 113 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:113
+    StoreGlobal(GlobalId(10))(%47) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:19:104
+    %48: Data(I32) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: Some(Data(I32)) })() traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 20, col: 16 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:20:16
+    %49: Data(Str) = Template([Text("body: "), Operand { index: 0, format: I32 }])(%48) traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 20, col: 7 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 20, col: 16 } }, Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 20, col: 7 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:20:7
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%49) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:20:1
+    %50: Data(Class(ClassId(3))) = AllocateClass(ClassId(3))() traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 22, col: 22 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:22:22
+    %51: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(4)))(%50) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:15
+    StoreAddress(%51, Integer(1):I32) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:15
+    %52: Data(Nullable(Class(ClassId(3)))) = Coerce(Null:Null) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:27
+    %53: Address(AddressType { pointee: Nullable(Class(ClassId(3))), array_base: None }) = AddressOfField(Class(FieldId(5)))(%50) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:27
+    StoreAddress(%53, %52) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:21:27
+    %54: Data(Generator(I32)) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [Data(Class(ClassId(3)))], return_type: Some(Data(Generator(I32))) })(%50) traps=[Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 22, col: 17 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:22:17
+    -> Branch(BlockTarget { block: BlockId(4), arguments: [], ownership: [] })
+  b4 Some("generator-for-of.next"):
+    %55: Data(IterResult(I32)) = Call(CallTarget { kind: BuiltinMethod(GeneratorNext), parameter_types: [Data(Generator(I32))], return_type: Some(Data(IterResult(I32))) })(%54) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 22, col: 17 } }, Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 22, col: 1 } }, Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 22, col: 1 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:22:1
+    %56: Data(Bool) = LoadField(IterDone)(%55) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:22:1
+    -> ConditionalBranch { condition: Value(ValueId(56)), then_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
+  b5 Some("generator-for-of.body"):
+    %57: Data(I32) = LoadField(IterValue)(%55) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:22:1
+    %58: Data(Str) = Template([Operand { index: 0, format: I32 }])(%57) traps=[Trap { kind: Allocation, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 22, col: 47 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:22:44
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%58) @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:22:38
+    CollectionPoll() @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:22:38
+    -> Branch(BlockTarget { block: BlockId(4), arguments: [], ownership: [] })
+  b6 Some("generator-for-of.exhausted"):
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [], ownership: [] })
+  b7 Some("generator-for-of.consumer-exit"):
+    -> Unreachable { pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 9, col: 5 } }
+  b8 Some("generator-for-of.exit"):
+    AsyncHandleArrayRelease(%54) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 22, col: 1 } }, Trap { kind: Call, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 22, col: 1 } }] @ a561-a-global-with-no-annotation-reads-the-top-level-flow.ts:22:1
+    -> Return { value: None, pos: Pos { file: "a561-a-global-with-no-annotation-reads-the-top-level-flow.ts", line: 9, col: 5 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

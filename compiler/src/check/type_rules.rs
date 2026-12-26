@@ -1452,12 +1452,13 @@ impl<'p> Checker<'p> {
                     hir::ExprKind::Lambda { captures, .. } => captures.is_empty(),
                     _ => false,
                 };
+                let site = if clean && !self.ts_erased_assignable(&from.ty, to) {
+                    RejectionSite::AssignmentTypeMismatch
+                } else {
+                    RejectionSite::CCallbackRequiresNoEnvironment
+                };
                 self.reject_subset(
-                    if clean && !self.ts_erased_assignable(&from.ty, to) {
-                        RejectionSite::AssignmentTypeMismatch
-                    } else {
-                        RejectionSite::CCallbackRequiresNoEnvironment
-                    },
+                    site,
                     format!(
                         "{cause} cannot take the C callback type `{}`",
                         self.type_name(to)
@@ -1656,44 +1657,41 @@ impl<'p> Checker<'p> {
                     pos,
                 );
             } else {
-                self.reject_subset(
-                    match (&self.apparent_type(from), &self.apparent_type(to)) {
-                        (Type::Enum(_), integer) if self.apparent_type(integer).is_integer() => {
-                            RejectionSite::EnumToInteger
-                        }
-                        (Type::Array(_), Type::FixedArray(..)) => RejectionSite::ArrayToFixedArray,
-                        (Type::Func(_), Type::Func(_)) if self.ts_erased_assignable(from, to) => {
-                            RejectionSite::FunctionParameterIdentity
-                        }
-                        (integer, Type::Enum(_))
-                            if self.apparent_type(integer).is_integer()
-                                && self.ts_erased_assignable(from, to) =>
-                        {
-                            RejectionSite::IntegerToEnumAssignment
-                        }
-                        _ if self.ts_erased_assignable(from, to) => {
-                            RejectionSite::ErasedAssignableTypeMismatch
-                        }
-                        _ if matches!(
-                            from_nominal,
-                            Type::Array(_)
-                                | Type::FixedArray(..)
-                                | Type::Func(_)
-                                | Type::Generator(_)
-                                | Type::AsyncHandle(_)
-                                | Type::IterResult(_)
-                                | Type::Worker(..)
-                                | Type::Inbox(_)
-                                | Type::Outbox(_)
-                        ) && self.ts_nominal_assignable(from, to) =>
-                        {
-                            RejectionSite::NestedNominalClass
-                        }
-                        _ => RejectionSite::AssignmentTypeMismatch,
-                    },
-                    message,
-                    pos,
-                );
+                let site = match (&self.apparent_type(from), &self.apparent_type(to)) {
+                    (Type::Enum(_), integer) if self.apparent_type(integer).is_integer() => {
+                        RejectionSite::EnumToInteger
+                    }
+                    (Type::Array(_), Type::FixedArray(..)) => RejectionSite::ArrayToFixedArray,
+                    (Type::Func(_), Type::Func(_)) if self.ts_erased_assignable(from, to) => {
+                        RejectionSite::FunctionParameterIdentity
+                    }
+                    (integer, Type::Enum(_))
+                        if self.apparent_type(integer).is_integer()
+                            && self.ts_erased_assignable(from, to) =>
+                    {
+                        RejectionSite::IntegerToEnumAssignment
+                    }
+                    _ if self.ts_erased_assignable(from, to) => {
+                        RejectionSite::ErasedAssignableTypeMismatch
+                    }
+                    _ if matches!(
+                        from_nominal,
+                        Type::Array(_)
+                            | Type::FixedArray(..)
+                            | Type::Func(_)
+                            | Type::Generator(_)
+                            | Type::AsyncHandle(_)
+                            | Type::IterResult(_)
+                            | Type::Worker(..)
+                            | Type::Inbox(_)
+                            | Type::Outbox(_)
+                    ) && self.ts_nominal_assignable(from, to) =>
+                    {
+                        RejectionSite::NestedNominalClass
+                    }
+                    _ => RejectionSite::AssignmentTypeMismatch,
+                };
+                self.reject_subset(site, message, pos);
             }
         }
     }

@@ -12,6 +12,8 @@ impl<'p> Checker<'p> {
     fn begin_loop_transaction(&mut self) {
         self.class_ids.begin();
         self.fn_sigs.begin();
+        self.flow_generator_started.begin();
+        self.flow_generators.begin();
         self.instance_symbols.begin();
         self.global_sigs.begin();
         self.regex_literals.begin();
@@ -39,6 +41,8 @@ impl<'p> Checker<'p> {
     fn commit_loop_transaction(&mut self) {
         self.class_ids.commit();
         self.fn_sigs.commit();
+        self.flow_generator_started.commit();
+        self.flow_generators.commit();
         self.instance_symbols.commit();
         self.global_sigs.commit();
         self.regex_literals.commit();
@@ -66,6 +70,8 @@ impl<'p> Checker<'p> {
     fn rollback_loop_transaction(&mut self) {
         self.class_ids.rollback();
         self.fn_sigs.rollback();
+        self.flow_generator_started.rollback();
+        self.flow_generators.rollback();
         self.instance_symbols.rollback();
         self.global_sigs.rollback();
         self.regex_literals.rollback();

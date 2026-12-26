@@ -33,6 +33,8 @@ struct OpaqueSnapshot<'p> {
     class_sigs: Vec<ClassSig<'p>>,
     class_ids: HashMap<String, ClassId>,
     fn_sigs: HashMap<String, FnSig<'p>>,
+    flow_generator_started: HashMap<String, ()>,
+    flow_generators: HashMap<String, hir::Function>,
     instance_symbols: HashMap<String, String>,
     type_handle_classes: usize,
     pending_layouts: usize,
@@ -636,6 +638,8 @@ impl<'p> Checker<'p> {
             class_sigs: self.class_sigs.snapshot(),
             class_ids: self.class_ids.snapshot(),
             fn_sigs: self.fn_sigs.snapshot(),
+            flow_generator_started: self.flow_generator_started.snapshot(),
+            flow_generators: self.flow_generators.snapshot(),
             instance_symbols: self.instance_symbols.snapshot(),
             type_handle_classes: self.type_handle_classes.len(),
             pending_layouts: self.pending_layouts.len(),
@@ -661,6 +665,8 @@ impl<'p> Checker<'p> {
         self.class_sigs = snapshot.class_sigs.into();
         self.class_ids = snapshot.class_ids.into();
         self.fn_sigs = snapshot.fn_sigs.into();
+        self.flow_generator_started = snapshot.flow_generator_started.into();
+        self.flow_generators = snapshot.flow_generators.into();
         self.instance_symbols = snapshot.instance_symbols.into();
         self.type_handle_classes
             .truncate(snapshot.type_handle_classes);

@@ -1,5 +1,4 @@
 //! Checks call expressions, method calls, and argument lists.
-
 use crate::check::rejection::RejectionSite;
 use oxc_allocator::CloneIn;
 use oxc_ast::ast;
@@ -269,7 +268,7 @@ impl<'p> Checker<'p> {
         if !self.defers_call_arguments(self.fn_sigs.get(fn_name).is_some_and(|sig| sig.generic)) {
             self.decide_function_parameters(fn_name);
         }
-        let Some(mut sig) = self.fn_sigs.get(fn_name).cloned() else {
+        let Some(mut sig) = self.decided_call_signature(fn_name) else {
             return self.err_expr(pos);
         };
         if let Some((class, _)) = self.static_method_owners.get(fn_name) {
@@ -303,7 +302,7 @@ impl<'p> Checker<'p> {
                 RejectionSite::GeneratorYieldTypeNotKnown,
                 format!(
                     "generator `{}` is called before its yield type is known; \
-                     declare it earlier in the program",
+                     add the return type annotation `Generator<T>` to the generator",
                     source_name(fn_name)
                 ),
                 pos.clone(),
@@ -509,9 +508,11 @@ impl<'p> Checker<'p> {
                         || field.name.clone(),
                         |prefix| format!("{prefix}.{}", field.name),
                     );
-                    if let Some(rejection) =
-                        self.context_bytes_storage_rejection(&field.ty, Some(&nested), visiting)
-                    {
+                    if let Some(rejection) = self.context_bytes_storage_rejection(
+                        &self.decided_field_type(*id, field),
+                        Some(&nested),
+                        visiting,
+                    ) {
                         visiting.remove(id);
                         return Some(rejection);
                     }
@@ -581,6 +582,7 @@ impl<'p> Checker<'p> {
                 ), member_pos);
                 return self.err_expr(pos);
             }
+            self.demand_value_fields(&target);
             let rejection = self.context_bytes_storage_rejection(
                 &target,
                 None,
@@ -1545,11 +1547,7 @@ impl<'p> Checker<'p> {
                 if checker.class_sigs[id.0].has_accessor(&name) {
                     return checker.check_getter_call(id, recv, &name, c, fx, (pos, prop_pos));
                 }
-                if checker.classes[id.0].fields.iter().any(|field| {
-                    field.name == name
-                        && (checker.apparent_type(&field.ty) == Type::Error
-                            || checker.apparent_type(&field.ty).function_type().is_some())
-                }) {
+                if checker.callable_field(id, &name) {
                     let mut field = checker.member_on(recv, &name, prop_pos, None, fx);
                     checker.apply_narrowing(&mut field, fx);
                     // compiler.md §378 rule 8: a callee is a typed use.

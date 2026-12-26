@@ -669,6 +669,11 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S012,
         9,
     ),
+    (
+        "r661-a-global-with-no-annotation-reads-the-null-fact.ts",
+        RuleCode::S011,
+        11,
+    ),
     ("r626-null-store-try-finally.ts", RuleCode::S011, 11),
     ("r627-null-store-try-finally.ts", RuleCode::S011, 11),
     ("r617-cursor-null-inferred-loop.ts", RuleCode::S011, 12),

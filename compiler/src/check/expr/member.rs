@@ -48,10 +48,8 @@ impl<'p> Checker<'p> {
                             && (field.is_defaulted || field.is_absence_capable)))
                 {
                     let string_member = if let super::MemberKey::Ident(name) = &m.prop {
-                        self.classes[class.0].fields.iter().any(|field| {
-                            field.name == name.name.as_ref()
-                                && self.apparent_type(&field.ty) == Type::Str
-                        })
+                        let ty = self.decide_field(class, name.name.as_ref(), self.pos(name.span));
+                        self.apparent_type(&ty) == Type::Str
                     } else {
                         false
                     };

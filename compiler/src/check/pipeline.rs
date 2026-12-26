@@ -255,6 +255,9 @@ fn run_with_effects(
         task_group_local: false,
         task_group_parameters: false,
         deciding_type: false,
+        body_phase: top_level_flow::BodyPhase::Queued,
+        flow_generators: Default::default(),
+        flow_generator_started: Default::default(),
         lambda_result_inference: Vec::new(),
         result_dependencies: Default::default(),
         inferring_result_operand: false,
@@ -451,6 +454,25 @@ fn run_with_effects(
         }
     }
     ck.signatures_resolved = true;
+    ck.decide_member_types();
+    let mut file_segments = vec![None; prog.files.len()];
+    for &i in initializer_files {
+        if prog.files[i].dts {
+            continue;
+        }
+        let global_start = ck.globals.len();
+        let top_start = ck.top_level.len();
+        ck.cur_file = i;
+        ck.subst.clear();
+        ck.check_top_level_flow(i);
+        file_segments[i] = Some(hir::InitializerSegment {
+            top_level: top_start..ck.top_level.len(),
+            globals: (global_start..ck.globals.len()).collect(),
+        });
+    }
+    ck.order_flow_globals(&mut file_segments);
+    ck.body_phase = top_level_flow::BodyPhase::Immediate;
+    ck.decide_member_types();
     ck.decide_declarations();
     ck.check_class_implements();
     // §149: symbolic inference records §140 edges before concrete bodies request instances.
@@ -458,6 +480,7 @@ fn run_with_effects(
     while !ck.pending_instance_bodies.is_empty() || !ck.pending_function_bodies.is_empty() {
         ck.check_pending_instance_bodies();
         ck.check_pending_function_bodies();
+        ck.decide_member_types();
     }
     // Descriptor defaults need every class and function signature, but
     // constructing literals in ordinary bodies need the checked defaults.
@@ -470,29 +493,23 @@ fn run_with_effects(
         }
     }
     // Pass C: bodies (program files only; mirror declarations have none).
-    let mut file_segments = vec![None; prog.files.len()];
-    for (i, segment) in file_segments.iter_mut().enumerate() {
+    for i in 0..prog.files.len() {
         if !prog.files[i].dts {
-            let global_start = ck.globals.len();
-            let top_start = ck.top_level.len();
             ck.cur_file = i;
             ck.subst.clear();
             ck.check_bodies(i);
-            *segment = Some(hir::InitializerSegment {
-                top_level: top_start..ck.top_level.len(),
-                globals: (global_start..ck.globals.len()).collect(),
-            });
         }
     }
     while !ck.pending_instance_bodies.is_empty() || !ck.pending_function_bodies.is_empty() {
         ck.check_pending_instance_bodies();
         ck.check_pending_function_bodies();
+        ck.decide_member_types();
     }
     let local_start = ck.diags.len();
     ck.check_local_assignments();
     ck.report_unestablished_staying_lambdas();
     #[cfg(test)]
-    super::rejection_fact_tests::observe_checker(&ck);
+    super::rejection_fact_tests::observe_checker(&mut ck);
     // The opaque merge removes repeated generic reads from concrete bodies (§135 rule 3).
     ck.instance_diagnostic_ranges
         .push(local_start..ck.diags.len());

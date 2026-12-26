@@ -37,6 +37,7 @@ impl<'p> Checker<'p> {
     pub(super) fn check_pending_function_bodies(&mut self) {
         while !self.pending_function_bodies.is_empty() {
             for pending in self.pending_function_bodies.take() {
+                let context = self.enter_independent_body();
                 let file = std::mem::replace(&mut self.cur_file, pending.file);
                 let subst = std::mem::replace(&mut self.subst, pending.subst);
                 let chain = std::mem::replace(&mut self.instance_chain, pending.chain);
@@ -77,6 +78,7 @@ impl<'p> Checker<'p> {
                 self.cur_file = file;
                 self.subst = subst;
                 self.instance_chain = chain;
+                self.leave_independent_body(context);
             }
         }
     }

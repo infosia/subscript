@@ -150,7 +150,7 @@ impl<'p> Checker<'p> {
     /// it takes `T`. A return whose leaves mix splits before this context
     /// (`split_mixed_return`).
     pub(super) fn return_context(
-        &self,
+        &mut self,
         operand: &ast::Expression,
         ret: &Type,
         fx: &FnCtx<'p>,
@@ -170,7 +170,7 @@ impl<'p> Checker<'p> {
     /// Whether `leaf`, read without a context, has the type `Promise<…>`:
     /// the declared result of its callee, or the declared type of a local,
     /// a parameter, or a field.
-    fn leaf_gives_handle(&self, leaf: &ast::Expression, fx: &FnCtx<'p>) -> bool {
+    fn leaf_gives_handle(&mut self, leaf: &ast::Expression, fx: &FnCtx<'p>) -> bool {
         self.leaf_handle(leaf, fx).is_some()
     }
 
@@ -178,7 +178,19 @@ impl<'p> Checker<'p> {
     /// A leaf whose declaration has a type parameter, or a reaction, gives
     /// `Type::Error`: it gives a handle, but its value type depends on the
     /// call.
-    fn leaf_handle(&self, leaf: &ast::Expression, fx: &FnCtx<'p>) -> Option<Type> {
+    fn leaf_handle(&mut self, leaf: &ast::Expression, fx: &FnCtx<'p>) -> Option<Type> {
+        if let ast::Expression::StaticMemberExpression(member) = leaf {
+            if let Some(class) = self.receiver_class(&member.object, fx) {
+                if let Some(field) = self.classes[class.0]
+                    .fields
+                    .iter()
+                    .find(|field| field.name == member.property.name.as_ref())
+                    .cloned()
+                {
+                    self.decide_field(class, &field.name, field.pos);
+                }
+            }
+        }
         let handle =
             |ty: Type| matches!(self.apparent_type(&ty), Type::AsyncHandle(_)).then_some(ty);
         match leaf {
@@ -192,7 +204,7 @@ impl<'p> Checker<'p> {
                     .fields
                     .iter()
                     .find(|candidate| candidate.name == field.name.as_ref())
-                    .and_then(|candidate| handle(candidate.ty.clone()))
+                    .and_then(|candidate| handle(self.decided_field_type(class, candidate)))
             }
             ast::Expression::CallExpression(call) => {
                 let callee = &call.callee;
@@ -276,7 +288,7 @@ impl<'p> Checker<'p> {
     /// states it. Absent when the leaves do not mix, or when no handle leaf
     /// states its value type.
     pub(in crate::check) fn mixed_body_result(
-        &self,
+        &mut self,
         operand: &ast::Expression,
         fx: &FnCtx<'p>,
     ) -> Option<Type> {

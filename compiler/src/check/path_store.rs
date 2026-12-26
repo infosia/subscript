@@ -26,13 +26,61 @@ impl Checker<'_> {
     /// `binding`, in source order: empty if the type is not a value type
     /// or the binding has no path store (compiler.md §375 rules 1 to 3, 5,
     /// and 9; §376 rule 13).
-    pub(crate) fn path_store_sites(&self, ty: &Type, binding: &Pos) -> Vec<WriteSite> {
+    pub(crate) fn path_store_sites(&mut self, ty: &Type, binding: &Pos) -> Vec<WriteSite> {
         if !self.is_inline_value_type(ty) {
             return Vec::new();
         }
         let Some(paths) = self.prog.paths.bindings.get(binding) else {
             return Vec::new();
         };
+        // §418 rule 4: demand only fields on paths that path_stores reads.
+        let mut pending: Vec<_> = paths
+            .iter()
+            .cloned()
+            .map(|path| (ty.clone(), path))
+            .collect();
+        let mut seen = HashSet::new();
+        while let Some((mut ty, path)) = pending.pop() {
+            for step in &path.steps {
+                if !self.is_inline_value_type(&ty) {
+                    break;
+                }
+                match (self.apparent_type(&ty), step) {
+                    (Type::Class(id), PathStep::Member(name)) => {
+                        if let Some(field) = self.classes[id.0]
+                            .fields
+                            .iter()
+                            .find(|f| f.name == *name)
+                            .cloned()
+                        {
+                            ty = self.decide_field(id, &field.name, field.pos);
+                        } else {
+                            if seen.insert((id, name.clone())) {
+                                if let Some(member) = self
+                                    .prog
+                                    .paths
+                                    .members
+                                    .get(&self.classes[id.0].pos)
+                                    .and_then(|members| members.get(name))
+                                {
+                                    pending.extend(
+                                        member
+                                            .paths
+                                            .iter()
+                                            .cloned()
+                                            .map(|path| (Type::Class(id), path)),
+                                    );
+                                }
+                            }
+                            break;
+                        }
+                    }
+                    (Type::FixedArray(element, _), PathStep::Element) => ty = *element,
+                    _ => break,
+                }
+            }
+        }
+        let paths = &self.prog.paths.bindings[binding];
         // The facts of a member come from the class vector and the path
         // candidates only, so they stay valid while the class vector does
         // not change. An opaque check gives a type parameter a constraint
@@ -85,7 +133,7 @@ impl Checker<'_> {
                         .get(id.0)
                         .and_then(|class| class.fields.iter().find(|field| field.name == *name));
                     if let Some(field) = field {
-                        ty = field.ty.clone();
+                        ty = self.decided_field_type(id, field);
                         continue;
                     }
                     // Rule 3: a read accessor that stores stores at each
