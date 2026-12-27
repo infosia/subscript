@@ -466,3 +466,4 @@ Every section, with its status:
 | §423 | `Context.free` releases a closure environment and a regex value | active | [`s423-context-free-releases-a-closure-environment-and-a-regex-value.md`](compiler/s423-context-free-releases-a-closure-environment-and-a-regex-value.md) |
 | §424 | An analysis finds a function by a keyed table | active | [`s424-an-analysis-finds-a-function-by-a-keyed-table.md`](compiler/s424-an-analysis-finds-a-function-by-a-keyed-table.md) |
 | §425 | A method call finds its method by a keyed table | active | [`s425-a-method-call-finds-its-method-by-a-keyed-table.md`](compiler/s425-a-method-call-finds-its-method-by-a-keyed-table.md) |
+| §426 | A JSON helper takes the position of its call | active | [`s426-a-json-helper-takes-the-position-of-its-call.md`](compiler/s426-a-json-helper-takes-the-position-of-its-call.md) |

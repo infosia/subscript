@@ -8,7 +8,9 @@ to fix it before the next stdlib batch.
 Problem: the checker synthesizes a helper function per call site of
 `JSON.stringify`, `JSON.parse`, `decodeURI`, `decodeURIComponent`, and
 `Error.prototype.toString` (`compiler/src/check/json.rs`,
-`compiler/src/check/text.rs`). Its name counts the functions made so far
+`compiler/src/check/text.rs`). *(§426: the helpers of
+`JSON.stringify` and `JSON.parse` are one set for each key of §426
+rule 6, not one for each call.)* Its name counts the functions made so far
 (`self.functions.len()`), and every function signature enters the
 reload declaration hash (`codegen/src/reload.rs`, `declaration_hash`).
 So a body edit that adds one such call changes the hash, and §8.2

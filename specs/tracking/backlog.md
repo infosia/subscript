@@ -139,16 +139,10 @@ No open item.
     §169.4 item 9; §325.5 items 2, 4; §326.5 item 1 (code size grows
     with the length of a fixed array of rebuilt structs); §327.5 item 1.
 
-73. Each JSON call makes its own helper functions. After §424 the
-    check time is linear in the calls with a large factor: a chain
-    of 10 classes with 400 `JSON.parse` calls takes 0.92 s
-    (`specs/tracking/m73-json-check-cost.md`). One helper for each
-    type and direction takes the prototype to 0.02 s and makes the
-    emitted C of 11 corpus entries smaller (`a70`: 349,676 bytes to
-    241,527). Two forms measured (part M73b of the note): the
-    position as a parameter of the helper, which needs a position
-    operand in the HIR and the LIR, or a failure that the call site
-    reports, which changes §18.1 and §18.2a. Design.
+73. Each JSON call makes its own helper functions
+    (`specs/tracking/m73-json-check-cost.md`). Owner decision of
+    2026-12-27: the position of the call is a parameter of a shared
+    helper. §426 takes it.
 76. The native compile of one large function in the development
     tier grows with about the square of its size (§425.4 item 2):
     667 ms for a function with 2,000 calls, and 7.4 s for a `main`
