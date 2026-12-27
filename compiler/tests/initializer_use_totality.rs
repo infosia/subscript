@@ -141,7 +141,7 @@ fn match_coverage(source: &str, function: &str, alias: &str) -> (BTreeSet<String
 
 #[test]
 fn a_new_hir_use_kind_does_not_build_until_the_use_match_names_it() {
-    let source = include_str!("../src/check/init_effects.rs")
+    let source = include_str!("../src/check/init_effects/scanner.rs")
         .split("#[cfg(test)]\nmod tests")
         .next()
         .unwrap();

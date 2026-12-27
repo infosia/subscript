@@ -656,7 +656,7 @@ const ALLOWLIST: &[AllowGroup] = &[
         ("interface.rs", "declares_interface", 0x592deb6e367505cd),
     ] },
     AllowGroup { name: "concrete-initializers", reason: "Initializer effect analysis runs on the final concrete HIR (§135 rule 1).", sites: &[
-        ("init_effects.rs", "class_of", 0x4e311ebca16a4080),
+        ("init_effects/scanner.rs", "class_of", 0x4e311ebca16a4080),
     ] },
     AllowGroup { name: "json-number", reason: "The callers supply apparent_type to this scalar conversion-code selector.", sites: &[
         ("json.rs", "json_number_target", 0xb5c32cde6ace4634),

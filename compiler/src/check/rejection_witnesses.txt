@@ -479,54 +479,54 @@ s025.ts	expr/member.rs:627 member_on		S014
 numeric method `toFixed` may only appear in an accepted call (Number formatting on f32/f64; Q25/Q26)
 export function main(): void { const x: f64 = 1.0; const held = x.toFixed; }
 ===
-s026.ts	expr/method.rs:97 check_number_method	TS2554	S014		
+s026.ts	expr/method.rs:36 check_number_method	TS2554	S014		
 `toFixed` takes zero or one i32 digit count, got 2 argument(s) (Q26)
 export function main(): void { const x: f64 = 1.0; x.toFixed(1, 2); }
 ===
-s027.ts	expr/method.rs:302 check_array_method		S014		
+s027.ts	expr/method/array.rs:11 check_array_method		S014		
 `includes` is defined per element kind (scalars, strings, `Date`, reference classes); `Box` elements are outside that set (Q22)
 @ValueType class Box { x: i32 = 1; }
 export function main(): void { const xs: Box[] = [new Box()]; xs.includes(new Box()); }
 ===
-s028.ts	expr/method.rs:365 check_array_method		S014		
+s028.ts	expr/method/array.rs:11 check_array_method		S014		
 `join` formats elements by the Q14 interpolation rules; `i32[]` elements are not interpolatable (Q22)
 export function main(): void { const xs: i32[][] = [[1]]; xs.join(); }
 ===
-s029.ts	expr/method.rs:597 check_array_method	TS2556	S014		
+s029.ts	expr/method/array.rs:11 check_array_method	TS2556	S014		
 spread arguments require variadic parameters, which the language does not have
 export function main(): void { const xs: i32[] = [1]; const init: i32[] = [0]; xs.reduce((a: i32, v: i32): i32 => a + v, ...init); }
 ===
-s030.ts	expr/method.rs:639 check_array_method		S014		
+s030.ts	expr/method/array.rs:11 check_array_method		S014		
 the `reduce` accumulator crosses the runtime↔script boundary; `Box` is outside the supported kinds (Q22)
 @ValueType class Box { x: i32 = 1; }
 export function main(): void { const xs: i32[] = [1]; xs.reduce((a: Box, v: i32): Box => a, new Box()); }
 ===
-s031.ts	expr/method.rs:754 check_array_method		S014		
+s031.ts	expr/method/array.rs:11 check_array_method		S014		
 `map` produces a `Box[]`; `Box` is outside the supported element kinds (Q22)
 @ValueType class Box { x: i32 = 1; }
 export function main(): void { const xs: i32[] = [1]; xs.map((v: i32): Box => new Box()); }
 ===
-s032.ts	expr/method.rs:870 check_map_group_by		S014		
+s032.ts	expr/method.rs:442 check_map_group_by		S014		
 `Map.groupBy` callback returns `i32[]`, which is not a §10.2 Map/Set key kind (Q24)
 export function main(): void { const xs: i32[] = [1]; Map.groupBy(xs, (v: i32): i32[] => [v]); }
 ===
-s033.ts	expr/method.rs:910 check_array_static_call	TS2339	S014		
+s033.ts	expr/method.rs:566 check_array_static_call	TS2339	S014		
 `Array.nope` is outside the accepted Array namespace (Q22)
 export function main(): void { Array.nope(); }
 ===
-s034.ts	expr/method.rs:948 check_array_from	TS2554	S014		
+s034.ts	expr/method.rs:600 check_array_from	TS2554	S014		
 `Array.from<T>` takes exactly one type argument
 export function main(): void { const xs: i32[] = [1]; Array.from<i32, i32>(xs); }
 ===
-s035.ts	expr/method.rs:972 check_array_from	TS2554	S014		
+s035.ts	expr/method.rs:600 check_array_from	TS2554	S014		
 `Array.from(source)` takes one source argument, got 0
 export function main(): void { Array.from(); }
 ===
-s036.ts	expr/method.rs:985 check_array_from	TS2556	S014		
+s036.ts	expr/method.rs:600 check_array_from	TS2556	S014		
 spread arguments require variadic parameters, which the language does not have
 export function main(): void { const sources: i32[][] = [[1]]; Array.from(...sources); }
 ===
-s037.ts	expr/method.rs:1022 check_array_from	TS2769	S014		
+s037.ts	expr/method.rs:600 check_array_from	TS2769	S014		
 `Array.from(source)` accepts T[], FixedArray<T, N>, Set<T>, or string; got `i32`
 export function main(): void { Array.from(1); }
 ===
@@ -1032,38 +1032,38 @@ s025-b.ts	expr/member.rs:627 member_on	TS2322	S014
 numeric method `toFixed` may only appear in an accepted call (Number formatting on f32/f64; Q25/Q26)
 export function main(): void { const x: f64 = 1.0; const held: i32 = x.toFixed; }
 ===
-s027-b.ts	expr/method.rs:302 check_array_method	TS2345	S014		
+s027-b.ts	expr/method/array.rs:11 check_array_method	TS2345	S014		
 `includes` is defined per element kind (scalars, strings, `Date`, reference classes); `Box` elements are outside that set (Q22)
 @ValueType class Box { x: i32 = 1; }
 export function main(): void { const xs: Box[] = [new Box()]; xs.includes(1); }
 ===
-s028-b.ts	expr/method.rs:365 check_array_method	TS2345	S014		
+s028-b.ts	expr/method/array.rs:11 check_array_method	TS2345	S014		
 `join` formats elements by the Q14 interpolation rules; `i32[]` elements are not interpolatable (Q22)
 export function main(): void { const xs: i32[][] = [[1]]; xs.join(1); }
 ===
-s029-b.ts	expr/method.rs:597 check_array_method		S014		
+s029-b.ts	expr/method/array.rs:11 check_array_method		S014		
 spread arguments require variadic parameters, which the language does not have
 export function main(): void { const xs: i32[] = [1]; xs.reduce((a: i32, v: i32): i32 => a + v, ...[0]); }
 ===
-s030-b.ts	expr/method.rs:639 check_array_method	TS2769	S014		
+s030-b.ts	expr/method/array.rs:11 check_array_method	TS2769	S014		
 the `reduce` accumulator crosses the runtime↔script boundary; `Box` is outside the supported kinds (Q22)
 @ValueType class Box { x: i32 = 1; }
 export function main(): void { const xs: i32[] = [1]; xs.reduce((a: Box, v: i32): Box => a, 1); }
 ===
-s031-b.ts	expr/method.rs:754 check_array_method	TS2322	S014		
+s031-b.ts	expr/method/array.rs:11 check_array_method	TS2322	S014		
 `map` produces a `Box[]`; `Box` is outside the supported element kinds (Q22)
 @ValueType class Box { x: i32 = 1; }
 export function main(): void { const xs: i32[] = [1]; const values: i32[] = xs.map((v: i32): Box => new Box()); }
 ===
-s032-b.ts	expr/method.rs:870 check_map_group_by	TS2322	S014		
+s032-b.ts	expr/method.rs:442 check_map_group_by	TS2322	S014		
 `Map.groupBy` callback returns `i32[]`, which is not a §10.2 Map/Set key kind (Q24)
 export function main(): void { const xs: i32[] = [1]; const groups: Map<i32, i32[]> = Map.groupBy(xs, (v: i32): i32[] => [v]); }
 ===
-s036-b.ts	expr/method.rs:985 check_array_from		S014		
+s036-b.ts	expr/method.rs:600 check_array_from		S014		
 spread arguments require variadic parameters, which the language does not have
 export function main(): void { const xs: i32[] = [1]; Array.from(...[xs]); }
 ===
-s037-b.ts	expr/method.rs:1022 check_array_from		S014		
+s037-b.ts	expr/method.rs:600 check_array_from		S014		
 `Array.from(source)` accepts T[], FixedArray<T, N>, Set<T>, or string; got `Source`
 class Source { readonly [index: u32]: i32; length: i32 = 1; get(index: u32): i32 { return 1; } }
 export function main(): void { Array.from(new Source()); }
@@ -1269,7 +1269,7 @@ s013-c.ts	expr/construction.rs:79 check_new	TS2322	S014
 `i32[]` is not a permitted Map/Set key kind (Q24)
 export function main(): void { const m: Map<i32, i32> = new Map<i32[], i32>(); }
 ===
-s033-c.ts	expr/method.rs:910 check_array_static_call		S014		
+s033-c.ts	expr/method.rs:566 check_array_static_call		S014		
 `Array.toString` is outside the accepted Array namespace (Q22)
 export function main(): void { Array.toString(); }
 ===
@@ -1297,7 +1297,7 @@ mirror-main-b.ts	signatures.rs:563 resolve_param_pat	TS2488	S100	mirror-pattern-
 parameter pattern outside the decided surface
 export function main(): void {  }
 ===
-s034-d.ts	expr/method.rs:948 check_array_from		S014		
+s034-d.ts	expr/method.rs:600 check_array_from		S014		
 `Array.from<T>` takes exactly one type argument
 export function main(): void { const xs: i32[] = [1]; Array.from<i32, i32>(xs, (v: i32): i32 => v); }
 ===
@@ -1515,7 +1515,7 @@ export function main(): void {
   }
 }
 ===
-s171-nested-counted-element.ts	expr/method.rs check_array_method		S014		§171
+s171-nested-counted-element.ts	expr/method/array.rs:11 check_array_method		S014		§171
 `includes` cannot carry a counted element type (§171)
 export function main(): void { const jobs: Promise<i32>[][] = []; jobs.includes([]); }
 ===
@@ -1528,7 +1528,7 @@ s358-counted-array-free.ts	expr/call.rs check_free_argument		S014		§358
 async function job(): Promise<void> {}
 export async function main(): Promise<void> { const jobs: Promise<void>[] = [job()]; Context.free(jobs); }
 ===
-s172-counted-map-callback.ts	expr/method.rs check_map_method		S014		§172
+s172-counted-map-callback.ts	expr/method.rs:740 check_map_method		S014		§172
 `Map.forEach` cannot carry a counted value type (§172)
 export function main(): void {
   const values: Map<i32, Promise<i32>[][]> = new Map<i32, Promise<i32>[][]>();
