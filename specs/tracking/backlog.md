@@ -245,7 +245,7 @@ tier alone ranks below groups 2 to 5a.
 - A string expression: §421.4 items 1 to 5.
 - A question mark in string data: §422.4 items 1, 2.
 - `Context.free` of a function value and a regex value: §423.5
-  items 1 to 6.
+  items 1 to 5.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

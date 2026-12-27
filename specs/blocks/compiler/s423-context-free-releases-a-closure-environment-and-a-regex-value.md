@@ -145,8 +145,9 @@ Problem, measured at `5a3a40f3` and the same at `b56fb24c`:
    C.
 5. A string that a program names stays until a collection or the
    Context release. That is the decision of this section.
-6. `codegen/src/lower/mod.rs` has 1,992 lines, `codegen/src/lir.rs`
-   1,991, and `codegen/tests/lir.rs` 1,986.
+6. Closed. A split by §5.y rule 2 moved `codegen/src/lower/mod.rs`
+   from 1,992 lines to 1,415, `codegen/src/lir.rs` from 1,991 to
+   1,209, and `codegen/tests/lir.rs` from 1,986 to 1,450.
 
 ### 423.6 Phase Review
 
