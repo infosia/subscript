@@ -151,10 +151,14 @@ No open item.
     reports, which changes §18.1 and §18.2a. Design.
 76. The native compile of one large function in the development
     tier grows with about the square of its size (§425.4 item 2):
-    667 ms for a function with 2,000 calls. `run` of 2,000
-    generators and 2,000 capturing lambdas takes 7.6 s with no
-    stage named (§425.4 item 3). Not measured with functions of a
-    typical size.
+    667 ms for a function with 2,000 calls, and 7.4 s for a `main`
+    with 2,000 `for…of` loops over generators. Measured at
+    `743db338` with a `main` of 20 statements: `run` of 1,000 and
+    2,000 generator functions takes 0.23 s and 0.46 s, of 1,000
+    and 2,000 functions with a capturing lambda 0.23 s and 0.51 s,
+    and of 1,000 and 2,000 plain functions 0.08 s and 0.15 s. The
+    time is linear in the count of functions. A function with
+    2,000 statements is a contrived size.
 
 ## 5a. The collector and the memory surface
 

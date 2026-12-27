@@ -121,8 +121,10 @@ function:
    function with 2,000 statements is a contrived size.
 3. `run` of a module with 2,000 generator functions and 2,000
    functions with one capturing lambda takes 7.6 s at the pin and
-   7.9 s with this section (one run each). No timer names the
-   stage, and the `main` of that module is large too.
+   7.9 s with this section (one run each). The cause is the large
+   `main` of that module (item 2): with a `main` of 20 statements,
+   2,000 generator functions take 0.46 s to run and 2,000
+   functions with a capturing lambda take 0.51 s.
 4. Fourteen searches of the classes stay, each with its reason in
    the allow table of the scan. Five run inside a walk and stop
    at the class `Error`; `c_result_layout` runs for each host
