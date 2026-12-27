@@ -139,12 +139,14 @@ No open item.
     §169.4 item 9; §325.5 items 2, 4; §326.5 item 1 (code size grows
     with the length of a fixed array of rebuilt structs); §327.5 item 1.
 
-73. The JSON check grows faster than the product of the classes
-    in one value and the JSON calls: 60 linked classes and 60 calls
-    take 0.70 s, 120 and 60 take 2.2 s, and 300 and 200 do not end
-    in 59 s (`specs/tracking/m420-field-type-accessor.md` part E).
-    Older than §418. A chain of 60 distinct classes in one JSON
-    value is a contrived size.
+73. The check time grows with the square of the JSON calls of a
+    module: a chain of 10 classes with 100 `JSON.parse` calls takes
+    0.33 s, and 400 calls take 3.05 s
+    (`specs/tracking/m73-json-check-cost.md`). §424 takes the
+    lookups of the two analyses. After §424: one JSON helper for
+    each type and direction, which makes the emitted C of 11 corpus
+    entries smaller (`a70`: 349,676 bytes to 241,527) and needs a
+    form that gives the helper the position of the call.
 
 ## 5a. The collector and the memory surface
 
