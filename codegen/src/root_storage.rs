@@ -953,6 +953,7 @@ mod tests {
 
     fn function(values: Vec<l::Value>, blocks: Vec<l::BasicBlock>) -> l::Function {
         l::Function {
+            position_source: subscript_compiler::hir::PositionSource::Own,
             symbol: None,
             lambda_group: None,
             id: l::FunctionId(0),
@@ -1393,6 +1394,7 @@ mod tests {
                 instruction(
                     Some(2),
                     l::InstructionKind::Call(l::CallTarget {
+                        position: l::CallPosition::None,
                         kind: l::CallTargetKind::Function(l::FunctionId(1)),
                         parameter_types: vec![address],
                         return_type: Some(string.clone()),

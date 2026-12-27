@@ -492,6 +492,7 @@ mod tests {
                 intrinsic_operations: Vec::new(),
                 initializer: None,
                 functions: vec![l::Function {
+                    position_source: hir::PositionSource::Own,
                     symbol: None,
                     lambda_group: None,
                     id: l::FunctionId(0),
@@ -567,6 +568,7 @@ mod tests {
                                 count_action: None,
                                 result: None,
                                 kind: l::InstructionKind::Call(l::CallTarget {
+                                    position: l::CallPosition::None,
                                     kind: l::CallTargetKind::Function(l::FunctionId(0)),
                                     parameter_types: vec![array],
                                     return_type: None,

@@ -52,8 +52,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 let stride = self.ml.layouts.stride(element)?;
                 let stride = self.iconst(types::I64, i64::from(stride));
                 let first_position = traps.first().map_or(pos, |trap| &trap.pos);
-                let position = self.position_id(first_position);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(first_position)?;
                 let entry = self.array_new_function(element);
                 let handle = self
                     .call_runtime(entry, &[self.ctx, stride, position], false)?
@@ -65,8 +64,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     let pointer = self.materialize(value, element)?;
                     let trap = traps.get(index + 1);
                     let position = trap.map_or(pos, |trap| &trap.pos);
-                    let position = self.position_id(position);
-                    let position = self.iconst(types::I32, position);
+                    let position = self.position_id(position)?;
                     self.call_runtime(
                         self.ml.rt.array_push,
                         &[self.ctx, handle, pointer, position],
@@ -113,8 +111,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         let stride = self.ml.layouts.stride(element)?;
         let stride = self.iconst(types::I64, i64::from(stride));
         let diagnostic = traps.first().map_or(pos, |trap| &trap.pos);
-        let diagnostic = self.position_id(diagnostic);
-        let diagnostic = self.iconst(types::I32, diagnostic);
+        let diagnostic = self.position_id(diagnostic)?;
         let mut signature = Signature::new(self.ml.call_conv);
         for ty in [types::I64, types::I64, types::I64, types::I32] {
             signature.params.push(AbiParam::new(ty));
@@ -157,10 +154,9 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         let (key_size, _) = self.ml.layouts.size_align(key)?;
         let kind = association_key_kind(self.ml.lir, key)?;
         let position = traps.first().map_or(pos, |trap| &trap.pos);
-        let position = self.position_id(position);
+        let position = self.position_id(position)?;
         let key_size = self.iconst(types::I64, i64::from(key_size));
         let kind = self.iconst(types::I32, i64::from(kind));
-        let position = self.iconst(types::I32, position);
         let value = *operands
             .first()
             .ok_or_else(|| internal("Set source construction has no operand"))?;
@@ -225,8 +221,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         let stride = self.ml.layouts.stride(element)?;
         let stride = self.iconst(types::I64, i64::from(stride));
         let first_position = traps.first().map_or(pos, |trap| &trap.pos);
-        let position = self.position_id(first_position);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(first_position)?;
         let entry = self.array_new_function(element);
         let handle = self
             .call_runtime(entry, &[self.ctx, stride, position], false)?
@@ -239,8 +234,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         {
             let trap = traps.get(index + 1);
             let position = trap.map_or(pos, |trap| &trap.pos);
-            let position = self.position_id(position);
-            let position = self.iconst(types::I32, position);
+            let position = self.position_id(position)?;
             match spread {
                 None => {
                     let pointer = self.materialize(*value, element)?;
@@ -310,8 +304,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             return Ok(value);
         }
         let position = trap.map_or(pos, |trap| &trap.pos);
-        let position = self.position_id(position);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(position)?;
         if let l::FormatKind::StringAlias(alias) = format {
             let (pointer, length) = self.string_alias_view(alias, value)?;
             let result = self
@@ -425,8 +418,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         {
             let a = self.expect_scalar(operands[*a as usize])?;
             let b = self.expect_scalar(operands[*b as usize])?;
-            let position = self.position_id(pos);
-            let position = self.iconst(types::I32, position);
+            let position = self.position_id(pos)?;
             let result = self
                 .call_runtime(self.ml.rt.str_concat, &[self.ctx, a, b, position], false)?
                 .ok_or_else(|| internal("concat has no result"))?;

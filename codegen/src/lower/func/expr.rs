@@ -17,8 +17,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             .iter()
             .find(|trap| trap.kind == l::TrapKind::Allocation)
             .map_or(pos, |trap| &trap.pos);
-        let position = self.position_id(position);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(position)?;
         let value = self
             .call_runtime(
                 self.ml.rt.str_lit,
@@ -95,8 +94,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         if operand_ty == &Type::Str {
             return match op {
                 l::BinaryOp::Add => {
-                    let position = self.position_id(pos);
-                    let position = self.iconst(types::I32, position);
+                    let position = self.position_id(pos)?;
                     let result = self
                         .call_runtime(
                             self.ml.rt.str_concat,
@@ -469,8 +467,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             .iter()
             .find(|trap| trap.kind == l::TrapKind::Allocation)
             .map_or(pos, |trap| &trap.pos);
-        let position = self.position_id(position);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(position)?;
         let pointer = self
             .call_runtime(
                 self.ml.rt.alloc,
@@ -522,8 +519,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             .iter()
             .find(|trap| trap.kind == l::TrapKind::Allocation)
             .map_or(pos, |trap| &trap.pos);
-        let position = self.position_id(position);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(position)?;
         let pointer = self
             .call_runtime(
                 self.ml.rt.alloc,

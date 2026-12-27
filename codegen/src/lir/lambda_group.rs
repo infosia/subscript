@@ -189,6 +189,7 @@ impl FunctionBuilder<'_, '_> {
                 functions.push((
                     function_id,
                     FunctionInput {
+                        position_source: hir::PositionSource::Own,
                         symbol: None,
                         lambda_id: Some(*id),
                         owned_environment: owned,

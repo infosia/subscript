@@ -33,8 +33,8 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             arguments.push(self.expect_scalar(*value)?);
         }
         if let Some(position) = position {
-            let position = self.position_id(position);
-            arguments.push(self.iconst(types::I32, position));
+            let position = self.position_id(position)?;
+            arguments.push(position);
         }
         let result = self.call_runtime(function, &arguments, checked)?;
         Ok(match result {
@@ -71,8 +71,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     RV::None
                 }
                 "Collect" => {
-                    let position = self.position_id(pos);
-                    let position = self.iconst(types::I32, position);
+                    let position = self.position_id(pos)?;
                     self.call_runtime(self.ml.rt.collect, &[self.ctx, position], false)?;
                     self.trap_check();
                     RV::None
@@ -98,8 +97,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     } else {
                         self.expect_scalar(operand)?
                     };
-                    let position = self.position_id(pos);
-                    let position = self.iconst(types::I32, position);
+                    let position = self.position_id(pos)?;
                     self.call_runtime(self.ml.rt.delete, &[self.ctx, value, position], false)?;
                     self.trap_check();
                     self.builder.ins().jump(done, &[]);
@@ -412,8 +410,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 let separator = scalar(self, 1)?;
                 let kind = array_format_kind(&element)?;
                 let kind = self.iconst(types::I32, i64::from(kind));
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 let result = self
                     .call_runtime(
                         function,
@@ -426,8 +423,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             "Slice" => {
                 let start = scalar(self, 1)?;
                 let end = scalar(self, 2)?;
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 let result = self
                     .call_runtime(
                         function,
@@ -464,8 +460,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             }
             "Concat" => {
                 let other = scalar(self, 1)?;
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 let result = self
                     .call_runtime(function, &[self.ctx, receiver, other, position], checked)?
                     .ok_or_else(|| internal("Array.Concat has no result"))?;
@@ -475,8 +470,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             "Splice" => {
                 let start = scalar(self, 1)?;
                 let delete_count = scalar(self, 2)?;
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 let result = self
                     .call_runtime(
                         function,
@@ -490,8 +484,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 let (size, align) = self.ml.layouts.size_align(&element)?;
                 let output = self.stack_slot(size.max(8), align.max(8));
                 self.zero_bytes(output, size.max(8), align.max(8));
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 let mut arguments = vec![self.ctx, receiver];
                 if name == "At" {
                     arguments.push(scalar(self, 1)?);
@@ -518,8 +511,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     .get(1)
                     .ok_or_else(|| internal("Array.Unshift value is missing"))?;
                 let value = self.materialize(value, &element)?;
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 let result = self
                     .call_runtime(function, &[self.ctx, receiver, value, position], checked)?
                     .ok_or_else(|| internal("Array.Unshift has no result"))?;
@@ -556,8 +548,8 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 let mut arguments = vec![self.ctx, receiver];
                 arguments.extend([code, environment, kind]);
                 if name == "Filter" {
-                    let position = self.position_id(pos);
-                    arguments.push(self.iconst(types::I32, position));
+                    let position = self.position_id(pos)?;
+                    arguments.push(position);
                 }
                 arguments.push(indexed);
                 let result = self.call_runtime(function, &arguments, checked)?;
@@ -607,8 +599,8 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     self.iconst(types::I32, i64::from(result_kind)),
                     self.iconst(types::I64, i64::from(result_stride)),
                 ]);
-                let position = self.position_id(pos);
-                arguments.push(self.iconst(types::I32, position));
+                let position = self.position_id(pos)?;
+                arguments.push(position);
                 arguments.push(self.iconst(types::I32, i64::from(indexed)));
                 // compiler.md §344 rule 4: the result takes the fact of its
                 // element type.
@@ -704,7 +696,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             let bridge = self.builder.ins().func_addr(types::I64, bridge);
             let (key_size, _) = self.ml.layouts.size_align(&key)?;
             let kind = association_key_kind(self.ml.lir, &key)?;
-            let position = self.position_id(pos);
+            let position = self.position_id(pos)?;
             let arguments = [
                 self.ctx,
                 items,
@@ -713,7 +705,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 bridge,
                 self.iconst(types::I64, i64::from(key_size)),
                 self.iconst(types::I32, i64::from(kind)),
-                self.iconst(types::I32, position),
+                position,
             ];
             return self
                 .call_runtime(function, &arguments, checked)?
@@ -740,13 +732,13 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             let (key_size, _) = self.ml.layouts.size_align(&key)?;
             let (value_size, _) = self.ml.layouts.size_align(&value)?;
             let kind = association_key_kind(self.ml.lir, &key)?;
-            let position = self.position_id(pos);
+            let position = self.position_id(pos)?;
             let arguments = [
                 self.ctx,
                 self.iconst(types::I64, i64::from(key_size)),
                 self.iconst(types::I64, i64::from(value_size)),
                 self.iconst(types::I32, i64::from(kind)),
-                self.iconst(types::I32, position),
+                position,
             ];
             let handle = self
                 .call_runtime(function, &arguments, checked)?
@@ -808,8 +800,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             "Set" => {
                 let key_address = self.materialize(operand(1)?, &key)?;
                 let value_address = self.materialize(operand(2)?, &value)?;
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 self.call_runtime(
                     function,
                     &[self.ctx, handle, key_address, value_address, position],
@@ -881,12 +872,12 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         if name == "New" {
             let (key_size, _) = self.ml.layouts.size_align(&key)?;
             let kind = association_key_kind(self.ml.lir, &key)?;
-            let position = self.position_id(pos);
+            let position = self.position_id(pos)?;
             let arguments = [
                 self.ctx,
                 self.iconst(types::I64, i64::from(key_size)),
                 self.iconst(types::I32, i64::from(kind)),
-                self.iconst(types::I32, position),
+                position,
             ];
             return self
                 .call_runtime(function, &arguments, checked)?
@@ -913,8 +904,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 .ok_or_else(|| internal("Set.Size has no result")),
             "Add" => {
                 let key_address = self.materialize(operand(1)?, &key)?;
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 self.call_runtime(
                     function,
                     &[self.ctx, handle, key_address, position],
@@ -955,8 +945,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             "Union" | "Intersection" | "Difference" | "SymmetricDifference" => {
                 let other = self.expect_scalar(operand(1)?)?;
 
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 self.call_runtime(function, &[self.ctx, handle, other, position], checked)?
                     .map(RV::Scalar)
                     .ok_or_else(|| internal(format!("Set.{name} has no result")))
@@ -991,8 +980,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             .ok_or_else(|| internal(format!("Context.{name} has no type argument")))?;
         let (size, align) = self.ml.layouts.size_align(ty)?;
         let size_value = self.iconst(types::I32, i64::from(size));
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         match name {
             "BytesOf" => {
                 let source = self.context_bytes_source(
@@ -1162,8 +1150,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 .builder
                 .ins()
                 .symbol_value(types::I64, output_descriptor);
-            let position = self.position_id(pos);
-            let position = self.iconst(types::I32, position);
+            let position = self.position_id(pos)?;
             return self
                 .call_runtime(
                     self.ml.rt.worker_spawn,
@@ -1190,8 +1177,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 )));
             };
             let worker = self.expect_scalar(*worker)?;
-            let position = self.position_id(pos);
-            let position = self.iconst(types::I32, position);
+            let position = self.position_id(pos)?;
             return self
                 .call_runtime(
                     self.ml.rt.worker_receive,

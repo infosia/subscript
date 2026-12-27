@@ -52,12 +52,18 @@ impl PositionTable {
     /// A position with no script site uses the reserved id 0.
     ///
     /// The first id this answers is 1, because index 0 is reserved.
-    pub fn add(&mut self, pos: &Pos) -> u32 {
+    ///
+    /// # Errors
+    /// Returns an internal error for the reserved caller position (§426 rule 2).
+    pub fn add(&mut self, pos: &Pos) -> Result<u32, String> {
+        if pos.is_caller_position() {
+            return Err("internal error: reserved caller position reached position table".into());
+        }
         if *pos == no_script_site() {
-            return 0;
+            return Ok(0);
         }
         self.entries.push(pos.clone());
-        (self.entries.len() - 1) as u32
+        Ok((self.entries.len() - 1) as u32)
     }
 
     /// The position of one id, or `None` when the table has no such
@@ -101,6 +107,15 @@ impl PositionTable {
 mod tests {
     use super::*;
 
+    #[test]
+    fn reserved_caller_position_never_enters_table() {
+        let mut table = PositionTable::new();
+        let before = table.clone();
+        let error = table.add(&Pos::caller_position()).unwrap_err();
+        assert!(error.contains("internal error"));
+        assert_eq!(table, before);
+    }
+
     /// §112 rules 1 and 3: index 0 of a table is the reserved entry,
     /// the first script site takes id 1, and every id the table does
     /// not hold answers the reserved entry.
@@ -117,18 +132,18 @@ mod tests {
         );
         assert!(table.is_empty(), "a new table holds no script site");
 
-        assert_eq!(table.add(&empty), 0);
+        assert_eq!(table.add(&empty).unwrap(), 0);
         assert_eq!(table.entries(), std::slice::from_ref(&empty));
 
-        let first = table.add(&Pos::new("first.ts", 1, 2));
-        let second = table.add(&Pos::new("second.ts", 3, 4));
+        let first = table.add(&Pos::new("first.ts", 1, 2)).unwrap();
+        let second = table.add(&Pos::new("second.ts", 3, 4)).unwrap();
         assert_eq!(
             (first, second),
             (1, 2),
             "§112 rule 1 starts the ids of script sites at 1"
         );
         assert_eq!(table.len(), 3);
-        assert_eq!(table.add(&empty), 0);
+        assert_eq!(table.add(&empty).unwrap(), 0);
         assert_eq!(table.len(), 3);
         assert!(!table.is_empty());
 
@@ -156,7 +171,7 @@ mod tests {
         assert_eq!(PositionTable::default(), PositionTable::new());
 
         let mut table = PositionTable::new();
-        table.add(&Pos::new("first.ts", 1, 2));
+        table.add(&Pos::new("first.ts", 1, 2)).unwrap();
         let taken = std::mem::take(&mut table);
         assert_eq!(taken.len(), 2, "the taken table keeps both entries");
         assert_eq!(

@@ -37,7 +37,7 @@ impl Interpreter<'_> {
                     .map(|value| value.ty.clone())
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("operand value {} has no type", value.0),
                         )
                     }),
@@ -70,13 +70,13 @@ impl Interpreter<'_> {
                 return Err(InterpretError::Exception {
                     object: object as usize,
                     message,
-                    pos: instruction.pos.clone(),
+                    pos: self.report_position(&instruction.pos)?.clone(),
                 });
             }
             l::InstructionKind::CatchEntry => {
                 let caught = self.caught.take().ok_or_else(|| {
                     self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "a catch entry ran with no exception on its edge",
                     )
                 })?;
@@ -104,7 +104,7 @@ impl Interpreter<'_> {
             l::InstructionKind::ExceptionPark => {
                 let caught = self.caught.take().ok_or_else(|| {
                     self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "an exception exit ran with no exception on its edge",
                     )
                 })?;
@@ -115,7 +115,7 @@ impl Interpreter<'_> {
                 None
             }
             l::InstructionKind::CollectionPoll => {
-                self.collection_poll(&instruction.pos)?;
+                self.collection_poll(&self.report_position(&instruction.pos)?.clone())?;
                 None
             }
             // compiler.md §116.2 rule 3: the resume of an exception
@@ -125,7 +125,7 @@ impl Interpreter<'_> {
                     return Err(InterpretError::Exception {
                         object,
                         message,
-                        pos,
+                        pos: pos.clone(),
                     });
                 }
                 None
@@ -133,14 +133,14 @@ impl Interpreter<'_> {
             l::InstructionKind::ExceptionResume => {
                 let (object, message, pos) = self.parked.pop().ok_or_else(|| {
                     self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "an exception exit resumed with no parked exception",
                     )
                 })?;
                 return Err(InterpretError::Exception {
                     object,
                     message,
-                    pos,
+                    pos: pos.clone(),
                 });
             }
             l::InstructionKind::Copy => Some(
@@ -154,7 +154,7 @@ impl Interpreter<'_> {
             l::InstructionKind::AliasString(alias) => {
                 let Value::I(value) = operands[0] else {
                     return Err(self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "alias value is not an integer",
                     ));
                 };
@@ -173,18 +173,20 @@ impl Interpreter<'_> {
                     .get(index.unwrap_or(usize::MAX))
                     .ok_or_else(|| self.invalid(None, "string alias value has no member"))?;
                 let handle = self.context.alloc_str(text.as_bytes(), 0);
-                self.check_runtime(&instruction.pos)?;
+                self.check_runtime(self.report_position(&instruction.pos)?)?;
                 Some(Value::Handle(handle))
             }
-            l::InstructionKind::StringLiteral(text) => Some(Value::Handle(
-                self.alloc_string(text.as_bytes(), &instruction.pos)?,
-            )),
+            l::InstructionKind::StringLiteral(text) => Some(Value::Handle(self.alloc_string(
+                text.as_bytes(),
+                &self.report_position(&instruction.pos)?.clone(),
+            )?)),
             l::InstructionKind::Zero => Some(match result_ty {
                 Some(l::ValueType::Data(ty)) => self.zero(ty),
                 _ => {
-                    return Err(
-                        self.invalid(Some(instruction.pos.clone()), "Zero has no data result")
-                    );
+                    return Err(self.invalid(
+                        self.report_position(&instruction.pos).ok().cloned(),
+                        "Zero has no data result",
+                    ));
                 }
             }),
             l::InstructionKind::LoadLocal(local) => {
@@ -192,7 +194,7 @@ impl Interpreter<'_> {
                     .get(local.0 as usize)
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("local {} is missing", local.0),
                         )
                     })?;
@@ -202,7 +204,7 @@ impl Interpreter<'_> {
                         .get(local.0 as usize)
                         .map_or("<missing>", |local| local.source_name.as_str());
                     return Err(self.invalid(
-                    Some(instruction.pos.clone()),
+                    self.report_position(&instruction.pos).ok().cloned(),
                     format!(
                         "activation local {} (`{name}`) was loaded after suspend in block {} at {suspend_pos}",
                         local.0, suspend.0
@@ -219,7 +221,7 @@ impl Interpreter<'_> {
                     .get_mut(local.0 as usize)
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("local {} is missing", local.0),
                         )
                     })?;
@@ -232,7 +234,7 @@ impl Interpreter<'_> {
                     .get(local.0 as usize)
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("local {} is missing", local.0),
                         )
                     })?;
@@ -242,7 +244,7 @@ impl Interpreter<'_> {
                         .get(local.0 as usize)
                         .map_or("<missing>", |local| local.source_name.as_str());
                     return Err(self.invalid(
-                    Some(instruction.pos.clone()),
+                    self.report_position(&instruction.pos).ok().cloned(),
                     format!(
                         "activation local {} (`{name}`) was loaded after suspend in block {} at {suspend_pos}",
                         local.0, suspend.0
@@ -260,7 +262,7 @@ impl Interpreter<'_> {
                     .get(global.0 as usize)
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("global {} is missing", global.0),
                         )
                     })?
@@ -276,7 +278,7 @@ impl Interpreter<'_> {
                     .get(global.0 as usize)
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("global {} is missing", global.0),
                         )
                     })?
@@ -289,7 +291,7 @@ impl Interpreter<'_> {
                         .get(global.0 as usize)
                         .ok_or_else(|| {
                             self.invalid(
-                                Some(instruction.pos.clone()),
+                                self.report_position(&instruction.pos).ok().cloned(),
                                 format!("global {} is missing", global.0),
                             )
                         })?
@@ -342,9 +344,11 @@ impl Interpreter<'_> {
                     instruction,
                 )?,
             ),
-            l::InstructionKind::AllocateClass(class) => {
-                Some(self.allocate_class(*class, result_ty, &instruction.pos)?)
-            }
+            l::InstructionKind::AllocateClass(class) => Some(self.allocate_class(
+                *class,
+                result_ty,
+                &self.report_position(&instruction.pos)?.clone(),
+            )?),
             l::InstructionKind::BoxValue { payload }
             | l::InstructionKind::BoxEmbeddedHeader { payload } => Some(
                 self.box_boundary_value(
@@ -353,7 +357,7 @@ impl Interpreter<'_> {
                         .ok_or_else(|| self.missing_operand(instruction, 0))?,
                     *payload,
                     result_ty,
-                    &instruction.pos,
+                    &self.report_position(&instruction.pos)?.clone(),
                 )?,
             ),
             l::InstructionKind::AddressOfValue => {
@@ -439,7 +443,11 @@ impl Interpreter<'_> {
             )),
             l::InstructionKind::ArrayLiteral => {
                 let ty = self.data_result_type(result_ty, instruction)?;
-                Some(self.array_literal(ty, &operands, &instruction.pos)?)
+                Some(self.array_literal(
+                    ty,
+                    &operands,
+                    &self.report_position(&instruction.pos)?.clone(),
+                )?)
             }
             l::InstructionKind::ArrayWithCapacity => {
                 let ty = self.data_result_type(result_ty, instruction)?;
@@ -447,11 +455,20 @@ impl Interpreter<'_> {
                     .first()
                     .ok_or_else(|| self.missing_operand(instruction, 0))?
                     .as_i64()?;
-                Some(self.array_with_capacity(ty, capacity, &instruction.pos)?)
+                Some(self.array_with_capacity(
+                    ty,
+                    capacity,
+                    &self.report_position(&instruction.pos)?.clone(),
+                )?)
             }
             l::InstructionKind::ArraySpreadLiteral(parts) => {
                 let ty = self.data_result_type(result_ty, instruction)?;
-                Some(self.array_spread_literal(ty, parts, &operands, &instruction.pos)?)
+                Some(self.array_spread_literal(
+                    ty,
+                    parts,
+                    &operands,
+                    &self.report_position(&instruction.pos)?.clone(),
+                )?)
             }
             l::InstructionKind::MapFromSource => {
                 let source = operands
@@ -461,16 +478,25 @@ impl Interpreter<'_> {
                 // SAFETY: the verified source is a live Map in this Context.
                 let handle =
                     unsafe { ffi::subscript_rt_map_from_assoc(&mut *self.context, source, 0) };
-                self.check_runtime(&instruction.pos)?;
+                self.check_runtime(self.report_position(&instruction.pos)?)?;
                 if let Some(value_ty) = instruction
                     .count_action
                     .as_ref()
                     .and_then(l::CountAction::release_type)
                 {
-                    self.describe_interpreter_map(handle, &value_ty, &instruction.pos)?;
+                    self.describe_interpreter_map(
+                        handle,
+                        &value_ty,
+                        &self.report_position(&instruction.pos)?.clone(),
+                    )?;
                     let values = self.counted_map_values(handle, &value_ty)?;
                     for value in values {
-                        self.counted_owner(&value_ty, &value, false, &instruction.pos)?;
+                        self.counted_owner(
+                            &value_ty,
+                            &value,
+                            false,
+                            &self.report_position(&instruction.pos)?.clone(),
+                        )?;
                     }
                 }
 
@@ -485,7 +511,7 @@ impl Interpreter<'_> {
                         operands
                             .first()
                             .ok_or_else(|| self.missing_operand(instruction, 0))?,
-                        &instruction.pos,
+                        &self.report_position(&instruction.pos)?.clone(),
                     )?,
                 )
             }
@@ -498,11 +524,13 @@ impl Interpreter<'_> {
                 target,
                 operands,
                 Some(&operand_types),
-                Some(&instruction.pos),
+                Some(&self.report_position(&instruction.pos)?.clone()),
             )?),
-            l::InstructionKind::TaskGroup(operation) => {
-                self.task_group_operation(*operation, &operands, &instruction.pos)?
-            }
+            l::InstructionKind::TaskGroup(operation) => self.task_group_operation(
+                *operation,
+                &operands,
+                &self.report_position(&instruction.pos)?.clone(),
+            )?,
             l::InstructionKind::AsyncAll | l::InstructionKind::AsyncRace => {
                 let jobs = operands
                     .first()
@@ -510,20 +538,28 @@ impl Interpreter<'_> {
                     .as_handle()?;
                 let Some(l::ValueType::Data(Type::Array(input))) = operand_types.first() else {
                     return Err(self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "aggregate input type is missing",
                     ));
                 };
                 let Type::AsyncHandle(element) = &**input else {
                     return Err(self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "aggregate element type is missing",
                     ));
                 };
                 if instruction.kind == l::InstructionKind::AsyncRace {
-                    Some(self.async_race(jobs, element, &instruction.pos)?)
+                    Some(self.async_race(
+                        jobs,
+                        element,
+                        &self.report_position(&instruction.pos)?.clone(),
+                    )?)
                 } else {
-                    Some(self.async_all(jobs, element, &instruction.pos)?)
+                    Some(self.async_all(
+                        jobs,
+                        element,
+                        &self.report_position(&instruction.pos)?.clone(),
+                    )?)
                 }
             }
             l::InstructionKind::HostCompletion { target, .. } => {
@@ -551,11 +587,11 @@ impl Interpreter<'_> {
                     target,
                     operands,
                     Some(&operand_types),
-                    Some(&instruction.pos),
+                    Some(&self.report_position(&instruction.pos)?.clone()),
                 )?;
                 let Value::Coroutine(handle) = &value else {
                     return Err(self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "async creation did not return a handle",
                     ));
                 };
@@ -565,7 +601,8 @@ impl Interpreter<'_> {
                 let handle = Rc::clone(handle);
                 #[cfg(test)]
                 {
-                    handle.borrow_mut().create_pos = instruction.pos.clone();
+                    handle.borrow_mut().create_pos =
+                        self.report_position(&instruction.pos)?.clone();
                 }
                 self.async_start(&handle)?;
                 Some(value)
@@ -585,7 +622,7 @@ impl Interpreter<'_> {
                     Value::Null => {}
                     _ => {
                         return Err(self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             "async retain operand is not a handle",
                         ))
                     }
@@ -597,11 +634,14 @@ impl Interpreter<'_> {
                     .first()
                     .ok_or_else(|| self.missing_operand(instruction, 0))?;
                 match value {
-                    Value::Coroutine(handle) => self.release_coroutine(handle, &instruction.pos)?,
+                    Value::Coroutine(handle) => self.release_coroutine(
+                        handle,
+                        &self.report_position(&instruction.pos)?.clone(),
+                    )?,
                     Value::Null => {}
                     _ => {
                         return Err(self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             "async release operand is not a handle",
                         ));
                     }
@@ -626,7 +666,7 @@ impl Interpreter<'_> {
                         Some(l::ValueType::Data(ty)) => ty,
                         _ => {
                             return Err(self.invalid(
-                                Some(instruction.pos.clone()),
+                                self.report_position(&instruction.pos).ok().cloned(),
                                 "counted owner has no data type",
                             ))
                         }
@@ -641,7 +681,7 @@ impl Interpreter<'_> {
                             instruction.kind,
                             l::InstructionKind::AsyncHandleArrayRelease
                         ),
-                        &instruction.pos,
+                        &self.report_position(&instruction.pos)?.clone(),
                     )?;
                     instruction.result.map(|_| value.clone())
                 }
@@ -660,7 +700,7 @@ impl Interpreter<'_> {
                             .clone(),
                         subject_ty.as_ref(),
                         result_ty,
-                        &instruction.pos,
+                        &self.report_position(&instruction.pos)?.clone(),
                     )?,
                 )
             }
@@ -669,7 +709,7 @@ impl Interpreter<'_> {
                     operands
                         .first()
                         .ok_or_else(|| self.missing_operand(instruction, 0))?,
-                    &instruction.pos,
+                    &self.report_position(&instruction.pos)?.clone(),
                 )? as i64,
             )),
             l::InstructionKind::IteratorHasNext => {
@@ -689,7 +729,7 @@ impl Interpreter<'_> {
                     cursor,
                     index,
                     bound,
-                    &instruction.pos,
+                    &self.report_position(&instruction.pos)?.clone(),
                 )?))
             }
             l::InstructionKind::IteratorValue => Some(
@@ -702,7 +742,7 @@ impl Interpreter<'_> {
                         .ok_or_else(|| self.missing_operand(instruction, 1))?
                         .as_i64()?,
                     result_ty,
-                    &instruction.pos,
+                    &self.report_position(&instruction.pos)?.clone(),
                 )?,
             ),
             l::InstructionKind::IteratorAdvance => Some(
@@ -714,7 +754,7 @@ impl Interpreter<'_> {
                         .get(2)
                         .ok_or_else(|| self.missing_operand(instruction, 2))?
                         .as_i64()?,
-                    &instruction.pos,
+                    &self.report_position(&instruction.pos)?.clone(),
                 )?,
             ),
         };
@@ -728,7 +768,7 @@ impl Interpreter<'_> {
         if let Some(id) = instruction.result {
             let result = result.ok_or_else(|| {
                 self.invalid(
-                    Some(instruction.pos.clone()),
+                    self.report_position(&instruction.pos).ok().cloned(),
                     format!("{:?} declares a result but produced none", instruction.kind),
                 )
             })?;
@@ -840,6 +880,13 @@ impl Interpreter<'_> {
     }
 
     pub(super) fn invalid(&self, pos: Option<Pos>, message: impl Into<String>) -> InterpretError {
+        let pos = match pos {
+            Some(pos) => match self.report_position(&pos) {
+                Ok(resolved) => Some(resolved.clone()),
+                Err(error) => return error,
+            },
+            None => None,
+        };
         InterpretError::InvalidLir {
             message: message.into(),
             pos,
@@ -848,7 +895,7 @@ impl Interpreter<'_> {
 
     fn missing_operand(&self, instruction: &l::Instruction, index: usize) -> InterpretError {
         self.invalid(
-            Some(instruction.pos.clone()),
+            self.report_position(&instruction.pos).ok().cloned(),
             format!("{:?} is missing operand {index}", instruction.kind),
         )
     }
@@ -875,7 +922,7 @@ impl Interpreter<'_> {
                         return Err(InterpretError::Trap {
                             kind: runtime.kind.rule().to_string(),
                             runtime_kind: Some(runtime.kind),
-                            pos: trap.pos.clone(),
+                            pos: self.report_position(&trap.pos)?.clone(),
                             message: runtime.message.clone(),
                         });
                     }
@@ -1001,7 +1048,7 @@ impl Interpreter<'_> {
                 .map(|value| value.ty.clone())
                 .ok_or_else(|| {
                     self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         format!("indexed base value {} has no type", value.0),
                     )
                 })?,
@@ -1023,7 +1070,7 @@ impl Interpreter<'_> {
                 ..
             }) => Ok(i64::from(count)),
             other => Err(self.invalid(
-                Some(instruction.pos.clone()),
+                self.report_position(&instruction.pos).ok().cloned(),
                 format!("index trap has non-indexable base type {other:?}"),
             )),
         }
@@ -1041,7 +1088,35 @@ impl Interpreter<'_> {
         unsafe { (handle.sub(8) as *const u32).read() == expected.0 as u32 }
     }
 
+    /// Resolves a fault position in the running frame (§426 rule 4).
+    pub(super) fn report_position<'a>(&'a self, pos: &'a Pos) -> Result<&'a Pos, InterpretError> {
+        if let Some(&frame) = self.active_frames.last() {
+            // SAFETY: execute_frame registers this frame until execution returns.
+            let function = self.function(unsafe { (*frame).function })?;
+            if function.position_source == subscript_compiler::hir::PositionSource::Caller {
+                // SAFETY: execute_frame keeps the active frame alive through this read.
+                return unsafe { &(*frame).received_position }
+                    .as_ref()
+                    .filter(|pos| !pos.is_caller_position())
+                    .ok_or_else(|| {
+                        self.invalid(None, "internal error: helper has no source call position")
+                    });
+            }
+        }
+        if pos.is_caller_position() {
+            return Err(self.invalid(
+                None,
+                "internal error: reserved caller position reached report",
+            ));
+        }
+        Ok(pos)
+    }
+
     pub(super) fn trap_error(&self, trap: &l::Trap) -> InterpretError {
+        let pos = match self.report_position(&trap.pos) {
+            Ok(pos) => pos,
+            Err(error) => return error,
+        };
         let kind = runtime_trap_kind(&trap.kind).map_or_else(
             || format!("{:?}", trap.kind),
             |kind| kind.rule().to_string(),
@@ -1049,7 +1124,7 @@ impl Interpreter<'_> {
         InterpretError::Trap {
             kind,
             runtime_kind: runtime_trap_kind(&trap.kind),
-            pos: trap.pos.clone(),
+            pos: pos.clone(),
             message: if matches!(trap.kind, l::TrapKind::DevOnlyRelease(_)) {
                 RuntimeTrapKind::DoubleDelete.message(None).into_owned()
             } else if let Some(kind) = runtime_trap_kind(&trap.kind).filter(|kind| {
@@ -1070,18 +1145,18 @@ impl Interpreter<'_> {
             return Ok(());
         };
         let pos = match runtime_trap_site(trap.kind, &self.active_traps) {
-            TrapSite::Site(site) => site.pos.clone(),
+            TrapSite::Site(site) => self.report_position(&site.pos)?.clone(),
             // §112 rule 2: this kind has no script site, so the report
             // carries the reserved entry every tier answers for id 0.
             TrapSite::NoScriptSite => no_script_site(),
             // No site of this function carries the kind, so the report
             // keeps the instruction that ran.
-            TrapSite::NoMatch => pos.clone(),
+            TrapSite::NoMatch => self.report_position(pos)?.clone(),
         };
         Err(InterpretError::Trap {
             kind: trap.kind.rule().to_string(),
             runtime_kind: Some(trap.kind),
-            pos,
+            pos: pos.clone(),
             message: trap.message.clone(),
         })
     }
@@ -1101,14 +1176,14 @@ impl Interpreter<'_> {
             l::InstructionKind::GeneratorClose => {
                 let Value::Coroutine(coroutine) = &operands[0] else {
                     return Err(self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "generator close has no coroutine",
                     ));
                 };
                 if !coroutine.borrow().completed {
                     let saved = coroutine.borrow().kind.frame().ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             "generator close has no frame",
                         )
                     })?;
@@ -1127,12 +1202,17 @@ impl Interpreter<'_> {
                                 let l::ValueType::Data(Type::Generator(ty)) = &operand_types[0]
                                 else {
                                     return Err(self.invalid(
-                                        Some(instruction.pos.clone()),
+                                        self.report_position(&instruction.pos).ok().cloned(),
                                         "generator close type is missing",
                                     ));
                                 };
                                 if ty.counted_type().is_some() {
-                                    self.counted_owner(ty, &value, true, &instruction.pos)?;
+                                    self.counted_owner(
+                                        ty,
+                                        &value,
+                                        true,
+                                        &self.report_position(&instruction.pos)?.clone(),
+                                    )?;
                                 }
                             }
                             _ => {}
@@ -1149,15 +1229,16 @@ impl Interpreter<'_> {
                     .as_ref()
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             "a finalizer saved no pending exception",
                         )
                     })?
                     .1
                     .clone();
-                Some(Value::Handle(
-                    self.alloc_string(message.as_bytes(), &instruction.pos)?,
-                ))
+                Some(Value::Handle(self.alloc_string(
+                    message.as_bytes(),
+                    &self.report_position(&instruction.pos)?.clone(),
+                )?))
             }
             l::InstructionKind::ExceptionPosition => {
                 let position = self
@@ -1165,7 +1246,7 @@ impl Interpreter<'_> {
                     .as_ref()
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             "a finalizer saved no pending exception",
                         )
                     })?
@@ -1185,7 +1266,7 @@ impl Interpreter<'_> {
             l::InstructionKind::ExceptionRestore => {
                 let [object, message, position] = operands else {
                     return Err(self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "exception restore requires three operands",
                     ));
                 };
@@ -1195,22 +1276,21 @@ impl Interpreter<'_> {
                 let pos = self
                     .exception_positions
                     .get(position.as_u64()? as usize)
-                    .cloned()
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             "a finalizer position is invalid",
                         )
                     })?;
                 return Err(InterpretError::Exception {
                     object,
                     message,
-                    pos,
+                    pos: pos.clone(),
                 });
             }
             _ => {
                 return Err(self.invalid(
-                    Some(instruction.pos.clone()),
+                    self.report_position(&instruction.pos).ok().cloned(),
                     "invalid finalizer instruction",
                 ))
             }

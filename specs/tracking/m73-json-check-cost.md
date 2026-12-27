@@ -174,3 +174,37 @@ passed with A and with B.
    parameter.
 3. A helper for each root type, or a helper for each type that
    root types share.
+
+## M73c: §426 as landed (2026-12-27)
+
+Release CLI, arm64, user seconds, the landed tree of §426 against
+the pin `0c9b07e6`. One run each, except where a list is given.
+
+| Chain, calls | `check` pin | `check` landed | `run` pin | `run` landed |
+|---|---:|---:|---:|---:|
+| 10 classes, 100 `parse` | 0.20 | 0.01 | 1.61 | 0.03 |
+| 10 classes, 400 `parse` | 0.91 | 0.02 | 6.76 | 0.06 |
+| 20 classes, 400 `stringify` | 0.67 | 0.02 | 6.63 | 0.71 |
+| 20 classes, 800 `stringify` | 1.38 | 0.04 | 13.65 | 1.67 |
+
+| Emitted C, bytes | pin | landed |
+|---|---:|---:|
+| `a70` | 318,981 | 209,869 |
+| `a264` | 90,303 | 46,616 |
+| `a372` | 151,608 | 81,004 |
+
+| Run time, user seconds | pin | landed |
+|---|---|---|
+| Ship tier, 1,000,000 `stringify` (5 runs) | 0.50, 0.50, 0.49, 0.50, 0.50 | 0.53, 0.50, 0.50, 0.50, 0.50 |
+| Ship tier, 200,000 `parse` (5 runs) | 0.14, 0.11, 0.11, 0.11, 0.11 | 0.14, 0.11, 0.11, 0.11, 0.11 |
+| Development tier, 1,000,000 `stringify` (4 runs) | 0.600 to 0.613 | 0.606 to 0.623 |
+| Development tier, 200,000 `parse` (4 runs) | 0.127 to 0.132 | 0.128 to 0.130 |
+
+The ship tier and development tier run times were measured at
+the tree of rounds B and C; the later rounds changed the checker
+and the interpreter only.
+
+Helper functions for the chain of 10 classes: 23 for `parse` and
+12 for `stringify`, with 1 call and with 100 calls. The prototype
+of M73b counted 25 and 13.
+

@@ -1260,4 +1260,4 @@ fn parse_trap(stderr: &[u8], positions: &PositionTable, stdout: &[u8]) -> Option
 
 #[cfg(test)]
 #[path = "ship_tests.rs"]
-mod tests;
+pub(crate) mod tests;

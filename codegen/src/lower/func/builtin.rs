@@ -151,8 +151,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
 
                 self.builder.switch_to_block(slow);
                 let value = self.materialize(value, element)?;
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 self.call_runtime(
                     self.ml.rt.array_push,
                     &[self.ctx, handle, value, position],
@@ -206,8 +205,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 };
                 let handle = self.expect_scalar(*handle)?;
                 let count = self.expect_scalar(*count)?;
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 self.call_runtime(
                     self.ml.rt.array_truncate,
                     &[self.ctx, handle, count, position],
@@ -246,8 +244,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 let (size, align) = self.ml.layouts.size_align(element)?;
                 let output = self.stack_slot(size.max(8), align.max(8));
                 self.zero_bytes(output, size.max(8), align.max(8));
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 // compiler.md §196.1: the zeroed output is the absent value.
                 let absent = crate::lir_types::removal_gives_absent(element, return_type);
                 let function = if absent {

@@ -1,4 +1,4 @@
-//! Statically typed, call-site-monomorphized JSON construction
+//! Statically typed JSON construction with helper graphs shared by key (§426)
 //! (stdlib.md §13).
 //!
 //! No language RTTI is involved. Once an exact `T` is known, this module
@@ -6,6 +6,8 @@
 //! traverses language values; parse validates a transient runtime syntax
 //! tree before constructing any language value. Representation-neutral
 //! leaves go through the shared `subscript_rt_json_*` runtime.
+
+mod parse;
 
 use super::argument_expression;
 use crate::check::rejection::{RejectionFailure, RejectionSite};
@@ -135,7 +137,7 @@ impl<'p> Checker<'p> {
         }
 
         let tracked = self.json_type_can_cycle(&value.ty);
-        let wrapper = match self.synthesize_json_serializer(&value.ty, tracked, pos.clone()) {
+        let wrapper = match self.synthesize_json_serializer(&value.ty, tracked) {
             Ok(wrapper) => wrapper,
             Err(detail) => {
                 self.reject_subset(
@@ -159,166 +161,7 @@ impl<'p> Checker<'p> {
         }
     }
 
-    fn check_json_parse(
-        &mut self,
-        call: &ast::CallExpression,
-        ctx: Option<&Type>,
-        fx: &mut FnCtx<'p>,
-        pos: Pos,
-        member_pos: Pos,
-    ) -> hir::Expr {
-        if let Some(spread) = call.arguments.iter().find_map(|argument| match argument {
-            ast::Argument::SpreadElement(spread) => Some(spread.span),
-            _ => None,
-        }) {
-            let spread_pos = self.pos(spread);
-            self.reject_subset(
-                RejectionSite::JsonParseSpread,
-                "spread arguments require variadic parameters, which the language does not have",
-                spread_pos.clone(),
-            );
-            return self.err_expr(spread_pos);
-        }
-
-        if call.arguments.len() != 1 {
-            self.reject_subset(
-                if call.arguments.len() == 2 {
-                    RejectionSite::JsonParseReviver
-                } else {
-                    RejectionSite::JsonParseCount
-                },
-                format!(
-                    "`JSON.parse` expects exactly 1 argument, got {}",
-                    call.arguments.len()
-                ),
-                pos.clone(),
-            );
-            return self.err_expr(pos);
-        }
-        // `spelling` is the target as the source spells it (§115.7 rule 5).
-        let (target, spelling) = if let Some(type_args) = &call.type_arguments {
-            if type_args.params.len() != 1 {
-                self.reject_subset(
-                    RejectionSite::JsonParseTypeCount,
-                    "`JSON.parse<T>` takes exactly one type argument",
-                    member_pos.clone(),
-                );
-                return self.err_expr(pos);
-            }
-            let saved = self.in_json_argument;
-            self.in_json_argument = true;
-            let target = self.resolve_type(&type_args.params[0]);
-            self.in_json_argument = saved;
-            let spelling = self.prog.snippet(type_args.params[0].span());
-            (target, spelling)
-        } else if let Some(target) = ctx {
-            (target.clone(), None)
-        } else {
-            self.reject_subset(
-                RejectionSite::JsonParseTarget,
-                "`JSON.parse` requires a target type; use `JSON.parse<T>(text)` \
-                 or a contextual type (Q28)",
-                member_pos,
-            );
-            return self.err_expr(pos);
-        };
-        let spelling = spelling.unwrap_or_else(|| self.type_name(&target));
-        if self.apparent_type(&(target)) == Type::Error {
-            return self.err_expr(pos);
-        }
-        let mut text = self.check_expr(
-            argument_expression(&call.arguments[0]),
-            Some(&Type::Str),
-            fx,
-        );
-        self.require_expr_assignable(&mut text, &Type::Str, fx, "`JSON.parse` text");
-        if self.apparent_type(&(text.ty)) == Type::Error {
-            return self.err_expr(pos);
-        }
-
-        if self.instance_restriction(
-            super::opaque::InstanceRestriction::JsonSerializability,
-            &target,
-        ) {
-            return hir::Expr {
-                pending_work: None,
-                kind: ExprKind::Null,
-                ty: target,
-                pos,
-            };
-        }
-        let field_diagnostics = self.diags.len();
-        let holds_error = self.type_holds_error(&target);
-        if self.diags.len() != field_diagnostics {
-            return self.err_expr(pos);
-        }
-        if holds_error {
-            self.reject_json_error_type("JSON.parse", &target, member_pos);
-            return self.err_expr(pos);
-        }
-        // §206.1 rule 5: a document has no key that sets a private name.
-        if let Some((class, field)) = self.json_private_name(&target) {
-            self.reject_subset(
-                RejectionSite::JsonParsePrivateName,
-                format!("`JSON.parse` cannot set the private name `{field}` of `{class}`"),
-                member_pos,
-            );
-            return self.err_expr(pos);
-        }
-        if self.json_type_contains_date(&target) {
-            let rejection = crate::ambient::json_parse_date_rejection();
-            let actual = if self.apparent_type(&(target)) == Type::Date {
-                "JSON.parse<Date>"
-            } else {
-                "JSON.parse target containing Date"
-            };
-            self.emit_api_rejection(rejection, actual, member_pos);
-            return self.err_expr(pos);
-        }
-        let serializable = self.json_serializable(&target);
-        if self.diags.len() != field_diagnostics {
-            return self.err_expr(pos);
-        }
-        if !serializable {
-            let name = self.type_name(&target);
-            self.reject_subset(
-                RejectionSite::JsonParseDomain,
-                format!(
-                    "`JSON.parse` cannot deserialize `{name}`; Q28 accepts sized numerics \
-                     except f16, boolean, string, arrays, @ValueType values, reference \
-                     classes, and Ref | null"
-                ),
-                member_pos,
-            );
-            return self.err_expr(pos);
-        }
-
-        let wrapper = match self.synthesize_json_parser(&target, &spelling, pos.clone()) {
-            Ok(wrapper) => wrapper,
-            Err(detail) => {
-                self.reject_subset(
-                    detail.site,
-                    format!("cannot generate `JSON.parse` helper: {detail}"),
-                    member_pos,
-                );
-                return self.err_expr(pos);
-            }
-        };
-        hir::Expr {
-            pending_work: None,
-            kind: ExprKind::Call {
-                reference_writes: Vec::new(),
-                box_fill: false,
-                callee: Callee::Func(hir::Symbol::from_full_text(wrapper)),
-                args: vec![text],
-            },
-            ty: target,
-            pos,
-        }
-    }
-
-    /// S014 for a JSON input or target that holds an Error class
-    /// (`compiler.md` §115.1 rule 6).
+    /// Rejects JSON inputs containing Error classes (§115.1 rule 6).
     fn reject_json_error_type(&mut self, operation: &str, ty: &Type, pos: Pos) {
         let name = self.type_name(ty);
         let detail = if self.is_error_type(ty) {
@@ -566,16 +409,20 @@ impl<'p> Checker<'p> {
         walk(self, ty, &mut Vec::new(), &mut HashSet::new())
     }
 
-    /// Adds one call-specific wrapper and its finite serializer-function
-    /// graph to HIR, returning the wrapper name used at the original call
-    /// site. Per-call generation keeps every possible trap pinned to the
-    /// exact source position that requested serialization.
+    /// Adds one serializer graph per root type (§426 rule 6).
+    /// Runtime positions arrive through the caller parameter.
     fn synthesize_json_serializer(
         &mut self,
         root: &Type,
         tracked: bool,
-        pos: Pos,
     ) -> Result<String, RejectionFailure> {
+        // §426 rule 6: Type Debug retains nominal ClassId identities, including instances.
+        // The direction prefix separates these entries from other shared instances.
+        let key = format!("json.stringify:{root:?}");
+        if let Some(symbol) = self.instance_symbols.get(&key) {
+            return Ok(symbol.clone());
+        }
+        let pos = Pos::caller_position();
         let call_id = self.functions.len();
         let mut types = Vec::new();
         self.collect_json_types(root, &mut types);
@@ -585,16 +432,19 @@ impl<'p> Checker<'p> {
 
         for (index, ty) in types.iter().enumerate() {
             let body = self.json_helper_body(ty, tracked, &types, &names, &pos)?;
-            self.push_narrowing_helper(hir::Function::new_synthesized_helper(
-                names[index].clone(),
-                vec![
-                    json_param("builder", Type::U64, &pos),
-                    json_param("value", ty.clone(), &pos),
-                ],
-                Type::Void,
-                body,
-                pos.clone(),
-            ));
+            self.push_narrowing_helper(
+                hir::Function::new_synthesized_helper(
+                    names[index].clone(),
+                    vec![
+                        json_param("builder", Type::U64, &pos),
+                        json_param("value", ty.clone(), &pos),
+                    ],
+                    Type::Void,
+                    body,
+                    pos.clone(),
+                )
+                .with_caller_position(),
+            );
         }
 
         let wrapper = format!("[[json.stringify#{call_id}.root]]");
@@ -635,13 +485,17 @@ impl<'p> Checker<'p> {
                 pos: pos.clone(),
             },
         ];
-        self.push_narrowing_helper(hir::Function::new_synthesized_helper(
-            wrapper.clone(),
-            vec![json_param("value", root.clone(), &pos)],
-            Type::Str,
-            body,
-            pos,
-        ));
+        self.push_narrowing_helper(
+            hir::Function::new_synthesized_helper(
+                wrapper.clone(),
+                vec![json_param("value", root.clone(), &pos)],
+                Type::Str,
+                body,
+                pos,
+            )
+            .with_caller_position(),
+        );
+        self.instance_symbols.insert(key, wrapper.clone());
         Ok(wrapper)
     }
 
@@ -932,8 +786,12 @@ impl<'p> Checker<'p> {
         &mut self,
         root: &Type,
         spelling: &str,
-        pos: Pos,
     ) -> Result<String, RejectionFailure> {
+        let key = format!("json.parse:{root:?}:{spelling:?}");
+        if let Some(symbol) = self.instance_symbols.get(&key) {
+            return Ok(symbol.clone());
+        }
+        let pos = Pos::caller_position();
         let call_id = self.functions.len();
         let mut types = Vec::new();
         self.collect_json_types(root, &mut types);
@@ -946,29 +804,35 @@ impl<'p> Checker<'p> {
 
         for (index, ty) in types.iter().enumerate() {
             let body = self.json_validation_body(ty, &types, &validators, &pos)?;
-            self.push_narrowing_helper(hir::Function::new_synthesized_helper(
-                validators[index].clone(),
-                vec![
-                    json_param("parser", Type::U64, &pos),
-                    json_param("node", Type::U64, &pos),
-                ],
-                Type::Bool,
-                body,
-                pos.clone(),
-            ));
+            self.push_narrowing_helper(
+                hir::Function::new_synthesized_helper(
+                    validators[index].clone(),
+                    vec![
+                        json_param("parser", Type::U64, &pos),
+                        json_param("node", Type::U64, &pos),
+                    ],
+                    Type::Bool,
+                    body,
+                    pos.clone(),
+                )
+                .with_caller_position(),
+            );
         }
         for (index, ty) in types.iter().enumerate() {
             let body = self.json_construction_body(ty, &types, &constructors, &pos)?;
-            self.push_narrowing_helper(hir::Function::new_synthesized_helper(
-                constructors[index].clone(),
-                vec![
-                    json_param("parser", Type::U64, &pos),
-                    json_param("node", Type::U64, &pos),
-                ],
-                ty.clone(),
-                body,
-                pos.clone(),
-            ));
+            self.push_narrowing_helper(
+                hir::Function::new_synthesized_helper(
+                    constructors[index].clone(),
+                    vec![
+                        json_param("parser", Type::U64, &pos),
+                        json_param("node", Type::U64, &pos),
+                    ],
+                    ty.clone(),
+                    body,
+                    pos.clone(),
+                )
+                .with_caller_position(),
+            );
         }
 
         let locals = JsonLocals::new(&pos);
@@ -1094,13 +958,17 @@ impl<'p> Checker<'p> {
             },
         ];
         let wrapper = format!("[[json.parse#{call_id}.root]]");
-        self.push_narrowing_helper(hir::Function::new_synthesized_helper(
-            wrapper.clone(),
-            vec![json_param("text", Type::Str, &pos)],
-            root.clone(),
-            body,
-            pos,
-        ));
+        self.push_narrowing_helper(
+            hir::Function::new_synthesized_helper(
+                wrapper.clone(),
+                vec![json_param("text", Type::Str, &pos)],
+                root.clone(),
+                body,
+                pos,
+            )
+            .with_caller_position(),
+        );
+        self.instance_symbols.insert(key, wrapper.clone());
         Ok(wrapper)
     }
 

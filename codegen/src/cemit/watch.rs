@@ -8,7 +8,7 @@ pub(super) struct Inline {
     record: Record,
     indexed: bool,
     path: String,
-    position: u32,
+    position: String,
 }
 impl Body<'_, '_, '_> {
     pub(super) fn watch_memory(
@@ -18,7 +18,7 @@ impl Body<'_, '_, '_> {
         name: &str,
         source: &str,
         extent: (&str, bool),
-        position: u32,
+        position: &str,
     ) -> Result<(), String> {
         if self
             .boundary_targets
@@ -65,7 +65,7 @@ impl Body<'_, '_, '_> {
                 record,
                 indexed: extent.1,
                 path,
-                position,
+                position: position.to_owned(),
             });
         Ok(())
     }
@@ -83,7 +83,7 @@ impl Body<'_, '_, '_> {
         source: &str,
         record: &Record,
         storage: &str,
-        position: u32,
+        position: &str,
     ) -> Result<(), String> {
         let _ = writeln!(out, "    if ((uintptr_t)({source}) != 0u) {{");
         self.watch_capture_present(out, source, record, storage, position)?;
@@ -96,7 +96,7 @@ impl Body<'_, '_, '_> {
         source: &str,
         record: &Record,
         storage: &str,
-        position: u32,
+        position: &str,
     ) -> Result<(), String> {
         let mut values = std::collections::HashMap::new();
         for entry in &record.entries {
@@ -163,7 +163,7 @@ impl Body<'_, '_, '_> {
         count: &str,
         element: &Record,
         storage: &str,
-        position: u32,
+        position: &str,
     ) -> Result<(), String> {
         // A span is evaluated once, before the buffer call and the element loop.
         let data = self.fresh();
@@ -178,7 +178,7 @@ impl Body<'_, '_, '_> {
             &[
                 "ctx".into(),
                 format!("{length} * {}u", element.words),
-                format!("{position}u"),
+                position.to_string(),
             ],
         );
         let _ = writeln!(out, "    if ({data} != NULL && {length} != 0u) {{\n    uint64_t* __restrict {buffer} = {call};");
@@ -212,7 +212,7 @@ impl Body<'_, '_, '_> {
                     &watch.storage,
                     &watch.path,
                     &[],
-                    (watch.position, &done),
+                    (&watch.position, &done),
                 )?;
             } else {
                 self.watch_compare(
@@ -224,7 +224,7 @@ impl Body<'_, '_, '_> {
                     ),
                     &watch.path,
                     &[],
-                    (watch.position, &done),
+                    (&watch.position, &done),
                 )?;
             }
         }
@@ -238,7 +238,7 @@ impl Body<'_, '_, '_> {
         place: (&str, &str),
         path: &str,
         indices: &[String],
-        exit: (u32, &str),
+        exit: (&str, &str),
     ) -> Result<(), String> {
         let _ = writeln!(out, "    if ((uintptr_t)({}) != 0u) {{", place.0);
         self.watch_compare_present(out, record, place, path, indices, exit)?;
@@ -252,7 +252,7 @@ impl Body<'_, '_, '_> {
         place: (&str, &str),
         path: &str,
         indices: &[String],
-        exit: (u32, &str),
+        exit: (&str, &str),
     ) -> Result<(), String> {
         let (source, storage) = place;
         for entry in &record.entries {
@@ -306,7 +306,7 @@ impl Body<'_, '_, '_> {
         storage: &str,
         path: &str,
         indices: &[String],
-        exit: (u32, &str),
+        exit: (&str, &str),
     ) -> Result<(), String> {
         let count = self.fresh();
         let buffer = self.fresh();
@@ -334,7 +334,7 @@ impl Body<'_, '_, '_> {
         out: &mut String,
         path: &str,
         indices: &[String],
-        exit: (u32, &str),
+        exit: (&str, &str),
     ) -> Result<(), String> {
         let (position, done) = exit;
         let label = self.emitter.language_string_pointer(path.as_bytes());
@@ -362,7 +362,7 @@ impl Body<'_, '_, '_> {
                 format!("{}u", path.len()),
                 pointer,
                 format!("{}u", indices.len()),
-                format!("{position}u"),
+                position.to_string(),
             ],
         );
         let _ = writeln!(out, "    {call}; goto {done};");

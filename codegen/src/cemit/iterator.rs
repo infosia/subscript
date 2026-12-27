@@ -39,7 +39,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             let active = self.fresh();
             let value = self.fresh();
             let select = u32::from(kind == l::ForOfKind::MapValues);
-            let pos = self.emitter.pos_id(&instruction.pos);
+            let pos = self.position_operand(&instruction.pos)?;
             let call = self.emitter.runtime_call(
                 "int32_t",
                 "subscript_rt_assoc_iter_copy",
@@ -57,7 +57,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     candidate.clone(),
                     format!("{select}u"),
                     format!("&{value}"),
-                    format!("{pos}u"),
+                    pos.clone(),
                 ],
             );
             let _ = writeln!(
@@ -115,7 +115,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 format!("((const SsArrayHeader*)({iterator}).subject)->len")
             }
             l::ForOfKind::MapKeys | l::ForOfKind::MapValues | l::ForOfKind::SetValues => {
-                let pos = self.emitter.pos_id(&instruction.pos);
+                let pos = self.position_operand(&instruction.pos)?;
                 self.emitter.runtime_call(
                     "uint64_t",
                     if matches!(instruction.kind, l::InstructionKind::IteratorCreate { .. }) {
@@ -124,11 +124,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "subscript_rt_assoc_iter_bound"
                     },
                     &["void*".into(), "void*".into(), "uint32_t".into()],
-                    &[
-                        "ctx".into(),
-                        format!("({iterator}).subject"),
-                        format!("{pos}u"),
-                    ],
+                    &["ctx".into(), format!("({iterator}).subject"), pos.clone()],
                 )
             }
             l::ForOfKind::StringCodePoints => self.emitter.runtime_call(
@@ -209,7 +205,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             }
             l::ForOfKind::MapKeys | l::ForOfKind::MapValues | l::ForOfKind::SetValues => {
                 let select = i32::from(iterator.kind == l::ForOfKind::MapValues);
-                let pos = self.emitter.pos_id(&instruction.pos);
+                let pos = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "int32_t",
                     "subscript_rt_assoc_iter_copy",
@@ -227,7 +223,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         format!("({}).position", operands[0]),
                         format!("{select}u"),
                         format!("&{destination}"),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 let _ = writeln!(out, "    (void){call};");
@@ -235,7 +231,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             }
             l::ForOfKind::StringCodePoints => {
                 let next = self.fresh();
-                let pos = self.emitter.pos_id(&instruction.pos);
+                let pos = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "void*",
                     "subscript_rt_str_iter_code_point",
@@ -251,7 +247,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         format!("({}).subject", operands[0]),
                         format!("(int32_t)({}.position)", operands[0]),
                         format!("&{next}"),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 let _ = writeln!(out, "    int32_t {next} = 0;\n    {destination} = {call};");
@@ -301,7 +297,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             }
             l::ForOfKind::StringCodePoints => {
                 let next = self.fresh();
-                let pos = self.emitter.pos_id(&instruction.pos);
+                let pos = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "void*",
                     "subscript_rt_str_iter_code_point",
@@ -317,7 +313,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         format!("({}).subject", operands[0]),
                         format!("(int32_t)({}.position)", operands[0]),
                         format!("&{next}"),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 let _ = writeln!(out, "    int32_t {next} = 0;\n    (void){call};\n    {destination}.position = (uint64_t){next};");
@@ -331,7 +327,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 let active = self.fresh();
                 let value = self.fresh();
                 let select = u32::from(iterator.kind == l::ForOfKind::MapValues);
-                let pos = self.emitter.pos_id(&instruction.pos);
+                let pos = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "int32_t",
                     "subscript_rt_assoc_iter_copy",
@@ -349,7 +345,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         candidate.clone(),
                         format!("{select}u"),
                         format!("&{value}"),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 let _ = writeln!(out, "    uint64_t {limit} = (uint64_t)({current});\n    if ({destination}.fixed != 0ull && (uint64_t)({}) < {limit}) {limit} = (uint64_t)({});\n    {} {value} = {{0}};\n    uint64_t {candidate} = {destination}.position + 1ull;\n    int32_t {active} = 0;", operands[2], operands[2], self.emitter.ctype(&iterator.element)?);

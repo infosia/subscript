@@ -13,6 +13,7 @@ fn base_module() -> l::Module {
         array_base: Some(l::ValueId(0)),
     });
     let function = l::Function {
+        position_source: hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
         id: l::FunctionId(0),
@@ -126,6 +127,7 @@ fn base_module() -> l::Module {
 
 fn wrong_declared_call_module(kind: l::CallTargetKind) -> l::Module {
     let callee = l::Function {
+        position_source: hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
         id: l::FunctionId(0),
@@ -167,6 +169,7 @@ fn wrong_declared_call_module(kind: l::CallTargetKind) -> l::Module {
         pos: pos(),
     };
     let caller = l::Function {
+        position_source: hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
         id: l::FunctionId(1),
@@ -214,6 +217,7 @@ fn wrong_declared_call_module(kind: l::CallTargetKind) -> l::Module {
                     count_action: None,
                     result: Some(l::ValueId(1)),
                     kind: l::InstructionKind::Call(l::CallTarget {
+                        position: l::CallPosition::None,
                         kind,
                         parameter_types: vec![
                             l::ValueType::Data(Type::Str),
@@ -346,6 +350,7 @@ pub(super) fn hand_built_call_module_with_count(
         .map(|parameter| l::Operand::Value(parameter.value))
         .collect();
     let function = l::Function {
+        position_source: hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
         id: l::FunctionId(0),
@@ -370,6 +375,7 @@ pub(super) fn hand_built_call_module_with_count(
                 count_action,
                 result,
                 kind: l::InstructionKind::Call(l::CallTarget {
+                    position: l::CallPosition::None,
                     kind,
                     parameter_types: target_parameters,
                     return_type: declared_return.clone(),
@@ -778,5 +784,286 @@ fn a_counted_map_release_requires_a_call_trap() {
                 .iter()
                 .any(|error| error.message.contains("without a Call trap")));
         }
+    }
+}
+
+mod positions {
+    use super::*;
+
+    fn module() -> l::Module {
+        let mut module = base_module();
+        let f = &mut module.functions[0];
+        f.parameters.clear();
+        f.locals.clear();
+        f.values.clear();
+        f.blocks[0].instructions.clear();
+        f.blocks[0].terminator = l::Terminator::Return {
+            value: None,
+            pos: pos(),
+        };
+        module
+    }
+
+    fn helper(f: &mut l::Function) {
+        f.position_source = hir::PositionSource::Caller;
+        f.kind = l::FunctionKind::SynthesizedHelper;
+        f.blocks[0].terminator = l::Terminator::Return {
+            value: None,
+            pos: Pos::caller_position(),
+        };
+    }
+
+    fn instruction(kind: l::InstructionKind, position: Pos) -> l::Instruction {
+        l::Instruction {
+            kind,
+            pos: position,
+            result: None,
+            count_action: None,
+            operands: vec![],
+            invalidates: vec![],
+            traps: vec![],
+        }
+    }
+
+    fn call(id: u32, position: l::CallPosition) -> l::InstructionKind {
+        l::InstructionKind::Call(l::CallTarget {
+            kind: l::CallTargetKind::Function(l::FunctionId(id)),
+            position,
+            parameter_types: vec![],
+            return_type: None,
+        })
+    }
+
+    fn rejects(module: &l::Module, message: &str) {
+        let errors = verify_module(module).expect_err("violating position contract");
+        assert!(
+            errors.iter().any(|e| e.message.contains(message)),
+            "{errors:?}"
+        );
+    }
+
+    #[test]
+    fn caller_position_requires_synthesized_helper() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        m.functions[0].kind = l::FunctionKind::Free;
+        rejects(&m, "not a synthesized helper");
+    }
+    #[test]
+    fn caller_position_rejects_async() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        m.functions[0].is_async = true;
+        rejects(&m, "caller-position function is async");
+    }
+    #[test]
+    fn caller_position_rejects_generator() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        m.functions[0].is_generator = true;
+        rejects(&m, "caller-position function is a generator");
+    }
+    #[test]
+    fn caller_position_rejects_lambda_creation() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        m.functions[0].blocks[0].instructions.push(instruction(
+            l::InstructionKind::MakeClosure(l::FunctionId(0)),
+            Pos::caller_position(),
+        ));
+        rejects(&m, "makes a lambda or lambda group");
+    }
+    #[test]
+    fn caller_position_call_requires_fact() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        m.functions[0].blocks[0].instructions.push(instruction(
+            call(0, l::CallPosition::None),
+            Pos::caller_position(),
+        ));
+        rejects(&m, "call has no position fact");
+    }
+    #[test]
+    fn own_position_cannot_forward_received() {
+        let mut m = module();
+        m.functions[0].blocks[0]
+            .instructions
+            .push(instruction(call(0, l::CallPosition::Received), pos()));
+        rejects(&m, "received call position in own-position function");
+    }
+    #[test]
+    fn own_position_callee_rejects_fact() {
+        let mut m = module();
+        m.functions[0].blocks[0]
+            .instructions
+            .push(instruction(call(0, l::CallPosition::Instruction), pos()));
+        rejects(&m, "position fact for callee with own positions");
+    }
+    #[test]
+    fn caller_position_rejects_function_value() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        m.functions[0].blocks[0].instructions.push(instruction(
+            l::InstructionKind::FunctionRef(l::FunctionId(0)),
+            Pos::caller_position(),
+        ));
+        rejects(&m, "used as a function value");
+    }
+    #[test]
+    fn caller_position_rejects_wrapper() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        let mut k = call(0, l::CallPosition::Received);
+        if let l::InstructionKind::Call(t) = &mut k {
+            t.kind = l::CallTargetKind::ClosureDefault {
+                helper: l::FunctionId(0),
+                lambda: l::FunctionId(0),
+            };
+        }
+        m.functions[0].blocks[0]
+            .instructions
+            .push(instruction(k, Pos::caller_position()));
+        rejects(&m, "used as a wrapper");
+    }
+    #[test]
+    fn caller_position_rejects_static_closure_wrapper() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        let mut k = call(0, l::CallPosition::Received);
+        if let l::InstructionKind::Call(t) = &mut k {
+            t.kind = l::CallTargetKind::StaticClosure(l::FunctionId(0));
+        }
+        m.functions[0].blocks[0]
+            .instructions
+            .push(instruction(k, Pos::caller_position()));
+        rejects(&m, "used as a wrapper");
+    }
+
+    #[test]
+    fn own_position_rejects_reserved_instruction() {
+        let mut m = module();
+        m.functions[0].blocks[0].instructions.push(instruction(
+            call(0, l::CallPosition::None),
+            Pos::caller_position(),
+        ));
+        rejects(&m, "reserved position in own-position instruction");
+    }
+    #[test]
+    fn own_position_rejects_reserved_trap() {
+        let mut m = module();
+        m.functions[0].creation_traps.push(l::Trap {
+            kind: l::TrapKind::Allocation,
+            pos: Pos::caller_position(),
+        });
+        rejects(&m, "reserved position in own-position trap");
+    }
+    #[test]
+    fn own_position_rejects_reserved_terminator() {
+        let mut m = module();
+        m.functions[0].blocks[0].terminator = l::Terminator::Return {
+            value: None,
+            pos: Pos::caller_position(),
+        };
+        rejects(&m, "reserved position in own-position terminator");
+    }
+    #[test]
+    fn own_position_rejects_reserved_parameter() {
+        let mut m = base_module();
+        m.functions[0].parameters[0].pos = Pos::caller_position();
+        rejects(&m, "reserved position in own-position parameter");
+    }
+    #[test]
+    fn own_position_rejects_reserved_local() {
+        let mut m = base_module();
+        m.functions[0].locals[0].pos = Pos::caller_position();
+        rejects(&m, "reserved position in own-position local");
+    }
+    #[test]
+    fn caller_position_rejects_nonreserved_instruction() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        m.functions[0].blocks[0]
+            .instructions
+            .push(instruction(call(0, l::CallPosition::Received), pos()));
+        rejects(&m, "nonreserved position in caller-position instruction");
+    }
+    #[test]
+    fn caller_position_rejects_nonreserved_trap() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        m.functions[0].creation_traps.push(l::Trap {
+            kind: l::TrapKind::Allocation,
+            pos: pos(),
+        });
+        rejects(&m, "nonreserved position in caller-position trap");
+    }
+    #[test]
+    fn caller_position_rejects_nonreserved_terminator() {
+        let mut m = module();
+        helper(&mut m.functions[0]);
+        m.functions[0].blocks[0].terminator = l::Terminator::Return {
+            value: None,
+            pos: pos(),
+        };
+        rejects(&m, "nonreserved position in caller-position terminator");
+    }
+    #[test]
+    fn lowering_copies_hir_position_source() {
+        let mut checked =
+            subscript_compiler::check_program(&[subscript_compiler::SourceFile::new(
+                "positions.ts",
+                "function helper(): void {} export function main(): void { helper(); }",
+            )])
+            .expect("checked helper call");
+        let helper = checked
+            .functions
+            .iter_mut()
+            .find(|f| f.name == "helper")
+            .expect("helper");
+        helper.synthesized_helper = true;
+        helper.position_source = hir::PositionSource::Caller;
+        helper.pos = Pos::caller_position();
+        let lowered = lower_module(&checked).expect("caller-position helper lowers");
+        let helper = lowered
+            .functions
+            .iter()
+            .find(|f| f.source_name == "helper")
+            .expect("lowered helper");
+        assert_eq!(helper.position_source, hir::PositionSource::Caller);
+        assert!(
+            subscript_compiler::lir_text::print_module(&lowered).contains("position: Instruction")
+        );
+    }
+
+    #[test]
+    fn caller_position_accepts_forwarding_chain() {
+        let mut m = module();
+        for id in 1..=2 {
+            let mut f = m.functions[0].clone();
+            f.id = l::FunctionId(id);
+            helper(&mut f);
+            m.functions.push(f);
+        }
+        m.functions[0].blocks[0]
+            .instructions
+            .push(instruction(call(1, l::CallPosition::Instruction), pos()));
+        m.functions[1].blocks[0].instructions.push(instruction(
+            call(2, l::CallPosition::Received),
+            Pos::caller_position(),
+        ));
+        verify_module(&m).expect("ordinary call followed by helper forwarding");
+        let text = subscript_compiler::lir_text::print_module(&m);
+        assert!(text.contains("position-source Caller"));
+        assert!(text.contains("position: Instruction"));
+        assert!(text.contains("position: Received"));
+        for f in &mut m.functions {
+            for i in &mut f.blocks[0].instructions {
+                if let l::InstructionKind::Call(t) = &mut i.kind {
+                    t.position = l::CallPosition::None;
+                }
+            }
+        }
+        call_positions::set_call_positions(&mut m);
+        verify_module(&m).expect("lowering derives both call facts");
     }
 }

@@ -81,9 +81,37 @@ Problem, measured at `10bad6b2` (release CLI, arm64):
    each allocation of a helper reports the position of the call
    that reached it, as before: the kind, the message, the file,
    the line, and the column. Each program prints what it printed.
+   The checker accepts and rejects the same programs, and each
+   diagnostic keeps its code, its text, and its position. The
+   order of the diagnostics of rule 10 among the other
+   diagnostics of a rejected program, and their count at one
+   position, are not a part of this rule (§426.5 items 1 to 3).
 9. **§119 holds.** A JSON helper has no reload slot and no entry
    of the declaration hash. Old code calls the helper of its own
    generation.
+
+10. **A whole-module pass reports a fault of a helper at each
+    call that reaches it.** A pass that walks the finished module
+    (the `undefined` spelling pass, the layout pass) keeps its
+    time, its gate, and its rule. If its rule fires on a node of
+    a caller-position function, it reports the diagnostic at the
+    position of each call, in a function with its own positions,
+    that reaches that function. One function gives those calls
+    from the finished module, and a module with no such fault
+    does not build the table. No code of the JSON check states
+    the rule of such a pass a second time, and no stage reports
+    a fault of a helper at the time the helper is made.
+11. **A diagnostic never shows the reserved position.** The place
+    where a diagnostic enters the list of the checker, and the
+    renderer, keep the code and the message of a diagnostic at
+    the reserved position, print no location, and add one note.
+    No program written in good faith reaches this path after
+    rule 10; it is the total check of rule 2 for the checker.
+12. **A call site reads no position of a caller-position
+    callee.** Where the lowering gives an instruction of the
+    calling function a position of the callee (a parameter, a
+    constructor), one function returns the position of the call
+    if the callee item holds the reserved position.
 
 ### 426.2 Amendments
 
@@ -136,6 +164,17 @@ Problem, measured at `10bad6b2` (release CLI, arm64):
 8. The reload tests of §119 pass.
 9. `tools/gate.sh full`: exit 0.
 
+10. Tests compare the diagnostics of these programs with
+    literals: an operand of type `P | undefined` at two calls
+    (two S012 at two lines); the same in a generic function with
+    no instance (accepted); with a host entry S012; with an
+    unrelated error; in a class method beside faults of the
+    class (the order of the four S012); a `JSON.parse` whose
+    result is a `T | undefined` function result (accepted and
+    run); `JSON.stringify(this)` in a method of a value class
+    (accepted and run); two `JSON.parse` calls of an array type
+    past the plain-frame limit (two S100 at the two calls).
+
 ### 426.4 Not in this section
 
 - The helpers of `decodeURI`, `decodeURIComponent`, and
@@ -143,3 +182,111 @@ Problem, measured at `10bad6b2` (release CLI, arm64):
   the position of their first use (`Promise.resolve`, the promise
   reactions, the C callback adapter).
 - A helper of a child type that two root types share.
+
+### 426.5 Open
+
+Each item is a difference from the pin `0c9b07e6` in a program
+that the pin and this section both reject. Measured with the
+release CLI. No item changes a verdict, hides the only error, or
+prints the reserved position.
+
+1. The table of rule 10 gives the calls in the order of the walk
+   of the finished module (functions, then for each class its
+   fields, its constructor, and its methods, then globals, then
+   the top level). The pin had the order in which the checker
+   checked the calls. In a class with a field initializer, a
+   method, and a constructor that each hold a rejected
+   `JSON.stringify(find(true))`, the pin reports the three in
+   the order field, method, constructor, and this section in the
+   order field, constructor, method. The same for the update of
+   a `for` against its body, and for a static field against a
+   method. The finished HIR does not carry the order of the
+   check. A form that closes it: the two functions that make a
+   helper set record the root and the position of each call, in
+   a list that the two rollbacks truncate with the function
+   list. It costs one record for each JSON call of a module with
+   no fault.
+2. The layout pass reports one S100 for one call position. The
+   pin reports one for each generic instance: a generic function
+   with a `JSON.parse<FixedArray<f64, 200000000>>` call and two
+   instances gives the same S100 two times at the pin, and one
+   time here.
+3. If another error replaces the expression that holds a JSON
+   call (a rejected optional chain, `??`, `as`, string `<`, or an
+   untyped lambda around it), the finished module holds no call
+   that reaches the helper set, and the layout pass reports no
+   S100 for it. The S100 comes back after the other error is
+   fixed. The `undefined` spelling pass cannot lose a report
+   this way: it runs only with no other diagnostic. Contrived:
+   it needs an aggregate near 1 GB.
+4. The verifier of rule 5 and the pass that sets the call fact
+   both derive the fact from the position source of the two
+   functions, so that half of the check cannot fail on the
+   output of the lowering (core principle 9). The half that
+   compares the reserved position with the position source
+   compares two separate facts, and rule 2 fails a tier that
+   reads a position as a constant.
+5. The emitted C of a program with an async function differs
+   from the pin in one way: four runtime calls of a suspend
+   site (`subscript_rt_async_park`, `subscript_rt_async_await`,
+   `subscript_rt_async_await_owned`, and one guard) write the
+   position literal with the suffix `u`, as each other position
+   operand. 152 of 548 emitted corpus programs differ, each only
+   in that suffix. The parameter type is `uint32_t`.
+6. Not run at any round: the reload path at run time with a JSON
+   helper of two generations (the reload tests of §119 pass),
+   the allocation observer with a position of a helper, and a
+   worker with a JSON call.
+7. `codegen/src/interpreter.rs` has 1,918 lines and
+   `codegen/src/lower/func/boundary.rs` 1,906 (§5.y: at most
+   2,000).
+
+### 426.6 Phase Review
+
+Seven rounds of the coding agent before the first review (A1,
+A2, A3a, A3b, A3c, B, C), and four reviews, each by a reviewer
+with no context, each against the pin CLI.
+
+| Review | Tree | CRITICAL | MAJOR | MINOR | Fixed in |
+|---|---|---:|---:|---:|---|
+| 1 | round C | 0 | 1 | 5 | round D |
+| 2 | round D | 0 | 2 | 5 | round E |
+| 3 | round E | 0 | 3 | 3 | round F |
+| 4 | round F | 0 | 0 | 5 | round G (2), §426.5 (3) |
+
+- Review 1, MAJOR: the `undefined` spelling pass reported at the
+  reserved position, and the errors of later calls were lost.
+- Review 2, MAJOR: a check written at the call in round D
+  rejected `JSON.parse` in a `T | undefined` result; and the
+  lowering gave a coercion in the caller the position of a
+  parameter of the helper, so `JSON.stringify(this)` in a value
+  class stopped with an internal error (a defect of rounds A to
+  C, closed by rule 12).
+- Review 3, MAJOR: the report at the time a set is made, of
+  round E, rejected a generic body with no instance, hid a host
+  entry error, and changed the diagnostics of programs with no
+  JSON call.
+- The three rounds D to F each moved the report of a
+  whole-module pass to another time or another rule. Rule 10
+  keeps the pass and gives it the one fact it lacked. Review 4
+  ran about 18,000 generated programs and 642 corpus files
+  against the pin: no changed verdict, no hidden error, no run
+  time difference.
+- No run time difference was found after review 2 (review 3: 325
+  programs).
+
+Gate: `gate full a8dae7a4… dirty:118 debug 4746/0/10 release
+4723/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit 0` on the
+tree of round F (the moved golden is the LIR snapshot). Round G
+changed the order of one checker walk and removed two leftovers:
+`gate quick a8dae7a4… dirty:118 debug 4747/0/10 skips 2
+goldens-moved 1 exit 0`. No reviewer read round G. The Linux and
+Windows gates did not run.
+
+Red of the trap entries (acceptance 5), development tier, with a
+temporary build whose helper body holds the position of the
+first call: `t127` reports 10:9 (expected 13:9), `t128` 9:9
+(12:9), `t129` 11:9 (17:9), `t130` 9:13 (13:13).
+
+Measured at the landed tree against the pin `0c9b07e6`: part
+M73c of `specs/tracking/m73-json-check-cost.md`.

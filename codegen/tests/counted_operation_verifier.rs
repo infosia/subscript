@@ -45,6 +45,7 @@ fn module(element: Type, removal: bool, acquire: bool, release: bool) -> l::Modu
     if removal {
         values.push(value(3, owner, true));
         let target = l::CallTarget {
+            position: subscript_compiler::lir::CallPosition::None,
             kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPop),
             parameter_types: Vec::new(),
             return_type: Some(l::ValueType::Data(element.clone())),
@@ -110,6 +111,7 @@ fn module(element: Type, removal: bool, acquire: bool, release: bool) -> l::Modu
         })
         .collect();
     let function = l::Function {
+        position_source: subscript_compiler::hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
         id: l::FunctionId(0),
@@ -267,6 +269,7 @@ fn bulk_module(element: Type, operation: &str, action: Option<l::CountAction>) -
             }],
         });
         l::InstructionKind::Call(l::CallTarget {
+            position: subscript_compiler::lir::CallPosition::None,
             kind: target,
             parameter_types: Vec::new(),
             return_type: Some(array),
@@ -623,6 +626,7 @@ fn clear_module(element: Type, action: Option<l::CountAction>, trap: bool) -> l:
     function.blocks[0].instructions = vec![l::Instruction {
         result: None,
         kind: l::InstructionKind::Call(l::CallTarget {
+            position: subscript_compiler::lir::CallPosition::None,
             kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayClear),
             parameter_types: Vec::new(),
             return_type: None,

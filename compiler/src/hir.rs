@@ -472,6 +472,8 @@ pub struct Global {
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct Function {
+    /// Position source of this function (§426 rule 1).
+    pub position_source: PositionSource,
     /// Program-unique symbol for a free function; members use their class identity.
     pub symbol: Symbol,
     /// Checker-synthesized helper without a reload slot (compiler.md §119).
@@ -1406,4 +1408,14 @@ pub enum AsyncAggregate {
     All,
     /// `Promise.race`: the first completion (§350 rule 3).
     Race,
+}
+
+/// Source of function positions (§426 rule 1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PositionSource {
+    /// Positions belong to this function.
+    #[default]
+    Own,
+    /// Positions are supplied by the call.
+    Caller,
 }

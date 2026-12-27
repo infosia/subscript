@@ -555,7 +555,7 @@ const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup {
         name: "concrete-spelling-walk",
         reason: "The absence spelling walk reads the assembled module, which holds no opaque instance (§135 rule 1, §195.1 rule 6).",
-        sites: &[("undefined_spelling.rs", "outside_value_diagnostics", 0x2c602b16c6c9e2fe)],
+        sites: &[("undefined_spelling.rs", "type_diagnostic", 0x2c602b16c6c9e2fe)],
     },
     AllowGroup {
         name: "inferred-argument-identity",

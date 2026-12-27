@@ -396,6 +396,7 @@ fn stmt_children_yield_every_child() {
 fn host_entry_trap_sites_name_each_wire_parameter() {
     let parameter_pos = Pos::new("wire-entry.ts", 3, 27);
     let function = Function {
+        position_source: crate::hir::PositionSource::Own,
         synthesized_helper: false,
         symbol: Symbol::from_full_text("configure"),
         name: "configure".to_string(),

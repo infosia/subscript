@@ -1275,8 +1275,7 @@ pub(crate) fn define_coroutine<M: Module>(
                 .iter()
                 .find(|trap| trap.kind == l::TrapKind::Allocation)
                 .ok_or_else(|| internal("coroutine creation has no allocation trap"))?;
-            let position = body.position_id(&allocation.pos);
-            let position = body.iconst(types::I32, position);
+            let position = body.position_id(&allocation.pos)?;
             let frame = body
                 .call_runtime(body.ml.rt.alloc, &[body.ctx, size, class, position], false)?
                 .ok_or_else(|| internal("coroutine allocation has no result"))?;
@@ -1764,7 +1763,7 @@ pub(crate) fn define_worker_entry<M: Module>(
             let data = ml.module.declare_data_in_func(data, builder.func);
             let description = builder.ins().symbol_value(types::I64, data);
             let operation = builder.ins().iconst(types::I32, 1);
-            let pos = ml.positions.add(&function.pos);
+            let pos = ml.positions.add(&function.pos)?;
             let pos = builder.ins().iconst(types::I32, i64::from(pos));
             let release = ml
                 .module

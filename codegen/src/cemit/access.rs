@@ -43,7 +43,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             return Ok(());
         }
         let trap = self.take_pending_trap(&instruction.traps, l::TrapKind::Allocation)?;
-        let pos = self.emitter.pos_id(&trap.pos);
+        let pos = self.position_operand(&trap.pos)?;
         let call = self.emitter.runtime_call(
             "void*",
             "subscript_rt_alloc",
@@ -57,7 +57,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 "ctx".into(),
                 format!("(uint64_t)sizeof({})", self.emitter.class_name(class)),
                 format!("{}u", class.0),
-                format!("{pos}u"),
+                pos.clone(),
             ],
         );
         self.assign(out, Some(destination.clone()), &call)?;
@@ -123,7 +123,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             return Err(internal("BoxValue target is not a class"));
         };
         let trap = self.take_pending_trap(&instruction.traps, l::TrapKind::Allocation)?;
-        let pos = self.emitter.pos_id(&trap.pos);
+        let pos = self.position_operand(&trap.pos)?;
         let class_name = self.emitter.class_name(payload);
         let call = self.emitter.runtime_call(
             "void*",
@@ -138,7 +138,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 "ctx".into(),
                 format!("(uint64_t)sizeof({class_name})"),
                 format!("{}u", payload.0),
-                format!("{pos}u"),
+                pos.clone(),
             ],
         );
         self.assign(out, Some(destination.clone()), &call)?;
@@ -343,7 +343,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             .map(|wire| format!("({value}) == {wire}"))
             .collect::<Vec<_>>()
             .join(" || ");
-        let pos = self.emitter.pos_id(&trap.pos);
+        let pos = self.position_operand(&trap.pos)?;
         let call = self.emitter.runtime_call(
             "void",
             "subscript_rt_trap_wire_enum",
@@ -362,7 +362,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 ),
                 format!("{}ull", definition.source_name.len()),
                 value.into(),
-                format!("{pos}u"),
+                pos.clone(),
             ],
         );
         let condition = if valid.is_empty() { "0" } else { &valid };
@@ -428,7 +428,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             let length = length
                 .as_ref()
                 .ok_or_else(|| internal("checked index has no captured length"))?;
-            let pos = self.emitter.pos_id(&trap.pos);
+            let pos = self.position_operand(&trap.pos)?;
             let call = self.emitter.runtime_call(
                 "void",
                 "subscript_rt_trap_index_out_of_bounds",
@@ -442,7 +442,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     "ctx".into(),
                     index.clone(),
                     format!("(uint32_t)({length})"),
-                    format!("{pos}u"),
+                    pos.clone(),
                 ],
             );
             let _ = writeln!(

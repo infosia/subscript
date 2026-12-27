@@ -65,11 +65,23 @@ impl<'m> Emitter<'m> {
         symbol
     }
 
+    /// Resolves a function's position operand (§426 rule 4).
+    pub(super) fn position_operand(
+        &mut self,
+        function: &l::Function,
+        pos: &Pos,
+    ) -> Result<String, String> {
+        if function.position_source == subscript_compiler::hir::PositionSource::Caller {
+            return Ok("sub_caller_position".into());
+        }
+        Ok(format!("{}u", self.pos_id(pos)?))
+    }
+
     /// Allocates a position-table entry for one script site.
     ///
     /// The table starts with the reserved entry of §112 rule 1, so the
     /// first id this returns is 1 and no script site takes id 0.
-    pub(super) fn pos_id(&mut self, pos: &Pos) -> u32 {
+    pub(super) fn pos_id(&mut self, pos: &Pos) -> Result<u32, String> {
         self.positions.add(pos)
     }
 
@@ -1040,6 +1052,9 @@ impl<'m> Emitter<'m> {
         {
             parameters.push("uint32_t create_pos".into());
         }
+        if function.position_source == subscript_compiler::hir::PositionSource::Caller {
+            parameters.push("uint32_t sub_caller_position".into());
+        }
         Ok(format!(
             "static {return_type} sub_f{}({})",
             function.id.0,
@@ -1150,7 +1165,7 @@ impl<'m> Emitter<'m> {
             .iter()
             .find(|trap| trap.kind == l::TrapKind::Allocation)
             .ok_or_else(|| internal("coroutine creation has no allocation trap"))?;
-        let pos = self.pos_id(&allocation.pos);
+        let pos = self.position_operand(function, &allocation.pos)?;
         let call = self.runtime_call(
             "void*",
             "subscript_rt_alloc",
@@ -1164,7 +1179,7 @@ impl<'m> Emitter<'m> {
                 "ctx".into(),
                 format!("(uint64_t)sizeof({frame})"),
                 format!("{}u", rtc::CLASS_GENERATOR),
-                format!("{pos}u"),
+                pos.clone(),
             ],
         );
         let _ = writeln!(out, "    {frame}* frame = ({frame}*){call};");
@@ -1538,7 +1553,7 @@ impl<'m> Emitter<'m> {
                 .map(|wire| format!("{value} == {wire}"))
                 .collect::<Vec<_>>()
                 .join(" || ");
-            let pos = self.pos_id(&trap.pos);
+            let pos = self.pos_id(&trap.pos)?;
             let call = self.runtime_call(
                 "void",
                 "subscript_rt_trap_wire_enum",
@@ -1646,7 +1661,7 @@ impl<'m> Emitter<'m> {
                     })
                     .collect::<Vec<_>>()
                     .join(", ");
-                let pos = self.pos_id(&pos);
+                let pos = self.pos_id(&pos)?;
                 let release = self.runtime_call(
                     "void",
                     "subscript_rt_counted_value",

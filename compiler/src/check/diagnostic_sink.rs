@@ -1,12 +1,19 @@
 //! Stores ordered checker diagnostics (compiler.md §103).
 use super::*;
 impl DiagnosticSink {
-    pub(super) fn push(&self, diagnostic: Diagnostic) {
+    pub(super) fn push(&self, mut diagnostic: Diagnostic) {
+        if diagnostic.pos.is_caller_position() {
+            diagnostic.note = Some(
+                "the fault is in a helper that the compiler made for a JSON call of this module",
+            );
+        }
         self.0.borrow_mut().push(diagnostic);
     }
 
     pub(super) fn extend(&self, diagnostics: impl IntoIterator<Item = Diagnostic>) {
-        self.0.borrow_mut().extend(diagnostics);
+        for diagnostic in diagnostics {
+            self.push(diagnostic);
+        }
     }
 
     pub(super) fn is_empty(&self) -> bool {

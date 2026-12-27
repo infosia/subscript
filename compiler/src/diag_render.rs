@@ -183,6 +183,10 @@ fn render_items(files: &[SourceFile], items: &[RenderItem<'_>], severity: &str) 
 
     for item in items.iter().take(MAX_ITEMS) {
         let _ = writeln!(rendered, "{severity}[{}]: {}", item.code, item.message);
+        if item.pos.is_caller_position() {
+            let _ = writeln!(rendered, "{}", render_detail_lines(item.explanation, item.note.or(Some("the fault is in a helper that the compiler made for a JSON call of this module")), item.example, "  "));
+            continue;
+        }
         let _ = writeln!(
             rendered,
             " --> {}:{}:{}",

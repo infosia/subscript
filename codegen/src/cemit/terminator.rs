@@ -101,7 +101,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             }
             l::Terminator::Trap(trap) => {
                 self.consume(trap);
-                let pos = self.emitter.pos_id(&trap.pos);
+                let pos = self.position_operand(&trap.pos)?;
                 let kind = runtime_trap_kind(&trap.kind).ok_or_else(|| {
                     internal(format!("trap {:?} has no direct runtime kind", trap.kind))
                 })? as u32;
@@ -109,7 +109,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     "void",
                     "subscript_rt_trap",
                     &["void*".into(), "uint32_t".into(), "uint32_t".into()],
-                    &["ctx".into(), format!("{kind}u"), format!("{pos}u")],
+                    &["ctx".into(), format!("{kind}u"), pos.clone()],
                 );
                 let _ = writeln!(out, "    {call};\n    goto unwind;");
                 Ok(())

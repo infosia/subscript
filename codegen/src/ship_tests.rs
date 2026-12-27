@@ -511,6 +511,14 @@ fn loaded_size_sums_the_allocated_sections_that_occupy_the_file() {
 fn run_c_aot_with_entry(files: &[SourceFile], entry: &str) -> std::process::Output {
     let hir = check_program(files).expect("test program checks");
     let program = crate::emit_c(&hir).expect("emit ship C");
+    run_c_program_with_entry(&program, entry)
+}
+
+/// Compiles emitted C and runs it with a test host entry.
+pub(crate) fn run_c_program_with_entry(
+    program: &crate::cemit::CProgram,
+    entry: &str,
+) -> std::process::Output {
     let staticlib = runtime_staticlib().expect("runtime staticlib");
     let dir = TempDir::new("host-api-test").expect("temp dir");
     let src_path = dir.path.join("program.c");

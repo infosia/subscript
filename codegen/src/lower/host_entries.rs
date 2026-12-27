@@ -175,7 +175,7 @@ pub(super) fn define_reload_entry_adapter<M: Module>(
                 .ok_or_else(|| internal("host entry wire parameter has no LIR trap"))?;
             matched_traps[trap_index] = true;
             let trap = expected_traps[trap_index].clone();
-            let pos_id = ml.pos_id(&trap.pos);
+            let pos_id = ml.pos_id(&trap.pos)?;
             Ok(Some((name_data, name_len, wire_values, pos_id, trap)))
         })
         .collect::<Result<Vec<_>, String>>()?;

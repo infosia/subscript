@@ -10,6 +10,7 @@ mod collections;
 mod equality;
 mod implements_clause;
 mod interface_constraint;
+mod json_sharing;
 mod language;
 mod local_functions;
 mod local_lambda_self_call;

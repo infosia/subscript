@@ -173,13 +173,13 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     operands[0]
                 );
                 if matches!(&**ty, Type::Generator(_)) {
-                    let pos = self.emitter.pos_id(&instruction.pos);
+                    let pos = self.position_operand(&instruction.pos)?;
                     let _ = writeln!(out, "    if (!{done}) {{");
                     self.emit_frame_count(
                         out,
                         &temporary,
                         subscript_runtime::generator_layout::HOLDERS_OFFSET,
-                        Some((pos, &[])),
+                        Some((&pos, &[])),
                     )?;
                     out.push_str("    }\n");
                 } else if ty.counted_type().is_some() {
@@ -193,7 +193,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         })
                         .collect::<Vec<_>>()
                         .join(", ");
-                    let pos = self.emitter.pos_id(&instruction.pos);
+                    let pos = self.position_operand(&instruction.pos)?;
                     let call = self.emitter.runtime_call(
                         "void",
                         "subscript_rt_counted_value",
@@ -287,7 +287,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             }
             l::InstructionKind::StringLiteral(text) => {
                 let trap = self.take_pending_trap(&instruction.traps, l::TrapKind::Allocation)?;
-                let pos = self.emitter.pos_id(&trap.pos);
+                let pos = self.position_operand(&trap.pos)?;
                 let data = self.emitter.language_string_pointer(text.as_bytes());
                 let call = self.emitter.runtime_call(
                     "void*",
@@ -302,7 +302,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         data,
                         format!("{}ull", text.len()),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 self.assign(out, result, &call)?;
@@ -479,12 +479,12 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 let source = operands
                     .first()
                     .ok_or_else(|| internal("Map copy source is missing"))?;
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "void*",
                     "subscript_rt_map_from_assoc",
                     &["void*".into(), "void*".into(), "uint32_t".into()],
-                    &["ctx".into(), source.clone(), format!("{position}u")],
+                    &["ctx".into(), source.clone(), position.to_string()],
                 );
                 self.assign(out, result, &call)?;
                 self.consume_runtime_traps(out, &instruction.traps, true, true)
@@ -518,13 +518,13 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 Ok(())
             }
             l::InstructionKind::TaskGroup(operation) => {
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 let args = vec![
                     "ctx".into(),
                     format!("{}u", *operation as u32),
                     operands.first().cloned().unwrap_or_else(|| "NULL".into()),
                     operands.get(1).cloned().unwrap_or_else(|| "NULL".into()),
-                    format!("{position}u"),
+                    position.to_string(),
                 ];
                 let call = self.emitter.runtime_call(
                     "void*",
@@ -562,7 +562,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 } else {
                     format!("sizeof({})", self.emitter.completion_ctype(element)?)
                 };
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 // compiler.md §344 rule 4: the entry states the handle fact
                 // of the result element type.
                 let entry = if crate::layout::holds_no_handle(&self.emitter.layouts, element) {
@@ -585,7 +585,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         operands[0].clone(),
                         result_size,
                         size,
-                        format!("{position}u"),
+                        position.to_string(),
                     ],
                 );
                 self.assign(out, result, &call)?;
@@ -605,7 +605,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 } else {
                     format!("sizeof({})", self.emitter.completion_ctype(element)?)
                 };
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "void*",
                     "subscript_rt_async_race",
@@ -619,7 +619,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         operands[0].clone(),
                         result_size,
-                        format!("{position}u"),
+                        position.to_string(),
                     ],
                 );
                 self.assign(out, result, &call)?;
@@ -659,7 +659,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     error_metadata[5]
                 );
                 let _ = writeln!(out, "    subscript_rt_completion {endpoint};\n    const uint64_t {metadata}[6] = {{ {words} }};");
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "void*",
                     "subscript_rt_async_host_operation",
@@ -675,7 +675,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         format!("UINT64_C({result_size})"),
                         format!("{}u", *result_kind),
-                        format!("{position}u"),
+                        position.to_string(),
                         metadata,
                         format!("&{endpoint}"),
                     ],
@@ -753,7 +753,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     ("NULL".into(), "0u".into())
                 };
                 let done = self.fresh();
-                let create_pos = self.emitter.pos_id(&instruction.pos);
+                let create_pos = self.position_operand(&instruction.pos)?;
                 let start = self.emitter.runtime_call(
                     "uint8_t",
                     "subscript_rt_async_start",
@@ -767,7 +767,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         handle.clone(),
                         output.clone(),
-                        format!("{create_pos}u"),
+                        create_pos.clone(),
                     ],
                 );
                 let _ = writeln!(out, "    uint8_t {done} = {start};");
@@ -791,8 +791,8 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 self.assign(out, result, &operands[0])
             }
             l::InstructionKind::AsyncHandleRelease => {
-                let pos = self.emitter.pos_id(&instruction.pos);
-                self.emit_frame_count(out, &operands[0], 4, Some((pos, &instruction.traps)))
+                let pos = self.position_operand(&instruction.pos)?;
+                self.emit_frame_count(out, &operands[0], 4, Some((&pos, &instruction.traps)))
             }
             l::InstructionKind::AsyncHandleArrayRetain
             | l::InstructionKind::AsyncHandleArrayRelease => {
@@ -818,12 +818,12 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     l::InstructionKind::AsyncHandleArrayRelease
                 );
                 if matches!(ty, Type::Generator(_)) {
-                    let pos = self.emitter.pos_id(&instruction.pos);
+                    let pos = self.position_operand(&instruction.pos)?;
                     self.emit_frame_count(
                         out,
                         &operands[0],
                         subscript_runtime::generator_layout::HOLDERS_OFFSET,
-                        release.then_some((pos, instruction.traps.as_slice())),
+                        release.then_some((&pos, instruction.traps.as_slice())),
                     )?;
                     return self.assign(out, result, &operands[0]);
                 }
@@ -834,7 +834,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     let mut arguments = vec!["ctx".into(), operands[0].clone()];
                     let symbol = if release {
                         types.push("uint32_t".into());
-                        arguments.push(format!("{}u", self.emitter.pos_id(&instruction.pos)));
+                        arguments.push(self.position_operand(&instruction.pos)?);
                         "subscript_rt_async_release_array"
                     } else {
                         "subscript_rt_async_retain_array"
@@ -858,7 +858,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     })
                     .collect::<Vec<_>>()
                     .join(", ");
-                let pos = self.emitter.pos_id(&instruction.pos);
+                let pos = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "void",
                     "subscript_rt_counted_value",
@@ -874,7 +874,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         format!("&({})", operands[0]),
                         format!("(const uint64_t[]){{{description}}}"),
                         format!("{}u", u32::from(release)),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 let _ = writeln!(out, "    {call};");

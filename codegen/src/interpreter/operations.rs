@@ -37,7 +37,7 @@ impl Interpreter<'_> {
             Some(l::ValueType::Data(ty)) => ty,
             _ => {
                 return Err(self.invalid(
-                    Some(instruction.pos.clone()),
+                    self.report_position(&instruction.pos).ok().cloned(),
                     "binary instruction has no data result",
                 ));
             }
@@ -70,7 +70,10 @@ impl Interpreter<'_> {
         if matches!(ty, Type::Str) && operator == l::BinaryOp::Add {
             let mut bytes = self.string_bytes(left.as_handle()?)?;
             bytes.extend_from_slice(&self.string_bytes(right.as_handle()?)?);
-            return Ok(Value::Handle(self.alloc_string(&bytes, &instruction.pos)?));
+            return Ok(Value::Handle(self.alloc_string(
+                &bytes,
+                &self.report_position(&instruction.pos)?.clone(),
+            )?));
         }
         match ty {
             Type::F32 => {
@@ -87,7 +90,7 @@ impl Interpreter<'_> {
                     }
                     _ => {
                         return Err(self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("{operator:?} is not f32 arithmetic"),
                         ));
                     }
@@ -104,7 +107,7 @@ impl Interpreter<'_> {
                     l::BinaryOp::Rem => ffi::subscript_rt_fmod(std::ptr::null_mut(), a, b),
                     _ => {
                         return Err(self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("{operator:?} is not f64 arithmetic"),
                         ));
                     }
@@ -115,7 +118,7 @@ impl Interpreter<'_> {
                 let b = right.as_u64()?;
                 let bits = integer_bits(ty).ok_or_else(|| {
                     self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         format!("{ty:?} is not integer"),
                     )
                 })?;
@@ -141,7 +144,7 @@ impl Interpreter<'_> {
                     l::BinaryOp::UShr => mask_bits(a, bits) >> shift,
                     _ => {
                         return Err(self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("{operator:?} is not integer arithmetic"),
                         ));
                     }
@@ -281,13 +284,13 @@ impl Interpreter<'_> {
                 let handle = value.as_handle()?;
                 let layout = self.class_layouts.get(target).ok_or_else(|| {
                     self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         format!("class {:?} has no box layout", target),
                     )
                 })?;
                 if handle.is_null() {
                     return Err(self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "null value box was narrowed without a guard",
                     ));
                 }
@@ -614,7 +617,7 @@ impl Interpreter<'_> {
                 l::TemplatePart::Operand { index, format } => {
                     let value = operands.get(*index as usize).ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             format!("template operand {index} is missing"),
                         )
                     })?;
@@ -622,7 +625,7 @@ impl Interpreter<'_> {
                 }
             }
         }
-        self.alloc_string(&bytes, &instruction.pos)
+        self.alloc_string(&bytes, &self.report_position(&instruction.pos)?.clone())
     }
 
     fn format_value(

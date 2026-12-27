@@ -125,6 +125,12 @@ impl InterpretError {
     /// unchanged.
     pub(crate) fn settled(self) -> Self {
         match self {
+            InterpretError::Exception { pos, .. } if pos.is_caller_position() => {
+                InterpretError::InvalidLir {
+                    pos: None,
+                    message: "internal error: reserved caller position reached report".to_string(),
+                }
+            }
             InterpretError::Exception { message, pos, .. } => InterpretError::Trap {
                 kind: RuntimeTrapKind::UncaughtException.rule().to_string(),
                 runtime_kind: Some(RuntimeTrapKind::UncaughtException),
@@ -330,6 +336,8 @@ enum AsyncRequest {
 struct Frame {
     /// The addresses that this activation made (`compiler.md` §221.1 rule 11).
     poison: PoisonRegistry,
+    /// Position received by a caller-position helper (§426 rule 4).
+    received_position: Option<Pos>,
     function: l::FunctionId,
     block: l::BlockId,
     values: Vec<Option<Value>>,
@@ -504,6 +512,22 @@ impl<'m> Interpreter<'m> {
         id: l::FunctionId,
         arguments: Vec<Value>,
     ) -> Result<Value, InterpretError> {
+        self.call_function_with_position(id, arguments, None)
+    }
+
+    fn call_function_with_position(
+        &mut self,
+        id: l::FunctionId,
+        arguments: Vec<Value>,
+        received_position: Option<Pos>,
+    ) -> Result<Value, InterpretError> {
+        if self.function(id)?.position_source == subscript_compiler::hir::PositionSource::Caller
+            && received_position
+                .as_ref()
+                .is_none_or(Pos::is_caller_position)
+        {
+            return Err(self.invalid(None, "internal error: helper has no source call position"));
+        }
         let function = self.function(id)? as *const l::Function;
         // SAFETY: `module` is immutable for the interpreter's lifetime.
         // Calling into the interpreter cannot move or mutate this function.
@@ -551,6 +575,7 @@ impl<'m> Interpreter<'m> {
         }
         let generator_owners = counted::start_generator_owners(function, &values);
         let frame = Frame {
+            received_position,
             poison: PoisonRegistry::default(),
             generator_owners,
             closing: false,
@@ -1140,11 +1165,13 @@ impl<'m> Interpreter<'m> {
                         }
                         (Err(error), _) => return Err(error),
                     }
-                    (*frame)
-                        .poison
-                        .invalidate(&instruction.invalidates, &instruction.pos, || {
-                            format!("{:?}", instruction.kind)
-                        });
+                    if !instruction.invalidates.is_empty() {
+                        (*frame).poison.invalidate(
+                            &instruction.invalidates,
+                            self.report_position(&instruction.pos)?,
+                            || format!("{:?}", instruction.kind),
+                        );
+                    }
                     if handler.is_some() {
                         break;
                     }
@@ -1373,7 +1400,17 @@ impl<'m> Interpreter<'m> {
         pos: Option<&Pos>,
     ) -> Result<Value, InterpretError> {
         match &target.kind {
-            l::CallTargetKind::Function(function) => self.call_function(*function, operands),
+            l::CallTargetKind::Function(function) => {
+                let received = match target.position {
+                    l::CallPosition::None => None,
+                    l::CallPosition::Instruction | l::CallPosition::Received => {
+                        Some(self.report_position(pos.ok_or_else(|| {
+                            self.invalid(None, "internal error: call has no instruction position")
+                        })?)?)
+                    }
+                };
+                self.call_function_with_position(*function, operands, received.cloned())
+            }
             l::CallTargetKind::LambdaSelf(function) => {
                 self.invoke_lambda_function(*function, operands, pos)
             }

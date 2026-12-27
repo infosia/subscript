@@ -300,6 +300,7 @@ fn counted_store_verifier_reports_a_missing_retain() {
         globals: Vec::new(),
         foreign_functions: Vec::new(),
         functions: vec![lir::Function {
+            position_source: subscript_compiler::hir::PositionSource::Own,
             symbol: None,
             lambda_group: None,
             id: lir::FunctionId(0),

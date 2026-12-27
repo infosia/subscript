@@ -75,6 +75,7 @@ mod top_level_flow;
 use initializer::{DeferredExpression, Initializer, TypeState};
 mod instance_chain;
 use instance_chain::InstanceArguments;
+mod caller_sites;
 mod finally_narrowing;
 mod json;
 mod layout;

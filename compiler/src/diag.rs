@@ -159,6 +159,18 @@ pub struct Pos {
 }
 
 impl Pos {
+    /// Builds the reserved caller position of compiler contract §426 rule 2.
+    #[must_use]
+    pub fn caller_position() -> Self {
+        Self::new("<subscript caller position>", 0, 0)
+    }
+
+    /// Tests whether this position requires the position received by a helper.
+    #[must_use]
+    pub fn is_caller_position(&self) -> bool {
+        self.file == "<subscript caller position>" && self.line == 0 && self.col == 0
+    }
+
     /// Builds a position.
     #[must_use]
     pub fn new(file: impl Into<String>, line: u32, col: u32) -> Self {
@@ -220,6 +232,7 @@ impl Diagnostic {
     /// Builds a diagnostic.
     #[must_use]
     pub fn new(code: RuleCode, message: impl Into<String>, pos: Pos) -> Self {
+        let reserved = pos.is_caller_position();
         Diagnostic {
             code,
             message: message.into(),
@@ -228,14 +241,20 @@ impl Diagnostic {
             example: None,
             rule: None,
             resolution: false,
-            note: None,
+            note: reserved.then_some(
+                "the fault is in a helper that the compiler made for a JSON call of this module",
+            ),
         }
     }
 }
 
 impl fmt::Display for Diagnostic {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: {} [{}]", self.pos, self.message, self.code)
+        if self.pos.is_caller_position() || self.pos.file.is_empty() {
+            write!(f, "{} [{}]", self.message, self.code)
+        } else {
+            write!(f, "{}: {} [{}]", self.pos, self.message, self.code)
+        }
     }
 }
 
@@ -293,11 +312,45 @@ mod tests {
     }
 
     #[test]
+    fn caller_position_is_reserved_and_distinct_from_source_and_host_positions() {
+        let reserved = Pos::caller_position();
+        assert!(reserved.is_caller_position());
+        assert!(!Pos::new("", 0, 0).is_caller_position());
+        assert!(!Pos::new("source.ts", 1, 1).is_caller_position());
+        assert!(!Pos::new(reserved.file.clone(), 1, 0).is_caller_position());
+        assert!(!Pos::new(reserved.file, 0, 1).is_caller_position());
+    }
+
+    #[test]
     fn diagnostic_display_contains_code_and_pos() {
         let d = Diagnostic::new(RuleCode::S007, "bare number", Pos::new("a.ts", 1, 1));
         assert!(!d.resolution);
         let s = d.to_string();
         assert!(s.contains("S007"));
         assert!(s.contains("a.ts:1:1"));
+    }
+}
+
+#[cfg(test)]
+mod caller_diagnostic_tests {
+    use super::*;
+    #[test]
+    fn reserved_diagnostic_has_no_source_location() {
+        let d = Diagnostic::new(RuleCode::S100, "frame too large", Pos::caller_position());
+        assert_eq!(d.code, RuleCode::S100);
+        assert_eq!(d.message, "frame too large");
+        assert!(d.pos.is_caller_position());
+        let mut raw = d.clone();
+        raw.pos = Pos::caller_position();
+        let rendered = crate::diag_render::render_diagnostics(&[], &[raw.clone()]);
+        assert!(!rendered.contains("<subscript caller position>"));
+        assert!(!rendered.contains(" --> "));
+        assert!(rendered.contains("error[S100]: frame too large"));
+        assert_eq!(rendered.matches("= note:").count(), 1);
+        assert!(!raw.to_string().contains("<subscript caller position>"));
+        assert!(d
+            .detail_lines()
+            .contains("helper that the compiler made for a JSON call of this module"));
+        assert!(!d.to_string().contains("<subscript caller position>"));
     }
 }

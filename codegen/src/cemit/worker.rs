@@ -33,7 +33,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             .as_ref()
             .ok_or_else(|| internal(format!("Context.{name} has no type argument")))?;
         let ctype = self.emitter.ctype(ty)?;
-        let pos = self.emitter.pos_id(&instruction.pos);
+        let pos = self.position_operand(&instruction.pos)?;
         match name {
             "BytesOf" => {
                 let source = operands
@@ -52,7 +52,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         storage_address(ty, &ctype, source),
                         format!("(uint32_t)sizeof({ctype})"),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 let destination =
@@ -93,7 +93,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         target.clone(),
                         offset.clone(),
                         format!("(uint32_t)sizeof({ctype})"),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 let _ = writeln!(out, "    void* {range} = {call};\n    if (*(const uint32_t*)ctx != 0u) goto unwind;\n    memcpy({range}, {}, sizeof({ctype}));", storage_address(ty, &ctype, source));
@@ -124,7 +124,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         bytes.clone(),
                         offset.clone(),
                         format!("(uint32_t)sizeof({ctype})"),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 let _ = writeln!(out, "    void* {range} = {call};\n    if (*(const uint32_t*)ctx != 0u) goto unwind;\n    memcpy(&{destination}, {range}, sizeof({ctype}));");
@@ -151,7 +151,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         result: Option<String>,
     ) -> Result<(), String> {
         if name == "Spawn" {
-            let pos = self.emitter.pos_id(&instruction.pos);
+            let pos = self.position_operand(&instruction.pos)?;
             let index = intrinsic
                 .worker_entry
                 .ok_or_else(|| internal("Worker.Spawn has no worker entry"))?
@@ -179,7 +179,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     format!("subscript_worker_entry{index}"),
                     format!("&sub_worker_message_descriptor_{}", entry.input.0),
                     format!("&sub_worker_message_descriptor_{}", entry.output.0),
-                    format!("{pos}u"),
+                    pos.clone(),
                 ],
             );
             self.assign(out, result, &call)?;

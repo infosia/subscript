@@ -188,6 +188,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             parameter.ty = error_type.clone();
             parameter.kind = hir::ExprKind::Local("error".into(), error_type.clone(), false);
             let input = FunctionInput {
+                position_source: hir::PositionSource::Own,
                 symbol: None,
                 lambda_id: None,
                 owned_environment: false,
@@ -222,6 +223,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         });
         self.emit_store_instruction(
             l::InstructionKind::AsyncHandleCreate(l::CallTarget {
+                position: l::CallPosition::None,
                 kind: l::CallTargetKind::Function(id),
                 parameter_types: vec![l::ValueType::Data(error_type.clone())],
                 return_type: (result != Type::Void).then_some(l::ValueType::Data(result)),

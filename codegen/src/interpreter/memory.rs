@@ -266,7 +266,7 @@ impl Interpreter<'_> {
         match result_ty {
             Some(l::ValueType::Address(address)) => Ok(address.pointee.clone()),
             _ => Err(self.invalid(
-                Some(instruction.pos.clone()),
+                self.report_position(&instruction.pos).ok().cloned(),
                 format!("{:?} has no address result type", instruction.kind),
             )),
         }
@@ -280,7 +280,7 @@ impl Interpreter<'_> {
         match result_ty {
             Some(l::ValueType::Data(ty)) => Ok(ty),
             _ => Err(self.invalid(
-                Some(instruction.pos.clone()),
+                self.report_position(&instruction.pos).ok().cloned(),
                 format!("{:?} has no data result type", instruction.kind),
             )),
         }
@@ -422,7 +422,7 @@ impl Interpreter<'_> {
                 l::FieldRef::IterDone => Type::Bool,
                 l::FieldRef::IterValue => {
                     return Err(self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "LoadField IterValue has no result type",
                     ));
                 }
@@ -483,7 +483,7 @@ impl Interpreter<'_> {
             l::FieldRef::IterValue => {
                 let layout = self.layout_cached(pointee).ok_or_else(|| {
                     self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "IterResult.value type has no layout",
                     )
                 })?;
@@ -510,7 +510,7 @@ impl Interpreter<'_> {
                     self.context
                         .array_elem_ptr(*array, i32::try_from(index).unwrap_or(i32::MIN), 0)
                 };
-                self.check_runtime(&instruction.pos)?;
+                self.check_runtime(self.report_position(&instruction.pos)?)?;
                 Ok(Address {
                     target: AddressTarget::Pointer(pointer),
                     pointee,
@@ -521,7 +521,7 @@ impl Interpreter<'_> {
                 address.check(&instruction.kind)?;
                 let layout = self.layout_cached(&pointee).ok_or_else(|| {
                     self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "indexed element has no layout",
                     )
                 })?;
@@ -530,7 +530,7 @@ impl Interpreter<'_> {
                     .and_then(|index| index.checked_mul(align_up(layout.size, layout.align)))
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             "fixed-array index is negative or overflows",
                         )
                     })?;
@@ -558,7 +558,7 @@ impl Interpreter<'_> {
             Value::Blob(_) => {
                 let layout = self.layout_cached(&pointee).ok_or_else(|| {
                     self.invalid(
-                        Some(instruction.pos.clone()),
+                        self.report_position(&instruction.pos).ok().cloned(),
                         "indexed element has no layout",
                     )
                 })?;
@@ -567,7 +567,7 @@ impl Interpreter<'_> {
                     .and_then(|index| index.checked_mul(align_up(layout.size, layout.align)))
                     .ok_or_else(|| {
                         self.invalid(
-                            Some(instruction.pos.clone()),
+                            self.report_position(&instruction.pos).ok().cloned(),
                             "fixed-array index is negative or overflows",
                         )
                     })?;

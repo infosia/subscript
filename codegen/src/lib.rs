@@ -1013,3 +1013,6 @@ mod raw_registration_tests {
         assert!(config.file_provider.is_some());
     }
 }
+
+#[cfg(test)]
+mod position_operand_tests;

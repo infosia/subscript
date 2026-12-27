@@ -115,6 +115,7 @@ impl FunctionBuilder<'_, '_> {
             .ok_or_else(|| self.error(pos, "boxing spread produced no handle"))?;
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                position: l::CallPosition::None,
                 kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPush),
                 parameter_types: Vec::new(),
                 return_type: Some(l::ValueType::Data(Type::I32)),

@@ -174,8 +174,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         self.builder.ins().jump(done, &[]);
         self.builder.switch_to_block(populate);
         let words = self.builder.ins().imul_imm(count, i64::from(element.words));
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         let buffer = self
             .call_runtime(
                 self.ml.rt.boundary_watch_buffer,
@@ -411,8 +410,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             self.builder.ins().stack_addr(types::I64, slot, 0)
         };
         let count = self.iconst(types::I32, indices.len() as i64);
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         self.call_runtime(
             self.ml.rt.boundary_watch_error,
             &[self.ctx, label, length, pointer, count, position],

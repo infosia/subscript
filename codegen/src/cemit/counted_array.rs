@@ -35,7 +35,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             })
             .collect::<Vec<_>>()
             .join(", ");
-        let position = self.emitter.pos_id(&instruction.pos);
+        let position = self.position_operand(&instruction.pos)?;
         let call = self.emitter.runtime_call(
             "void",
             "subscript_rt_counted_array_operation",
@@ -63,7 +63,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 target.into(),
                 start.into(),
                 end.into(),
-                format!("{position}u"),
+                position.to_string(),
             ],
         );
         let _ = writeln!(out, "    {call};");

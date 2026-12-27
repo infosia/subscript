@@ -106,7 +106,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §425 did not run on that host. The Windows
+    `525f516d`: §407 to §426 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -139,10 +139,6 @@ No open item.
     §169.4 item 9; §325.5 items 2, 4; §326.5 item 1 (code size grows
     with the length of a fixed array of rebuilt structs); §327.5 item 1.
 
-73. Each JSON call makes its own helper functions
-    (`specs/tracking/m73-json-check-cost.md`). Owner decision of
-    2026-12-27: the position of the call is a parameter of a shared
-    helper. §426 takes it.
 76. The native compile of one large function in the development
     tier grows with about the square of its size (§425.4 item 2):
     667 ms for a function with 2,000 calls, and 7.4 s for a `main`
@@ -256,6 +252,9 @@ tier alone ranks below groups 2 to 5a.
   items 1 to 5.
 - The function tables: §424.4 items 3, 4.
 - The method and field tables: §425.4 items 1, 4, 5.
+- The shared JSON helpers: §426.5 items 1 to 6 (the order and the
+  count of helper diagnostics in a rejected program, the call fact
+  check, paths that no round ran).
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

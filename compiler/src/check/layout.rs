@@ -992,9 +992,40 @@ impl<'a, 'p> Validator<'a, 'p> {
         for id in 0..self.checker.classes.len() {
             self.class_layout(id);
         }
+        let mut sites = None;
+        let mut helper_diagnostics = Vec::new();
         for function in functions {
+            let start = self.diagnostics.len();
             self.validate_function(function, None);
+            if function.position_source == hir::PositionSource::Caller
+                && self.diagnostics.len() > start
+            {
+                let faults = self.diagnostics.split_off(start);
+                let table = sites.get_or_insert_with(|| {
+                    super::caller_sites::reaching(
+                        functions,
+                        &self.checker.classes,
+                        globals,
+                        top_level,
+                    )
+                });
+                if let Some(positions) = table.get(function.symbol.full_text()) {
+                    for pos in positions {
+                        for fault in &faults {
+                            let mut diagnostic = fault.clone();
+                            diagnostic.pos = pos.clone();
+                            diagnostic.note = None;
+                            helper_diagnostics.push(diagnostic);
+                        }
+                    }
+                }
+            }
         }
+        if let Some(sites) = &sites {
+            helper_diagnostics.sort_by_key(|d| sites.rank(&d.pos));
+        }
+        helper_diagnostics.append(&mut self.diagnostics);
+        self.diagnostics = helper_diagnostics;
         for index in 0..self.checker.classes.len() {
             let ctor = self.checker.classes[index].ctor.take();
             let methods = std::mem::take(&mut self.checker.classes[index].methods);

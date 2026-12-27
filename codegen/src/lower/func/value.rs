@@ -415,8 +415,24 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         operand_type(self.function, operand)
     }
 
-    pub(super) fn position_id(&mut self, position: &Pos) -> i64 {
-        i64::from(self.ml.pos_id(position))
+    /// Returns the runtime position operand (§426 rule 4).
+    pub(super) fn position_id(&mut self, position: &Pos) -> Result<Value, String> {
+        if self.function.position_source == subscript_compiler::hir::PositionSource::Caller {
+            let entry = self
+                .builder
+                .func
+                .layout
+                .entry_block()
+                .ok_or_else(|| internal("caller-position function has no entry block"))?;
+            return self
+                .builder
+                .block_params(entry)
+                .last()
+                .copied()
+                .ok_or_else(|| internal("caller-position function has no position parameter"));
+        }
+        let id = i64::from(self.ml.pos_id(position)?);
+        Ok(self.iconst(types::I32, id))
     }
 
     pub(super) fn call_runtime(
@@ -553,8 +569,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         self.builder.ins().brif(condition, ok, &[], bad, &[]);
         self.builder.switch_to_block(bad);
         let kind = self.iconst(types::I32, i64::from(kind as u32));
-        let position_id = self.position_id(position);
-        let position_id = self.iconst(types::I32, position_id);
+        let position_id = self.position_id(position)?;
         self.call_runtime(self.ml.rt.trap, &[self.ctx, kind, position_id], false)?;
         let unwind = self.unwind_block();
         self.builder.ins().jump(unwind, &[]);
@@ -573,8 +588,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         let bad = self.builder.create_block();
         self.builder.ins().brif(condition, ok, &[], bad, &[]);
         self.builder.switch_to_block(bad);
-        let position_id = self.position_id(position);
-        let position_id = self.iconst(types::I32, position_id);
+        let position_id = self.position_id(position)?;
         self.call_runtime(
             self.ml.rt.trap_index_out_of_bounds,
             &[self.ctx, index, length, position_id],
@@ -782,8 +796,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 let global = self.ml.module.declare_data_in_func(data, self.builder.func);
                 let name = self.builder.ins().symbol_value(types::I64, global);
                 let length = self.iconst(types::I64, definition.source_name.len() as i64);
-                let position = self.position_id(&trap.pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(&trap.pos)?;
                 let ok = self.builder.create_block();
                 let bad = self.builder.create_block();
                 self.builder.ins().brif(valid, ok, &[], bad, &[]);

@@ -52,7 +52,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     .next()
                     .ok_or_else(|| internal("array literal has no allocation trap"))?;
                 self.consume(initial);
-                let pos = self.emitter.pos_id(&initial.pos);
+                let pos = self.position_operand(&initial.pos)?;
                 // compiler.md §344 rule 3: the entry states the handle fact.
                 let call = self.emitter.runtime_call(
                     "void*",
@@ -61,7 +61,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     &[
                         "ctx".into(),
                         format!("(uint64_t)sizeof({})", self.emitter.ctype(&element)?),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 self.assign(out, Some(destination.clone()), &call)?;
@@ -71,7 +71,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         .next()
                         .ok_or_else(|| internal("array push has no allocation trap"))?;
                     self.consume(trap);
-                    let pos = self.emitter.pos_id(&trap.pos);
+                    let pos = self.position_operand(&trap.pos)?;
                     let pointer = self.materialize(out, operand, &element)?;
                     let call = self.emitter.runtime_call(
                         "int32_t",
@@ -82,12 +82,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                             "const void*".into(),
                             "uint32_t".into(),
                         ],
-                        &[
-                            "ctx".into(),
-                            destination.clone(),
-                            pointer,
-                            format!("{pos}u"),
-                        ],
+                        &["ctx".into(), destination.clone(), pointer, pos.clone()],
                     );
                     let _ = writeln!(out, "    (void){call};");
                     self.emit_pending_check(out);
@@ -119,9 +114,9 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             .ok_or_else(|| internal("capacity array has no bound"))?;
         let destination = result.ok_or_else(|| internal("capacity array result is missing"))?;
         let pos = if let Some(trap) = instruction.traps.first() {
-            self.emitter.pos_id(&trap.pos)
+            self.position_operand(&trap.pos)?
         } else {
-            self.emitter.pos_id(&instruction.pos)
+            self.position_operand(&instruction.pos)?
         };
         // compiler.md §344 rule 3: the entry states the handle fact.
         let call = self.emitter.runtime_call(
@@ -137,7 +132,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 "ctx".into(),
                 format!("(uint64_t)({capacity})"),
                 format!("(uint64_t)sizeof({})", self.emitter.ctype(&element)?),
-                format!("{pos}u"),
+                pos.clone(),
             ],
         );
         self.assign(out, Some(destination), &call)?;
@@ -169,7 +164,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             .next()
             .ok_or_else(|| internal("spread literal has no allocation trap"))?;
         self.consume(initial);
-        let pos = self.emitter.pos_id(&initial.pos);
+        let pos = self.position_operand(&initial.pos)?;
         // compiler.md §344 rule 3: the entry states the handle fact.
         let call = self.emitter.runtime_call(
             "void*",
@@ -178,7 +173,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             &[
                 "ctx".into(),
                 format!("(uint64_t)sizeof({})", self.emitter.ctype(&element)?),
-                format!("{pos}u"),
+                pos.clone(),
             ],
         );
         let _ = writeln!(out, "    {destination} = {call};");
@@ -188,7 +183,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 .next()
                 .ok_or_else(|| internal("spread part has no allocation trap"))?;
             self.consume(trap);
-            let pos = self.emitter.pos_id(&trap.pos);
+            let pos = self.position_operand(&trap.pos)?;
             if *spread == Some(l::SpreadKind::Array)
                 && instruction
                     .count_action
@@ -219,12 +214,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                             "const void*".into(),
                             "uint32_t".into(),
                         ],
-                        &[
-                            "ctx".into(),
-                            destination.clone(),
-                            pointer,
-                            format!("{pos}u"),
-                        ],
+                        &["ctx".into(), destination.clone(), pointer, pos.clone()],
                     )
                 }
                 Some(l::SpreadKind::Array) => self.emitter.runtime_call(
@@ -240,7 +230,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         destination.clone(),
                         operand.clone(),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 ),
                 Some(l::SpreadKind::FixedArray) => {
@@ -262,7 +252,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                             destination.clone(),
                             format!("&({operand})"),
                             format!("{count}ull"),
-                            format!("{pos}u"),
+                            pos.clone(),
                         ],
                     )
                 }
@@ -279,7 +269,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         destination.clone(),
                         operand.clone(),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 ),
                 Some(l::SpreadKind::StringCodePoints) => self.emitter.runtime_call(
@@ -295,7 +285,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         destination.clone(),
                         operand.clone(),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 ),
             };
@@ -333,7 +323,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 .first()
                 .ok_or_else(|| internal("empty template has no allocation trap"))?;
             self.consume(trap);
-            let pos = self.emitter.pos_id(&instruction.pos);
+            let pos = self.position_operand(&instruction.pos)?;
             let empty = self.emitter.runtime_call(
                 "void*",
                 "subscript_rt_str_lit",
@@ -347,7 +337,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     "ctx".into(),
                     format!("(const unsigned char*){}", c_string_literal(b"")),
                     "0ull".into(),
-                    format!("{pos}u"),
+                    pos.clone(),
                 ],
             );
             self.assign(out, Some(destination), &empty)?;
@@ -367,7 +357,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 .first()
                 .ok_or_else(|| internal("concat has no allocation trap"))?;
             self.consume(trap);
-            let pos = self.emitter.pos_id(&trap.pos);
+            let pos = self.position_operand(&trap.pos)?;
             let call = self.emitter.runtime_call(
                 "void*",
                 "subscript_rt_str_concat",
@@ -381,7 +371,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     "ctx".into(),
                     operands[*a as usize].clone(),
                     operands[*b as usize].clone(),
-                    format!("{pos}u"),
+                    pos.clone(),
                 ],
             );
             self.assign(out, Some(destination), &call)?;
@@ -463,7 +453,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 pointers.join(","),
                 lengths.join(",")
             );
-            let pos = self.emitter.pos_id(&instruction.pos);
+            let pos = self.position_operand(&instruction.pos)?;
             let call = self.emitter.runtime_call(
                 "void*",
                 "subscript_rt_str_join",
@@ -479,7 +469,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     ptrs,
                     lens,
                     format!("{}ull", parts.len()),
-                    format!("{pos}u"),
+                    pos.clone(),
                 ],
             );
             self.assign(out, Some(destination), &call)?;
@@ -493,7 +483,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         .first()
                         .ok_or_else(|| internal("template text has no allocation trap"))?;
                     self.consume(trap);
-                    let pos = self.emitter.pos_id(&trap.pos);
+                    let pos = self.position_operand(&trap.pos)?;
                     let data = self.emitter.language_string_pointer(text.as_bytes());
                     self.emitter.runtime_call(
                         "void*",
@@ -508,7 +498,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                             "ctx".into(),
                             data,
                             format!("{}ull", text.len()),
-                            format!("{pos}u"),
+                            pos.clone(),
                         ],
                     )
                 }
@@ -563,7 +553,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         value: &str,
         trap: &l::Trap,
     ) -> Result<String, String> {
-        let pos = self.emitter.pos_id(&trap.pos);
+        let pos = self.position_operand(&trap.pos)?;
         if let l::FormatKind::StringAlias(alias) = format {
             let index = self.string_alias_index(alias, value)?;
             return Ok(self.emitter.runtime_call(
@@ -579,7 +569,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     "ctx".into(),
                     format!("sub_alias_{}[{index}].data", alias.0),
                     format!("sub_alias_{}[{index}].len", alias.0),
-                    format!("{pos}u"),
+                    pos.clone(),
                 ],
             ));
         }
@@ -620,7 +610,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             "void*",
             name,
             &["void*".into(), ctype.into(), "uint32_t".into()],
-            &["ctx".into(), argument, format!("{pos}u")],
+            &["ctx".into(), argument, pos.clone()],
         ))
     }
 

@@ -38,7 +38,7 @@ impl Body<'_, '_, '_> {
         images: (&str, &str, &str),
         destination: (&str, &Type),
         label: &str,
-        position: u32,
+        position: &str,
     ) -> Result<(), String> {
         let (source, snapshot, original) = images;
         let (destination, ty) = destination;
@@ -62,7 +62,7 @@ impl Body<'_, '_, '_> {
                         u32::from(*nullable).to_string(),
                         path,
                         format!("{}u", label.len()),
-                        format!("{position}u"),
+                        position.to_string(),
                     ],
                 );
                 let zero = self.emitter.zero(&l::ValueType::Data(ty.clone()))?;
@@ -107,7 +107,7 @@ impl Body<'_, '_, '_> {
                         schema,
                         path,
                         format!("{}u", label.len()),
-                        format!("{position}u"),
+                        position.to_string(),
                         earlier.clone(),
                     ],
                 );
@@ -130,7 +130,7 @@ impl Body<'_, '_, '_> {
         out: &mut String,
         plan: &PointerPlan,
         pointer: &str,
-        position: u32,
+        position: &str,
     ) -> Result<(), String> {
         let Some(watch) = &plan.watch else {
             return Ok(());
@@ -146,7 +146,7 @@ impl Body<'_, '_, '_> {
         name: &str,
         pointer: &str,
         extent: (&str, bool),
-        position: u32,
+        position: &str,
     ) -> Result<(), String> {
         let (count, indexed) = extent;
         if self
@@ -187,7 +187,7 @@ impl Body<'_, '_, '_> {
                 schema,
                 path,
                 format!("{}u", label.len()),
-                format!("{position}u"),
+                position.to_string(),
             ],
         );
         let targets = self

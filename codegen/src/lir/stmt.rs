@@ -867,6 +867,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             (signature.ret != Type::Void).then(|| l::ValueType::Data(signature.ret.clone()));
         let result = self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                position: l::CallPosition::None,
                 kind: callback.target.clone(),
                 parameter_types,
                 return_type: return_type.clone(),
@@ -899,6 +900,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let traps = self.read_lifetime(&self.operand_type(&array, pos)?, pos);
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                position: l::CallPosition::None,
                 kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPushReserved),
                 parameter_types: Vec::new(),
                 return_type: Some(l::ValueType::Data(Type::I32)),
@@ -928,6 +930,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let traps = self.read_lifetime(&array_type, pos);
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                position: l::CallPosition::None,
                 kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayStoreKept),
                 parameter_types: Vec::new(),
                 return_type: None,
@@ -964,6 +967,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let traps = self.read_lifetime(&array_type, pos);
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                position: l::CallPosition::None,
                 kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayTruncateKept),
                 parameter_types: Vec::new(),
                 return_type: None,
@@ -1659,6 +1663,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         }
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                position: l::CallPosition::None,
                 kind: l::CallTargetKind::Indirect,
                 parameter_types: std::iter::once(l::ValueType::Data(callback.ty.clone()))
                     .chain(callback_type.params.iter().cloned().map(l::ValueType::Data))

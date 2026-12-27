@@ -46,7 +46,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 l::BinaryOp::Add => {
                     let trap =
                         self.take_pending_trap(&instruction.traps, l::TrapKind::Allocation)?;
-                    let pos = self.emitter.pos_id(&trap.pos);
+                    let pos = self.position_operand(&trap.pos)?;
                     let call = self.emitter.runtime_call(
                         "void*",
                         "subscript_rt_str_concat",
@@ -60,7 +60,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                             "ctx".into(),
                             operands[0].clone(),
                             operands[1].clone(),
-                            format!("{pos}u"),
+                            pos.clone(),
                         ],
                     );
                     let _ = writeln!(out, "    {destination} = {call};");
@@ -130,7 +130,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         }
         if matches!(operator, l::BinaryOp::Div | l::BinaryOp::Rem) && ty.is_integer() {
             let trap = self.take_pending_trap(&instruction.traps, l::TrapKind::DivisionByZero)?;
-            let pos = self.emitter.pos_id(&trap.pos);
+            let pos = self.position_operand(&trap.pos)?;
             let trap_call = self.emitter.runtime_call(
                 "void",
                 "subscript_rt_trap",
@@ -138,7 +138,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 &[
                     "ctx".into(),
                     format!("{}u", TrapKind::DivisionByZero as u32),
-                    format!("{pos}u"),
+                    pos.clone(),
                 ],
             );
             let ctype = self.emitter.ctype(ty)?;
@@ -316,7 +316,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         condition: &str,
         trap: &l::Trap,
     ) -> Result<(), String> {
-        let pos = self.emitter.pos_id(&trap.pos);
+        let pos = self.position_operand(&trap.pos)?;
         let kind = runtime_trap_kind(&trap.kind)
             .ok_or_else(|| internal(format!("trap {:?} has no direct runtime kind", trap.kind)))?
             as u32;
@@ -324,7 +324,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             "void",
             "subscript_rt_trap",
             &["void*".into(), "uint32_t".into(), "uint32_t".into()],
-            &["ctx".into(), format!("{kind}u"), format!("{pos}u")],
+            &["ctx".into(), format!("{kind}u"), pos.clone()],
         );
         let _ = writeln!(out, "    if (!({condition})) {{ {call}; goto unwind; }}");
         Ok(())

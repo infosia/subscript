@@ -45,7 +45,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 .collect::<Vec<_>>()
         });
         if let Some(params) = &params {
-            pending = Some(self.lower_explicit_arguments(params, args, false, Some(class))?);
+            pending =
+                Some(self.lower_explicit_arguments(params, args, false, Some(class), &expr.pos)?);
         }
         for (index, field) in class.fields.iter().enumerate() {
             if let Some(initializer) = &field.init {
@@ -62,9 +63,11 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 .ctor
                 .as_ref()
                 .ok_or_else(|| self.error(&expr.pos, "constructor body is missing"))?;
-            let record =
-                self.lowering
-                    .method_record(class_id.0, &constructor.symbol, &constructor.pos)?;
+            let record = self.lowering.method_record(
+                class_id.0,
+                &constructor.symbol,
+                call_positions::callee_position(&constructor.pos, &expr.pos),
+            )?;
             let owner = record.method.map(defaults::DefaultOwner::Method);
             self.lower_argument_defaults(
                 owner,
@@ -76,6 +79,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 },
                 false,
                 &mut pending,
+                &expr.pos,
             )?;
             constructor_args = self.finish_call_arguments(pending)?;
         }
@@ -97,9 +101,11 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             }
         }
         if let Some(constructor) = &class.ctor {
-            let record =
-                self.lowering
-                    .method_record(class_id.0, &constructor.symbol, &constructor.pos)?;
+            let record = self.lowering.method_record(
+                class_id.0,
+                &constructor.symbol,
+                call_positions::callee_position(&constructor.pos, &expr.pos),
+            )?;
             let mut operands = vec![allocated.clone()];
             operands.extend(constructor_args);
             let receiver_type = if class.is_value {
@@ -132,13 +138,15 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     index: index + 1,
                     ty: l::ValueType::Data(parameter.ty.clone()),
                     action: OwnerStoreAction::Acquire(hir::AsyncCopySite::CallArgument),
-                    pos: args
-                        .get(index)
-                        .map_or_else(|| parameter.pos.clone(), |argument| argument.pos.clone()),
+                    pos: args.get(index).map_or_else(
+                        || call_positions::callee_position(&parameter.pos, &expr.pos).clone(),
+                        |argument| argument.pos.clone(),
+                    ),
                 })
                 .collect();
             self.emit_store_instruction(
                 l::InstructionKind::Call(l::CallTarget {
+                    position: l::CallPosition::None,
                     kind: l::CallTargetKind::Method(record.method.expect("constructor method id")),
                     parameter_types,
                     return_type: None,

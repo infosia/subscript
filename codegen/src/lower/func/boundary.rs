@@ -1451,8 +1451,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         let (_, size, align) = self.boundary_c_layout(class)?;
         let copies = if written_back { 2 } else { 1 };
         let bytes = self.iconst(types::I64, i64::from(size) * copies);
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         let scratch = self
             .call_runtime(
                 self.ml.rt.boundary_scratch_alloc,
@@ -1530,8 +1529,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             .builder
             .ins()
             .imul_imm(length64, i64::from(allocation_stride));
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         let scratch = self
             .call_runtime(
                 self.ml.rt.boundary_scratch_alloc,
@@ -1789,8 +1787,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                         writeback.scratch,
                         c_offset + 8,
                     );
-                    let position = self.position_id(pos);
-                    let position = self.iconst(types::I32, position);
+                    let position = self.position_id(pos)?;
                     let handle = self
                         .call_runtime(
                             self.ml.rt.str_from_view,

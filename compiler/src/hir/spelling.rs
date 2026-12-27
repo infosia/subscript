@@ -28,28 +28,7 @@ pub(crate) enum TypeSlot {
 
 /// Visits every type slot of the module in declaration order.
 pub(crate) fn for_each_type(module: &mut Module, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
-    for class in &mut module.classes {
-        for field in &mut class.fields {
-            visit(&mut field.ty, TypeSlot::Storage, &field.pos);
-            if let Some(init) = &mut field.init {
-                expression(init, visit);
-            }
-        }
-        if let Some(signature) = &mut class.index_signature {
-            visit(&mut signature.index_ty, TypeSlot::Storage, &class.pos);
-            visit(&mut signature.element_ty, TypeSlot::Storage, &class.pos);
-        }
-        if let Some(constructor) = &mut class.ctor {
-            function(constructor, visit);
-        }
-        for method in &mut class.methods {
-            function(method, visit);
-        }
-    }
-    for global in &mut module.globals {
-        visit(&mut global.ty, TypeSlot::Storage, &global.pos);
-        expression(&mut global.init, visit);
-    }
+    classes_and_globals(module, visit);
     for declared in &mut module.functions {
         function(declared, visit);
     }
@@ -80,7 +59,37 @@ pub(crate) fn for_each_type(module: &mut Module, visit: &mut dyn FnMut(&mut Type
     }
 }
 
-fn function(declared: &mut Function, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
+/// Visits class and global type slots in declaration order.
+pub(crate) fn classes_and_globals(
+    module: &mut Module,
+    visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos),
+) {
+    for class in &mut module.classes {
+        for field in &mut class.fields {
+            visit(&mut field.ty, TypeSlot::Storage, &field.pos);
+            if let Some(init) = &mut field.init {
+                expression(init, visit);
+            }
+        }
+        if let Some(signature) = &mut class.index_signature {
+            visit(&mut signature.index_ty, TypeSlot::Storage, &class.pos);
+            visit(&mut signature.element_ty, TypeSlot::Storage, &class.pos);
+        }
+        if let Some(constructor) = &mut class.ctor {
+            function(constructor, visit);
+        }
+        for method in &mut class.methods {
+            function(method, visit);
+        }
+    }
+    for global in &mut module.globals {
+        visit(&mut global.ty, TypeSlot::Storage, &global.pos);
+        expression(&mut global.init, visit);
+    }
+}
+
+/// Visits every type slot of one function.
+pub(crate) fn function(declared: &mut Function, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
     for parameter in &mut declared.params {
         // compiler.md §416 rule 1: the declaration permits this parameter slot.
         let slot = if parameter.optional {
@@ -143,7 +152,8 @@ pub(crate) fn for_each_expression_type(
     expression(value, visit);
 }
 
-fn expression(value: &mut Expr, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
+/// Visits every type slot in an expression and its children.
+pub(crate) fn expression(value: &mut Expr, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
     visit(&mut value.ty, TypeSlot::Expression, &value.pos);
     match &mut value.kind {
         ExprKind::Local(_, ty, _) => visit(ty, TypeSlot::Local, &value.pos),

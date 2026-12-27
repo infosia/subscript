@@ -14,6 +14,14 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         operand_types: &[l::ValueType],
         result: Option<String>,
     ) -> Result<(), String> {
+        let mut operands = operands.to_vec();
+        match target.position {
+            l::CallPosition::None => {}
+            l::CallPosition::Instruction | l::CallPosition::Received => {
+                operands.push(self.position_operand(&instruction.pos)?);
+            }
+        }
+        let operands = operands.as_slice();
         match &target.kind {
             l::CallTargetKind::Function(function) => {
                 self.emit_script_call(out, *function, operands, result)?;
@@ -57,7 +65,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     target.return_type,
                     Some(l::ValueType::Data(Type::AsyncHandle(_)))
                 ) {
-                    arguments.push(format!("{}u", self.emitter.pos_id(&instruction.pos)));
+                    arguments.push(self.position_operand(&instruction.pos)?);
                 }
                 let expression = format!(
                     "sub_{}{}(ctx, {})",
@@ -85,7 +93,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     target.return_type,
                     Some(l::ValueType::Data(Type::AsyncHandle(_)))
                 ) {
-                    arguments.push(format!("{}u", self.emitter.pos_id(&instruction.pos)));
+                    arguments.push(self.position_operand(&instruction.pos)?);
                 }
                 let separator = if arguments.is_empty() { "" } else { ", " };
                 let expression = format!(
@@ -132,7 +140,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 let mut args = operands.iter().skip(1).cloned().collect::<Vec<_>>();
                 if matches!(&signature.ret, Type::AsyncHandle(_)) {
                     parameter_types.push("uint32_t".into());
-                    args.push(format!("{}u", self.emitter.pos_id(&instruction.pos)));
+                    args.push(self.position_operand(&instruction.pos)?);
                 }
                 let separator = if args.is_empty() { "" } else { ", " };
                 let expression = format!(
@@ -261,7 +269,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         } else {
             None
         };
-        let boundary_position = self.emitter.pos_id(&instruction.pos);
+        let boundary_position = self.position_operand(&instruction.pos)?;
         self.boundary_targets = Some(BoundaryTargets {
             callee: declaration.source_name.clone(),
             scratch_mark: scratch_mark.clone(),
@@ -321,7 +329,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         &parameter.source_name,
                         &data,
                         (&count, true),
-                        boundary_position,
+                        &boundary_position,
                     )?;
                 }
                 let (data, count) = match &pair.elements {
@@ -330,7 +338,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         elements,
                         &data,
                         &count,
-                        boundary_position,
+                        &boundary_position,
                     )?,
                     None => (data.clone(), count.clone()),
                 };
@@ -402,7 +410,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     parameter_plan,
                     parameter,
                     value,
-                    boundary_position,
+                    &boundary_position,
                     &mut boundary_writebacks,
                 )
                 .map_err(|error| {
@@ -464,7 +472,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 self.emit_boundary_writeback(
                     out,
                     writeback,
-                    boundary_position,
+                    &boundary_position,
                     &declaration.source_name,
                 )?;
             }

@@ -46,8 +46,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         let (scratch, snapshot, original) = images;
         let path = self.boundary_data(label.as_bytes())?;
         let length = self.iconst(types::I32, label.len() as i64);
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         match write {
             WriteBack::Pointer { nullable } => {
                 let value = self.builder.ins().load(types::I64, flags(), scratch, 0);
@@ -144,8 +143,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         let label = format!("{}.{name}", targets.callee);
         let path = self.boundary_data(label.as_bytes())?;
         let length = self.iconst(types::I32, label.len() as i64);
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         let indexed = self.iconst(types::I32, i64::from(indexed));
         let token = self
             .call_runtime(

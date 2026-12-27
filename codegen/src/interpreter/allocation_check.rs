@@ -34,7 +34,7 @@ impl Interpreter<'_> {
         Err(InterpretError::Trap {
             kind: RuntimeTrapKind::Internal.rule().to_string(),
             runtime_kind: Some(RuntimeTrapKind::Internal),
-            pos: instruction.pos.clone(),
+            pos: self.report_position(&instruction.pos)?.clone(),
             message: format!(
                 "{} states \"cannot allocate\" and made {allocations} Context allocations \
                  (compiler.md §342 rule 10a)",

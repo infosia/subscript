@@ -180,6 +180,7 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         }];
         self.functions.push(hir::Function {
+            position_source: crate::hir::PositionSource::Own,
             symbol: hir::Symbol::from_full_text(symbol.clone()),
             synthesized_helper: false,
             name,

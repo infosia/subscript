@@ -72,7 +72,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         plan: &ParameterPlan,
         parameter: &l::ForeignParameter,
         value: &str,
-        position: u32,
+        position: &str,
         writebacks: &mut Vec<BoundaryPtrWriteback>,
     ) -> Result<String, String> {
         match plan {
@@ -176,7 +176,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         out: &mut String,
         plan: &StructPlan,
         value: &str,
-        position: u32,
+        position: &str,
     ) -> Result<String, String> {
         let class = plan.class;
         let definition = self.emitter.class(class)?.clone();
@@ -461,7 +461,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         out: &mut String,
         plan: &PointerPlan,
         pointer: &str,
-        position: u32,
+        position: &str,
         local: bool,
     ) -> Result<(String, Option<BoundaryPtrWriteback>), String> {
         self.keep_foreign_storage(out, pointer, false)?;
@@ -523,7 +523,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 &[
                     "ctx".into(),
                     format!("(uint64_t)({copies}u * sizeof({header_type}))"),
-                    format!("{position}u"),
+                    position.to_string(),
                 ],
             )
         };
@@ -575,7 +575,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         plan: &ElementsPlan,
         source: &str,
         count: &str,
-        position: u32,
+        position: &str,
     ) -> Result<(String, String), String> {
         let element_class = plan.class;
         let language_type = self.emitter.class_name(element_class);
@@ -618,7 +618,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             &[
                 "ctx".into(),
                 format!("(uint64_t)({count_temporary} * (sizeof({header_type}) + {extra}u))"),
-                format!("{position}u"),
+                position.to_string(),
             ],
         );
         let mut check = String::new();
@@ -668,7 +668,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         &mut self,
         out: &mut String,
         writeback: BoundaryPtrWriteback,
-        position: u32,
+        position: &str,
         callee: &str,
     ) -> Result<(), String> {
         let class = self.emitter.class(writeback.plan.class)?.clone();
@@ -754,7 +754,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                             "ctx".into(),
                             format!("{view}.data"),
                             format!("(uint64_t){view}.len"),
-                            format!("{position}u"),
+                            position.to_string(),
                         ],
                     );
                     let _ = writeln!(

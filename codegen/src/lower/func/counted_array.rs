@@ -46,8 +46,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             return Err(internal("counted array operation has no count action"));
         };
         let operation = self.iconst(types::I32, i64::from(operation));
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         self.call_runtime(
             self.ml.rt.counted_array_operation,
             &[

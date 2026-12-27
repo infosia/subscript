@@ -3,6 +3,11 @@
 use super::*;
 
 impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
+    /// Returns the C position operand for this body (§426 rule 4).
+    pub(super) fn position_operand(&mut self, pos: &Pos) -> Result<String, String> {
+        self.emitter.position_operand(self.function, pos)
+    }
+
     pub(super) fn new(
         emitter: &'e mut Emitter<'m>,
         function: &'f l::Function,

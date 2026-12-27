@@ -141,11 +141,12 @@ impl Interpreter<'_> {
         let (operation, pos) = match site {
             Site::Instruction(instruction) => (
                 format!("instruction {}", kind_name(&instruction.kind)),
-                instruction.pos.clone(),
+                self.report_position(&instruction.pos)?.clone(),
             ),
-            Site::Terminator(terminator, pos) => {
-                (format!("terminator {}", kind_name(terminator)), pos.clone())
-            }
+            Site::Terminator(terminator, pos) => (
+                format!("terminator {}", kind_name(terminator)),
+                self.report_position(pos)?.clone(),
+            ),
         };
         let name = |id: l::FunctionId| {
             module

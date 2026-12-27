@@ -305,6 +305,8 @@ pub struct WorkerEntry {
 /// One executable LIR function.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Function {
+    /// Position source copied from HIR (§426 rule 1).
+    pub position_source: crate::hir::PositionSource,
     /// HIR symbol for reload identity (compiler.md §393 rule 2a).
     pub symbol: Option<crate::hir::Symbol>,
     /// Module-unique function id.
@@ -656,8 +658,10 @@ impl FormatKind {
 /// A resolved call target. Declared functions carry their complete typed
 /// calling contract here; intrinsic and built-in targets use the module's
 /// checker-derived signature table instead.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct CallTarget {
+    /// Position passed to the script callee (§426 rule 3).
+    pub position: CallPosition,
     /// Executable target identity.
     pub kind: CallTargetKind,
     /// Flat operand types for declared targets, including a receiver or
@@ -1183,6 +1187,7 @@ mod tests {
 
     fn async_target() -> CallTarget {
         CallTarget {
+            position: crate::lir::CallPosition::None,
             kind: CallTargetKind::Function(FunctionId(0)),
             parameter_types: Vec::new(),
             return_type: None,
@@ -1481,3 +1486,29 @@ mod terminator;
 pub use instructions::{
     CountAction, HostCompletionTarget, Instruction, InstructionKind, NarrowOrigin,
 };
+
+/// Position supplied by a direct script call (§426 rule 3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CallPosition {
+    /// The callee uses its own positions.
+    #[default]
+    None,
+    /// Pass this instruction's position.
+    Instruction,
+    /// Forward the position received by this function.
+    Received,
+}
+
+impl std::fmt::Debug for CallTarget {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut record = f.debug_struct("CallTarget");
+        record.field("kind", &self.kind);
+        if self.position != CallPosition::None {
+            record.field("position", &self.position);
+        }
+        record
+            .field("parameter_types", &self.parameter_types)
+            .field("return_type", &self.return_type)
+            .finish()
+    }
+}

@@ -110,8 +110,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 .store(flags(), length, lengths, (i * 8) as i32);
         }
         let count = self.iconst(types::I64, parts.len() as i64);
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         let result = self
             .call_runtime(join, &[self.ctx, pointers, lengths, count, position], false)?
             .ok_or_else(|| internal("join has no result"))?;

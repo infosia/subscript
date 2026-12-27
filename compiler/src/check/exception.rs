@@ -219,6 +219,7 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         };
         self.classes[id.0].ctor = Some(hir::Function {
+            position_source: crate::hir::PositionSource::Own,
             synthesized_helper: false,
             symbol: hir::Symbol::from_full_text("constructor"),
             name: "constructor".to_string(),

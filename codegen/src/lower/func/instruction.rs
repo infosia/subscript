@@ -72,6 +72,12 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         traps: &[l::Trap],
         pos: &Pos,
     ) -> Result<RV, String> {
+        let call_position = match target.position {
+            l::CallPosition::None => None,
+            l::CallPosition::Instruction | l::CallPosition::Received => {
+                Some(self.position_id(pos)?)
+            }
+        };
         let result = match &target.kind {
             l::CallTargetKind::Function(function) => self.script_call(
                 *function,
@@ -79,6 +85,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 parameter_types,
                 target.return_type.as_ref(),
                 false,
+                call_position,
             )?,
             l::CallTargetKind::LambdaSelf(function) => self.lambda_self_call(
                 *function,
@@ -86,6 +93,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 parameter_types,
                 target.return_type.as_ref(),
                 pos,
+                call_position,
             )?,
             l::CallTargetKind::StaticClosure(function)
             | l::CallTargetKind::ClosureDefault {
@@ -96,6 +104,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 parameter_types,
                 target.return_type.as_ref(),
                 pos,
+                call_position,
             )?,
             l::CallTargetKind::Method(method) => self.script_call(
                 self.method_function(*method)?,
@@ -103,6 +112,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 parameter_types,
                 target.return_type.as_ref(),
                 true,
+                call_position,
             )?,
             l::CallTargetKind::Indirect => {
                 self.indirect_call(operands, parameter_types, target.return_type.as_ref(), pos)?
@@ -555,8 +565,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     .first()
                     .ok_or_else(|| internal("Map copy source is missing"))?;
                 let source = self.expect_scalar(source)?;
-                let position = self.position_id(&instruction.pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(&instruction.pos)?;
                 let handle = self
                     .call_runtime(
                         self.ml.rt.map_from_assoc,
@@ -620,8 +629,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     Some(value) => self.expect_scalar(*value)?,
                     None => self.iconst(types::I64, 0),
                 };
-                let pos = self.position_id(&instruction.pos);
-                let pos = self.iconst(types::I32, pos);
+                let pos = self.position_id(&instruction.pos)?;
                 let result = self.call_runtime(
                     self.ml.rt.task_group,
                     &[self.ctx, operation, group, input, pos],
@@ -650,8 +658,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 };
                 let size = self.builder.ins().iconst(types::I64, size as i64);
                 let jobs = self.expect_scalar(operands[0])?;
-                let position = self.position_id(&instruction.pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(&instruction.pos)?;
                 // compiler.md §344 rule 4: the entry states the handle fact
                 // of the result element type.
                 let entry = if crate::layout::holds_no_handle(&self.ml.layouts, element) {
@@ -696,8 +703,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 };
                 let size = self.builder.ins().iconst(types::I64, size as i64);
                 let jobs = self.expect_scalar(operands[0])?;
-                let position = self.position_id(&instruction.pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(&instruction.pos)?;
                 let mut signature = Signature::new(self.ml.call_conv);
                 for ty in [types::I64, types::I64, types::I64, types::I32] {
                     signature.params.push(AbiParam::new(ty));
@@ -733,8 +739,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 }
                 let size = self.builder.ins().iconst(types::I64, *result_size as i64);
                 let kind = self.iconst(types::I32, i64::from(*result_kind));
-                let position = self.position_id(&instruction.pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(&instruction.pos)?;
                 let handle = self
                     .call_runtime(
                         self.ml.rt.async_host_operation,
@@ -860,8 +865,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                                 .ok_or_else(|| internal("counted owner has no operand"))?,
                         )?;
                         if release {
-                            let pos = self.position_id(&instruction.pos);
-                            let pos = self.iconst(types::I32, pos);
+                            let pos = self.position_id(&instruction.pos)?;
                             self.call_runtime(
                                 self.ml.rt.async_release_array,
                                 &[self.ctx, array, pos],
@@ -902,8 +906,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                         _ => return Err(internal("counted owner has no representation")),
                     };
                     let operation = self.iconst(types::I32, i64::from(release));
-                    let pos = self.position_id(&instruction.pos);
-                    let pos = self.iconst(types::I32, pos);
+                    let pos = self.position_id(&instruction.pos)?;
                     self.call_runtime(
                         self.ml.rt.counted_value,
                         &[self.ctx, value, description, operation, pos],
@@ -1112,8 +1115,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                         let global = self.ml.module.declare_data_in_func(data, self.builder.func);
                         let description = self.builder.ins().symbol_value(types::I64, global);
                         let operation = self.iconst(types::I32, 1);
-                        let pos = self.position_id(&instruction.pos);
-                        let pos = self.iconst(types::I32, pos);
+                        let pos = self.position_id(&instruction.pos)?;
                         self.call_runtime(
                             self.ml.rt.counted_value,
                             &[self.ctx, result, description, operation, pos],

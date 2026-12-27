@@ -977,6 +977,7 @@ impl<'p> Checker<'p> {
             };
             let symbol = hir::Symbol::from_full_text(format!("[[worker-default#{}]]", id.0));
             self.functions.push(hir::Function {
+                position_source: crate::hir::PositionSource::Own,
                 symbol: symbol.clone(),
                 synthesized_helper: true,
                 name: symbol.full_text().to_owned(),

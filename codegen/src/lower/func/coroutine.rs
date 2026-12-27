@@ -222,8 +222,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             l::SuspendKind::Async => {
                 // B1 experiment rule 8: a `Context.suspend()` waiter becomes
                 // eligible at the next host checkpoint.
-                let id = self.position_id(pos);
-                let id = self.iconst(types::I32, id);
+                let id = self.position_id(pos)?;
                 self.call_runtime(self.ml.rt.async_park, &[self.ctx, frame, id], false)?;
             }
             l::SuspendKind::AsyncCall { target, operands } => {
@@ -336,8 +335,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             }
             None => (self.iconst(types::I64, 0), 0),
         };
-        let id = self.position_id(pos);
-        let id = self.iconst(types::I32, id);
+        let id = self.position_id(pos)?;
         let done = self
             .call_runtime(
                 self.ml.rt.async_start,
@@ -395,8 +393,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             return Err(internal("await has no suspension position"));
         };
         let pos = pos.clone();
-        let id = self.position_id(&pos);
-        let id = self.iconst(types::I32, id);
+        let id = self.position_id(&pos)?;
         self.call_runtime(
             self.ml.rt.async_await_owned,
             &[self.ctx, frame, child, id],
@@ -438,8 +435,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             return Err(internal("await has no suspension position"));
         };
         let pos = pos.clone();
-        let id = self.position_id(&pos);
-        let id = self.iconst(types::I32, id);
+        let id = self.position_id(&pos)?;
         self.call_runtime(register, &[self.ctx, frame, handle, id], false)?;
         self.suspend_after_await(plan)
     }
@@ -619,8 +615,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             .ins()
             .brif(cached, completed, &[], missing, &[]);
         self.builder.switch_to_block(missing);
-        let pos_id = self.position_id(pos);
-        let pos_id = self.iconst(types::I32, pos_id);
+        let pos_id = self.position_id(pos)?;
         self.call_runtime(
             self.ml.rt.async_missing_completion,
             &[self.ctx, pos_id],

@@ -105,6 +105,12 @@ pub(crate) fn emit_lir_c(module: &l::Module, require_main: bool) -> Result<CProg
     verify_emitted_c(program)
 }
 
+#[cfg(test)]
+/// Enters C transcription without the LIR verification boundary.
+pub(crate) fn emit_unverified_test(module: &l::Module) -> Result<CProgram, String> {
+    Emitter::new(module)?.emit(true)
+}
+
 /// One emitted type whose member list is empty.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct EmptyAggregate {
@@ -517,11 +523,13 @@ fn c_string_literal_escapes_question_marks() {
 #[test]
 fn position_file_names_escape_question_marks() {
     let mut positions = PositionTable::new();
-    positions.add(&Pos {
-        file: "what??!.ts".into(),
-        line: 1,
-        col: 1,
-    });
+    positions
+        .add(&Pos {
+            file: "what??!.ts".into(),
+            line: 1,
+            col: 1,
+        })
+        .unwrap();
     let hir = subscript_compiler::check_program(&[subscript_compiler::SourceFile::new(
         "test.ts",
         "export function main(): void {}",
@@ -864,6 +872,7 @@ mod tests {
             })
         };
         l::Function {
+            position_source: subscript_compiler::hir::PositionSource::Own,
             symbol: None,
             lambda_group: None,
             id: l::FunctionId(0),
@@ -1171,6 +1180,7 @@ mod tests {
             pos: pos.clone(),
         };
         let function = l::Function {
+            position_source: subscript_compiler::hir::PositionSource::Own,
             symbol: None,
             lambda_group: None,
             id: l::FunctionId(7),

@@ -36,8 +36,7 @@ impl<M: Module> Body<'_, '_, '_, '_, M> {
                 .store(MemFlags::trusted(), count, handle, offset as i32);
             self.builder.ins().jump(done, &[]);
             self.builder.switch_to_block(slow);
-            let pos = self.position_id(pos);
-            let pos = self.iconst(types::I32, pos);
+            let pos = self.position_id(pos)?;
             self.call_runtime(self.ml.rt.async_release, &[self.ctx, handle, pos], false)?;
             for trap in traps {
                 self.emit_trap(trap, TrapOperand::Pending)?;

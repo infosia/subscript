@@ -679,6 +679,7 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
         RuleCode::S100,
         8,
     ),
+    ("r663-json-undefined-call.ts", RuleCode::S012, 11),
     ("r626-null-store-try-finally.ts", RuleCode::S011, 11),
     ("r627-null-store-try-finally.ts", RuleCode::S011, 11),
     ("r617-cursor-null-inferred-loop.ts", RuleCode::S011, 12),

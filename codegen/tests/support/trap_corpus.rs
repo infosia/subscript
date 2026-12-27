@@ -122,6 +122,11 @@ pub fn trap_expectation(id: &str) -> (TrapKind, u32, u32) {
         "t20-narrow-null" => (TrapKind::NullNarrowing, 20, 29),
         "t21-narrow-class-mismatch" => (TrapKind::ClassMismatch, 27, 33),
         "t125-double-free-closure-q6" => (TrapKind::DoubleDelete, 13, 3),
+        "t127-json-shared-helper-non-finite" => (TrapKind::JsonNumber, 13, 9),
+        "t128-json-shared-helper-cycle" => (TrapKind::JsonCycle, 12, 9),
+        "t129-json-shared-helper-child-fault" => (TrapKind::JsonNumber, 17, 9),
+        "t130-json-shared-helper-parse-uncaught" => (TrapKind::UncaughtException, 13, 13),
+
         "t126-regex-test-after-free-q6" => (TrapKind::UseAfterDelete, 12, 3),
         "t22-double-delete-q6" => (TrapKind::DoubleDelete, 19, 3),
         "t23-use-after-delete-q6" => (TrapKind::UseAfterDelete, 23, 12),

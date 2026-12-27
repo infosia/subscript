@@ -71,6 +71,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let owned_environment = *owns_environment && !captures.is_empty();
         let id = self.lowering.allocate_function_id();
         let function = FunctionInput {
+            position_source: hir::PositionSource::Own,
             symbol: None,
             lambda_id: Some(*lambda_id),
             owned_environment,
@@ -266,7 +267,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         );
         let explicit_offset = operands.len();
         let receiver = operands.first().cloned().map(PreparedBase::Value);
-        let mut pending = self.lower_explicit_arguments(&params, args, false, None)?;
+        let mut pending = self.lower_explicit_arguments(&params, args, false, None, pos)?;
         let guarded = guard_defaults && self.needs_async_defaults(&params, args.len());
         if guarded {
             self.begin_async_defaults(pos)?;
@@ -281,10 +282,12 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             },
             false,
             &mut pending,
+            pos,
         )?;
         operands.extend(self.finish_call_arguments(pending)?);
         let boundary = if guarded { self.handlers.pop() } else { None };
         let target = l::CallTarget {
+            position: l::CallPosition::None,
             kind,
             parameter_types,
             return_type,
@@ -296,9 +299,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 index: explicit_offset + index,
                 ty: l::ValueType::Data(parameter.ty.clone()),
                 action: OwnerStoreAction::Acquire(hir::AsyncCopySite::CallArgument),
-                pos: args
-                    .get(index)
-                    .map_or_else(|| parameter.pos.clone(), |argument| argument.pos.clone()),
+                pos: args.get(index).map_or_else(
+                    || call_positions::callee_position(&parameter.pos, pos).clone(),
+                    |argument| argument.pos.clone(),
+                ),
             })
             .collect();
         Ok((target, operands, stored, boundary))

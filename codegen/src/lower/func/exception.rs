@@ -62,8 +62,7 @@ impl<M: Module> Body<'_, '_, '_, '_, M> {
         let object = self.expect_scalar(*object)?;
         let name = self.expect_scalar(*name)?;
         let message = self.expect_scalar(*message)?;
-        let position = self.position_id(pos);
-        let position = self.iconst(types::I32, position);
+        let position = self.position_id(pos)?;
         self.call_runtime(
             self.ml.rt.exception_throw,
             &[self.ctx, object, name, message, position],

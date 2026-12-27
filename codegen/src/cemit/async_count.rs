@@ -8,7 +8,7 @@ impl Body<'_, '_, '_> {
         out: &mut String,
         handle: &str,
         offset: u32,
-        release: Option<(u32, &[l::Trap])>,
+        release: Option<(&str, &[l::Trap])>,
     ) -> Result<(), String> {
         let slot = format!("*(uint32_t*)((uint8_t*){handle} + {offset})");
         if let Some((pos, traps)) = release {
@@ -19,7 +19,7 @@ impl Body<'_, '_, '_> {
                 "void",
                 "subscript_rt_async_release",
                 &["void*".into(), "void*".into(), "uint32_t".into()],
-                &["ctx".into(), handle.into(), format!("{pos}u")],
+                &["ctx".into(), handle.into(), pos.to_string()],
             );
             let _ = writeln!(out, "    {call};");
             self.consume_runtime_traps(out, traps, true, false)?;

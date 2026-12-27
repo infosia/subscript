@@ -87,7 +87,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 "Throw needs the object, its name, and its message",
             ));
         };
-        let pos = self.emitter.pos_id(&instruction.pos);
+        let pos = self.position_operand(&instruction.pos)?;
         let call = self.emitter.runtime_call(
             "void",
             "subscript_rt_exception_throw",
@@ -103,7 +103,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 object.clone(),
                 name.clone(),
                 message.clone(),
-                format!("{pos}u"),
+                pos.clone(),
             ],
         );
         let _ = writeln!(out, "    {call};");

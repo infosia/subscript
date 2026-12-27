@@ -17,22 +17,83 @@ use crate::types::Type;
 pub(super) fn outside_value_diagnostics(module: &mut hir::Module) -> Vec<Diagnostic> {
     let mut reported: Vec<Pos> = Vec::new();
     let mut diagnostics = Vec::new();
-    hir::spelling::for_each_type(module, &mut |ty, slot, pos| {
-        let outside = match slot {
-            TypeSlot::Expression | TypeSlot::Local | TypeSlot::FunctionResult => {
-                ty.holds_nested_undefined()
+    hir::spelling::classes_and_globals(module, &mut |ty, slot, pos| {
+        if let Some(diagnostic) = type_diagnostic(ty, slot, pos) {
+            if !reported.contains(pos) {
+                reported.push(pos.clone());
+                diagnostics.push(diagnostic);
             }
-            TypeSlot::Storage => ty.holds_undefined(),
-        };
-        if outside && !reported.contains(pos) {
-            reported.push(pos.clone());
-            diagnostics.push(diagnostic(
-                RejectionSite::UndefinedSpellingOutsideValue,
-                "the `undefined` spelling is legal only as the whole type of a value, of a local, or of a function result",
-                pos.clone(),
-            ));
         }
     });
+    let mut functions = std::mem::take(&mut module.functions);
+    let mut sites = None;
+    let mut function_faults = Vec::new();
+    for function in &mut functions {
+        let mut faults = Vec::new();
+        hir::spelling::function(function, &mut |ty, slot, pos| {
+            if let Some(diagnostic) = type_diagnostic(ty, slot, pos) {
+                faults.push(diagnostic);
+            }
+        });
+        function_faults.push((
+            function.position_source,
+            function.symbol.full_text().to_owned(),
+            faults,
+        ));
+    }
+    let mut expanded: Vec<Diagnostic> = Vec::new();
+    for (source, symbol, faults) in function_faults {
+        if source != hir::PositionSource::Caller {
+            if let Some(sites) = &sites {
+                expanded.sort_by_key(|d| super::caller_sites::Sites::rank(sites, &d.pos));
+            }
+            diagnostics.append(&mut expanded);
+            for diagnostic in faults {
+                if !reported.contains(&diagnostic.pos) {
+                    reported.push(diagnostic.pos.clone());
+                    diagnostics.push(diagnostic);
+                }
+            }
+            continue;
+        }
+        if faults.is_empty() {
+            continue;
+        }
+        let sites = sites.get_or_insert_with(|| {
+            super::caller_sites::reaching(
+                &functions,
+                &module.classes,
+                &module.globals,
+                &module.top_level,
+            )
+        });
+        if let Some(positions) = sites.get(&symbol) {
+            for diagnostic in faults {
+                for pos in positions {
+                    if !reported.contains(pos) {
+                        reported.push(pos.clone());
+                        let mut d = diagnostic.clone();
+                        d.pos = pos.clone();
+                        d.note = None;
+                        expanded.push(d);
+                    }
+                }
+            }
+        }
+    }
+    if let Some(sites) = &sites {
+        expanded.sort_by_key(|d| sites.rank(&d.pos));
+    }
+    diagnostics.append(&mut expanded);
+    hir::spelling::for_each_type(module, &mut |ty, slot, pos| {
+        if let Some(diagnostic) = type_diagnostic(ty, slot, pos) {
+            if !reported.contains(pos) {
+                reported.push(pos.clone());
+                diagnostics.push(diagnostic);
+            }
+        }
+    });
+    module.functions = functions;
     diagnostics
 }
 
@@ -91,3 +152,22 @@ impl Checker<'_> {
         true
     }
 }
+
+/// Checks one type slot using the whole-module spelling rule.
+pub(super) fn type_diagnostic(ty: &Type, slot: TypeSlot, pos: &Pos) -> Option<Diagnostic> {
+    let outside = match slot {
+        TypeSlot::Expression | TypeSlot::Local | TypeSlot::FunctionResult => {
+            ty.holds_nested_undefined()
+        }
+        TypeSlot::Storage => ty.holds_undefined(),
+    };
+    outside.then(|| {
+        diagnostic(
+            RejectionSite::UndefinedSpellingOutsideValue,
+            OUTSIDE_VALUE_MESSAGE,
+            pos.clone(),
+        )
+    })
+}
+
+const OUTSIDE_VALUE_MESSAGE: &str = "the `undefined` spelling is legal only as the whole type of a value, of a local, or of a function result";

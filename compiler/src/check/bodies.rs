@@ -297,6 +297,7 @@ impl<'p> Checker<'p> {
         };
         self.array_literal_depth = saved_array_depth;
         Some(hir::Function {
+            position_source: crate::hir::PositionSource::Own,
             synthesized_helper: false,
             can_raise: false,
             symbol: hir::Symbol::from_full_text(name),
@@ -683,6 +684,7 @@ impl<'p> Checker<'p> {
                         &self.earlier_member_reads,
                     ));
                     self.classes[id.0].ctor = Some(hir::Function {
+                        position_source: crate::hir::PositionSource::Own,
                         synthesized_helper: false,
                         can_raise: false,
                         symbol: hir::Symbol::from_full_text("constructor"),

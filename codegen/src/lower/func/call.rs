@@ -65,6 +65,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         parameter_types: &[l::ValueType],
         return_type: Option<&l::ValueType>,
         receiver: bool,
+        call_position: Option<Value>,
     ) -> Result<RV, String> {
         let target = self
             .ml
@@ -105,6 +106,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         {
             self.push_argument(&mut arguments, value, ty)?;
         }
+        arguments.extend(call_position);
         let results = if target.kind == l::FunctionKind::SynthesizedHelper {
             self.call_script_direct(&function_key(target), &arguments, false)?
         } else {
@@ -121,6 +123,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         parameter_types: &[l::ValueType],
         return_type: Option<&l::ValueType>,
         pos: &Pos,
+        call_position: Option<Value>,
     ) -> Result<RV, String> {
         let target = self
             .ml
@@ -143,6 +146,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             explicit_types,
             return_type,
             pos,
+            call_position,
         )
     }
 
@@ -153,6 +157,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         parameter_types: &[l::ValueType],
         return_type: Option<&l::ValueType>,
         pos: &Pos,
+        call_position: Option<Value>,
     ) -> Result<RV, String> {
         let callable = *operands
             .first()
@@ -164,6 +169,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             &parameter_types[1..],
             return_type,
             pos,
+            call_position,
         )
     }
 
@@ -174,6 +180,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         parameter_types: &[l::ValueType],
         return_type: Option<&l::ValueType>,
         pos: &Pos,
+        call_position: Option<Value>,
     ) -> Result<RV, String> {
         let target = self
             .ml
@@ -199,10 +206,10 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             self.push_argument(&mut arguments, value, ty)?;
         }
         if matches!(return_type, Some(l::ValueType::Data(Type::AsyncHandle(_)))) {
-            let id = self.position_id(pos);
-            let id = self.iconst(types::I32, id);
+            let id = self.position_id(pos)?;
             arguments.push(id);
         }
+        arguments.extend(call_position);
         // The declared lambda and its environment use the current reload generation (§284).
         let key = if target.is_async {
             FnKey::LirWrapper(function)
@@ -250,8 +257,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             self.push_argument(&mut arguments, value, ty)?;
         }
         if matches!(&signature.ret, Type::AsyncHandle(_)) {
-            let id = self.position_id(pos);
-            let id = self.iconst(types::I32, id);
+            let id = self.position_id(pos)?;
             arguments.push(id);
         }
         let signature = self

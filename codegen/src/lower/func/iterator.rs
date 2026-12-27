@@ -61,8 +61,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     .load(types::I64, flags(), subject, ARRAY_LEN_OFFSET)
             }
             l::ForOfKind::MapKeys | l::ForOfKind::MapValues | l::ForOfKind::SetValues => {
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 self.call_runtime(
                     if begin {
                         self.ml.rt.assoc_iter_begin
@@ -133,8 +132,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             types::I32,
             i64::from(iterator_ty.kind == l::ForOfKind::MapValues),
         );
-        let diagnostic_position = self.position_id(pos);
-        let diagnostic_position = self.iconst(types::I32, diagnostic_position);
+        let diagnostic_position = self.position_id(pos)?;
         let loop_block = self.builder.create_block();
         let found = self.builder.create_block();
         self.builder.append_block_param(loop_block, types::I64);
@@ -257,8 +255,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                     types::I32,
                     i64::from(iterator_ty.kind == l::ForOfKind::MapValues),
                 );
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 self.call_runtime(
                     self.ml.rt.assoc_iter_copy,
                     &[self.ctx, subject, cursor_position, select, output, position],
@@ -269,8 +266,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             l::ForOfKind::StringCodePoints => {
                 let current = self.builder.ins().ireduce(types::I32, cursor_position);
                 let next = self.stack_slot(4, 4);
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 let value = self
                     .call_runtime(
                         self.ml.rt.str_iter_code_point,
@@ -313,8 +309,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             l::ForOfKind::StringCodePoints => {
                 let current = self.builder.ins().ireduce(types::I32, current);
                 let next = self.stack_slot(4, 4);
-                let position = self.position_id(pos);
-                let position = self.iconst(types::I32, position);
+                let position = self.position_id(pos)?;
                 self.call_runtime(
                     self.ml.rt.str_iter_code_point,
                     &[self.ctx, subject, current, next, position],

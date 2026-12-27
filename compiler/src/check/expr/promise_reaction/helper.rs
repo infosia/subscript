@@ -326,6 +326,7 @@ impl<'p> Checker<'p> {
                 .map(|(name, callback)| parameter(name, callback.ty.clone(), pos)),
         );
         self.functions.push(hir::Function {
+            position_source: crate::hir::PositionSource::Own,
             symbol: hir::Symbol::from_full_text(symbol.clone()),
             synthesized_helper: false,
             name,
@@ -351,6 +352,7 @@ impl<'p> Checker<'p> {
         let name = "[[Promise.turn]]".to_string();
         let symbol = crate::check::identity::instance_symbol(&key, &name);
         self.functions.push(hir::Function {
+            position_source: crate::hir::PositionSource::Own,
             symbol: hir::Symbol::from_full_text(symbol.clone()),
             synthesized_helper: false,
             name,

@@ -266,6 +266,7 @@ impl<'a> Lowering<'a> {
                 .or_else(|| self.hir.top_level.first().map(stmt_pos))
                 .unwrap_or_else(|| Pos::new("<module>", 1, 1));
             let function = FunctionInput {
+                position_source: hir::PositionSource::Own,
                 symbol: None,
                 lambda_id: None,
                 owned_environment: false,

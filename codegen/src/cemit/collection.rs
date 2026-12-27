@@ -82,7 +82,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 )
             }
             "Join" => {
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 self.emitter.runtime_call(
                     &return_ctype,
                     symbol,
@@ -98,7 +98,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         receiver,
                         argument(1)?,
                         format!("{}u", array_format_kind(element)?),
-                        format!("{position}u"),
+                        position.to_string(),
                     ],
                 )
             }
@@ -121,7 +121,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     _ => unreachable!(),
                 }
                 types.push("uint32_t".into());
-                args.push(format!("{}u", self.emitter.pos_id(&instruction.pos)));
+                args.push(self.position_operand(&instruction.pos)?);
                 self.emitter
                     .runtime_call(&return_ctype, symbol, &types, &args)
             }
@@ -183,7 +183,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             "Shift" | "At" => {
                 let destination =
                     result.ok_or_else(|| internal("Array element result is missing"))?;
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 let mut types = vec!["void*".into(), "void*".into()];
                 let mut args = vec!["ctx".into(), receiver];
                 if name == "At" {
@@ -191,7 +191,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     args.push(argument(1)?);
                 }
                 types.extend(["void*".into(), "uint32_t".into()]);
-                args.extend([format!("&{destination}"), format!("{position}u")]);
+                args.extend([format!("&{destination}"), position.to_string()]);
                 // compiler.md §196.1: the zeroed destination is the absent value.
                 let symbol = if name == "Shift"
                     && removal_gives_absent(element, target.return_type.as_ref())
@@ -264,7 +264,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 ]);
                 if name == "Filter" {
                     types.push("uint32_t".into());
-                    args.push(format!("{}u", self.emitter.pos_id(&instruction.pos)));
+                    args.push(self.position_operand(&instruction.pos)?);
                 }
                 types.push("uint32_t".into());
                 args.push(format!("{}u", indexed()?));
@@ -327,7 +327,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         }
                     ),
                     format!("(uint64_t)sizeof({})", self.emitter.ctype(result_element)?),
-                    format!("{}u", self.emitter.pos_id(&instruction.pos)),
+                    self.position_operand(&instruction.pos)?,
                     format!("{}u", indexed()?),
                     // compiler.md §344 rule 4: the result takes the fact of
                     // its element type.
@@ -439,7 +439,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             let bridge =
                 self.emitter
                     .define_group_bridge(element, key, function.params.len() == 2)?;
-            let position = self.emitter.pos_id(&instruction.pos);
+            let position = self.position_operand(&instruction.pos)?;
             let call = self.emitter.runtime_call(
                 "void*",
                 "subscript_rt_map_group_by",
@@ -461,7 +461,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     format!("(const void*)&{bridge}"),
                     format!("(uint64_t)sizeof({})", self.emitter.ctype(key)?),
                     format!("{}u", association_key_kind(self.emitter.module, key)?),
-                    format!("{position}u"),
+                    position.to_string(),
                 ],
             );
             self.assign(out, result, &call)?;
@@ -480,7 +480,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             (key.as_ref(), value.as_ref())
         };
         if name == "New" {
-            let position = self.emitter.pos_id(&instruction.pos);
+            let position = self.position_operand(&instruction.pos)?;
             let call = self.emitter.runtime_call(
                 "void*",
                 "subscript_rt_map_new",
@@ -496,7 +496,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     format!("(uint64_t)sizeof({})", self.emitter.ctype(key)?),
                     format!("(uint64_t)sizeof({})", self.emitter.ctype(value)?),
                     format!("{}u", association_key_kind(self.emitter.module, key)?),
-                    format!("{position}u"),
+                    position.to_string(),
                 ],
             );
             self.assign(out, result.clone(), &call)?;
@@ -600,7 +600,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             "Set" => {
                 let key_pointer = self.materialize(out, &argument(1)?, key)?;
                 let value_pointer = self.materialize(out, &argument(2)?, value)?;
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "void*",
                     "subscript_rt_map_set",
@@ -616,7 +616,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         receiver.clone(),
                         key_pointer,
                         value_pointer,
-                        format!("{position}u"),
+                        position.to_string(),
                     ],
                 );
                 let _ = writeln!(out, "    (void){call};");
@@ -694,10 +694,10 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         let source = operands
             .first()
             .ok_or_else(|| internal("Set source construction has no operand"))?;
-        let position = self.emitter.pos_id(&instruction.pos);
+        let position = self.position_operand(&instruction.pos)?;
         let key_size = format!("(uint64_t)sizeof({})", self.emitter.ctype(&key)?);
         let key_kind = format!("{}u", association_key_kind(self.emitter.module, &key)?);
-        let position = format!("{position}u");
+        let position = position.to_string();
         let call = match spread {
             l::SpreadKind::Array => self.emitter.runtime_call(
                 "void*",
@@ -791,7 +791,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         }
         .ok_or_else(|| internal(format!("Set.{name} has no key type")))?;
         if name == "New" {
-            let position = self.emitter.pos_id(&instruction.pos);
+            let position = self.position_operand(&instruction.pos)?;
             let call = self.emitter.runtime_call(
                 "void*",
                 "subscript_rt_set_new",
@@ -805,7 +805,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     "ctx".into(),
                     format!("(uint64_t)sizeof({})", self.emitter.ctype(key)?),
                     format!("{}u", association_key_kind(self.emitter.module, key)?),
-                    format!("{position}u"),
+                    position.to_string(),
                 ],
             );
             self.assign(out, result, &call)?;
@@ -832,7 +832,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             }
             "Add" => {
                 let key_pointer = self.materialize(out, &argument(1)?, key)?;
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "void*",
                     "subscript_rt_set_add",
@@ -846,7 +846,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         receiver.clone(),
                         key_pointer,
-                        format!("{position}u"),
+                        position.to_string(),
                     ],
                 );
                 let _ = writeln!(out, "    (void){call};");
@@ -902,7 +902,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             "Union" | "Intersection" | "Difference" | "SymmetricDifference" => {
                 let symbol = runtime_symbol
                     .ok_or_else(|| internal(format!("Set.{name} has no runtime symbol")))?;
-                let position = self.emitter.pos_id(&instruction.pos);
+                let position = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "void*",
                     symbol,
@@ -916,7 +916,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         receiver.clone(),
                         argument(1)?,
-                        format!("{position}u"),
+                        position.to_string(),
                     ],
                 );
                 self.assign(out, result, &call)?;

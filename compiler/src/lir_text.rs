@@ -150,6 +150,9 @@ pub fn print_module(module: &lir::Module) -> String {
             function.pos
         )
         .unwrap();
+        if function.position_source != crate::hir::PositionSource::Own {
+            writeln!(&mut out, "  position-source {:?}", function.position_source).unwrap();
+        }
         if !function.creation_traps.is_empty() {
             writeln!(&mut out, "  creation-traps {:?}", function.creation_traps).unwrap();
         }

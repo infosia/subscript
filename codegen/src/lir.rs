@@ -22,6 +22,7 @@ mod async_defaults;
 pub mod block_store;
 mod builder;
 mod call;
+mod call_positions;
 pub mod collection_poll;
 mod completion;
 mod construct;
@@ -55,6 +56,7 @@ mod verify_instruction;
 mod verify_lifetime;
 mod verify_narrowing;
 mod verify_nullable_alias;
+mod verify_positions;
 mod verify_raise;
 mod verify_reference_capture;
 mod verify_returned_closure;
@@ -166,6 +168,7 @@ fn lower_module_in_mode(
         classify_local_storage(function);
     }
     collection_poll::place_collection_polls(&mut lowered);
+    call_positions::set_call_positions(&mut lowered);
     if let Err(errors) = verify_module(&lowered) {
         return Err(LowerError {
             pos: lowered.functions.first().map_or_else(
@@ -288,6 +291,7 @@ pub fn verify_module(module: &l::Module) -> Result<(), Vec<VerifyError>> {
     verify_lifetime::verify(module, &methods, &mut errors);
     verify_collection_poll::verify(module, &mut errors);
     verify_returned_closure::verify(module, &mut errors);
+    verify_positions::verify(module, &mut errors);
     verify_reference_capture::verify(module, &mut errors);
     let operations = array_ownership::RecordedOperations::new(&module.intrinsic_operations);
     for function in &module.functions {
@@ -368,6 +372,7 @@ struct FunctionRecord {
 
 #[derive(Clone)]
 struct FunctionInput {
+    position_source: hir::PositionSource,
     symbol: Option<hir::Symbol>,
     lambda_id: Option<hir::LambdaId>,
     /// The first capture is the environment object that owns the others
@@ -390,6 +395,7 @@ impl From<hir::Function> for FunctionInput {
     fn from(function: hir::Function) -> Self {
         let creation_traps = function.trap_sites();
         Self {
+            position_source: function.position_source,
             symbol: Some(function.symbol),
             lambda_id: None,
             owned_environment: false,

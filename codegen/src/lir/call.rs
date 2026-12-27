@@ -207,7 +207,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         } else {
             None
         };
-        let mut pending = self.lower_explicit_arguments(&params, args, foreign, None)?;
+        let mut pending = self.lower_explicit_arguments(&params, args, foreign, None, &expr.pos)?;
         let guarded = callee
             .lambda_defaults()
             .is_some_and(|d| self.lowering.async_lambdas.contains(&d.id))
@@ -228,6 +228,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             },
             foreign,
             &mut pending,
+            &expr.pos,
         )?;
         let explicit = self.finish_call_arguments(pending)?;
         let boundary = if guarded { self.handlers.pop() } else { None };
@@ -250,6 +251,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             declared_parameter_types
         };
         let target = l::CallTarget {
+            position: l::CallPosition::None,
             kind,
             parameter_types: if table_signature {
                 Vec::new()
@@ -275,9 +277,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     index: explicit_offset + index,
                     ty: l::ValueType::Data(parameter.ty.clone()),
                     action: OwnerStoreAction::Acquire(hir::AsyncCopySite::CallArgument),
-                    pos: args
-                        .get(index)
-                        .map_or_else(|| parameter.pos.clone(), |argument| argument.pos.clone()),
+                    pos: args.get(index).map_or_else(
+                        || call_positions::callee_position(&parameter.pos, &expr.pos).clone(),
+                        |argument| argument.pos.clone(),
+                    ),
                 })
                 .collect()
         };
@@ -313,9 +316,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         if foreign {
             for (index, parameter) in params.iter().enumerate() {
                 if matches!(parameter.ty, Type::Array(_)) {
-                    let pos = args
-                        .get(index)
-                        .map_or(&parameter.pos, |argument| &argument.pos);
+                    let pos = args.get(index).map_or(
+                        call_positions::callee_position(&parameter.pos, &expr.pos),
+                        |argument| &argument.pos,
+                    );
                     let mut reads =
                         self.read_lifetime(&l::ValueType::Data(parameter.ty.clone()), pos);
                     for read in &mut reads {
@@ -881,6 +885,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         args: &[hir::Expr],
         foreign: bool,
         class: Option<&hir::ClassDef>,
+        call_pos: &Pos,
     ) -> Result<PendingArguments, LowerError> {
         let mut pending = PendingArguments {
             values: Vec::with_capacity(params.len()),
@@ -909,6 +914,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 value,
                 foreign,
                 &mut pending,
+                call_pos,
             )?;
         }
         if args.len() > params.len() {
@@ -928,6 +934,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
     /// `this` bound to `receiver` (compiler.md §57.1 step 4). A default
     /// reads the parameters before it, so the substitutions carry the
     /// values that are already lowered.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn lower_argument_defaults(
         &mut self,
         owner: Option<defaults::DefaultOwner>,
@@ -936,11 +943,12 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         environment: defaults::DefaultEnvironment<'_>,
         foreign: bool,
         pending: &mut PendingArguments,
+        call_pos: &Pos,
     ) -> Result<(), LowerError> {
         for (index, parameter) in params.iter().enumerate().skip(args.len()) {
             let default = parameter.default.as_ref().ok_or_else(|| {
                 self.error(
-                    &parameter.pos,
+                    call_positions::callee_position(&parameter.pos, call_pos),
                     format!("missing argument `{}` with no default", parameter.name),
                 )
             })?;
@@ -952,15 +960,19 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             if call_operand_order(&params[index + 1..], &[], None)
                 .any(|(operand, default_call)| self.can_change_or_raise(operand, default_call))
             {
-                self.hold_input(&value, &parameter.pos)?;
+                self.hold_input(
+                    &value,
+                    call_positions::callee_position(&parameter.pos, call_pos),
+                )?;
             }
-            self.record_argument(index, parameter, None, value, foreign, pending)?;
+            self.record_argument(index, parameter, None, value, foreign, pending, call_pos)?;
         }
         Ok(())
     }
 
     /// Coerces one lowered argument to its parameter type and keeps it
     /// at its parameter position.
+    #[allow(clippy::too_many_arguments)]
     fn record_argument(
         &mut self,
         index: usize,
@@ -969,21 +981,25 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         value: l::Operand,
         foreign: bool,
         pending: &mut PendingArguments,
+        call_pos: &Pos,
     ) -> Result<(), LowerError> {
-        let actual = self.operand_type(&value, &parameter.pos)?;
+        let pos = call_positions::callee_position(&parameter.pos, call_pos);
+        let actual = self.operand_type(&value, pos)?;
         let expected = l::ValueType::Data(parameter.ty.clone());
         let value = if actual == expected
             || foreign && self.foreign_boundary_pointer_representation(&parameter.ty, &actual)
         {
             value
         } else {
-            self.coerce_operand(value, expected, &parameter.pos)?
+            self.coerce_operand(value, expected, pos)?
         };
         pending.values.push(value.clone());
         if foreign {
             if let Type::Array(element) = &parameter.ty {
-                let pos =
-                    argument.map_or_else(|| parameter.pos.clone(), |argument| argument.pos.clone());
+                let pos = argument.map_or_else(
+                    || call_positions::callee_position(&parameter.pos, call_pos).clone(),
+                    |argument| argument.pos.clone(),
+                );
                 pending
                     .delayed_array_snapshots
                     .push((index, value, (**element).clone(), pos));

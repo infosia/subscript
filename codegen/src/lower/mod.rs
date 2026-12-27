@@ -414,7 +414,7 @@ impl<'a, M: Module> ModLower<'a, M> {
     ///
     /// The table starts with the reserved entry of §112 rule 1, so the
     /// first id this returns is 1 and no script site takes id 0.
-    pub fn pos_id(&mut self, pos: &Pos) -> u32 {
+    pub fn pos_id(&mut self, pos: &Pos) -> Result<u32, String> {
         self.positions.add(pos)
     }
 
@@ -751,6 +751,17 @@ pub(crate) fn lower_lir_module_with_positions<M: Module>(
                 .join("\n")
         ))
     })?;
+    lower_unverified(module, lirm, opts, positions, slot_keys)
+}
+
+/// Lowers a module after its caller has verified the LIR boundary.
+pub(crate) fn lower_unverified<M: Module>(
+    module: &mut M,
+    lirm: &lir::Module,
+    opts: LowerOptions,
+    positions: PositionTable,
+    slot_keys: HashMap<String, u32>,
+) -> Result<Lowered, String> {
     let call_conv = module.isa().default_call_conv();
     let rt = declare_rt(module, call_conv)?;
     let layouts = Layouts::build_lir(lirm)?;
@@ -923,7 +934,10 @@ pub(crate) fn lower_lir_module_with_positions<M: Module>(
         } else {
             function.return_type.clone()
         };
-        let signature = ml.make_sig(&parameters, &return_type, false, has_receiver)?;
+        let mut signature = ml.make_sig(&parameters, &return_type, false, has_receiver)?;
+        if function.position_source == subscript_compiler::hir::PositionSource::Caller {
+            signature.params.push(AbiParam::new(types::I32));
+        }
         let export = host_by_target.contains_key(&function.id) && !function.is_async;
         decl(&mut ml, key, symbol, &signature, export)?;
         if function.is_generator || function.is_async {

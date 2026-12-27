@@ -48,7 +48,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 self.emit_store_barrier(out, instruction, &slot, operand_types)?;
                 let _ = writeln!(out, "        {header}->len += 1u;\n    }} else {{");
                 let pointer = self.materialize(out, &operands[1], element)?;
-                let pos = self.emitter.pos_id(&instruction.pos);
+                let pos = self.position_operand(&instruction.pos)?;
                 let call = self.emitter.runtime_call(
                     "int32_t",
                     "subscript_rt_array_push",
@@ -58,12 +58,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "const void*".into(),
                         "uint32_t".into(),
                     ],
-                    &[
-                        "ctx".into(),
-                        operands[0].clone(),
-                        pointer,
-                        format!("{pos}u"),
-                    ],
+                    &["ctx".into(), operands[0].clone(), pointer, pos.clone()],
                 );
                 let _ = writeln!(out, "        (void){call};");
                 self.consume_runtime_traps(out, &instruction.traps, true, true)?;
@@ -126,7 +121,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                     return Err(internal("array pop receiver is not an array"));
                 };
                 let destination = result.ok_or_else(|| internal("array pop has no result"))?;
-                let pos = self.emitter.pos_id(&instruction.pos);
+                let pos = self.position_operand(&instruction.pos)?;
                 // compiler.md §196.1: the zeroed destination is the absent value.
                 let symbol = if removal_gives_absent(element, target.return_type.as_ref()) {
                     let _ = writeln!(out, "    memset(&{destination}, 0, sizeof {destination});");
@@ -147,7 +142,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                         "ctx".into(),
                         operands[0].clone(),
                         format!("&{destination}"),
-                        format!("{pos}u"),
+                        pos.clone(),
                     ],
                 );
                 let _ = writeln!(out, "    {call};");
@@ -290,7 +285,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                             .ok_or_else(|| internal("Unreachable has no trap"))?
                             .clone();
                         self.consume(&trap);
-                        let pos = self.emitter.pos_id(&trap.pos);
+                        let pos = self.position_operand(&trap.pos)?;
                         let call = self.emitter.runtime_call(
                             "void",
                             "subscript_rt_trap",
@@ -298,7 +293,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                             &[
                                 "ctx".into(),
                                 format!("{}u", TrapKind::UnreachableReached as u32),
-                                format!("{pos}u"),
+                                pos.clone(),
                             ],
                         );
                         let _ = writeln!(out, "    {call};\n    goto unwind;");
@@ -480,7 +475,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         arguments.extend_from_slice(operands);
         if position {
             argument_types.push("uint32_t".into());
-            arguments.push(format!("{}u", self.emitter.pos_id(&instruction.pos)));
+            arguments.push(self.position_operand(&instruction.pos)?);
         }
         let call = self
             .emitter

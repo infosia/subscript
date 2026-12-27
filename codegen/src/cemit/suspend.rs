@@ -65,7 +65,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             l::SuspendKind::Async => {
                 // B1 experiment rule 8: a `Context.suspend()` waiter becomes
                 // eligible at the next host checkpoint.
-                let pos_id = self.emitter.pos_id(pos);
+                let pos_id = self.position_operand(pos)?;
                 let park = self.emitter.runtime_call(
                     "void",
                     "subscript_rt_async_park",
@@ -266,7 +266,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             ("NULL".into(), "0u".into())
         };
         let done = self.fresh();
-        let create_pos = self.emitter.pos_id(pos);
+        let create_pos = self.position_operand(pos)?;
         let start = self.emitter.runtime_call(
             "uint8_t",
             "subscript_rt_async_start",
@@ -280,7 +280,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 "ctx".into(),
                 handle.clone(),
                 output.clone(),
-                format!("{create_pos}u"),
+                create_pos.clone(),
             ],
         );
         let _ = writeln!(out, "    uint8_t {done} = {start};");
@@ -330,7 +330,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         let l::Terminator::Suspend { pos, .. } = &block.terminator else {
             return Err(internal("await has no suspension position"));
         };
-        let pos_id = self.emitter.pos_id(pos);
+        let pos_id = self.position_operand(pos)?;
         let register = self.emitter.runtime_call(
             "void",
             if matches!(
@@ -452,7 +452,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         let l::Terminator::Suspend { pos, successor, .. } = &block.terminator else {
             return Err(internal("completion read on a non-suspend block"));
         };
-        let pos = self.emitter.pos_id(pos);
+        let pos = self.position_operand(pos)?;
         let handle = format!("frame->b{}_child", block.id.0);
         let action = self.function.blocks[successor.0 as usize]
             .instructions
@@ -492,7 +492,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             "void",
             "subscript_rt_async_missing_completion",
             &["void*".into(), "uint32_t".into()],
-            &["ctx".into(), format!("{pos}u")],
+            &["ctx".into(), pos.clone()],
         );
         let _ = writeln!(out, "    if (!{done}) {{ {missing}; goto unwind; }}");
         if let Some(ty) = ty {
@@ -534,7 +534,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
             }
         }
         // compiler.md §116.1 rule 4a: release the registration's handle count.
-        self.emit_frame_count(out, &handle, 4, Some((pos, &[])))?;
+        self.emit_frame_count(out, &handle, 4, Some((&pos, &[])))?;
         Ok(())
     }
 }

@@ -100,6 +100,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             // Publish the identity before the body requests recursive defaults.
             self.lowering.default_functions.insert(key, id);
             let input = FunctionInput {
+                position_source: hir::PositionSource::Own,
                 symbol: None,
                 lambda_id: None,
                 owned_environment: environment.as_ref().is_some_and(|(_, owned, _)| *owned),
@@ -206,6 +207,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         }
         self.emit_store_instruction(
             l::InstructionKind::Call(l::CallTarget {
+                position: l::CallPosition::None,
                 kind: if let Some(lambda) = environment_function {
                     l::CallTargetKind::ClosureDefault { helper: id, lambda }
                 } else {

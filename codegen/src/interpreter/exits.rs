@@ -146,6 +146,8 @@ impl Interpreter<'_> {
     /// of the interpreter's other traps, so the id is the index in the
     /// saved exception positions plus 1.
     pub(super) fn failure_position_id(&mut self, pos: &Pos) -> Result<u32, InterpretError> {
+        let resolved = self.report_position(pos)?.clone();
+        let pos = &resolved;
         let index = match self
             .exception_positions
             .iter()
