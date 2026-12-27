@@ -79,6 +79,10 @@ pub use watch::*;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_string_lifetimes;
+#[cfg(test)]
+mod tests_strings;
 
 /// Reseeds the Context's `Math.random` stream by re-expanding `seed`
 /// (stdlib.md §2, host replay control).

@@ -4,6 +4,8 @@ fn check_one(src: &str) -> Result<hir::Module, Vec<Diagnostic>> {
     check_program(&[SourceFile::new("test.ts", src)])
 }
 
+mod alias_switch;
+mod array_methods;
 mod collections;
 mod equality;
 mod implements_clause;
@@ -20,6 +22,7 @@ mod promise_input;
 mod promise_resolve;
 mod removal;
 mod type_alias;
+mod worker_affinity;
 mod worker_arrow;
 mod worker_receive;
 
