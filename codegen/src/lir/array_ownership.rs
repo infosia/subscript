@@ -183,7 +183,7 @@ impl FunctionBuilder<'_, '_> {
                         false,
                         convert_traps(
                             &expr
-                                .trap_sites_for_reload(self.lowering.hir, self.lowering.reload)
+                                .trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload)
                                 .into_iter()
                                 .filter(|site| !matches!(site, hir::TrapSite::NullNarrowing { .. }))
                                 .collect::<Vec<_>>(),
@@ -202,7 +202,10 @@ impl FunctionBuilder<'_, '_> {
                         Some(l::ValueType::Data(expr.ty.clone())),
                         false,
                         convert_traps(
-                            &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                            &expr.trap_sites_with_lookup(
+                                &self.lowering.lookup,
+                                self.lowering.reload,
+                            ),
                         ),
                         expr.pos.clone(),
                     )?
@@ -241,7 +244,7 @@ impl FunctionBuilder<'_, '_> {
             return default_call && self.lowering.reload;
         }
         if (default_call && self.lowering.reload)
-            || self.lowering.hir.expression_can_raise(expr)
+            || self.lowering.lookup.expression_can_raise(expr)
             || matches!(
                 expr.kind,
                 hir::ExprKind::Call { .. }

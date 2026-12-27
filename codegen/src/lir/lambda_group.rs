@@ -234,7 +234,9 @@ impl FunctionBuilder<'_, '_> {
                 self.group_environments[&group].clone(),
                 Some(l::ValueType::Data(expr.ty.clone())),
                 false,
-                convert_traps(&expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload)),
+                convert_traps(
+                    &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+                ),
                 expr.pos.clone(),
             )?
             .ok_or_else(|| self.error(&expr.pos, "group closure is missing"))?;

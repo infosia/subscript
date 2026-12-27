@@ -50,6 +50,7 @@ struct Site<'a> {
 /// it reaches each function value that crosses the boundary (rule 10).
 struct Graph<'a> {
     module: &'a hir::Module,
+    lookup: hir::FunctionLookup<'a>,
     functions: HashMap<&'a Symbol, usize>,
     generators: HashSet<&'a Symbol>,
     methods: HashMap<(ClassId, &'a Symbol), usize>,
@@ -68,6 +69,7 @@ impl<'a> Graph<'a> {
     fn new(module: &'a hir::Module) -> Self {
         let mut graph = Self {
             module,
+            lookup: hir::FunctionLookup::new(module),
             functions: HashMap::new(),
             generators: HashSet::new(),
             methods: HashMap::new(),
@@ -555,7 +557,7 @@ impl<'a> Graph<'a> {
                 let call = if accessor {
                     format!("t.{member}")
                 } else {
-                    let method = self.module.method(&site.receiver.ty, site.name);
+                    let method = self.lookup.method(&site.receiver.ty, site.name);
                     let empty = method.is_some_and(|method| method.params.is_empty());
                     format!("t.{member}({})", if empty { "" } else { "..." })
                 };

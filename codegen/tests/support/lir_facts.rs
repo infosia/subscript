@@ -1612,42 +1612,48 @@ fn statement_exits(hir: &hir::Module, statement: &hir::Stmt) -> SequenceExits {
 /// `try` that holds `body`. A lambda body is its own function, and a raise
 /// site inside a nested `try` block routes to the nested handler.
 fn try_body_raises(hir: &hir::Module, body: &[hir::Stmt]) -> bool {
-    fn raises_in_expression(hir: &hir::Module, expression: &hir::Expr) -> bool {
+    fn raises_in_expression(lookup: &hir::FunctionLookup<'_>, expression: &hir::Expr) -> bool {
         if matches!(expression.kind, hir::ExprKind::Lambda { .. }) {
             return false;
         }
         expression
-            .trap_sites(hir)
+            .trap_sites_with_lookup(lookup, false)
             .iter()
             .any(|site| matches!(site, hir::TrapSite::Raise { .. }))
             || expression.children().into_iter().any(|child| match child {
-                hir::HirChild::Expr(child) => raises_in_expression(hir, child),
+                hir::HirChild::Expr(child) => raises_in_expression(lookup, child),
                 hir::HirChild::Stmt(_) => false,
             })
     }
-    fn raises_in_statement(hir: &hir::Module, statement: &hir::Stmt) -> bool {
+    fn raises_in_statement(
+        hir: &hir::Module,
+        lookup: &hir::FunctionLookup<'_>,
+        statement: &hir::Stmt,
+    ) -> bool {
         match statement {
-            hir::Stmt::Let { init, .. } | hir::Stmt::Expr(init) => raises_in_expression(hir, init),
+            hir::Stmt::Let { init, .. } | hir::Stmt::Expr(init) => {
+                raises_in_expression(lookup, init)
+            }
             hir::Stmt::Return { value, .. } => value
                 .as_ref()
-                .is_some_and(|value| raises_in_expression(hir, value)),
+                .is_some_and(|value| raises_in_expression(lookup, value)),
             hir::Stmt::If {
                 cond,
                 then,
                 els,
                 pos: _,
             } => {
-                raises_in_expression(hir, cond)
-                    || raises_in_sequence(hir, then)
+                raises_in_expression(lookup, cond)
+                    || raises_in_sequence(hir, lookup, then)
                     || els
                         .as_deref()
-                        .is_some_and(|els| raises_in_sequence(hir, els))
+                        .is_some_and(|els| raises_in_sequence(hir, lookup, els))
             }
             hir::Stmt::While { cond, body, pos: _ } => {
-                raises_in_expression(hir, cond) || raises_in_sequence(hir, body)
+                raises_in_expression(lookup, cond) || raises_in_sequence(hir, lookup, body)
             }
             hir::Stmt::DoWhile { body, cond, pos: _ } => {
-                raises_in_sequence(hir, body) || raises_in_expression(hir, cond)
+                raises_in_sequence(hir, lookup, body) || raises_in_expression(lookup, cond)
             }
             hir::Stmt::For {
                 init,
@@ -1657,12 +1663,12 @@ fn try_body_raises(hir: &hir::Module, body: &[hir::Stmt]) -> bool {
                 pos: _,
             } => {
                 init.as_deref()
-                    .is_some_and(|init| raises_in_statement(hir, init))
+                    .is_some_and(|init| raises_in_statement(hir, lookup, init))
                     || cond
                         .as_ref()
-                        .is_some_and(|cond| raises_in_expression(hir, cond))
-                    || raises_in_sequence(hir, body)
-                    || raises_in_sequence(hir, step)
+                        .is_some_and(|cond| raises_in_expression(lookup, cond))
+                    || raises_in_sequence(hir, lookup, body)
+                    || raises_in_sequence(hir, lookup, step)
             }
             hir::Stmt::ForOf {
                 subject,
@@ -1679,21 +1685,21 @@ fn try_body_raises(hir: &hir::Module, body: &[hir::Stmt]) -> bool {
                 ty: _,
                 mutable: _,
                 pos: _,
-            } => raises_in_expression(hir, subject) || raises_in_sequence(hir, body),
+            } => raises_in_expression(lookup, subject) || raises_in_sequence(hir, lookup, body),
             hir::Stmt::Switch {
                 disc,
                 cases,
                 pos: _,
             } => {
-                raises_in_expression(hir, disc)
+                raises_in_expression(lookup, disc)
                     || cases.iter().any(|case| {
                         case.test
                             .as_ref()
-                            .is_some_and(|test| raises_in_expression(hir, test))
-                            || raises_in_sequence(hir, &case.body)
+                            .is_some_and(|test| raises_in_expression(lookup, test))
+                            || raises_in_sequence(hir, lookup, &case.body)
                     })
             }
-            hir::Stmt::Block(body) => raises_in_sequence(hir, body),
+            hir::Stmt::Block(body) => raises_in_sequence(hir, lookup, body),
             hir::Stmt::Break(_) | hir::Stmt::Continue(_) => false,
             hir::Stmt::Throw { .. } => true,
             hir::Stmt::Try {
@@ -1701,7 +1707,7 @@ fn try_body_raises(hir: &hir::Module, body: &[hir::Stmt]) -> bool {
                 handler,
                 binding: _,
                 pos: _,
-            } => raises_in_sequence(hir, body) && raises_in_sequence(hir, handler),
+            } => raises_in_sequence(hir, lookup, body) && raises_in_sequence(hir, lookup, handler),
             // The exception edge resumes after the hooks. A hook that
             // raises on a normal exit leaves the scope with an exception
             // (compiler.md §115.5 rules 3 and 7).
@@ -1711,20 +1717,25 @@ fn try_body_raises(hir: &hir::Module, body: &[hir::Stmt]) -> bool {
                 finalizer,
                 pos: _,
             } => {
-                let prior = raises_in_sequence(hir, body)
+                let prior = raises_in_sequence(hir, lookup, body)
                     || (bindings
                         .iter()
                         .any(|binding| using::hook_raises(hir, binding))
                         && using::has_normal_exit(hir, body));
                 finalizer.as_ref().map_or(prior, |body| {
-                    raises_in_sequence(hir, body) || (sequence_exits(hir, body).next && prior)
+                    raises_in_sequence(hir, lookup, body)
+                        || (sequence_exits(hir, body).next && prior)
                 })
             }
         }
     }
-    fn raises_in_sequence(hir: &hir::Module, statements: &[hir::Stmt]) -> bool {
+    fn raises_in_sequence(
+        hir: &hir::Module,
+        lookup: &hir::FunctionLookup<'_>,
+        statements: &[hir::Stmt],
+    ) -> bool {
         for current in statements {
-            if raises_in_statement(hir, current) {
+            if raises_in_statement(hir, lookup, current) {
                 return true;
             }
             if stops_statement_sequence(hir, current) {
@@ -1733,7 +1744,8 @@ fn try_body_raises(hir: &hir::Module, body: &[hir::Stmt]) -> bool {
         }
         false
     }
-    raises_in_sequence(hir, body)
+    let lookup = hir::FunctionLookup::new(hir);
+    raises_in_sequence(hir, &lookup, body)
 }
 
 fn stops_statement_sequence(hir: &hir::Module, statement: &hir::Stmt) -> bool {

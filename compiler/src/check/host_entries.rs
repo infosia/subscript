@@ -73,6 +73,12 @@ pub(super) fn populate(
     module: &mut hir::Module,
     exports: Vec<(String, ScopeItem, Pos, Option<Pos>)>,
 ) -> Vec<Diagnostic> {
+    let mut function_indices = std::collections::HashMap::new();
+    for (index, function) in module.functions.iter().enumerate() {
+        function_indices
+            .entry(function.symbol.full_text().to_string())
+            .or_insert(index);
+    }
     let mut errors = Vec::new();
     for (name, target, pos, declaration) in exports {
         if matches!(target, ScopeItem::Poisoned) {
@@ -80,10 +86,9 @@ pub(super) fn populate(
         }
         let reason = match &target {
             ScopeItem::Func(symbol) => {
-                if let Some(function) = module
-                    .functions
-                    .iter()
-                    .find(|f| f.symbol.full_text() == symbol)
+                if let Some(function) = function_indices
+                    .get(symbol)
+                    .and_then(|index| module.functions.get(*index))
                 {
                     // compiler.md §406 rule 8: the C ABI has no omitted argument.
                     if let Some((parameter, presence)) =

@@ -3,20 +3,20 @@
 use super::*;
 
 struct AddressTaken<'a> {
-    module: &'a hir::Module,
+    lookup: &'a hir::FunctionLookup<'a>,
     classes: &'a [l::Class],
     scopes: Vec<HashMap<String, BindingSite>>,
     taken: HashSet<BindingSite>,
 }
 
 pub(super) fn address_taken_bindings(
-    module: &hir::Module,
+    lookup: &hir::FunctionLookup<'_>,
     classes: &[l::Class],
     function: &FunctionInput,
     captures: &[hir::Capture],
 ) -> HashSet<BindingSite> {
     let mut analysis = AddressTaken {
-        module,
+        lookup,
         classes,
         scopes: vec![HashMap::new()],
         taken: HashSet::new(),
@@ -194,37 +194,29 @@ impl AddressTaken<'_> {
                     hir::Callee::Value(value) | hir::Callee::NamedLambda { value, .. } => {
                         self.expr(value)
                     }
-                    hir::Callee::Method { recv, .. } if is_value_class(self.module, &recv.ty) => {
+                    hir::Callee::Method { recv, .. }
+                        if is_value_class(self.lookup.module(), &recv.ty) =>
+                    {
                         self.place(recv);
                     }
                     hir::Callee::Method { recv, .. } => self.expr(recv),
                     _ => {}
                 }
                 let parameter_types = match callee {
-                    hir::Callee::Func(name) => self
-                        .module
-                        .functions
-                        .iter()
-                        .find(|function| function.symbol == *name)
-                        .map(|function| {
-                            function
-                                .params
-                                .iter()
-                                .map(|parameter| parameter.ty.clone())
-                                .collect::<Vec<_>>()
-                        }),
-                    hir::Callee::Foreign(name) => self
-                        .module
-                        .foreign_fns
-                        .iter()
-                        .find(|function| function.name == *name)
-                        .map(|function| {
-                            function
-                                .params
-                                .iter()
-                                .map(|parameter| parameter.ty.clone())
-                                .collect::<Vec<_>>()
-                        }),
+                    hir::Callee::Func(name) => self.lookup.function(name).map(|function| {
+                        function
+                            .params
+                            .iter()
+                            .map(|parameter| parameter.ty.clone())
+                            .collect::<Vec<_>>()
+                    }),
+                    hir::Callee::Foreign(name) => self.lookup.foreign(name).map(|function| {
+                        function
+                            .params
+                            .iter()
+                            .map(|parameter| parameter.ty.clone())
+                            .collect::<Vec<_>>()
+                    }),
                     hir::Callee::LambdaSelf { signature, .. } => Some(signature.params.clone()),
                     hir::Callee::Value(value) | hir::Callee::NamedLambda { value, .. } => {
                         match &value.ty {
@@ -232,26 +224,15 @@ impl AddressTaken<'_> {
                             _ => None,
                         }
                     }
-                    hir::Callee::Method { recv, name } => match recv.ty {
-                        Type::Class(class) => self
-                            .module
-                            .classes
-                            .get(class.0)
-                            .and_then(|definition| {
-                                definition
-                                    .methods
-                                    .iter()
-                                    .find(|method| method.symbol == *name)
-                            })
-                            .map(|method| {
-                                method
-                                    .params
-                                    .iter()
-                                    .map(|parameter| parameter.ty.clone())
-                                    .collect::<Vec<_>>()
-                            }),
-                        _ => None,
-                    },
+                    hir::Callee::Method { recv, name } => {
+                        self.lookup.method(&recv.ty, name).map(|method| {
+                            method
+                                .params
+                                .iter()
+                                .map(|parameter| parameter.ty.clone())
+                                .collect::<Vec<_>>()
+                        })
+                    }
                     _ => None,
                 };
                 for (index, argument) in args.iter().enumerate() {
@@ -302,7 +283,7 @@ impl AddressTaken<'_> {
         match &expr.kind {
             hir::ExprKind::Local(name, _, _) => self.mark(name),
             hir::ExprKind::Field { obj, .. } => {
-                if is_stored_aggregate(self.module, &obj.ty) && is_place_expr(obj) {
+                if is_stored_aggregate(self.lookup.module(), &obj.ty) && is_place_expr(obj) {
                     self.place(obj);
                 } else {
                     self.expr(obj);
@@ -322,7 +303,7 @@ impl AddressTaken<'_> {
     }
 
     fn is_boundary_struct_pointer(&self, ty: &Type) -> bool {
-        value_box_class(self.module, ty).is_some_and(|class| {
+        value_box_class(self.lookup.module(), ty).is_some_and(|class| {
             self.classes
                 .get(class.0)
                 .is_some_and(|definition| definition.is_boundary)
@@ -330,7 +311,7 @@ impl AddressTaken<'_> {
     }
 
     fn is_embedded_header_store(&self, expected: &Type, expr: &hir::Expr) -> bool {
-        let Some(header) = value_box_class(self.module, expected) else {
+        let Some(header) = value_box_class(self.lookup.module(), expected) else {
             return false;
         };
         let hir::ExprKind::Field { obj, name } = &expr.kind else {

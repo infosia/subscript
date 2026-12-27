@@ -30,6 +30,7 @@ pub(super) struct HookFacts {
 
 pub(super) fn hook_facts(hir: &hir::Module) -> HookFacts {
     let mut walk = Walk {
+        lookup: hir::FunctionLookup::new(hir),
         hir,
         nodes: Vec::new(),
         controls: Vec::new(),
@@ -53,7 +54,7 @@ pub(super) fn hook_facts(hir: &hir::Module) -> HookFacts {
 
 /// Whether a hook of `binding` can raise.
 pub(super) fn hook_raises(hir: &hir::Module, binding: &hir::UsingBinding) -> bool {
-    hook_sites(hir, binding)
+    hook_sites(hir, &hir::FunctionLookup::new(hir), binding)
         .iter()
         .any(|site| matches!(site, hir::TrapSite::Raise { .. }))
 }
@@ -65,11 +66,17 @@ pub(super) fn has_normal_exit(hir: &hir::Module, body: &[hir::Stmt]) -> bool {
     end_places_hooks(hir, body) || leaves(hir, body, 0, 0)
 }
 
-fn hook_sites(hir: &hir::Module, binding: &hir::UsingBinding) -> Vec<hir::TrapSite> {
+fn hook_sites(
+    hir: &hir::Module,
+    lookup: &hir::FunctionLookup<'_>,
+    binding: &hir::UsingBinding,
+) -> Vec<hir::TrapSite> {
     let hook = binding.hook();
     let mut sites = Vec::new();
     walk_statement_expression_roots(hir, std::slice::from_ref(&hook), &mut |root| {
-        walk_expr(hir, root, &mut |node| sites.extend(node.trap_sites(hir)));
+        walk_expr(hir, root, &mut |node| {
+            sites.extend(node.trap_sites_with_lookup(lookup, false))
+        });
     });
     sites
 }
@@ -367,6 +374,7 @@ fn arrives_after(statement: &hir::Stmt) -> Arrival {
 }
 
 struct Walk<'h> {
+    lookup: hir::FunctionLookup<'h>,
     hir: &'h hir::Module,
     /// The bindings of each enclosing `using` scope, outermost first.
     nodes: Vec<(Vec<hir::UsingBinding>, Option<Vec<hir::Stmt>>)>,
@@ -529,7 +537,11 @@ impl Walk<'_> {
             if landed {
                 self.place_on_edge(binding);
             }
-            landed = landed || (normal_exit && hook_raises(self.hir, binding));
+            landed = landed
+                || (normal_exit
+                    && hook_sites(self.hir, &self.lookup, binding)
+                        .iter()
+                        .any(|site| matches!(site, hir::TrapSite::Raise { .. })));
         }
     }
 
@@ -559,14 +571,14 @@ impl Walk<'_> {
     }
 
     fn place(&mut self, binding: &hir::UsingBinding) {
-        let sites = hook_sites(self.hir, binding);
+        let sites = hook_sites(self.hir, &self.lookup, binding);
         self.facts
             .traps
             .extend(sites.iter().map(super::hir_trap_key));
     }
 
     fn place_on_edge(&mut self, binding: &hir::UsingBinding) {
-        let sites = hook_sites(self.hir, binding);
+        let sites = hook_sites(self.hir, &self.lookup, binding);
         for site in &sites {
             self.facts.traps.push(super::hir_trap_key(site));
             if matches!(site, hir::TrapSite::Raise { .. }) {

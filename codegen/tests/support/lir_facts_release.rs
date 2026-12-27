@@ -24,6 +24,7 @@ pub(super) fn compare_for_reload(
     findings: &mut Vec<String>,
 ) {
     let mut walk = Walk {
+        lookup: hir::FunctionLookup::new(hir),
         hir,
         reload,
         owners: 0,
@@ -216,6 +217,7 @@ struct Hooks {
 }
 
 struct Walk<'a> {
+    lookup: hir::FunctionLookup<'a>,
     hir: &'a hir::Module,
     reload: bool,
     owners: usize,
@@ -269,7 +271,7 @@ impl<'a> Walk<'a> {
         if matches!(expr.kind, K::Lambda { .. }) {
             return false;
         }
-        if self.hir.expression_can_raise(expr) {
+        if self.lookup.expression_can_raise(expr) {
             return true;
         }
         match &expr.kind {
@@ -543,7 +545,7 @@ impl<'a> Walk<'a> {
     }
 
     fn trap_sites(&mut self, expr: &hir::Expr) {
-        for trap in expr.trap_sites_for_reload(self.hir, self.reload) {
+        for trap in expr.trap_sites_with_lookup(&self.lookup, self.reload) {
             if let hir::TrapSite::Raise { pos } = trap {
                 self.site(&pos);
             }

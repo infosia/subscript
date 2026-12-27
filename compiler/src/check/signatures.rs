@@ -155,6 +155,9 @@ impl<'p> Checker<'p> {
                         );
                         continue;
                     };
+                    if completion_result.is_some() {
+                        self.foreign_completion_names.insert(name.clone());
+                    }
                     self.foreign_defs.push(hir::ForeignFn {
                         completion_result,
                         name: name.clone(),

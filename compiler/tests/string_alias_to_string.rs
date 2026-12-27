@@ -43,10 +43,12 @@ fn string_places_carry_an_explicit_conversion() {
         assert_eq!(value.ty, Type::Str);
         assert_eq!(count_conversions(hir::HirChild::Expr(value)), 1);
         assert!(matches!(
-            value.trap_sites(&module).as_slice(),
+            value
+                .trap_sites_with_lookup(&hir::FunctionLookup::new(&module), false)
+                .as_slice(),
             [hir::TrapSite::Allocation { .. }]
         ));
-        assert!(!module.expression_can_raise(value));
+        assert!(!hir::FunctionLookup::new(&module).expression_can_raise(value));
     }
 }
 

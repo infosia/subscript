@@ -182,7 +182,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 capture_values,
                 Some(l::ValueType::Data(expr.ty.clone())),
                 false,
-                convert_traps(&expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload)),
+                convert_traps(
+                    &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+                ),
                 expr.pos.clone(),
             )?
             .ok_or_else(|| self.error(&expr.pos, "lambda produced no function value"))?;
@@ -212,10 +214,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     })?;
                 let function = self
                     .lowering
-                    .hir
-                    .functions
-                    .iter()
-                    .find(|function| function.symbol == *name)
+                    .lookup
+                    .function(name)
                     .cloned()
                     .ok_or_else(|| self.error(pos, "async function body is missing"))?;
                 (
@@ -236,10 +236,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 let record = self.lowering.method_record(class.0, name, pos)?;
                 let function = self
                     .lowering
-                    .hir
-                    .classes
-                    .get(class.0)
-                    .and_then(|class| class.methods.iter().find(|method| method.symbol == *name))
+                    .lookup
+                    .method(&Type::Class(*class), name)
                     .cloned()
                     .ok_or_else(|| self.error(pos, "async method body is missing"))?;
                 (
@@ -329,7 +327,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             .as_ref()
             .map(|_| self.blocks[successor.0 as usize].parameters[0]);
         let (mut raise, traps) = split_await_raise(convert_traps(
-            &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+            &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
         ));
         if boundary.is_some() && raise.is_empty() {
             raise.push(l::Trap {
@@ -384,7 +382,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 operands,
                 stored,
                 (Some(l::ValueType::Data(expr.ty.clone())), true),
-                convert_traps(&expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload)),
+                convert_traps(
+                    &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+                ),
                 expr.pos.clone(),
             )?
             .ok_or_else(|| self.error(&expr.pos, "async handle creation produced no value"))?;
@@ -412,7 +412,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             .as_ref()
             .map(|_| self.blocks[successor.0 as usize].parameters[0]);
         let (raise, traps) = split_await_raise(convert_traps(
-            &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+            &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
         ));
         let edge = self.block_target(successor, Vec::new())?;
         self.terminate(

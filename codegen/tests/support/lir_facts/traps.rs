@@ -62,6 +62,7 @@ pub(super) fn compare_traps(hir: &hir::Module, lir: &l::Module, findings: &mut V
         }
     }
     let mut walk = TrapWalk {
+        lookup: hir::FunctionLookup::new(hir),
         seen_defaults: std::collections::BTreeSet::new(),
         in_place: super::in_place::in_place_sites(hir),
     };
@@ -138,7 +139,8 @@ pub(super) fn compare_traps(hir: &hir::Module, lir: &l::Module, findings: &mut V
 }
 
 /// The state of one trap walk over a module.
-pub(super) struct TrapWalk {
+pub(super) struct TrapWalk<'a> {
+    lookup: hir::FunctionLookup<'a>,
     /// The default expressions that the walk visited.
     pub(super) seen_defaults: std::collections::BTreeSet<(Option<hir::LambdaId>, usize)>,
     /// The in-place `filter` calls of the module (§359 rule 13), derived once.
@@ -150,7 +152,7 @@ pub(super) fn collect_trap_expression(
     hir: &hir::Module,
     expected: &mut BTreeMap<TrapKey, usize>,
     findings: &mut Vec<String>,
-    walk: &mut TrapWalk,
+    walk: &mut TrapWalk<'_>,
 ) {
     let mut nodes = Vec::new();
     walk_expr(hir, expression, &mut |node| nodes.push(node));
@@ -192,7 +194,7 @@ pub(super) fn collect_trap_expression(
             }
         }
         lifetime::expression(node, hir, &walk.in_place, expected);
-        for site in node.trap_sites(hir) {
+        for site in node.trap_sites_with_lookup(&walk.lookup, false) {
             *expected.entry(hir_trap_key(&site)).or_default() += 1;
         }
         if let hir::ExprKind::Call {
@@ -207,7 +209,7 @@ pub(super) fn collect_trap_expression(
                 && !super::in_place::is_in_place(&walk.in_place, node)
             {
                 if let Some(site) = node
-                    .trap_sites(hir)
+                    .trap_sites_with_lookup(&walk.lookup, false)
                     .into_iter()
                     .find(|site| matches!(site, hir::TrapSite::Call { .. }))
                 {

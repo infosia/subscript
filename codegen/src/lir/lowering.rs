@@ -173,6 +173,7 @@ impl<'a> Lowering<'a> {
         }
 
         let mut lowering = Self {
+            lookup: build_function_lookup(module),
             hir: module,
             reload,
             handle_classes: module

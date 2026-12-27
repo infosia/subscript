@@ -144,10 +144,9 @@ impl ModuleEffectScanner<'_> {
         match callee {
             C::Func(name) => Some(ModuleFunction::Free(name.clone())),
             C::Method { recv, name } => Self::class_of(&recv.ty).and_then(|id| {
-                self.classes
-                    .get(id.0)
-                    .filter(|class| class.methods.iter().any(|m| m.symbol == *name))
-                    .map(|_| ModuleFunction::Method(id, name.clone()))
+                self.methods
+                    .contains(&(id, name.clone()))
+                    .then(|| ModuleFunction::Method(id, name.clone()))
             }),
             C::Value(_)
             | C::NamedLambda { .. }

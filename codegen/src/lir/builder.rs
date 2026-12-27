@@ -13,7 +13,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         captures: Vec<hir::Capture>,
     ) -> Result<Self, LowerError> {
         let address_taken =
-            address_taken_bindings(lowering.hir, &lowering.classes, &function, &captures);
+            address_taken_bindings(&lowering.lookup, &lowering.classes, &function, &captures);
         let mut builder = Self {
             lowering,
             function,

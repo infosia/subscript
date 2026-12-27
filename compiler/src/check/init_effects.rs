@@ -31,6 +31,7 @@ struct ModuleEffects {
 
 struct ModuleEffectScanner<'a> {
     classes: &'a [hir::ClassDef],
+    methods: std::rc::Rc<HashSet<(ClassId, hir::Symbol)>>,
     generators: Option<&'a HashSet<ModuleFunction>>,
     defaults: Option<&'a HashMap<ModuleFunction, Vec<(usize, String)>>>,
     ambiguous_class_names: Option<&'a HashSet<&'a str>>,
@@ -428,10 +429,12 @@ pub(super) fn module_initializer_diagnostics(
                 .collect(),
         );
     }
+    let scanner_template = ModuleEffectScanner::new(&checker.classes);
     for (unit, params) in sources {
         for (index, param) in params.iter().enumerate() {
             if let Some(value) = &param.default {
-                let mut scanner = ModuleEffectScanner::new(&checker.classes)
+                let mut scanner = scanner_template
+                    .fresh()
                     .with_generators(&generators)
                     .with_defaults(&defaults)
                     .with_class_labels(&ambiguous_class_names);
@@ -446,7 +449,8 @@ pub(super) fn module_initializer_diagnostics(
     }
 
     for function in &checker.functions {
-        let direct = ModuleEffectScanner::new(&checker.classes)
+        let direct = scanner_template
+            .fresh()
             .with_generators(&generators)
             .with_defaults(&defaults)
             .with_class_labels(&ambiguous_class_names)
@@ -459,7 +463,8 @@ pub(super) fn module_initializer_diagnostics(
     }
     for (index, class) in checker.classes.iter().enumerate() {
         let class_id = ClassId(index);
-        let constructor = ModuleEffectScanner::new(&checker.classes)
+        let constructor = scanner_template
+            .fresh()
             .with_generators(&generators)
             .with_defaults(&defaults)
             .with_class_labels(&ambiguous_class_names)
@@ -470,7 +475,8 @@ pub(super) fn module_initializer_diagnostics(
             &mut summaries,
         );
         for method in &class.methods {
-            let direct = ModuleEffectScanner::new(&checker.classes)
+            let direct = scanner_template
+                .fresh()
                 .with_generators(&generators)
                 .with_defaults(&defaults)
                 .with_class_labels(&ambiguous_class_names)
@@ -487,7 +493,8 @@ pub(super) fn module_initializer_diagnostics(
     }
 
     let scanner = || {
-        ModuleEffectScanner::new(&checker.classes)
+        scanner_template
+            .fresh()
             .with_generators(&generators)
             .with_defaults(&defaults)
             .with_class_labels(&ambiguous_class_names)
@@ -515,7 +522,8 @@ pub(super) fn module_initializer_diagnostics(
         if !global.mutable {
             scan.flow.globals.insert(
                 global.symbol.clone(),
-                ModuleEffectScanner::new(&checker.classes)
+                scanner_template
+                    .fresh()
                     .with_generators(&generators)
                     .values(&global.init),
             );

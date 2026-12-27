@@ -209,7 +209,10 @@ impl<'a> Analysis<'a> {
             E::Field { name, .. } => Some(format!("array `{name}`")),
             E::Global(symbol, _) => Some(format!(
                 "array `{}`",
-                super::super::identity::module_declaration_label(self.module, symbol)
+                self.labels
+                    .get(symbol)
+                    .cloned()
+                    .unwrap_or_else(|| symbol.source_name())
             )),
             E::Index { obj, .. } => self
                 .array_name(obj, destination)

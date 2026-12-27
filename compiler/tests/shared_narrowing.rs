@@ -424,7 +424,7 @@ fn shared_reads_derive_sites_from_declared_storage_types() {
     use subscript_compiler::hir::{Expr, ExprKind, HirChild, Stmt, TrapSite};
     fn expression(expr: &Expr, module: &subscript_compiler::hir::Module, counts: &mut [usize; 3]) {
         let guarded = expr
-            .trap_sites(module)
+            .trap_sites_with_lookup(&subscript_compiler::hir::FunctionLookup::new(module), false)
             .iter()
             .any(|site| matches!(site, TrapSite::NullNarrowing { .. }));
         match &expr.kind {

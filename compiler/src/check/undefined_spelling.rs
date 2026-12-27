@@ -43,14 +43,19 @@ impl Checker<'_> {
         &mut self,
         exports: &[(String, ScopeItem, Pos, Option<Pos>)],
     ) {
+        let mut function_indices = std::collections::HashMap::new();
+        for (index, function) in self.functions.iter().enumerate() {
+            function_indices
+                .entry(function.symbol.full_text().to_string())
+                .or_insert(index);
+        }
         for (name, target, pos, _) in exports {
             let ScopeItem::Func(symbol) = target else {
                 continue;
             };
-            let Some(function) = self
-                .functions
-                .iter()
-                .find(|function| function.symbol.full_text() == symbol)
+            let Some(function) = function_indices
+                .get(symbol)
+                .and_then(|index| self.functions.get(*index))
             else {
                 continue;
             };

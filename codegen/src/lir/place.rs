@@ -41,7 +41,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         traps: Option<Vec<l::Trap>>,
     ) -> Result<PreparedPlace, LowerError> {
         let mut traps = traps.unwrap_or_else(|| {
-            convert_traps(&expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload))
+            convert_traps(&expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload))
         });
         let kind = match &expr.kind {
             hir::ExprKind::Local(name, _, _) => {

@@ -100,7 +100,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 operands,
                 Some(l::ValueType::Data(expr.ty.clone())),
                 true,
-                convert_traps(&expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload)),
+                convert_traps(
+                    &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+                ),
                 expr.pos.clone(),
             );
         }
@@ -123,19 +125,22 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 vec![source],
                 Some(l::ValueType::Data(expr.ty.clone())),
                 false,
-                convert_traps(&expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload)),
+                convert_traps(
+                    &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+                ),
                 expr.pos.clone(),
             );
         }
         if matches!(callee, hir::Callee::Ambient(hir::AmbientFn::Unreachable)) {
-            let trap =
-                convert_traps(&expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload))
-                    .into_iter()
-                    .find(|trap| trap.kind == l::TrapKind::Unreachable)
-                    .unwrap_or(l::Trap {
-                        kind: l::TrapKind::Unreachable,
-                        pos: expr.pos.clone(),
-                    });
+            let trap = convert_traps(
+                &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+            )
+            .into_iter()
+            .find(|trap| trap.kind == l::TrapKind::Unreachable)
+            .unwrap_or(l::Trap {
+                kind: l::TrapKind::Unreachable,
+                pos: expr.pos.clone(),
+            });
             self.terminate(l::Terminator::Trap(trap), &expr.pos)?;
             return Ok(None);
         }
@@ -279,7 +284,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         // Nullable boundary boxes are emitted while each argument is lowered;
         // keep their allocation sites on those instructions instead of also
         // attaching them to the eventual call.
-        let mut sites = expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload);
+        let mut sites = expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload);
         for site in &mut sites {
             if let hir::TrapSite::DevOnlyLifetime {
                 operand: hir::LifetimeOperand::Argument(index),
@@ -293,7 +298,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 *index += explicit_offset;
             }
         }
-        let completion = matches!(callee, hir::Callee::Foreign(name) if self.lowering.hir.foreign_fns.iter().any(|f| f.name == *name && f.completion_result.is_some()));
+        let completion = matches!(callee, hir::Callee::Foreign(name) if self.lowering.lookup.has_completion(name));
         let mut call_traps: Vec<_> = convert_traps(&sites)
             .into_iter()
             .filter(|trap| {
@@ -489,30 +494,18 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 Err(self.error(&expr.pos, "standard operation bypassed completion lowering"))
             }
             hir::Callee::Func(name) => {
-                let function = self
-                    .lowering
-                    .hir
-                    .functions
-                    .iter()
-                    .find(|function| function.symbol == *name)
-                    .ok_or_else(|| {
-                        self.error(
-                            &expr.pos,
-                            format!("missing body for `{}`", name.source_name()),
-                        )
-                    })?;
+                let function = self.lowering.lookup.function(name).ok_or_else(|| {
+                    self.error(
+                        &expr.pos,
+                        format!("missing body for `{}`", name.source_name()),
+                    )
+                })?;
                 Ok((data_params(&function.params), data_result(&function.ret)))
             }
             hir::Callee::Foreign(name) => {
-                let function = self
-                    .lowering
-                    .hir
-                    .foreign_fns
-                    .iter()
-                    .find(|function| function.name == *name)
-                    .ok_or_else(|| {
-                        self.error(&expr.pos, format!("missing foreign declaration `{name}`"))
-                    })?;
+                let function = self.lowering.lookup.foreign(name).ok_or_else(|| {
+                    self.error(&expr.pos, format!("missing foreign declaration `{name}`"))
+                })?;
                 Ok((foreign_params(&function.params), data_result(&function.ret)))
             }
             hir::Callee::LambdaSelf { signature, .. } => {
@@ -539,10 +532,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                         self.lowering.hir.classes.get(class_id.0).ok_or_else(|| {
                             self.error(&recv.pos, "method receiver class is missing")
                         })?;
-                    let method = class
-                        .methods
-                        .iter()
-                        .find(|method| method.symbol == *name)
+                    let method = self
+                        .lowering
+                        .lookup
+                        .method(&recv.ty, name)
                         .ok_or_else(|| self.error(&expr.pos, "method body is missing"))?;
                     let receiver = if class.is_value {
                         l::ValueType::Address(l::AddressType {
@@ -595,10 +588,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     })?;
                 let function = self
                     .lowering
-                    .hir
-                    .functions
-                    .iter()
-                    .find(|function| function.symbol == *name)
+                    .lookup
+                    .function(name)
                     .cloned()
                     .ok_or_else(|| {
                         self.error(
@@ -626,10 +617,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     .ok_or_else(|| self.error(&expr.pos, format!("unknown foreign `{name}`")))?;
                 let params = self
                     .lowering
-                    .hir
-                    .foreign_fns
-                    .iter()
-                    .find(|function| function.name == *name)
+                    .lookup
+                    .foreign(name)
                     .map(|function| function.params.iter().map(CallParam::from).collect())
                     .ok_or_else(|| {
                         self.error(&expr.pos, format!("missing foreign declaration `{name}`"))
@@ -817,10 +806,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                         ),
                     )
                 })?;
-            let method = class
-                .methods
-                .iter()
-                .find(|method| method.symbol == *name)
+            let method = self
+                .lowering
+                .lookup
+                .method(&recv.ty, name)
                 .cloned()
                 .ok_or_else(|| self.error(&expr.pos, "method body is missing"))?;
             let (receiver, prepared) = if class.is_value {

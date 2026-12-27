@@ -1,7 +1,7 @@
 //! HIR trap-site decisions that require control-flow facts.
 //!
 //! Most sites are a direct property of an [`Expr`](crate::hir::Expr) and
-//! are exposed by `Expr::trap_sites`. Fixed-array bounds-check elision is
+//! are exposed by `Expr::trap_sites_with_lookup`. Fixed-array bounds-check elision is
 //! the exception: it depends on the enclosing counted loop. This pass runs
 //! once after checking and records that decision on each `Index` node so
 //! neither lowering owns an interval analysis.

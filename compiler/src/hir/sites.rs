@@ -1,4 +1,5 @@
 use super::*;
+pub use crate::raise_sites::FunctionLookup;
 
 impl Expr {
     /// The ordered trap sites owned directly by this operation.
@@ -8,6 +9,7 @@ impl Expr {
     /// policy used by both lowering tiers; neither backend decides whether
     /// a call, literal, cast, or index operation is checked.
     #[must_use]
+    #[cfg(test)]
     pub fn trap_sites(&self, module: &Module) -> Vec<TrapSite> {
         self.trap_sites_for_reload(module, false)
     }
@@ -15,7 +17,18 @@ impl Expr {
     /// Derives operation sites for the selected compile mode (compiler.md §121.1).
     /// Reload calls carry raise sites even when their callees cannot raise.
     #[must_use]
+    #[cfg(test)]
     pub fn trap_sites_for_reload(&self, module: &Module, reload: bool) -> Vec<TrapSite> {
+        self.trap_sites_with_lookup(&FunctionLookup::new(module), reload)
+    }
+
+    /// Derives operation sites with a shared function table.
+    #[must_use]
+    pub fn trap_sites_with_lookup(
+        &self,
+        module: &FunctionLookup<'_>,
+        reload: bool,
+    ) -> Vec<TrapSite> {
         use BinOp as B;
         use ExprKind as K;
 
@@ -26,6 +39,7 @@ impl Expr {
             pos: pos.clone(),
         };
         let handle_classes = module
+            .module()
             .classes
             .iter()
             .map(HandleClass::from)
@@ -39,7 +53,7 @@ impl Expr {
             matches!(stored, Type::Nullable(inner, _)
             if matches!(inner.as_ref(), Type::Class(class)
                 if value == &Type::Class(*class)
-                    && module.classes.get(class.0).is_some_and(|definition| {
+                    && module.module().classes.get(class.0).is_some_and(|definition| {
                         definition.is_value
                     })))
         };
@@ -58,15 +72,16 @@ impl Expr {
             };
             let nullable =
                 Type::Nullable(Box::new(Type::Class(*header)), crate::types::Absence::Null);
-            let linked = module.classes.iter().any(|class| {
+            let linked = module.module().classes.iter().any(|class| {
                 class.is_boundary && class.fields.iter().any(|field| field.ty == nullable)
-            }) || module.foreign_fns.iter().any(|function| {
+            }) || module.module().foreign_fns.iter().any(|function| {
                 function
                     .params
                     .iter()
                     .any(|parameter| parameter.ty == nullable)
             });
             module
+                .module()
                 .classes
                 .get(extension.0)
                 .filter(|class| class.is_value && class.is_boundary)
@@ -95,11 +110,12 @@ impl Expr {
 
         let declared = match &self.kind {
             K::Global(name, _) => module
+                .module()
                 .globals
                 .iter()
                 .find(|global| global.symbol == *name)
                 .map(|global| &global.ty),
-            K::Field { obj, name } => declared_field_type(&obj.ty, name, &module.classes),
+            K::Field { obj, name } => declared_field_type(&obj.ty, name, &module.module().classes),
             K::BoxValue(_)
             | K::Cast(_)
             | K::Local(..)
@@ -139,7 +155,7 @@ impl Expr {
             | K::Cond { .. }
             | K::Seq { .. } => None,
         };
-        let narrowed = self.is_shared_location(&module.classes)
+        let narrowed = self.is_shared_location(&module.module().classes)
             && matches!(declared, Some(Type::Nullable(inner, _)) if inner.as_ref() == &self.ty);
         let mut sites = match &self.kind {
             K::BoxValue(_) => vec![allocation(&self.pos)],
@@ -245,7 +261,7 @@ impl Expr {
                         matches!(&argument.ty,
                         Type::Map(_, value) if value.counted_type().is_some())
                         || matches!(argument.ty, Type::Func(_))
-                        || matches!(argument.ty, Type::Class(id) if module.classes.get(id.0).is_some_and(|class| class.fields.iter().any(|field| field.ty.counted_type().is_some())))
+                        || matches!(argument.ty, Type::Class(id) if module.module().classes.get(id.0).is_some_and(|class| class.fields.iter().any(|field| field.ty.counted_type().is_some())))
                     }) {
                         sites.push(call(&self.pos));
                     }
@@ -263,12 +279,9 @@ impl Expr {
                 }
                 let operation = operation_signature_target(callee);
                 let helper = matches!(callee, Callee::Func(name)
-                    if module.synthesized_helpers.contains(name));
+                    if module.module().synthesized_helpers.contains(name));
                 let parameter_types = match callee {
-                    Callee::Func(name) => module
-                        .functions
-                        .iter()
-                        .find(|function| function.symbol == *name)
+                    Callee::Func(name) => module.function(name)
                         .map(|function| {
                             function
                                 .params
@@ -276,10 +289,7 @@ impl Expr {
                                 .map(|parameter| parameter.ty.clone())
                                 .collect::<Vec<_>>()
                         }),
-                    Callee::Foreign(name) => module
-                        .foreign_fns
-                        .iter()
-                        .find(|function| function.name == *name)
+                    Callee::Foreign(name) => module.foreign(name)
                         .map(|function| {
                             function
                                 .params
@@ -292,28 +302,15 @@ impl Expr {
                         Type::Func(signature) => Some(signature.params.clone()),
                         _ => None,
                     },
-                    Callee::Method { recv, name } => match recv.ty {
-                        Type::Class(class) => module.classes.get(class.0).and_then(|definition| {
-                            definition
-                                .methods
-                                .iter()
-                                .find(|method| method.symbol == *name)
-                                .map(|method| {
-                                    method
-                                        .params
-                                        .iter()
-                                        .map(|parameter| parameter.ty.clone())
-                                        .collect::<Vec<_>>()
-                                })
-                        }),
-                        _ => None,
-                    },
+                    Callee::Method { recv, name } => module.method(&recv.ty, name).map(|method| {
+                        method.params.iter().map(|parameter| parameter.ty.clone()).collect::<Vec<_>>()
+                    }),
                     _ => None,
                 }
                 .or_else(|| {
                     let (target, prefix) = operation_signature_target(callee)?;
                     let prefix_count = usize::from(prefix.is_some());
-                    module
+                    module.module()
                         .operation_signatures
                         .iter()
                         .find(|signature| {
@@ -384,23 +381,18 @@ impl Expr {
                     sites.push(allocation(&self.pos));
                 }
                 if let Callee::Foreign(name) = callee {
-                    if module
-                        .foreign_fns
-                        .iter()
-                        .any(|f| f.name == *name && f.completion_result.is_some())
-                    {
+                    if module.has_completion(name) {
                         sites.push(allocation(&self.pos));
                     }
                     let wire_alias = module
-                        .foreign_fns
-                        .iter()
-                        .find(|foreign| foreign.name == *name)
+                        .foreign(name)
                         .and_then(|foreign| match foreign.ret {
                             Type::StringAlias(alias) => Some(alias),
                             _ => None,
                         })
                         .filter(|alias| {
                             module
+                                .module()
                                 .string_aliases
                                 .get(alias.0)
                                 .is_some_and(|definition| definition.wire_values.is_some())
@@ -456,7 +448,7 @@ impl Expr {
                 },
             ],
             K::New { class, .. } => {
-                let Some(def) = module.classes.get(class.0) else {
+                let Some(def) = module.module().classes.get(class.0) else {
                     return Vec::new();
                 };
                 let mut sites = Vec::new();
@@ -477,12 +469,12 @@ impl Expr {
             }
             K::DescriptorLit { .. } => vec![allocation(&self.pos)],
             K::RawNew { .. } => vec![allocation(&self.pos)],
-            K::Length(value) => value.statement_read_sites(module),
+            K::Length(value) => value.statement_read_sites(module.module()),
             K::Field { obj, name } => {
                 let mut sites = Vec::new();
                 if name == "value"
                     && matches!(&obj.ty, Type::IterResult(value)
-                    if !value.zero_is_value(&handle_classes, &|id| module.classes[id.0].fields.iter().map(|field| &field.ty), &|id| module.string_aliases[id.0].wire_values.as_deref()))
+                    if !value.zero_is_value(&handle_classes, &|id| module.module().classes[id.0].fields.iter().map(|field| &field.ty), &|id| module.module().string_aliases[id.0].wire_values.as_deref()))
                 {
                     sites.push(TrapSite::GeneratorDoneValue {
                         pos: self.pos.clone(),
@@ -493,10 +485,12 @@ impl Expr {
                 }
                 if let (Type::StringAlias(alias), Type::Class(class)) = (&self.ty, &obj.ty) {
                     let wire_member = module
+                        .module()
                         .classes
                         .get(class.0)
                         .is_some_and(|definition| definition.is_boundary)
                         && module
+                            .module()
                             .string_aliases
                             .get(alias.0)
                             .is_some_and(|definition| definition.wire_values.is_some());

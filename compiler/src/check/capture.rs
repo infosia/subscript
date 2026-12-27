@@ -12,6 +12,8 @@ type Env = super::Shared<HashMap<String, usize>>;
 struct Analysis<'a> {
     lambda_parameters: Option<(hir::LambdaId, &'a [hir::Param])>,
     module: &'a hir::Module,
+    lookup: hir::FunctionLookup<'a>,
+    labels: HashMap<hir::Symbol, String>,
     members: HashMap<hir::LambdaId, &'a Expr>,
     facts: Vec<bool>,
     bindings: HashMap<usize, usize>,
@@ -387,7 +389,11 @@ impl<'a> Analysis<'a> {
                                     name.source_name()
                                 )
                             }
-                            _ => super::identity::module_declaration_label(self.module, &f.symbol),
+                            _ => self
+                                .labels
+                                .get(&f.symbol)
+                                .cloned()
+                                .unwrap_or_else(|| f.symbol.source_name()),
                         },
                         &f.params,
                         args,
@@ -405,7 +411,7 @@ impl<'a> Analysis<'a> {
                         self.escapes.push((
                             format!(
                                 "indirect call argument to {} parameter #{}",
-                                value_name(self.module, value),
+                                value_name(self.module, &self.labels, value),
                                 index + 1
                             ),
                             arg,
@@ -424,11 +430,9 @@ impl<'a> Analysis<'a> {
             }
             E::AsyncCall { callee, args } | E::AsyncHandleCreate { callee, args, .. } => {
                 let f = match callee {
-                    hir::AsyncCallee::Function(name) => {
-                        self.module.functions.iter().find(|f| &f.symbol == name)
-                    }
+                    hir::AsyncCallee::Function(name) => self.lookup.function(name),
                     hir::AsyncCallee::Method { class, name, .. } => {
-                        self.module.method(&Type::Class(*class), name)
+                        self.lookup.method(&Type::Class(*class), name)
                     }
                 };
                 if let Some(f) = f {
@@ -441,7 +445,11 @@ impl<'a> Analysis<'a> {
                                     name.full_text(),
                                 )
                             }
-                            _ => super::identity::module_declaration_label(self.module, &f.symbol),
+                            _ => self
+                                .labels
+                                .get(&f.symbol)
+                                .cloned()
+                                .unwrap_or_else(|| f.symbol.source_name()),
                         },
                         &f.params,
                         args,
@@ -456,8 +464,8 @@ impl<'a> Analysis<'a> {
     }
     fn function(&self, callee: &Callee) -> Option<&'a hir::Function> {
         match callee {
-            Callee::Func(name) => self.module.functions.iter().find(|f| &f.symbol == name),
-            Callee::Method { recv, name } => self.module.method(&recv.ty, name),
+            Callee::Func(name) => self.lookup.function(name),
+            Callee::Method { recv, name } => self.lookup.method(&recv.ty, name),
             _ => None,
         }
     }
@@ -592,7 +600,10 @@ impl<'a> Analysis<'a> {
             if self.fact(e) {
                 let d = diagnostic(
                     RejectionSite::CaptureEffectEscapes,
-                    format!("{} may capture at {kind}", value_name(self.module, e)),
+                    format!(
+                        "{} may capture at {kind}",
+                        value_name(self.module, &self.labels, e)
+                    ),
                     e.pos.clone(),
                 );
                 diagnostics.push(d);
@@ -616,7 +627,7 @@ impl<'a> Analysis<'a> {
                     format!(
                         "call `{callee}` parameter `{}` requires a clean argument; {} may capture",
                         p.name,
-                        value_name(self.module, e)
+                        value_name(self.module, &self.labels, e)
                     ),
                     e.pos.clone(),
                 );
@@ -639,6 +650,8 @@ pub(super) fn check(module: &mut hir::Module) -> Result<(), Vec<Diagnostic>> {
 fn analyze(module: &mut hir::Module, select_ownership: bool) -> Result<(), Vec<Diagnostic>> {
     let mut a = Analysis {
         lambda_parameters: None,
+        lookup: hir::FunctionLookup::new(module),
+        labels: super::identity::module_declaration_labels(module),
         module,
         members: super::lambda_group::members(module),
         facts: vec![],
@@ -799,15 +812,20 @@ fn record_child(child: hir::HirChildMut<'_>, escaping: &HashMap<usize, hir::Esca
     }
 }
 
-fn value_name(module: &hir::Module, expr: &Expr) -> String {
+fn value_name(module: &hir::Module, labels: &HashMap<hir::Symbol, String>, expr: &Expr) -> String {
     match &expr.kind {
         E::Local(name, _, _) => format!("value `{name}`"),
         E::Global(symbol, _) => format!(
             "value `{}`",
-            super::identity::module_declaration_label(module, symbol)
+            labels
+                .get(symbol)
+                .cloned()
+                .unwrap_or_else(|| symbol.source_name())
         ),
         // A §235 conversion of a lambda keeps the name of the lambda.
-        E::Cast(inner) if matches!(inner.kind, E::Lambda { .. }) => value_name(module, inner),
+        E::Cast(inner) if matches!(inner.kind, E::Lambda { .. }) => {
+            value_name(module, labels, inner)
+        }
         E::Lambda { captures, .. } => format!(
             "lambda capturing {}",
             captures
@@ -821,7 +839,10 @@ fn value_name(module: &hir::Module, expr: &Expr) -> String {
             ..
         } => format!(
             "result of `{}`",
-            super::identity::module_declaration_label(module, name)
+            labels
+                .get(name)
+                .cloned()
+                .unwrap_or_else(|| name.source_name())
         ),
         _ => format!("value of type `{}`", type_name(module, &expr.ty)),
     }

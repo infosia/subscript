@@ -34,6 +34,7 @@ pub(crate) use effects::{LoopValueSources, NarrowingEffects, StoreTypes};
 mod intrinsics;
 mod shared;
 mod sites;
+pub use sites::FunctionLookup;
 pub(crate) mod spelling;
 mod text;
 pub use crate::lifetime::LifetimeOperand;
@@ -945,7 +946,7 @@ impl Callee {
 
     /// Whether this callee contributes a `TrapSite::Call`.
     ///
-    /// Kept private so `Expr::trap_sites` is the only backend-visible
+    /// Kept private so `Expr::trap_sites_with_lookup` is the only backend-visible
     /// answer to which checks an operation carries.
     fn has_call_site(&self) -> bool {
         match self {

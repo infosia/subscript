@@ -160,7 +160,7 @@ impl Function {
     /// A wire-mapped string alias enters the adapter as its integer wire
     /// value. The adapter validates that value before it calls the script
     /// function. Other function-level and expression-level sites are returned
-    /// by [`Function::trap_sites`] and [`Expr::trap_sites`].
+    /// by [`Function::trap_sites`] and [`Expr::trap_sites_with_lookup`].
     #[must_use]
     pub fn host_entry_trap_sites(&self, module: &Module) -> Option<Vec<TrapSite>> {
         if self.is_generator || self.ret != Type::Void || (self.is_async && !self.params.is_empty())

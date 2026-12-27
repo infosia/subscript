@@ -355,10 +355,7 @@ impl<'p> Checker<'p> {
             &pos,
             name,
         );
-        let completion = self
-            .foreign_defs
-            .iter()
-            .any(|f| f.name == name && f.completion_result.is_some());
+        let completion = self.foreign_completion_names.contains(name);
         let value = hir::Expr {
             pending_work: None,
             kind: ExprKind::Call {

@@ -3,7 +3,7 @@
 //! A function can raise when its body holds a `throw`, a built-in call
 //! that calls a script callback, an indirect call, or a call to a
 //! function that can raise. The fact is derived one time, here, after the
-//! check. `Expr::trap_sites` reads it to give a call its raise site, and
+//! check. `Expr::trap_sites_with_lookup` reads it to give a call its raise site, and
 //! each engine reads the copy that LIR carries. No engine derives it
 //! again.
 //!
@@ -34,15 +34,119 @@ use crate::hir::{
 };
 use crate::types::Type;
 
+/// A function lookup for one state of the declaration lists of a module.
+#[non_exhaustive]
+pub struct FunctionLookup<'a> {
+    module: &'a Module,
+    tables: std::borrow::Cow<'a, FunctionTables>,
+}
+
+/// List indices stay valid while the raise fixed point changes only facts.
+#[derive(Clone)]
+struct FunctionTables {
+    foreign: std::collections::HashMap<String, usize>,
+    functions: std::collections::HashMap<Symbol, usize>,
+    async_functions: std::collections::HashSet<Symbol>,
+    completions: std::collections::HashSet<String>,
+    methods: std::collections::HashMap<(usize, Symbol), usize>,
+}
+impl<'a> FunctionLookup<'a> {
+    /// Builds first-entry tables. The borrow prevents changes to the lists.
+    #[must_use]
+    pub fn new(module: &'a Module) -> Self {
+        let mut async_functions = std::collections::HashSet::new();
+        let mut functions = std::collections::HashMap::new();
+        let mut methods = std::collections::HashMap::new();
+        for (index, function) in module.functions.iter().enumerate() {
+            if function.is_async {
+                async_functions.insert(function.symbol.clone());
+            }
+            functions.entry(function.symbol.clone()).or_insert(index);
+        }
+        for (class, definition) in module.classes.iter().enumerate() {
+            for (index, method) in definition.methods.iter().enumerate() {
+                methods
+                    .entry((class, method.symbol.clone()))
+                    .or_insert(index);
+            }
+        }
+        let mut completions = std::collections::HashSet::new();
+        let mut foreign = std::collections::HashMap::new();
+        for (index, function) in module.foreign_fns.iter().enumerate() {
+            if function.completion_result.is_some() {
+                completions.insert(function.name.clone());
+            }
+            foreign.entry(function.name.clone()).or_insert(index);
+        }
+        Self {
+            module,
+            tables: std::borrow::Cow::Owned(FunctionTables {
+                foreign,
+                completions,
+                async_functions,
+                functions,
+                methods,
+            }),
+        }
+    }
+    /// The module whose lists are indexed by this table.
+    #[must_use]
+    pub fn module(&self) -> &'a Module {
+        self.module
+    }
+
+    /// Whether any foreign declaration for the name has a completion result.
+    #[must_use]
+    pub fn has_completion(&self, name: &str) -> bool {
+        self.tables.completions.contains(name)
+    }
+    /// Whether any free function for the symbol is async.
+    #[must_use]
+    pub fn has_async_function(&self, symbol: &Symbol) -> bool {
+        self.tables.async_functions.contains(symbol)
+    }
+    /// Gives the first foreign function for the name.
+    #[must_use]
+    pub fn foreign(&self, name: &str) -> Option<&'a crate::hir::ForeignFn> {
+        self.tables
+            .foreign
+            .get(name)
+            .map(|&index| &self.module.foreign_fns[index])
+    }
+    /// Gives the first free function for the symbol.
+    #[must_use]
+    pub fn function(&self, symbol: &Symbol) -> Option<&'a Function> {
+        self.tables
+            .functions
+            .get(symbol)
+            .map(|&index| &self.module.functions[index])
+    }
+    /// Gives the first method for the receiver and symbol.
+    #[must_use]
+    pub fn method(&self, receiver: &Type, name: &Symbol) -> Option<&'a Function> {
+        let Type::Class(class) = receiver else {
+            return None;
+        };
+        self.tables
+            .methods
+            .get(&(class.0, name.clone()))
+            .map(|&index| &self.module.classes[class.0].methods[index])
+    }
+}
 /// Sets [`Function::can_raise`] on every function, constructor, and
 /// method of `module`, to the least fixed point of the rule.
 pub(crate) fn decide_can_raise(module: &mut Module) {
+    let tables = FunctionLookup::new(module).tables.into_owned();
     loop {
+        let lookup = FunctionLookup {
+            module,
+            tables: std::borrow::Cow::Borrowed(&tables),
+        };
         let mut updates = Vec::new();
         let mut scan = |owner, function: &Function| {
             let body = !function.can_raise
                 && !is_boundary(function)
-                && module.function_body_can_raise(function);
+                && lookup.function_body_can_raise(function);
             let defaults: Vec<_> = function
                 .params
                 .iter()
@@ -52,7 +156,7 @@ pub(crate) fn decide_can_raise(module: &mut Module) {
                     parameter
                         .default
                         .as_ref()
-                        .is_some_and(|default| module.expression_can_raise(default))
+                        .is_some_and(|default| lookup.expression_can_raise(default))
                 })
                 .map(|(index, _)| index)
                 .collect();
@@ -101,13 +205,14 @@ pub(crate) fn decide_can_raise(module: &mut Module) {
 /// [`Module::initializer_can_raise`] under the settled function facts. A
 /// lambda body is its own function (`compiler.md` §115.6 rule 3).
 fn decide_lambdas_and_initializer(module: &mut Module) {
+    let lookup = FunctionLookup::new(module);
     let mut lambdas = Vec::new();
     for owner in module.expression_owners() {
         match owner {
-            ExpressionOwner::Expr(expression) => lambda_facts(module, expression, &mut lambdas),
+            ExpressionOwner::Expr(expression) => lambda_facts(&lookup, expression, &mut lambdas),
             ExpressionOwner::Body { statements, .. } => {
                 for statement in statements {
-                    lambda_facts_in_statement(module, statement, &mut lambdas);
+                    lambda_facts_in_statement(&lookup, statement, &mut lambdas);
                 }
             }
         }
@@ -123,15 +228,20 @@ fn decide_lambdas_and_initializer(module: &mut Module) {
             }
         }
     }
-    module.initializer_can_raise = module.statements_can_raise(&module.top_level)
+    let lookup = FunctionLookup::new(module);
+    module.initializer_can_raise = lookup.statements_can_raise(&module.top_level)
         || module
             .globals
             .iter()
-            .any(|global| module.expression_can_raise(&global.init));
+            .any(|global| lookup.expression_can_raise(&global.init));
 }
 
 /// The fact of each lambda below `expression`, in pre-order.
-fn lambda_facts(module: &Module, expression: &Expr, facts: &mut Vec<(bool, Vec<bool>)>) {
+fn lambda_facts(
+    module: &FunctionLookup<'_>,
+    expression: &Expr,
+    facts: &mut Vec<(bool, Vec<bool>)>,
+) {
     if let ExprKind::Lambda { body, params, .. } = &expression.kind {
         facts.push((
             module.statements_can_raise(body),
@@ -175,7 +285,7 @@ fn lambda_facts(module: &Module, expression: &Expr, facts: &mut Vec<(bool, Vec<b
 }
 
 fn lambda_facts_in_statement(
-    module: &Module,
+    module: &FunctionLookup<'_>,
     statement: &Stmt,
     facts: &mut Vec<(bool, Vec<bool>)>,
 ) {
@@ -253,7 +363,20 @@ enum Owner {
     Method(usize, usize),
 }
 
+#[cfg(test)]
 impl Module {
+    /// Whether the statements can raise under the current module facts.
+    #[must_use]
+    pub fn statements_can_raise(&self, statements: &[Stmt]) -> bool {
+        FunctionLookup::new(self).statements_can_raise(statements)
+    }
+    /// Whether the expression can raise under the current module facts.
+    #[must_use]
+    pub fn expression_can_raise(&self, expression: &Expr) -> bool {
+        FunctionLookup::new(self).expression_can_raise(expression)
+    }
+}
+impl FunctionLookup<'_> {
     /// Whether these statements can leave an exception pending, under the
     /// current [`Function::can_raise`] facts of the module.
     ///
@@ -277,13 +400,14 @@ impl Module {
                     || self.call_defaults_can_raise(callee, args.len())
             }
             ExprKind::New { class, args } => self
+                .module()
                 .classes
                 .get(class.0)
                 .is_some_and(|class| self.construction_can_raise(class, args.len())),
             // A descriptor literal evaluates the initializer of each
             // omitted field. The children hold the explicit values.
             ExprKind::DescriptorLit { class, fields } => {
-                self.classes.get(class.0).is_some_and(|class| {
+                self.module().classes.get(class.0).is_some_and(|class| {
                     class.fields.iter().zip(fields).any(|(field, value)| {
                         value.is_none()
                             && field
@@ -426,10 +550,7 @@ impl Module {
                 .any(|default| self.expression_can_raise(default));
         }
         let function = match callee {
-            Callee::Func(name) => self
-                .functions
-                .iter()
-                .find(|function| function.symbol == *name),
+            Callee::Func(name) => self.function(name),
             Callee::Method { recv, name } => self.method(&recv.ty, name),
             _ => None,
         };
@@ -444,7 +565,7 @@ impl Module {
 
     fn async_defaults_can_raise(&self, callee: &AsyncCallee, supplied: usize) -> bool {
         let function = match callee {
-            AsyncCallee::Function(name) => self.functions.iter().find(|f| f.symbol == *name),
+            AsyncCallee::Function(name) => self.function(name),
             AsyncCallee::Method { class, name, .. } => self.method(&Type::Class(*class), name),
         };
         function.is_some_and(|function| {
@@ -455,32 +576,17 @@ impl Module {
                 .any(|parameter| parameter.default_can_raise)
         })
     }
-
-    pub(crate) fn method(&self, receiver: &Type, name: &Symbol) -> Option<&Function> {
-        let Type::Class(class) = receiver else {
-            return None;
-        };
-        self.classes
-            .get(class.0)?
-            .methods
-            .iter()
-            .find(|method| method.symbol == *name)
-    }
 }
 
 /// Whether the `await` of a direct call to `callee` is a raise site
 /// (`compiler.md` §116.1 rule 2): its target async function can raise.
-pub(crate) fn async_callee_can_raise(module: &Module, callee: &AsyncCallee) -> bool {
+pub(crate) fn async_callee_can_raise(module: &FunctionLookup<'_>, callee: &AsyncCallee) -> bool {
     match callee {
         AsyncCallee::Function(name) => module
-            .functions
-            .iter()
-            .find(|function| function.symbol == *name)
+            .function(name)
             .is_some_and(|function| function.can_raise),
         AsyncCallee::Method { class, name, .. } => module
-            .classes
-            .get(class.0)
-            .and_then(|class| class.methods.iter().find(|method| method.symbol == *name))
+            .method(&Type::Class(*class), name)
             .is_some_and(|method| method.can_raise),
     }
 }
@@ -494,12 +600,10 @@ pub(crate) fn async_callee_can_raise(module: &Module, callee: &AsyncCallee) -> b
 /// a script callback, because the callback's exception propagates to
 /// the caller of the built-in (§115.4). A foreign call never raises: a
 /// host callback is a boundary (§115.4 item 5).
-pub(crate) fn call_can_raise(module: &Module, callee: &Callee, _args: &[Expr]) -> bool {
+pub(crate) fn call_can_raise(module: &FunctionLookup<'_>, callee: &Callee, _args: &[Expr]) -> bool {
     match callee {
         Callee::Func(name) => module
-            .functions
-            .iter()
-            .find(|function| function.symbol == *name)
+            .function(name)
             .is_some_and(|function| function.can_raise && !function.is_async),
         Callee::Method { recv, name } => module
             .method(&recv.ty, name)

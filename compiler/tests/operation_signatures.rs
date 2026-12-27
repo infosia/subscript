@@ -222,7 +222,7 @@ mod lifetime_sites {
             }
         ));
         let actual = expression
-            .trap_sites(module)
+            .trap_sites_with_lookup(&subscript_compiler::hir::FunctionLookup::new(module), false)
             .into_iter()
             .filter_map(|site| match site {
                 TrapSite::DevOnlyLifetime { operand, pos }
@@ -359,7 +359,7 @@ mod lifetime_sites {
         };
         *callee = Callee::Func(module.functions[helper].symbol.clone());
         assert!(!expression
-            .trap_sites(&module)
+            .trap_sites_with_lookup(&FunctionLookup::new(&module), false)
             .iter()
             .any(|site| matches!(site, TrapSite::DevOnlyLifetime { .. })));
         let helper = module
@@ -386,7 +386,7 @@ mod lifetime_sites {
             parameter_types: vec![Type::Set(Box::new(Type::I32))],
             return_type: Some(Type::Void),
         });
-        let sites = expression.trap_sites(&module);
+        let sites = expression.trap_sites_with_lookup(&FunctionLookup::new(&module), false);
         assert_eq!(sites.len(), 1);
         assert!(
             matches!(&sites[0], TrapSite::DevOnlyRelease { operand: LifetimeOperand::Argument(0), pos } if *pos == expression.pos)
@@ -397,7 +397,7 @@ mod lifetime_sites {
             return_type: Some(Type::I32),
         });
         assert!(matches!(
-            &read.trap_sites(&module)[0],
+            &read.trap_sites_with_lookup(&FunctionLookup::new(&module), false)[0],
             TrapSite::DevOnlyLifetime {
                 operand: LifetimeOperand::Argument(0),
                 ..

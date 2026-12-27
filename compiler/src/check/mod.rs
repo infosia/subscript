@@ -58,6 +58,8 @@ pub(crate) mod fallthrough;
 mod field_initializer;
 mod fn_sig;
 mod foreign_read;
+#[cfg(test)]
+pub(crate) mod function_lookup_tests;
 mod function_value;
 mod generics;
 mod inference;
@@ -1075,6 +1077,8 @@ pub(crate) struct Checker<'p> {
     pub foreign_sigs: HashMap<String, FnSig<'p>>,
     /// Foreign function definitions, in mirror declaration order.
     pub foreign_defs: Vec<hir::ForeignFn>,
+    /// `signatures.rs` adds each name together with its `foreign_defs` entry.
+    pub foreign_completion_names: HashSet<String>,
     /// Mirrors that contribute foreign functions, in source order.
     pub foreign_mirrors: Vec<hir::ForeignMirror>,
     /// Mirror id assigned to each ambient file that contributes functions.

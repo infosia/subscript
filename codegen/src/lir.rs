@@ -421,6 +421,7 @@ impl From<&hir::Param> for CallParam {
 
 struct Lowering<'a> {
     hir: &'a hir::Module,
+    lookup: hir::FunctionLookup<'a>,
     reload: bool,
     handle_classes: Vec<subscript_compiler::types::HandleClass>,
     free_functions: HashMap<hir::Symbol, FunctionRecord>,
@@ -1207,3 +1208,54 @@ fn address_base(
 
 #[cfg(test)]
 mod verifier_tests;
+
+#[cfg(test)]
+thread_local! {
+    static LOOKUP_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+fn build_function_lookup(module: &hir::Module) -> hir::FunctionLookup<'_> {
+    #[cfg(test)]
+    LOOKUP_BUILDS.with(|count| count.set(count.get() + 1));
+    hir::FunctionLookup::new(module)
+}
+
+/// compiler.md §424: one lookup build per lowering.
+/// Cost: source scan and two checker/lowering calls, measured 0.04 seconds in debug.
+#[cfg(test)]
+#[test]
+fn function_lookup_builds_are_constant() {
+    // The runtime helper counter cannot observe a direct cross-crate build.
+    // Check the lowering sources as well so bypassing the helper is rejected.
+    fn check(directory: &std::path::Path) {
+        for entry in std::fs::read_dir(directory).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                check(&path);
+            } else if path.extension().is_some_and(|extension| extension == "rs") {
+                let source = std::fs::read_to_string(&path).unwrap();
+                let compact: String = source.chars().filter(|c| !c.is_whitespace()).collect();
+                assert!(
+                    !compact.contains("FunctionLookup::new("),
+                    "direct FunctionLookup::new inside lowering: {}",
+                    path.display()
+                );
+            }
+        }
+    }
+    check(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lir"));
+    for count in [3, 9] {
+        let source = format!("class P {{ x: i32 = 1; }} function f(): i32 {{ return 1; }} export function main(): void {{ {} }}",
+            "{ const p: P = new P(); const v: i32 = p.x + f(); }".repeat(count));
+        let module = subscript_compiler::check_program(&[subscript_compiler::SourceFile::new(
+            "lookup.ts",
+            source,
+        )])
+        .unwrap();
+        LOOKUP_BUILDS.with(|builds| builds.set(0));
+        lower_module(&module).unwrap();
+        let builds = LOOKUP_BUILDS.with(std::cell::Cell::get);
+        println!("new expressions={count}, table builds={builds}");
+        assert_eq!(builds, 1);
+    }
+}

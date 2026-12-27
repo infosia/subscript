@@ -1355,7 +1355,7 @@ impl<'p> Checker<'p> {
             _ => true,
         };
         let completion = matches!(callee, ast::Expression::Identifier(id) if !fx.owns_local_name(id.name.as_ref())
-            && self.foreign_defs.iter().any(|f| f.name == id.name.as_ref() && f.completion_result.is_some()));
+            && self.foreign_completion_names.contains(id.name.as_ref()));
         let standard = matches!(callee, ast::Expression::Identifier(id) if !fx.owns_local_name(id.name.as_ref()) && matches!(self.peek_scope_item(id.name.as_ref()), Some(ScopeItem::StandardFile(_))));
         if indirect || completion || standard {
             let handle = self.check_expr_with_result_dependency(operand, fx);

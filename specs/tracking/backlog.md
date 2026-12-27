@@ -106,7 +106,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §423 did not run on that host. The Windows
+    `525f516d`: §407 to §424 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -139,14 +139,20 @@ No open item.
     §169.4 item 9; §325.5 items 2, 4; §326.5 item 1 (code size grows
     with the length of a fixed array of rebuilt structs); §327.5 item 1.
 
-73. The check time grows with the square of the JSON calls of a
-    module: a chain of 10 classes with 100 `JSON.parse` calls takes
-    0.33 s, and 400 calls take 3.05 s
-    (`specs/tracking/m73-json-check-cost.md`). §424 takes the
-    lookups of the two analyses. After §424: one JSON helper for
-    each type and direction, which makes the emitted C of 11 corpus
-    entries smaller (`a70`: 349,676 bytes to 241,527) and needs a
-    form that gives the helper the position of the call.
+73. Each JSON call makes its own helper functions. After §424 the
+    check time is linear in the calls with a large factor: a chain
+    of 10 classes with 400 `JSON.parse` calls takes 0.92 s
+    (`specs/tracking/m73-json-check-cost.md`). One helper for each
+    type and direction takes the prototype to 0.02 s and makes the
+    emitted C of 11 corpus entries smaller (`a70`: 349,676 bytes to
+    241,527). It needs a form that gives the helper the position of
+    the call (§18).
+75. A method call finds its method by id with a search of each
+    class and method, in the two tiers, the LIR verifier, and the
+    interpreter, and the LIR lowering clones the class definition
+    for each method call and each `new` (§424.4 item 2). 2,000
+    methods with 2,000 callers take 2.09 s to run against 0.41 s
+    for free functions.
 
 ## 5a. The collector and the memory surface
 
@@ -248,6 +254,7 @@ tier alone ranks below groups 2 to 5a.
 - A question mark in string data: §422.4 items 1, 2.
 - `Context.free` of a function value and a regex value: §423.5
   items 1 to 5.
+- The function tables: §424.4 items 3, 4.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

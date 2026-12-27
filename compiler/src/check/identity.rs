@@ -47,22 +47,6 @@ pub(super) fn declaration_label<'a>(
     )
 }
 
-pub(super) fn module_declaration_label(module: &hir::Module, symbol: &hir::Symbol) -> String {
-    declaration_label(
-        symbol.full_text(),
-        module
-            .globals
-            .iter()
-            .map(|g| (g.symbol.full_text(), g.name.as_str(), &g.pos))
-            .chain(
-                module
-                    .functions
-                    .iter()
-                    .map(|f| (f.symbol.full_text(), f.name.as_str(), &f.pos)),
-            ),
-    )
-}
-
 pub(super) fn class_member_label(
     classes: &[hir::ClassDef],
     class: &hir::ClassDef,
@@ -78,4 +62,29 @@ pub(super) fn class_member_label(
             .count()
             > 1,
     )
+}
+
+/// Labels for one unchanged declaration list, with the first symbol entry.
+pub(super) fn module_declaration_labels(module: &hir::Module) -> HashMap<hir::Symbol, String> {
+    let declarations = module
+        .globals
+        .iter()
+        .map(|g| (&g.symbol, &g.name, &g.pos))
+        .chain(
+            module
+                .functions
+                .iter()
+                .map(|f| (&f.symbol, &f.name, &f.pos)),
+        );
+    let mut counts = HashMap::new();
+    for (_, name, _) in declarations.clone() {
+        *counts.entry(name).or_insert(0usize) += 1;
+    }
+    let mut labels = HashMap::new();
+    for (symbol, name, pos) in declarations {
+        labels
+            .entry(symbol.clone())
+            .or_insert_with(|| label(name, pos, counts[name] > 1));
+    }
+    labels
 }

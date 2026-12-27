@@ -8,12 +8,14 @@ use crate::types::Type;
 struct Signatures<'m> {
     module: &'m Module,
     declared: DeclaredSignatures<'m>,
+    lookup: super::FunctionLookup<'m>,
 }
 
 impl<'m> Signatures<'m> {
     fn new(module: &'m Module) -> Self {
         Self {
             module,
+            lookup: super::FunctionLookup::new(module),
             declared: DeclaredSignatures::new(module),
         }
     }
@@ -29,11 +31,7 @@ impl<'m> Signatures<'m> {
         }
         match callee {
             Callee::Func(symbol) => self.declared.function(symbol),
-            Callee::Foreign(name) => self
-                .module
-                .foreign_fns
-                .iter()
-                .find(|f| f.name == *name)
+            Callee::Foreign(name) => self.lookup.foreign(name)
                 .map(|f| f.params.iter().zip(args).map(|(p, argument)| {
                     // §33.5: a foreign pointer argument borrows its storage.
                     if matches!(&p.ty, Type::Nullable(inner, _) if inner.as_ref() == &argument.ty)

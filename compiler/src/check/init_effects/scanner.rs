@@ -6,6 +6,18 @@ impl<'a> ModuleEffectScanner<'a> {
     pub(super) fn new(classes: &'a [hir::ClassDef]) -> Self {
         Self {
             classes,
+            methods: std::rc::Rc::new(
+                classes
+                    .iter()
+                    .enumerate()
+                    .flat_map(|(id, class)| {
+                        class
+                            .methods
+                            .iter()
+                            .map(move |method| (ClassId(id), method.symbol.clone()))
+                    })
+                    .collect(),
+            ),
             generators: None,
             defaults: None,
             ambiguous_class_names: None,
@@ -26,11 +38,21 @@ impl<'a> ModuleEffectScanner<'a> {
         self
     }
 
+    pub(super) fn fresh(&self) -> Self {
+        Self {
+            classes: self.classes,
+            methods: self.methods.clone(),
+            generators: self.generators,
+            defaults: self.defaults,
+            ambiguous_class_names: self.ambiguous_class_names,
+            effects: ModuleEffects::default(),
+            lambda_name: "[lambda]".to_string(),
+            diagnosed_accesses: &[],
+            locals: HashMap::new(),
+        }
+    }
     fn nested(&self) -> Self {
-        let mut scanner = Self::new(self.classes);
-        scanner.generators = self.generators;
-        scanner.defaults = self.defaults;
-        scanner.ambiguous_class_names = self.ambiguous_class_names;
+        let mut scanner = self.fresh();
         scanner.lambda_name = self.lambda_name.clone();
         scanner.locals = self.locals.clone();
         scanner
@@ -234,7 +256,7 @@ impl<'a> ModuleEffectScanner<'a> {
             self.record_indirect_call();
             return;
         };
-        if class.methods.iter().any(|method| method.symbol == *name) {
+        if self.methods.contains(&(class_id, name.clone())) {
             self.record_call(
                 ModuleFunction::Method(class_id, name.clone()),
                 self.class_member_label(class, name.full_text()),

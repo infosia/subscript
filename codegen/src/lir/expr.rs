@@ -26,7 +26,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         expr: &hir::Expr,
     ) -> Result<l::Operand, LowerError> {
         let sites = expr
-            .trap_sites_for_reload(self.lowering.hir, self.lowering.reload)
+            .trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload)
             .into_iter()
             .filter(|site| matches!(site, hir::TrapSite::NullNarrowing { .. }))
             .collect::<Vec<_>>();
@@ -116,7 +116,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 Vec::new(),
                 Some(l::ValueType::Data(expr.ty.clone())),
                 false,
-                convert_traps(&expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload)),
+                convert_traps(
+                    &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+                ),
                 expr.pos.clone(),
             )?,
             K::This => Some(
@@ -205,7 +207,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     Some(l::ValueType::Data(expr.ty.clone())),
                     false,
                     convert_traps(
-                        &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                        &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
                     ),
                     expr.pos.clone(),
                 )?
@@ -239,7 +241,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     Some(l::ValueType::Data(expr.ty.clone())),
                     false,
                     convert_traps(
-                        &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                        &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
                     ),
                     expr.pos.clone(),
                 )?
@@ -270,7 +272,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     Some(l::ValueType::Data(Type::Bool)),
                     false,
                     convert_traps(
-                        &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                        &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
                     ),
                     expr.pos.clone(),
                 )?
@@ -301,7 +303,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     vec![value],
                     Some(l::ValueType::Data(expr.ty.clone())),
                     false,
-                    convert_traps(&expr.trap_sites(self.lowering.hir)),
+                    convert_traps(&expr.trap_sites_with_lookup(&self.lowering.lookup, false)),
                     expr.pos.clone(),
                 )?
             }
@@ -323,7 +325,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     Some(l::ValueType::Data(expr.ty.clone())),
                     false,
                     convert_traps(
-                        &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                        &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
                     ),
                     expr.pos.clone(),
                 )?
@@ -346,7 +348,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 Vec::new(),
                 Some(self.allocated_type(*class, &expr.pos)?),
                 false,
-                convert_traps(&expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload)),
+                convert_traps(
+                    &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+                ),
                 expr.pos.clone(),
             )?,
             K::Field { .. } | K::Length(_) | K::Index { .. } => self.lower_read_expr(expr, true)?,
@@ -390,7 +394,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     stored,
                     (Some(l::ValueType::Data(expr.ty.clone())), false),
                     convert_traps(
-                        &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                        &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
                     ),
                     expr.pos.clone(),
                 )?
@@ -473,7 +477,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     stored,
                     (Some(l::ValueType::Data(expr.ty.clone())), false),
                     convert_traps(
-                        &base.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                        &base.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
                     ),
                     expr.pos.clone(),
                 )?;
@@ -527,7 +531,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     }
                 }
                 let traps = convert_traps(
-                    &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                    &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
                 );
                 self.emit(
                     l::InstructionKind::Template(lowered_parts),
@@ -627,7 +631,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     operands,
                     (expr.ty != Type::Void).then(|| l::ValueType::Data(expr.ty.clone())),
                     false,
-                    convert_traps(&expr.trap_sites(self.lowering.hir)),
+                    convert_traps(&expr.trap_sites_with_lookup(&self.lowering.lookup, false)),
                     expr.pos.clone(),
                 )?
             }
@@ -648,7 +652,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     Some(l::ValueType::Data(expr.ty.clone())),
                     false,
                     convert_traps(
-                        &expr.trap_sites_for_reload(self.lowering.hir, self.lowering.reload),
+                        &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
                     ),
                     expr.pos.clone(),
                 )?;
@@ -725,8 +729,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         whole: &hir::Expr,
     ) -> Result<l::Operand, LowerError> {
         let pos = &whole.pos;
-        let traps =
-            convert_traps(&whole.trap_sites_for_reload(self.lowering.hir, self.lowering.reload));
+        let traps = convert_traps(
+            &whole.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+        );
         let Type::StringAlias(alias) = expr.ty else {
             return Err(self.error(pos, "an alias conversion requires an alias"));
         };
@@ -864,8 +869,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         whole: &hir::Expr,
         result_used: bool,
     ) -> Result<l::Operand, LowerError> {
-        let traps =
-            convert_traps(&whole.trap_sites_for_reload(self.lowering.hir, self.lowering.reload));
+        let traps = convert_traps(
+            &whole.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+        );
         let binary_traps = || {
             traps
                 .iter()

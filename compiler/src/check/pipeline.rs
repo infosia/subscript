@@ -333,6 +333,7 @@ fn run_with_effects(
         ambient_scope: HashMap::new(),
         foreign_sigs: HashMap::new(),
         foreign_defs: Vec::new(),
+        foreign_completion_names: HashSet::new(),
         foreign_mirrors: Vec::new(),
         foreign_mirror_ids: HashMap::new(),
         handle_classes: HashSet::new(),
