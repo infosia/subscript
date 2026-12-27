@@ -203,6 +203,31 @@ pub(crate) fn boundary_view(
     subscript_compiler::boundary_pass::Classes(module)
 }
 
+struct FieldDefinitions {
+    positions: HashMap<l::FieldId, (usize, usize)>,
+}
+impl FieldDefinitions {
+    fn of_module(module: &l::Module) -> Self {
+        Self::of_classes(&module.classes)
+    }
+    fn of_classes(classes: &[l::Class]) -> Self {
+        let mut result = Self {
+            positions: HashMap::new(),
+        };
+        for (index, class) in classes.iter().enumerate() {
+            result.add_class(index, class);
+        }
+        result
+    }
+    fn add_class(&mut self, index: usize, class: &l::Class) {
+        for (field_index, field) in class.fields.iter().enumerate() {
+            self.positions
+                .entry(field.id)
+                .or_insert((index, field_index));
+        }
+    }
+}
+
 /// Verifies every function in an LIR module and returns all findings.
 ///
 /// The checks cover single definitions, dominance, terminator shape, address
@@ -258,13 +283,22 @@ pub fn verify_module(module: &l::Module) -> Result<(), Vec<VerifyError>> {
             });
         }
     }
-    verify_lifetime::verify(module, &mut errors);
+    let methods = allocation::MethodBodies::of_module(module);
+    let fields = FieldDefinitions::of_module(module);
+    verify_lifetime::verify(module, &methods, &mut errors);
     verify_collection_poll::verify(module, &mut errors);
     verify_returned_closure::verify(module, &mut errors);
     verify_reference_capture::verify(module, &mut errors);
     let operations = array_ownership::RecordedOperations::new(&module.intrinsic_operations);
     for function in &module.functions {
-        verify_function(module, &operations, function, &mut errors);
+        verify_function(
+            module,
+            &methods,
+            &fields,
+            &operations,
+            function,
+            &mut errors,
+        );
     }
     if errors.is_empty() {
         Ok(())
@@ -438,6 +472,7 @@ struct Lowering<'a> {
     failed_default_functions: HashMap<Type, l::FunctionId>,
     default_functions: HashMap<(defaults::DefaultOwner, usize, bool), l::FunctionId>,
     classes: Vec<l::Class>,
+    field_definitions: FieldDefinitions,
     foreign: Vec<l::ForeignFunction>,
     in_place_filters: HashSet<in_place_filter::FilterKey>,
 }

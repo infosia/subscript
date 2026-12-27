@@ -38,15 +38,10 @@ impl Expr {
             operand: LifetimeOperand::Receiver,
             pos: pos.clone(),
         };
-        let handle_classes = module
-            .module()
-            .classes
-            .iter()
-            .map(HandleClass::from)
-            .collect::<Vec<_>>();
+        let handle_classes = module.handle_classes();
         // Fact filter: can dereferencing this value observe a freed Context allocation?
         let reference_value = |ty: &Type| {
-            ty.handle_kind(&handle_classes)
+            ty.handle_kind(handle_classes)
                 .is_some_and(HandleKind::needs_lifetime_trap)
         };
         let value_box_store = |stored: &Type, value: &Type| {
@@ -474,7 +469,7 @@ impl Expr {
                 let mut sites = Vec::new();
                 if name == "value"
                     && matches!(&obj.ty, Type::IterResult(value)
-                    if !value.zero_is_value(&handle_classes, &|id| module.module().classes[id.0].fields.iter().map(|field| &field.ty), &|id| module.module().string_aliases[id.0].wire_values.as_deref()))
+                    if !value.zero_is_value(handle_classes, &|id| module.module().classes[id.0].fields.iter().map(|field| &field.ty), &|id| module.module().string_aliases[id.0].wire_values.as_deref()))
                 {
                     sites.push(TrapSite::GeneratorDoneValue {
                         pos: self.pos.clone(),

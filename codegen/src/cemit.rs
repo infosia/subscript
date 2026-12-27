@@ -131,6 +131,7 @@ fn internal(message: impl AsRef<str>) -> String {
 
 struct Emitter<'m> {
     module: &'m l::Module,
+    method_bodies: crate::lir::allocation::MethodBodies,
     layouts: Layouts,
     positions: PositionTable,
     runtime_symbols: BTreeMap<String, (String, Vec<String>)>,

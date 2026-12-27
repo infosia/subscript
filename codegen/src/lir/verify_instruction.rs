@@ -5,7 +5,11 @@ use super::*;
 
 pub(super) fn verify_instruction_contract(
     module: &l::Module,
-    operations: &array_ownership::RecordedOperations<'_>,
+    (methods, fields, operations): (
+        &super::allocation::MethodBodies,
+        &FieldDefinitions,
+        &array_ownership::RecordedOperations<'_>,
+    ),
     function: &l::Function,
     block: &l::BasicBlock,
     instruction_index: usize,
@@ -511,10 +515,10 @@ pub(super) fn verify_instruction_contract(
             }
         }
         l::InstructionKind::AddressOfField(field) => {
-            let expected_field = lir_field_type(module, *field, operand_types.first());
+            let expected_field = lir_field_type(module, fields, *field, operand_types.first());
             let base_valid = operand_types
                 .first()
-                .is_some_and(|base| field_base_accepts(module, *field, base));
+                .is_some_and(|base| field_base_accepts(module, fields, *field, base));
             let result_valid = match (expected_field, result_type.as_ref()) {
                 (Some(expected), Some(l::ValueType::Address(address))) => {
                     let expected_base = instruction
@@ -569,7 +573,7 @@ pub(super) fn verify_instruction_contract(
                     bad("call signature disagrees with its target", errors);
                 }
                 if let Some((parameters, result)) =
-                    declared_call_signature(module, &target.kind, &operand_types)
+                    declared_call_signature(module, methods, &target.kind, &operand_types)
                 {
                     if !declared_parameters_match(
                         module,
@@ -621,7 +625,9 @@ pub(super) fn verify_instruction_contract(
                             static_closure_operand_matches(module, function, operand, *id)
                         })
                 }
-                l::CallTargetKind::Method(id) => declared_method_function(module, *id).is_some(),
+                l::CallTargetKind::Method(id) => {
+                    declared_method_function(module, methods, *id).is_some()
+                }
                 l::CallTargetKind::Foreign(id) => module
                     .foreign_functions
                     .get(id.0 as usize)
@@ -694,7 +700,7 @@ pub(super) fn verify_instruction_contract(
         l::InstructionKind::AsyncHandleCreate(target) => {
             let declared = match target.kind {
                 l::CallTargetKind::Function(id) => declared_function(module, id),
-                l::CallTargetKind::Method(id) => declared_method_function(module, id),
+                l::CallTargetKind::Method(id) => declared_method_function(module, methods, id),
                 _ => None,
             };
             let valid_result = matches!(result_type.as_ref(), Some(l::ValueType::Data(Type::AsyncHandle(value)))
@@ -809,10 +815,10 @@ pub(super) fn verify_instruction_contract(
             }
         }
         l::InstructionKind::LoadField(field) => {
-            let expected_field = lir_field_type(module, *field, operand_types.first());
+            let expected_field = lir_field_type(module, fields, *field, operand_types.first());
             let base_valid = operand_types
                 .first()
-                .is_some_and(|base| field_base_accepts(module, *field, base));
+                .is_some_and(|base| field_base_accepts(module, fields, *field, base));
             if operand_types.len() != 1
                 || !base_valid
                 || result_type != expected_field.map(l::ValueType::Data)
@@ -1047,16 +1053,15 @@ fn release_checks_the_word(instruction: &l::Instruction) -> bool {
 
 fn lir_field_type(
     module: &l::Module,
+    fields: &FieldDefinitions,
     field: l::FieldRef,
     base: Option<&l::ValueType>,
 ) -> Option<Type> {
     match field {
-        l::FieldRef::Class(id) => module
-            .classes
-            .iter()
-            .flat_map(|class| &class.fields)
-            .find(|field| field.id == id)
-            .map(|field| field.ty.clone()),
+        l::FieldRef::Class(id) => fields
+            .positions
+            .get(&id)
+            .map(|&(class, field)| module.classes[class].fields[field].ty.clone()),
         l::FieldRef::IterDone => Some(Type::Bool),
         l::FieldRef::IterValue => match base {
             Some(l::ValueType::Data(Type::IterResult(value))) => Some((**value).clone()),
@@ -1118,13 +1123,18 @@ fn boundary_box_coercion_signature(
     boundary_box_signature(module, *payload, operands, result)
 }
 
-fn field_base_accepts(module: &l::Module, field: l::FieldRef, base: &l::ValueType) -> bool {
+fn field_base_accepts(
+    module: &l::Module,
+    fields: &FieldDefinitions,
+    field: l::FieldRef,
+    base: &l::ValueType,
+) -> bool {
     match field {
         l::FieldRef::Class(id) => {
-            let owner = module
-                .classes
-                .iter()
-                .find(|class| class.fields.iter().any(|candidate| candidate.id == id));
+            let owner = fields
+                .positions
+                .get(&id)
+                .map(|&(class, _)| &module.classes[class]);
             owner.is_some_and(|class| match base {
                 l::ValueType::Data(Type::Class(id)) => *id == class.id,
                 l::ValueType::Data(Type::Nullable(inner, _)) => {
@@ -1175,18 +1185,12 @@ pub(super) fn declared_function(module: &l::Module, id: l::FunctionId) -> Option
         .filter(|function| function.id == id)
 }
 
-pub(super) fn declared_method_function(
-    module: &l::Module,
+pub(super) fn declared_method_function<'m>(
+    module: &'m l::Module,
+    methods: &super::allocation::MethodBodies,
     id: l::MethodId,
-) -> Option<&l::Function> {
-    let function = module.classes.iter().find_map(|class| {
-        class
-            .constructor
-            .iter()
-            .chain(&class.methods)
-            .find(|method| method.id == id)
-            .map(|method| method.function)
-    })?;
+) -> Option<&'m l::Function> {
+    let function = methods.get(id)?;
     declared_function(module, function)
 }
 
@@ -1504,6 +1508,7 @@ fn operation_name(module: &l::Module, kind: &l::CallTargetKind) -> String {
 
 pub(super) fn declared_call_signature(
     module: &l::Module,
+    methods: &super::allocation::MethodBodies,
     kind: &l::CallTargetKind,
     operand_types: &[l::ValueType],
 ) -> Option<(Vec<l::ValueType>, Option<l::ValueType>)> {
@@ -1544,7 +1549,7 @@ pub(super) fn declared_call_signature(
             ))
         }
         l::CallTargetKind::Method(id) => {
-            declared_method_function(module, *id).map(function_signature)
+            declared_method_function(module, methods, *id).map(function_signature)
         }
         l::CallTargetKind::Foreign(id) => module
             .foreign_functions

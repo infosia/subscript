@@ -26,7 +26,7 @@ pub(super) fn ensure_explicit_frame_supported(
 
 pub(super) fn plan_coroutine(
     layouts: &Layouts,
-    module: &l::Module,
+    environment_layout: Option<(u32, u32)>,
     function: &l::Function,
 ) -> Result<CoroutinePlan, String> {
     let mut offset = if function.is_generator {
@@ -142,7 +142,7 @@ pub(super) fn plan_coroutine(
         offset = checked_layout_add(offset, size.max(1), "stable coroutine address layout")?;
     }
     let mut closure_environments = HashMap::new();
-    if let Some((size, align)) = closure_environment_layout(module, layouts)? {
+    if let Some((size, align)) = environment_layout {
         for value in &function.values {
             if !matches!(&value.ty, l::ValueType::Data(ty) if ty.function_type().is_some()) {
                 continue;

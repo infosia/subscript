@@ -1046,7 +1046,10 @@ pub(crate) fn define_function<M: Module>(
             }
             blocks.push(block);
         }
-        let closure_environment_layout = closure_environment_layout(ml.lir, &ml.layouts)?;
+        let closure_environment_layout = ml
+            .closure_layout
+            .get_or_init(|| closure_environment_layout(ml.lir, &ml.layouts))
+            .clone()?;
         let root_storage = root_storage::plan(function, &ml.layouts)?;
         let mut body = Body {
             count_action: None,
@@ -1213,8 +1216,11 @@ pub(crate) fn define_coroutine<M: Module>(
     ml: &mut ModLower<'_, M>,
     function: &l::Function,
 ) -> Result<(), String> {
-    let plan = plan_coroutine(&ml.layouts, ml.lir, function)?;
-    let closure_environment_layout = closure_environment_layout(ml.lir, &ml.layouts)?;
+    let closure_environment_layout = ml
+        .closure_layout
+        .get_or_init(|| closure_environment_layout(ml.lir, &ml.layouts))
+        .clone()?;
+    let plan = plan_coroutine(&ml.layouts, closure_environment_layout, function)?;
     let creator_id = ml.func_id(&function_key(function))?;
     let resume_id = ml.func_id(&resume_key(function))?;
 

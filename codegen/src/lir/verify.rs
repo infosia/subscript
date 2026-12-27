@@ -8,17 +8,19 @@ use super::*;
 
 pub(super) fn verify_function(
     module: &l::Module,
+    methods: &super::allocation::MethodBodies,
+    fields: &FieldDefinitions,
     operations: &array_ownership::RecordedOperations<'_>,
     function: &l::Function,
     errors: &mut Vec<VerifyError>,
 ) {
-    verify_structure_and_types(module, operations, function, errors);
+    verify_structure_and_types(module, methods, fields, operations, function, errors);
     verify_counted_stores(module, function, errors);
     super::verify_counted_operations::verify(module, function, errors);
     super::verify_generator_counts::verify(module, function, errors);
     super::verify_fresh_counts::verify(module, function, errors);
     super::generator_close::verify(function, errors);
-    verify_raise_edges(module, function, errors);
+    verify_raise_edges(module, methods, function, errors);
     verify_dominance(function, errors);
     super::verify_narrowing::verify_narrowing(function, errors);
     verify_address_invalidation(function, errors);
@@ -354,6 +356,8 @@ pub(super) fn finding(function: &l::Function, message: impl Into<String>) -> Ver
 
 fn verify_structure_and_types(
     module: &l::Module,
+    methods: &super::allocation::MethodBodies,
+    fields: &FieldDefinitions,
     operations: &array_ownership::RecordedOperations<'_>,
     function: &l::Function,
     errors: &mut Vec<VerifyError>,
@@ -466,7 +470,7 @@ fn verify_structure_and_types(
             }
             verify_instruction_contract(
                 module,
-                operations,
+                (methods, fields, operations),
                 function,
                 block,
                 instruction_index,
@@ -488,7 +492,7 @@ fn verify_structure_and_types(
                 }
             }
         }
-        verify_terminator_types(module, function, block, errors);
+        verify_terminator_types(module, methods, function, block, errors);
     }
     for (id, count) in definitions.into_iter().enumerate() {
         if count != 1 {

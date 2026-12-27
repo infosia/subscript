@@ -106,7 +106,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §424 did not run on that host. The Windows
+    `525f516d`: §407 to §425 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -149,14 +149,12 @@ No open item.
     position as a parameter of the helper, which needs a position
     operand in the HIR and the LIR, or a failure that the call site
     reports, which changes §18.1 and §18.2a. Design.
-75. A method call finds its method by id with a search of each
-    class and method, in the two tiers, the LIR verifier, and the
-    interpreter, and the LIR lowering clones the class definition
-    for each method call and each `new` (§424.4 item 2). 2,000
-    methods with 2,000 callers take 2.09 s to run against 0.41 s
-    for free functions. With 50 classes: 500 methods take 0.20 s
-    to run in the development tier, 1,000 take 0.47 s, and 2,000
-    take 1.34 s.
+76. The native compile of one large function in the development
+    tier grows with about the square of its size (§425.4 item 2):
+    667 ms for a function with 2,000 calls. `run` of 2,000
+    generators and 2,000 capturing lambdas takes 7.6 s with no
+    stage named (§425.4 item 3). Not measured with functions of a
+    typical size.
 
 ## 5a. The collector and the memory surface
 
@@ -259,6 +257,7 @@ tier alone ranks below groups 2 to 5a.
 - `Context.free` of a function value and a regex value: §423.5
   items 1 to 5.
 - The function tables: §424.4 items 3, 4.
+- The method and field tables: §425.4 items 1, 4, 5.
 - Modules: §354.4 items 1–4.
 - Workers and Promise aggregates: §362.4, §362.6 item 1.
 - Promise statics: §366.6 items 2–4.

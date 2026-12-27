@@ -44,6 +44,7 @@ pub struct FunctionLookup<'a> {
 /// List indices stay valid while the raise fixed point changes only facts.
 #[derive(Clone)]
 struct FunctionTables {
+    handle_classes: Vec<crate::types::HandleClass>,
     foreign: std::collections::HashMap<String, usize>,
     functions: std::collections::HashMap<Symbol, usize>,
     async_functions: std::collections::HashSet<Symbol>,
@@ -51,6 +52,10 @@ struct FunctionTables {
     methods: std::collections::HashMap<(usize, Symbol), usize>,
 }
 impl<'a> FunctionLookup<'a> {
+    pub(crate) fn handle_classes(&self) -> &[crate::types::HandleClass] {
+        &self.tables.handle_classes
+    }
+
     /// Builds first-entry tables. The borrow prevents changes to the lists.
     #[must_use]
     pub fn new(module: &'a Module) -> Self {
@@ -81,6 +86,11 @@ impl<'a> FunctionLookup<'a> {
         Self {
             module,
             tables: std::borrow::Cow::Owned(FunctionTables {
+                handle_classes: module
+                    .classes
+                    .iter()
+                    .map(crate::types::HandleClass::from)
+                    .collect(),
                 foreign,
                 completions,
                 async_functions,

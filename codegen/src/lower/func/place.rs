@@ -29,17 +29,9 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
 
     fn field_definition(&self, id: l::FieldId) -> Result<(ClassId, usize, &l::Field), String> {
         self.ml
-            .lir
-            .classes
-            .iter()
-            .find_map(|class| {
-                class
-                    .fields
-                    .iter()
-                    .enumerate()
-                    .find(|(_, field)| field.id == id)
-                    .map(|(index, field)| (class.id, index, field))
-            })
+            .field_definitions
+            .get(&id)
+            .copied()
             .ok_or_else(|| internal(format!("field {} is missing", id.0)))
     }
 

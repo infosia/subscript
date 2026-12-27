@@ -9,6 +9,7 @@ use super::*;
 
 pub(super) fn verify_terminator_types(
     module: &l::Module,
+    methods: &super::allocation::MethodBodies,
     function: &l::Function,
     block: &l::BasicBlock,
     errors: &mut Vec<VerifyError>,
@@ -180,7 +181,9 @@ pub(super) fn verify_terminator_types(
                     // frame, so its target is an async function.
                     let declared_async = match target.kind {
                         l::CallTargetKind::Function(id) => declared_function(module, id),
-                        l::CallTargetKind::Method(id) => declared_method_function(module, id),
+                        l::CallTargetKind::Method(id) => {
+                            declared_method_function(module, methods, id)
+                        }
                         _ => None,
                     };
                     if declared_async.is_none_or(|function| !function.is_async) {
@@ -189,9 +192,12 @@ pub(super) fn verify_terminator_types(
                             format!("block {} async-call target is not async", block.id.0),
                         ));
                     }
-                    if let Some((parameters, result)) =
-                        declared_call_signature(module, &target.kind, &target.parameter_types)
-                    {
+                    if let Some((parameters, result)) = declared_call_signature(
+                        module,
+                        methods,
+                        &target.kind,
+                        &target.parameter_types,
+                    ) {
                         if !declared_parameters_match(
                             module,
                             &target.kind,

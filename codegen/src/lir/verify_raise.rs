@@ -13,6 +13,7 @@ use super::*;
 
 pub(super) fn verify_raise_edges(
     module: &l::Module,
+    methods: &super::allocation::MethodBodies,
     function: &l::Function,
     errors: &mut Vec<VerifyError>,
 ) {
@@ -31,7 +32,7 @@ pub(super) fn verify_raise_edges(
                     format!("{site} carries {edges} raise edges"),
                 ));
             }
-            if edges == 0 && is_raise_site(module, function, block.id, instruction) {
+            if edges == 0 && is_raise_site(module, methods, function, block.id, instruction) {
                 errors.push(finding(
                     function,
                     format!(
@@ -117,7 +118,7 @@ pub(super) fn verify_raise_edges(
     for (handler, sources) in handler_sources {
         verify_handler(function, handler, &sources, errors);
     }
-    verify_await_raises(module, function, errors);
+    verify_await_raises(module, methods, function, errors);
     // compiler.md §115.5 rule 2: only the raise edge of an exit hook
     // reaches the trap for a hook that raises during an exit.
     for block in &function.blocks {
@@ -144,7 +145,12 @@ pub(super) fn verify_raise_edges(
 /// site, and an `AwaitRaise` stands nowhere else (`compiler.md` §116.2
 /// rule 3). An `await` can raise when it awaits a held handle, or a direct
 /// call to a target that carries `can_raise`.
-fn verify_await_raises(module: &l::Module, function: &l::Function, errors: &mut Vec<VerifyError>) {
+fn verify_await_raises(
+    module: &l::Module,
+    methods: &super::allocation::MethodBodies,
+    function: &l::Function,
+    errors: &mut Vec<VerifyError>,
+) {
     let mut required = HashSet::new();
     let mut reads = HashSet::new();
     for block in &function.blocks {
@@ -156,7 +162,7 @@ fn verify_await_raises(module: &l::Module, function: &l::Function, errors: &mut 
         };
         let raises = match kind {
             l::SuspendKind::AsyncHandle { .. } => true,
-            l::SuspendKind::AsyncCall { target, .. } => target_can_raise(module, target),
+            l::SuspendKind::AsyncCall { target, .. } => target_can_raise(module, methods, target),
             l::SuspendKind::Yield(_) | l::SuspendKind::Async => false,
         };
         if matches!(
@@ -206,7 +212,11 @@ fn verify_await_raises(module: &l::Module, function: &l::Function, errors: &mut 
 }
 
 /// Whether the function of a direct call target carries `can_raise`.
-fn target_can_raise(module: &l::Module, target: &l::CallTarget) -> bool {
+fn target_can_raise(
+    module: &l::Module,
+    methods: &super::allocation::MethodBodies,
+    target: &l::CallTarget,
+) -> bool {
     let function_can_raise = |id: l::FunctionId| {
         module
             .functions
@@ -221,12 +231,7 @@ fn target_can_raise(module: &l::Module, target: &l::CallTarget) -> bool {
             .functions
             .get(id.0 as usize)
             .is_some_and(|function| function.can_raise && !function.is_async),
-        l::CallTargetKind::Method(method) => module
-            .classes
-            .iter()
-            .flat_map(|class| class.constructor.iter().chain(&class.methods))
-            .find(|candidate| candidate.id == *method)
-            .is_some_and(|candidate| function_can_raise(candidate.function)),
+        l::CallTargetKind::Method(method) => methods.get(*method).is_some_and(function_can_raise),
         l::CallTargetKind::Indirect => true,
         l::CallTargetKind::Intrinsic(_)
         | l::CallTargetKind::BuiltinMethod(_)
@@ -328,6 +333,7 @@ fn verify_handler(
 /// Whether `instruction` can leave an exception pending.
 fn is_raise_site(
     module: &l::Module,
+    methods: &super::allocation::MethodBodies,
     function: &l::Function,
     block: l::BlockId,
     instruction: &l::Instruction,
@@ -346,7 +352,7 @@ fn is_raise_site(
                     } if *successor == block => match kind {
                         l::SuspendKind::AsyncHandle { .. } => true,
                         l::SuspendKind::AsyncCall { target, .. } => {
-                            target_can_raise(module, target)
+                            target_can_raise(module, methods, target)
                         }
                         _ => false,
                     },
@@ -385,7 +391,7 @@ fn is_raise_site(
                 _ => false,
             }),
         l::CallTargetKind::BuiltinMethod(_) => false,
-        _ => target_can_raise(module, target),
+        _ => target_can_raise(module, methods, target),
     }
 }
 

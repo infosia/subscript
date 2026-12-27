@@ -3,7 +3,11 @@
 use super::*;
 use subscript_compiler::types::{HandleClass, HandleKind};
 
-pub(super) fn verify(module: &l::Module, errors: &mut Vec<VerifyError>) {
+pub(super) fn verify(
+    module: &l::Module,
+    methods: &super::allocation::MethodBodies,
+    errors: &mut Vec<VerifyError>,
+) {
     let classes = module
         .classes
         .iter()
@@ -20,7 +24,7 @@ pub(super) fn verify(module: &l::Module, errors: &mut Vec<VerifyError>) {
     for function in &module.functions {
         for block in &function.blocks {
             for (index, instruction) in block.instructions.iter().enumerate() {
-                for message in site_errors(module, function, instruction, &classes) {
+                for message in site_errors(module, methods, function, instruction, &classes) {
                     errors.push(super::verify::finding(
                         function,
                         format!("block {} instruction {index} {message}", block.id.0),
@@ -33,11 +37,12 @@ pub(super) fn verify(module: &l::Module, errors: &mut Vec<VerifyError>) {
 
 fn site_errors(
     module: &l::Module,
+    methods: &super::allocation::MethodBodies,
     function: &l::Function,
     instruction: &l::Instruction,
     classes: &[HandleClass],
 ) -> Vec<String> {
-    let (reads, guarded) = match read_operands(module, function, instruction, classes) {
+    let (reads, guarded) = match read_operands(module, methods, function, instruction, classes) {
         Ok(reads) => reads,
         Err(error) => return vec![error],
     };
@@ -95,6 +100,7 @@ fn needs_lifetime(
 
 fn read_operands(
     module: &l::Module,
+    methods: &super::allocation::MethodBodies,
     function: &l::Function,
     instruction: &l::Instruction,
     classes: &[HandleClass],
@@ -159,7 +165,7 @@ fn read_operands(
         } => foreign_array_reads(module, *id)?,
         HostCompletion { .. } => vec![],
         Call(target) | AsyncHandleCreate(target) => {
-            call_reads(module, target, instruction.operands.len())?
+            call_reads(module, methods, target, instruction.operands.len())?
         }
         AliasString(_)
         | StringLiteral(_)
@@ -209,6 +215,7 @@ fn read_operands(
 
 fn call_reads(
     module: &l::Module,
+    methods: &super::allocation::MethodBodies,
     target: &l::CallTarget,
     count: usize,
 ) -> Result<Vec<usize>, String> {
@@ -225,9 +232,11 @@ fn call_reads(
             }
         }
         l::CallTargetKind::Method(id) => {
-            if super::verify_instruction::declared_method_function(module, *id).is_some_and(
-                |function| matches!(function.kind, l::FunctionKind::Constructor { .. }),
-            ) {
+            if super::verify_instruction::declared_method_function(module, methods, *id)
+                .is_some_and(|function| {
+                    matches!(function.kind, l::FunctionKind::Constructor { .. })
+                })
+            {
                 vec![]
             } else {
                 vec![0]

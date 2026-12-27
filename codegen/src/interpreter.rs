@@ -395,6 +395,7 @@ struct CallbackState {
 
 struct Interpreter<'m> {
     module: &'m l::Module,
+    method_bodies: crate::lir::allocation::MethodBodies,
     context: Box<Context>,
     layouts: crate::layout::Layouts,
     globals: Vec<Slot>,
@@ -443,6 +444,7 @@ impl<'m> Interpreter<'m> {
     fn new(module: &'m l::Module) -> Result<Self, InterpretError> {
         let mut interpreter = Self {
             module,
+            method_bodies: crate::lir::allocation::MethodBodies::of_module(module),
             context: Context::new(),
             layouts: crate::layout::Layouts::build_lir(module)
                 .map_err(|message| InterpretError::InvalidLir { pos: None, message })?,
@@ -1396,12 +1398,8 @@ impl<'m> Interpreter<'m> {
             }
             l::CallTargetKind::Method(method) => {
                 let function = self
-                    .module
-                    .classes
-                    .iter()
-                    .flat_map(|class| class.constructor.iter().chain(class.methods.iter()))
-                    .find(|candidate| candidate.id == *method)
-                    .map(|method| method.function)
+                    .method_bodies
+                    .get(*method)
                     .ok_or_else(|| self.invalid(None, format!("method {} is missing", method.0)))?;
                 self.call_function(function, operands)
             }

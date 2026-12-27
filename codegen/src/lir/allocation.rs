@@ -34,14 +34,19 @@ impl MethodBodies {
     /// Collects the constructor and method bodies of each class.
     #[must_use]
     pub fn of_module(module: &l::Module) -> Self {
-        Self(
-            module
-                .classes
-                .iter()
-                .flat_map(|class| class.constructor.iter().chain(class.methods.iter()))
-                .map(|method| (method.id, method.function))
-                .collect(),
-        )
+        let mut bodies = HashMap::new();
+        for method in module
+            .classes
+            .iter()
+            .flat_map(|class| class.constructor.iter().chain(&class.methods))
+        {
+            bodies.entry(method.id).or_insert(method.function);
+        }
+        Self(bodies)
+    }
+    /// Returns the first body declared for this method id.
+    pub fn get(&self, id: l::MethodId) -> Option<l::FunctionId> {
+        self.0.get(&id).copied()
     }
 }
 
@@ -508,6 +513,41 @@ mod tests {
             .collect();
         assert!(!facts.is_empty(), "{name} has no selected instruction");
         facts
+    }
+
+    // Cost: 0.03 seconds in debug, excluding the Rust build.
+    #[test]
+    fn method_bodies_keep_the_first_id_and_report_missing_ids() {
+        let mut module = lower("class A { constructor() {} m(): i32 { return 1; } } class B { m(): i32 { return 2; } }");
+        let first = module
+            .classes
+            .iter()
+            .flat_map(|class| class.constructor.iter().chain(&class.methods))
+            .next()
+            .expect("method")
+            .clone();
+        let other = module.functions.last().expect("function").id;
+        module
+            .classes
+            .last_mut()
+            .expect("class")
+            .methods
+            .push(l::Method {
+                id: first.id,
+                function: other,
+                ..first.clone()
+            });
+        let bodies = MethodBodies::of_module(&module);
+        assert_eq!(bodies.get(first.id), Some(first.function));
+        for method in module
+            .classes
+            .iter()
+            .flat_map(|class| class.constructor.iter().chain(&class.methods))
+            .filter(|method| method.id != first.id)
+        {
+            assert_eq!(bodies.get(method.id), Some(method.function));
+        }
+        assert_eq!(bodies.get(l::MethodId(u32::MAX)), None);
     }
 
     const SAMPLE: &str = r#"

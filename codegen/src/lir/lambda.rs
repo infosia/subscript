@@ -140,6 +140,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 pos: expr.pos.clone(),
             });
             self.lowering
+                .field_definitions
+                .add_class(class.0, &self.lowering.classes[class.0]);
+            self.lowering
                 .handle_classes
                 .push(subscript_compiler::types::HandleClass::Reference);
             let environment = self

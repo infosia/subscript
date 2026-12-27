@@ -196,9 +196,13 @@ impl<'a> Lowering<'a> {
             in_place_filters: in_place_filter::in_place_filters(module, in_place),
             group_functions: HashMap::new(),
             classes: Vec::new(),
+            field_definitions: FieldDefinitions {
+                positions: HashMap::new(),
+            },
             foreign: Vec::new(),
         };
         lowering.classes = lowering.lower_classes()?;
+        lowering.field_definitions = FieldDefinitions::of_classes(&lowering.classes);
         lowering.foreign = lowering.lower_foreign()?;
         Ok(lowering)
     }

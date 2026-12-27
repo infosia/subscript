@@ -53,12 +53,8 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
 
     pub(super) fn method_function(&self, method: l::MethodId) -> Result<l::FunctionId, String> {
         self.ml
-            .lir
-            .classes
-            .iter()
-            .flat_map(|class| class.constructor.iter().chain(class.methods.iter()))
-            .find(|candidate| candidate.id == method)
-            .map(|candidate| candidate.function)
+            .method_bodies
+            .get(method)
             .ok_or_else(|| internal(format!("method {} is missing", method.0)))
     }
 

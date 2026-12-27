@@ -365,8 +365,11 @@ pub(crate) enum GlobalSlot {
 
 /// Shared lowering state across all functions of one module.
 pub(crate) struct ModLower<'a, M: Module> {
+    field_definitions: HashMap<lir::FieldId, (ClassId, usize, &'a lir::Field)>,
+    closure_layout: std::cell::OnceCell<Result<Option<(u32, u32)>, String>>,
     pub module: &'a mut M,
     pub lir: &'a lir::Module,
+    method_bodies: crate::lir::allocation::MethodBodies,
     pub layouts: Layouts,
     pub rt: RtFns,
     pub opts: LowerOptions,
@@ -753,9 +756,21 @@ pub(crate) fn lower_lir_module_with_positions<M: Module>(
     let layouts = Layouts::build_lir(lirm)?;
     let context_globals = opts.reload || !lirm.worker_entries.is_empty();
 
+    // Preserve the first declaration for duplicate field identities.
+    let mut field_definitions = HashMap::new();
+    for class in &lirm.classes {
+        for (index, field) in class.fields.iter().enumerate() {
+            field_definitions
+                .entry(field.id)
+                .or_insert((class.id, index, field));
+        }
+    }
     let mut ml = ModLower {
+        field_definitions,
+        closure_layout: std::cell::OnceCell::new(),
         module,
         lir: lirm,
+        method_bodies: crate::lir::allocation::MethodBodies::of_module(lirm),
         layouts,
         rt,
         opts,
@@ -842,6 +857,14 @@ pub(crate) fn lower_lir_module_with_positions<M: Module>(
         host_by_target.entry(entry.target).or_insert((index, entry));
     }
     let mut free_index = 0usize;
+    let mut method_positions = HashMap::new();
+    for class in &lirm.classes {
+        for (index, method) in class.methods.iter().enumerate() {
+            method_positions
+                .entry((class.id.0, method.function))
+                .or_insert(index);
+        }
+    }
     for function in &lirm.functions {
         let parameters = explicit_parameter_types(function)?;
         let (key, symbol, resume) = match &function.kind {
@@ -876,15 +899,9 @@ pub(crate) fn lower_lir_module_with_positions<M: Module>(
                 None,
             ),
             lir::FunctionKind::Method { class, .. } => {
-                let method_index = lirm
-                    .classes
-                    .get(class.0)
-                    .and_then(|definition| {
-                        definition
-                            .methods
-                            .iter()
-                            .position(|method| method.function == function.id)
-                    })
+                let method_index = method_positions
+                    .get(&(class.0, function.id))
+                    .copied()
                     .ok_or_else(|| internal("LIR method has no class-table position"))?;
                 (
                     FnKey::Method(function.id),

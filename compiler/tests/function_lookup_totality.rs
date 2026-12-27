@@ -221,7 +221,13 @@ fn sources() -> Sources {
 fn list(name: &str) -> bool {
     matches!(
         name,
-        "functions" | "methods" | "foreign_functions" | "foreign_defs" | "foreign_fns"
+        "classes"
+            | "constructor"
+            | "functions"
+            | "methods"
+            | "foreign_functions"
+            | "foreign_defs"
+            | "foreign_fns"
     )
 }
 
@@ -251,7 +257,7 @@ fn enclosing_functions<'a>(t: &[&'a str]) -> Vec<&'a str> {
     functions
 }
 
-/// Cost: source scan only; measured 0.65 seconds in debug (including function scopes and counts).
+/// Cost: source scan only; measured 0.69 seconds in debug (including function scopes and counts).
 #[test]
 fn linear_searches_are_reviewed() {
     let start = std::time::Instant::now();
@@ -438,14 +444,6 @@ const ALLOW: &[(&str, &str, &str, &str, usize, &str)] = &[
         "Host entry lowering enumerates free functions.",
     ),
     (
-        "codegen/src/lower/mod.rs",
-        "lower_lir_module_with_positions",
-        "methods",
-        "position",
-        1,
-        "Method lowering finds a class-table position by function id.",
-    ),
-    (
         "codegen/src/reload.rs",
         "declaration_hash",
         "methods",
@@ -517,11 +515,25 @@ const ALLOW: &[(&str, &str, &str, &str, usize, &str)] = &[
         1,
         "Trap facts check every foreign parameter for nullable boundary types.",
     ),
+    ("codegen/src/cemit.rs", "render_allocation_metadata_definitions", "classes", "filter", 1, "Once per module, each class compares its name against all module classes to select allocation metadata."),
+    ("codegen/src/cemit/emitter.rs", "emit", "classes", "any", 1, "Once per module emission, unless foreign signatures already require half helpers, this scans classes through the first boundary class with a half field."),
+    ("codegen/src/cemit/graph.rs", "emit_instruction", "classes", "find", 1, "For each host completion, this scans classes through the first Error class."),
+    ("codegen/src/lir/async_defaults.rs", "default_error_type", "classes", "position", 1, "For each async call with a default that can raise, this scans classes through Error."),
+    ("codegen/src/lir/completion.rs", "c_result_layout", "classes", "find", 1, "For each host completion whose C result is not a scalar that `c_kind` knows, this scans at most all module classes through the boundary class with the requested name."),
+    ("codegen/src/lir/completion.rs", "host_completion_kind", "classes", "find", 1, "For each lowered host completion, this scans classes through Error."),
+    ("codegen/src/lir/completion.rs", "verify_host_completion", "classes", "find", 1, "For each verified host completion, this scans classes through Error."),
+    ("codegen/src/lir/using.rs", "lower_finalizer_exception", "classes", "find", 1, "For each finalizer with an exception edge, this scans classes through Error."),
+    ("codegen/src/reload.rs", "declaration_hash", "classes", "filter", 1, "Once per module hash, each class compares names against all module classes."),
+    ("compiler/src/check/expr/entry.rs", "embedded_header_projection", "classes", "any", 1, "For each boundary value class field expression, this scans at most all classes for an embedded header link."),
+    ("compiler/src/check/interface.rs", "declares_interface", "classes", "find", 1, "For each type argument with an interface constraint, this scans only the implements class list through the matching class."),
+    ("compiler/src/check/nullable_alias.rs", "represent", "classes", "filter", 1, "Once per module representation pass, this filters all descriptor classes."),
+    ("compiler/src/check/type_rules.rs", "type_name", "classes", "any", 1, "On diagnostic paths, for each new generic or `Promise.resolve` helper instance, and for the type labels of `JSON.parse` and its validators, this scans at most all classes."),
+    ("compiler/src/hir/sites.rs", "trap_sites_with_lookup", "classes", "any", 1, "For each field-read argument of a foreign call whose parameter is a nullable value class, this scans at most all classes."),
 ];
 
 /// compiler.md §424: a dependency's cfg(test) counter is absent when codegen
 /// links the compiler, so guard the exact production constructor call counts.
-/// Cost: source scan only; measured 0.55 seconds in debug.
+/// Cost: source scan only; measured 0.57 seconds in debug.
 #[test]
 fn table_constructor_calls_are_reviewed() {
     let mut calls = BTreeMap::new();
@@ -530,8 +542,13 @@ fn table_constructor_calls_are_reviewed() {
         // The two local symbol indices and the incremental foreign-completion
         // set use collection constructors rather than named lookup types.
         for (i, token) in t.iter().enumerate() {
-            if *token == "function_indices" && i > 0 && t[i - 1] == "mut" {
-                *calls.entry(format!("{file}:function_indices")).or_insert(0) += 1;
+            if matches!(
+                *token,
+                "function_indices" | "method_positions" | "field_definitions"
+            ) && i > 0
+                && t[i - 1] == "mut"
+            {
+                *calls.entry(format!("{file}:{token}")).or_insert(0) += 1;
             }
             if *token == "foreign_completion_names"
                 && t.get(i + 1) == Some(&":")
@@ -543,7 +560,26 @@ fn table_constructor_calls_are_reviewed() {
                     .or_insert(0) += 1;
             }
         }
+        for (i, token) in t.iter().enumerate() {
+            if *token == "closure_environment_layout"
+                && t.get(i + 1) == Some(&"(")
+                && i > 0
+                && !matches!(t[i - 1], "fn" | ".")
+            {
+                *calls
+                    .entry(format!("{file}:closure_environment_layout"))
+                    .or_insert(0) += 1;
+            }
+        }
         for w in t.windows(5) {
+            if matches!(w[0], "MethodBodies" | "FieldDefinitions")
+                && matches!(
+                    &w[1..],
+                    [":", ":", "of_module", "("] | [":", ":", "of_classes", "("]
+                )
+            {
+                *calls.entry(format!("{file}:{}", w[0])).or_insert(0) += 1;
+            }
             if matches!(
                 w[0],
                 "FunctionLookup" | "FunctionIndex" | "FunctionTables" | "ModuleEffectScanner"
@@ -563,6 +599,26 @@ fn table_constructor_calls_are_reviewed() {
     assert_eq!(calls, expected, "unreviewed table constructor calls");
 }
 const BUILDS: &[(&str, usize, &str)] = &[
+    (
+        "codegen/src/lower/mod.rs:field_definitions",
+        1,
+        "One field index per JIT lowering.",
+    ),
+    (
+        "codegen/src/lir.rs:FieldDefinitions",
+        1,
+        "One field index per verification.",
+    ),
+    (
+        "codegen/src/lir/lowering.rs:FieldDefinitions",
+        1,
+        "One field index per lowering, extended for environments.",
+    ),
+    (
+        "codegen/src/lower/func.rs:closure_environment_layout",
+        2,
+        "Two lazy initialization sites share one cell per lowering.",
+    ),
     (
         "compiler/src/check/host_entries.rs:function_indices",
         1,
@@ -607,5 +663,35 @@ const BUILDS: &[(&str, usize, &str)] = &[
         "compiler/src/raise_sites.rs:FunctionLookup",
         3,
         "One table per raise fixed point, lambda facts, and initializer analysis.",
+    ),
+    (
+        "codegen/src/cemit/emitter.rs:MethodBodies",
+        1,
+        "One table per stage analysis.",
+    ),
+    (
+        "codegen/src/interpreter.rs:MethodBodies",
+        1,
+        "One table per stage analysis.",
+    ),
+    (
+        "codegen/src/lir.rs:MethodBodies",
+        1,
+        "One table per stage analysis.",
+    ),
+    (
+        "codegen/src/lir/allocation.rs:MethodBodies",
+        1,
+        "One table per stage analysis.",
+    ),
+    (
+        "codegen/src/lower/mod.rs:MethodBodies",
+        1,
+        "One table per stage analysis.",
+    ),
+    (
+        "codegen/src/lower/mod.rs:method_positions",
+        1,
+        "One method position index for JIT symbols.",
     ),
 ];

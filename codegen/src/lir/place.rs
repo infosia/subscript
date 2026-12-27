@@ -618,11 +618,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         match field {
             l::FieldRef::Class(field_id) => self
                 .lowering
-                .classes
-                .iter()
-                .flat_map(|class| &class.fields)
-                .find(|field| field.id == field_id)
-                .map(|field| field.ty.clone())
+                .field_definitions
+                .positions
+                .get(&field_id)
+                .map(|&(class, field)| self.lowering.classes[class].fields[field].ty.clone())
                 .ok_or_else(|| self.error(pos, "resolved class field type is missing")),
             l::FieldRef::IterDone => Ok(Type::Bool),
             l::FieldRef::IterValue => match object_type {

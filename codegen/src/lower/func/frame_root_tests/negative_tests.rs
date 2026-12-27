@@ -465,10 +465,9 @@ fn main_function(module: &l::Module) -> &l::Function {
 
 fn native_fields(module: &l::Module, function: &l::Function) -> Vec<Field> {
     let layouts = Layouts::build_lir(module).unwrap();
-    let plan = plan_coroutine(&layouts, module, function).unwrap();
-    let size = closure_environment_layout(module, &layouts)
-        .unwrap()
-        .map(|(size, _)| size);
+    let environment_layout = closure_environment_layout(module, &layouts).unwrap();
+    let plan = plan_coroutine(&layouts, environment_layout, function).unwrap();
+    let size = environment_layout.map(|(size, _)| size);
     jit_fields(function, &plan, &layouts, size).unwrap().1
 }
 

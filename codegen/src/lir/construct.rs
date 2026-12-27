@@ -14,7 +14,6 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             .hir
             .classes
             .get(class_id.0)
-            .cloned()
             .ok_or_else(|| self.error(&expr.pos, "constructed class id is missing"))?;
         let allocation_traps = convert_traps(
             &expr.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
@@ -46,7 +45,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 .collect::<Vec<_>>()
         });
         if let Some(params) = &params {
-            pending = Some(self.lower_explicit_arguments(params, args, false, Some(&class))?);
+            pending = Some(self.lower_explicit_arguments(params, args, false, Some(class))?);
         }
         for (index, field) in class.fields.iter().enumerate() {
             if let Some(initializer) = &field.init {
@@ -186,7 +185,6 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             .hir
             .classes
             .get(class_id.0)
-            .cloned()
             .ok_or_else(|| self.error(&expr.pos, "descriptor class id is missing"))?;
         if !class.is_descriptor || class.is_value || slots.len() != class.fields.len() {
             return Err(self.error(

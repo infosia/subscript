@@ -789,7 +789,6 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 .hir
                 .classes
                 .get(class_id.0)
-                .cloned()
                 .ok_or_else(|| self.error(&recv.pos, "method receiver class is missing"))?;
             let record = self
                 .lowering
@@ -810,7 +809,6 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 .lowering
                 .lookup
                 .method(&recv.ty, name)
-                .cloned()
                 .ok_or_else(|| self.error(&expr.pos, "method body is missing"))?;
             let (receiver, prepared) = if class.is_value {
                 if is_place_expr(recv) {

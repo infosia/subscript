@@ -897,15 +897,16 @@ fn check_module_with_forms(
             .into_iter()
             .collect::<BTreeMap<_, _>>();
         corrupt_jit(lir, &mut texts)?;
-        let environment_size = closure_environment_layout(lir, &layouts)
-            .finding("environments")?
-            .map(|(size, _)| size);
+        let environment_layout =
+            closure_environment_layout(lir, &layouts).finding("environments")?;
+        let environment_size = environment_layout.map(|(size, _)| size);
         for function in lir
             .functions
             .iter()
             .filter(|function| function.is_async || function.is_generator)
         {
-            let plan = plan_coroutine(&layouts, lir, function).finding("JIT frame")?;
+            let plan =
+                plan_coroutine(&layouts, environment_layout, function).finding("JIT frame")?;
             let (expected_all, expected_lifetime, expected_suspensions, crossing) =
                 lir_fields(function, &layouts, environment_size.is_some())?;
             let (jit_all, lifetime, spills) =

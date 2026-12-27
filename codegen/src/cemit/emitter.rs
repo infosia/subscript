@@ -17,6 +17,7 @@ impl<'m> Emitter<'m> {
             .collect();
         Ok(Self {
             module,
+            method_bodies: crate::lir::allocation::MethodBodies::of_module(module),
             layouts: Layouts::build_lir(module)?,
             // §112 rule 2: the one constructor of the ship-C table puts
             // the reserved entry in place.
@@ -139,12 +140,8 @@ impl<'m> Emitter<'m> {
     }
 
     pub(super) fn method_function(&self, id: l::MethodId) -> Result<l::FunctionId, String> {
-        self.module
-            .classes
-            .iter()
-            .flat_map(|class| class.constructor.iter().chain(&class.methods))
-            .find(|method| method.id == id)
-            .map(|method| method.function)
+        self.method_bodies
+            .get(id)
             .ok_or_else(|| internal(format!("method {} is missing", id.0)))
     }
 
