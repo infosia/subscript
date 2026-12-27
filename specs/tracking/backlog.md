@@ -145,14 +145,18 @@ No open item.
     (`specs/tracking/m73-json-check-cost.md`). One helper for each
     type and direction takes the prototype to 0.02 s and makes the
     emitted C of 11 corpus entries smaller (`a70`: 349,676 bytes to
-    241,527). It needs a form that gives the helper the position of
-    the call (§18).
+    241,527). Two forms measured (part M73b of the note): the
+    position as a parameter of the helper, which needs a position
+    operand in the HIR and the LIR, or a failure that the call site
+    reports, which changes §18.1 and §18.2a. Design.
 75. A method call finds its method by id with a search of each
     class and method, in the two tiers, the LIR verifier, and the
     interpreter, and the LIR lowering clones the class definition
     for each method call and each `new` (§424.4 item 2). 2,000
     methods with 2,000 callers take 2.09 s to run against 0.41 s
-    for free functions.
+    for free functions. With 50 classes: 500 methods take 0.20 s
+    to run in the development tier, 1,000 take 0.47 s, and 2,000
+    take 1.34 s.
 
 ## 5a. The collector and the memory surface
 

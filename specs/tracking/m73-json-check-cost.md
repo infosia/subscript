@@ -103,3 +103,74 @@ Two separate changes:
 2. One JSON helper for each type and direction. It removes the
    helpers themselves (less check time, less emitted C). It needs
    a form that gives the helper the position of the call. Backlog.
+
+## M73b: a shared helper and the position of the call
+
+Second measurement round of 2026-12-27 at `10bad6b2` (after
+§424). The prototypes landed nothing. Wall seconds, median of
+three runs, release CLI, arm64.
+
+### What a helper holds that belongs to one call
+
+- The fault position: each expression of a helper has the
+  position of the call that made it.
+- The text of the target type of a `parse` (an operand of the
+  mismatch message).
+
+The other facts belong to the type: the shape, the tracking
+flag, the result type, the mismatch path (the runtime builds it).
+
+### Forms
+
+- A. The helper takes the position as a parameter, and each
+  operation of the helper with a position reads it. Prototype:
+  the checker and the ship tier, 6 files, 21 lines. The parameter
+  exists in the emitted C only, which §20 does not allow: a
+  landed form needs it in the HIR and the LIR, and in the three
+  tiers.
+- B. The helper reports a failure to its caller, and the call
+  site gives its own position. Prototype: the checker, the ship
+  tier, and the runtime, 6 files, 29 lines. It writes the first
+  trap record again and moves the observer notice, against §18.1
+  and §18.2a.
+- C. No mechanism of the runtime gives a fault of a callee the
+  position of the caller.
+
+| Check | HEAD | A | B |
+|---|---:|---:|---:|
+| 10 classes, 100 `parse` | 0.222 | 0.010 | 0.016 |
+| 10 classes, 400 `parse` | 0.997 | 0.019 | 0.019 |
+| 20 classes, 400 `stringify` | 0.735 | 0.024 | 0.024 |
+| 20 classes, 800 `stringify` | 1.513 | 0.041 | 0.042 |
+
+| Emitted `program.c`, bytes | HEAD | A | B |
+|---|---:|---:|---:|
+| `a70` | 362,831 | 203,730 | 261,979 |
+| `a264` | 101,003 | 51,520 | 54,682 |
+| `a372` | 169,808 | 79,621 | 97,132 |
+
+| Ship tier, with the start of the program | HEAD | A | B |
+|---|---:|---:|---:|
+| 1,000,000 `stringify` of a class with three scalar fields | 0.512 | 0.523 | 0.524 |
+| 200,000 `parse` of the same class | 0.117 | 0.118 | 0.118 |
+
+Helper functions for the chain of 10 classes and 100 calls: 2,500
+at HEAD and 25 with A or B (`parse`); 1,300 and 13
+(`stringify`). Neither prototype shares a helper of a child type
+between two root types.
+
+Positions: the ship tier of A and of B reports line 5 for the
+call of line 5, as HEAD. The development tier and the
+interpreter were not built, and report line 4. The caught
+mismatch of a `parse` prints the same message in the three tiers
+at HEAD, A, and B. `cargo test -p subscript-codegen`: 1,369
+passed with A and with B.
+
+### What a landed form decides
+
+1. A or B. A makes the smaller C and changes no rule of §18. It
+   needs a position operand in the shared IR.
+2. The text of the target type: a part of the key, or a
+   parameter.
+3. A helper for each root type, or a helper for each type that
+   root types share.
