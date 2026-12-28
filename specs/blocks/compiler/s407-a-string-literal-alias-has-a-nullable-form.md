@@ -74,6 +74,8 @@ C layout of an `i32` (invariant 1). An integer has no such value, so
    accepts a template operand, `+`, `+=`, `x as string`, and a
    `switch`, so each of these has a "TypeScript accepts" block. `tsc`
    rejects `print(x)` (TS2345) and `const s: string = x` (TS2322).
+   *(Amended 2026-12-28 by §428: a `switch` discriminant takes
+   `A | null`.)*
 7. **Nested positions stay rejected.** `A | null` is not legal as an
    array element, as a type argument (explicit or inferred), as a
    `Map` key or value, as a `Set` element, as a `FixedArray` element,
@@ -178,7 +180,7 @@ C layout of an `i32` (invariant 1). An integer has no such value, so
 1. The nested positions of rule 7.
 2. The boundary positions of rule 8, a field of a `@ValueType` class,
    and JSON.
-3. A `switch` on `A | null` with a `case null`.
+3. A `switch` on `A | null` with a `case null`. *(Closed by §428.)*
 4. `Enum | null`. An enum has declared values, so a reserved value is
    not free by construction.
 5. `find` and `findLast` on `A[]` have no result form: the result is

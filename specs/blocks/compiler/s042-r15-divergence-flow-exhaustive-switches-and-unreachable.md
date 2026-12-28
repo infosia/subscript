@@ -22,7 +22,9 @@ existing behavior (the switch then does not diverge). Enum,
 integer, and string switches are unchanged — they have `default`-
 free coverage no analysis can prove. *(Amended 2026-10-27 by §200: a source-enum
 switch with a case for each member ends the return flow, and a value
-that is not a member traps at its end.)*
+that is not a member traps at its end.)* *(Amended 2026-12-28 by §428
+rule 7: a `switch` on `A | null` ends the flow with a `case null` and a
+case for each member.)*
 
 ### 42.2 R15.2 — `unreachable()`
 

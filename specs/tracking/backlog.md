@@ -86,13 +86,18 @@ No item is open in this group.
     optional field names `T | null` for a value type (§406.5 item
     5).
 
-70. A nullable string-literal alias `A | null` (§407) has positions
-    that `tsc` accepts and the checker rejects: an array element, a
-    type argument, a `Map` or `Set` member, an async or generator
-    result, a field of a `@ValueType` class, a boundary position, a
-    JSON field, and a `switch` with `case null` (§407.5 items 1 to 3).
-    `find` on `A[]` has no result form. `Enum | null` stays S011
-    (§407.5 item 4).
+70. A nullable string-literal alias `A | null` (§407). Owner
+    decision of 2026-12-28 on the scope:
+    - a `switch` with `case null`: §428;
+    - JSON: a plain alias `A` is not a JSON type either (measured
+      at `a65f7646`: S014 for a class with a field `a: A`), so the
+      section takes `A` and `A | null`;
+    - the nested positions (an array element, a type argument, a
+      `Map` value, an async or generator result; §407.5 item 1)
+      start with a measurement round;
+    - a field of a `@ValueType` class, a boundary position,
+      `Enum | null`, and `find` on `A[]` stay as they are; they
+      are not open items.
 
 ## 3. Gate and test infrastructure
 

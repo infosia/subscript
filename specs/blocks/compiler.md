@@ -468,3 +468,4 @@ Every section, with its status:
 | §425 | A method call finds its method by a keyed table | active | [`s425-a-method-call-finds-its-method-by-a-keyed-table.md`](compiler/s425-a-method-call-finds-its-method-by-a-keyed-table.md) |
 | §426 | A JSON helper takes the position of its call | active | [`s426-a-json-helper-takes-the-position-of-its-call.md`](compiler/s426-a-json-helper-takes-the-position-of-its-call.md) |
 | §427 | JSON takes a nullable value class | active | [`s427-json-takes-a-nullable-value-class.md`](compiler/s427-json-takes-a-nullable-value-class.md) |
+| §428 | A `switch` takes a nullable discriminant | active | [`s428-a-switch-takes-a-nullable-discriminant.md`](compiler/s428-a-switch-takes-a-nullable-discriminant.md) |
