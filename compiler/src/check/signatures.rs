@@ -856,11 +856,8 @@ impl<'p> Checker<'p> {
                     );
                 }
                 // compiler.md §416 rule 1: reference absence uses the nullable value.
-                if optional
-                    && self.allows_nullable(&ty)
-                    && !matches!(self.apparent_type(&ty), Type::Class(id) if self.classes[id.0].is_value)
-                {
-                    ty = Type::nullable_spelled(ty, crate::types::Absence::Undefined);
+                if optional {
+                    ty = self.optional_storage_type(ty);
                 }
                 ParamSig {
                     annotated: annotation

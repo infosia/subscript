@@ -1319,12 +1319,10 @@ impl<'p> Checker<'p> {
             }
             explicit.push(presence);
             if special.as_ref().is_some_and(|(_, name)| name.is_none()) {
-                out.push(hir::Expr {
-                    pending_work: None,
-                    kind: ExprKind::Zero,
-                    ty: params[i].ty().clone(),
-                    pos: self.pos(argument.span()),
-                });
+                out.push(crate::check::optional_parameter::optional_absence(
+                    params[i].ty(),
+                    self.pos(argument.span()),
+                ));
                 self.optional_argument_read = saved_optional;
                 continue;
             }
@@ -1408,8 +1406,8 @@ impl<'p> Checker<'p> {
 
 /// The HIR arguments of a call to a function with an optional parameter
 /// (compiler.md §406 rule 6). A passed argument of an optional parameter
-/// is followed by its explicit presence, or `true`. Each omitted parameter before the first
-/// omitted parameter with a source default gets a zero value and `false`.
+/// with no nullable representation is followed by its explicit presence, or `true`.
+/// Each omitted optional parameter gets its absence representation (§429).
 /// The LIR fills each later omitted parameter from its HIR default.
 pub(in crate::check) fn presence_arguments(
     params: &[ParamSig<'_>],
@@ -1444,12 +1442,10 @@ pub(in crate::check) fn presence_arguments(
         if !parameter.optional {
             break;
         }
-        out.push(hir::Expr {
-            pending_work: None,
-            kind: ExprKind::Zero,
-            ty: parameter.ty().clone(),
-            pos: pos.clone(),
-        });
+        out.push(crate::check::optional_parameter::optional_absence(
+            parameter.ty(),
+            pos.clone(),
+        ));
         if parameter.ty().absence().is_none() {
             out.push(flag(false));
         }

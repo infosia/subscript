@@ -96,6 +96,17 @@ pub(crate) struct PresenceBinding {
 }
 
 impl<'p> Checker<'p> {
+    /// Gives a parameter its optional storage type (§416 rule 1).
+    pub(crate) fn optional_storage_type(&self, ty: Type) -> Type {
+        if self.allows_nullable(&ty)
+            && !matches!(self.apparent_type(&ty), Type::Class(id) if self.classes[id.0].is_value)
+        {
+            Type::nullable_spelled(ty, crate::types::Absence::Undefined)
+        } else {
+            ty
+        }
+    }
+
     /// Rejects an undefined result as an optional argument (§415 rule 7).
     pub(crate) fn reject_optional_undefined_argument(&mut self, checked: &mut hir::Expr) {
         let ty = self.type_name(&checked.ty);
@@ -619,4 +630,18 @@ impl<'p> Checker<'p> {
 /// The read message of compiler.md §406 rule 4.
 pub(crate) fn optional_read_message(name: &str) -> String {
     format!("`{name}` is an optional parameter, so a read needs the presence fact; read it where `{name} !== undefined` holds")
+}
+
+/// Builds the absent optional argument from its type (§429 rule 3).
+pub(crate) fn optional_absence(ty: &Type, pos: Pos) -> hir::Expr {
+    hir::Expr {
+        pending_work: None,
+        kind: if ty.absence().is_some() {
+            ExprKind::Null
+        } else {
+            ExprKind::Zero
+        },
+        ty: ty.clone(),
+        pos,
+    }
 }

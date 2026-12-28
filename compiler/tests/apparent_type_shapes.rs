@@ -631,6 +631,7 @@ const ALLOWLIST: &[AllowGroup] = &[
         ("optional_parameter.rs", "optional_type_parameter", 0x1187d40ed07f2618),
         ("optional_parameter_tests.rs", "undefined_parameter_without_question_token_is_storage", 0xf40156b567046afd),
         ("expr/call.rs", "presence_arguments", 0xd704f0e65076eae7),
+        ("optional_parameter.rs", "optional_absence", 0x1f55d7c0883f02f0),
         ("optional_parameter_tests.rs", "reference_optional_parameter_has_one_nullable_parameter", 0xad1ef8cc1c27dec1),
         ("optional_parameter_tests.rs", "omitted_reference_argument_has_the_nullable_default_cost", 0x7fa05e2f0ecc2cc3),
     ] },

@@ -987,3 +987,34 @@ fn rejected_nullable_discriminant_has_one_diagnostic() {
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert!(errors[0].message.contains("switch discriminants"));
 }
+
+/// §429 rule 3: reject a nullable alias zero before type erasure.
+#[test]
+fn nullable_alias_zero_form_control() {
+    for absence in [
+        crate::types::Absence::Null,
+        crate::types::Absence::Undefined,
+    ] {
+        let mut module = accepts("function f(): void {} ");
+        let pos = module.functions[0].pos.clone();
+        module.functions[0].body.push(hir::Stmt::Return {
+            value: Some(hir::Expr {
+                pending_work: None,
+                kind: hir::ExprKind::Zero,
+                ty: Type::Nullable(
+                    Box::new(Type::StringAlias(crate::types::StringAliasId(0))),
+                    absence,
+                ),
+                pos: pos.clone(),
+            }),
+            pos: pos.clone(),
+        });
+        let errors = super::nullable_alias::represent(&mut module);
+        assert!(
+            errors.iter().any(|error| error
+                .message
+                .contains("internal error: a nullable string-literal alias has a Zero expression")),
+            "{errors:?}"
+        );
+    }
+}

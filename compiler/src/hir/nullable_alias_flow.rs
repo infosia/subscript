@@ -89,11 +89,16 @@ struct Walk<'m> {
     signatures: Signatures<'m>,
     hits: Vec<Pos>,
     switches_only: bool,
+    zeros_only: bool,
 }
 
 impl Walk<'_> {
     fn flow(&mut self, value: &Expr, place: &Type) {
-        if !self.switches_only && value.ty == Type::Null && matches!(place, Type::StringAlias(_)) {
+        if !self.zeros_only
+            && !self.switches_only
+            && value.ty == Type::Null
+            && matches!(place, Type::StringAlias(_))
+        {
             self.hits.push(value.pos.clone());
         }
     }
@@ -233,7 +238,20 @@ impl Walk<'_> {
     }
 
     fn expression(&mut self, value: &Expr, ret: Option<&Type>) {
-        self.node(value, ret);
+        if self.zeros_only {
+            if let ExprKind::Call { callee, .. } = &value.kind {
+                if let Some(defaults) = callee.lambda_defaults() {
+                    self.params(&defaults.params);
+                }
+            }
+            if matches!(value.kind, ExprKind::Zero)
+                && matches!(&value.ty, Type::Nullable(inner, _) if matches!(inner.as_ref(), Type::StringAlias(_)))
+            {
+                self.hits.push(value.pos.clone());
+            }
+        } else {
+            self.node(value, ret);
+        }
         let lambda_ret = match &value.kind {
             ExprKind::Lambda { ret, .. } => Some(ret),
             _ => None,
@@ -259,10 +277,12 @@ impl Walk<'_> {
                 }
             }
             Stmt::Switch { disc, cases, pos } => {
-                if matches!(
-                    disc.ty.nullable_switch_discriminant(),
-                    Some(crate::types::Type::StringAlias(_))
-                ) && !crate::alias_switch_has_all_labels(&disc.ty, cases)
+                if !self.zeros_only
+                    && matches!(
+                        disc.ty.nullable_switch_discriminant(),
+                        Some(crate::types::Type::StringAlias(_))
+                    )
+                    && !crate::alias_switch_has_all_labels(&disc.ty, cases)
                     && !cases.iter().any(|case| case.test.is_none())
                 {
                     self.hits.push(pos.clone());
@@ -293,15 +313,15 @@ impl Walk<'_> {
 /// reserved discriminant (§407 rule 10). A module with no string-literal
 /// alias has no such place, and the walk does not run.
 pub(crate) fn null_flows(module: &Module) -> Vec<Pos> {
-    check(module, false)
+    check(module, false, false)
 }
 
 /// Checks the nullable switch exit before type erasure (§428 rule 9).
 pub(crate) fn switch_exits(module: &Module) -> Vec<Pos> {
-    check(module, true)
+    check(module, true, false)
 }
 
-fn check(module: &Module, switches_only: bool) -> Vec<Pos> {
+fn check(module: &Module, switches_only: bool, zeros_only: bool) -> Vec<Pos> {
     if module.string_aliases.is_empty() {
         return Vec::new();
     }
@@ -309,6 +329,7 @@ fn check(module: &Module, switches_only: bool) -> Vec<Pos> {
         signatures: Signatures::new(module),
         hits: Vec::new(),
         switches_only,
+        zeros_only,
     };
     for class in &module.classes {
         for field in &class.fields {
@@ -332,4 +353,9 @@ fn check(module: &Module, switches_only: bool) -> Vec<Pos> {
         walk.statement(value, None);
     }
     walk.hits
+}
+
+/// Finds invalid zeros before nullable alias erasure (§429 rule 3).
+pub(crate) fn nullable_zeros(module: &Module) -> Vec<Pos> {
+    check(module, false, true)
 }

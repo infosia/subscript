@@ -729,7 +729,7 @@ fn class_presence_facts() {
         assert_eq!(calls.len(), 1);
         assert_eq!(calls[0].len(), 1);
         if call == "f()" {
-            assert!(matches!(calls[0][0].kind, hir::ExprKind::Zero));
+            assert!(matches!(calls[0][0].kind, hir::ExprKind::Null));
         }
     }
 }
@@ -812,7 +812,7 @@ fn omitted_reference_argument_has_the_nullable_default_cost() {
         assert_eq!(calls.len(), 1);
         assert_eq!(calls[0].len(), argument_count);
         if argument_count == 1 {
-            assert!(matches!(calls[0][0].kind, hir::ExprKind::Zero));
+            assert!(matches!(calls[0][0].kind, hir::ExprKind::Null));
         }
     }
 }
@@ -931,5 +931,40 @@ fn reference_absence_diagnostics_name_the_test() {
             format!("class A {{}} function f<T{constraint}>(x: T | null = null): void {{}}"),
         )])
         .unwrap();
+    }
+}
+
+/// §429: nullable arguments carry the reserved absence; integers carry a false flag.
+/// Cost: three checker calls.
+#[test]
+fn absent_alias_call_uses_its_absence_representation() {
+    for (ty, prelude) in [
+        ("A", "type A = \"x\" | \"y\";"),
+        ("W", "type W = CEnum<{ x: -1; y: 9; }>;"),
+        ("i32", ""),
+    ] {
+        let source = format!("{prelude} function f<T>(v: T, a?: {ty}): void {{}} export function main(): void {{ f<i32>(1); f(1, undefined); }}");
+        let module = check_program(&[SourceFile::entry("optional.ts", source)]).unwrap();
+        let main = module.functions.iter().find(|f| f.name == "main").unwrap();
+        let mut calls = Vec::new();
+        call_arguments(&main.body, "*", &mut calls);
+        assert_eq!(calls.len(), 2);
+        for args in calls {
+            if ty != "i32" {
+                assert_eq!(args.len(), 2);
+                let alias = module
+                    .string_aliases
+                    .iter()
+                    .find(|alias| alias.name == ty)
+                    .unwrap();
+                // Wire values -1 and 9 leave i32::MIN free; plain members reserve -1 (§52).
+                let expected = if ty == "W" { i64::from(i32::MIN) } else { -1 };
+                assert_eq!(alias.absence_discriminant(), expected);
+                assert!(matches!(args[1].kind, hir::ExprKind::Int(value) if value == expected));
+            } else {
+                assert!(matches!(args[1].kind, hir::ExprKind::Zero));
+                assert!(matches!(args[2].kind, hir::ExprKind::Bool(false)));
+            }
+        }
     }
 }

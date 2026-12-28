@@ -1058,12 +1058,11 @@ impl<'p> Checker<'p> {
                     pos: self.pos(argument_expression(argument).span()),
                 }
             } else if special.as_ref().is_some_and(|(_, name)| name.is_none()) {
-                hir::Expr {
-                    pending_work: None,
-                    kind: hir::ExprKind::Zero,
-                    ty: context.clone().unwrap_or(Type::Error),
-                    pos: self.pos(argument_expression(argument).span()),
-                }
+                let ty = self.optional_storage_type(context.clone().unwrap_or(Type::Error));
+                super::optional_parameter::optional_absence(
+                    &ty,
+                    self.pos(argument_expression(argument).span()),
+                )
             } else {
                 self.check_expr(
                     argument_expression(argument),

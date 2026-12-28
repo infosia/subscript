@@ -345,8 +345,10 @@ impl<'p> Checker<'p> {
     }
 
     /// Binds the presence parameter of the optional parameter `parameter`
-    /// directly after it (compiler.md §406 rule 6). The two HIR defaults
-    /// are a zero value and `false`, so an omitted argument is absent.
+    /// directly after it (compiler.md §406 rule 6). The value defaults to
+    /// the absence value of its type: the null form for a type with an
+    /// absence form, or a zero value for each other type (compiler.md §429
+    /// rule 3). The presence defaults to `false`.
     fn bind_presence_parameter(
         &mut self,
         parameter: &ParamSig<'p>,
@@ -369,13 +371,13 @@ impl<'p> Checker<'p> {
                 .insert(parameter.name.clone());
         }
         if let Some(value) = out.last_mut() {
-            value.default = Some(constant(hir::ExprKind::Zero, value.ty.clone()));
+            value.default = Some(super::optional_parameter::optional_absence(
+                &value.ty,
+                pos.clone(),
+            ));
         }
         // compiler.md §416 rule 1: the default is absence without a presence binding.
         if self.apparent_type(parameter.ty()).absence() == Some(crate::types::Absence::Undefined) {
-            if let Some(value) = out.last_mut() {
-                value.default = Some(constant(hir::ExprKind::Null, value.ty.clone()));
-            }
             return;
         }
         let name = super::presence_name(&parameter.name);

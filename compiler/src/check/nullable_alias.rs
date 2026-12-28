@@ -265,6 +265,12 @@ pub(super) fn represent(module: &mut hir::Module) -> Vec<Diagnostic> {
     if !report.diagnostics.is_empty() {
         return report.diagnostics;
     }
+    let invalid_zeros = hir::nullable_alias_flow::nullable_zeros(module);
+    if !invalid_zeros.is_empty() {
+        return invalid_zeros.into_iter().map(|pos| diagnostic(
+            RejectionSite::NullableAliasNullFlow,
+            "internal error: a nullable string-literal alias has a Zero expression (compiler.md §429 rule 3)".to_owned(), pos)).collect();
+    }
     let invalid_switches = hir::nullable_alias_flow::switch_exits(module);
     if !invalid_switches.is_empty() {
         return invalid_switches.into_iter().map(|pos| diagnostic(
