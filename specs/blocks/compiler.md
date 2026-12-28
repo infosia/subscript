@@ -474,3 +474,4 @@ Every section, with its status:
 | §431 | An assignment of `null` to an alias place is a value | active | [`s431-an-assignment-of-null-to-an-alias-place-is-a-value.md`](compiler/s431-an-assignment-of-null-to-an-alias-place-is-a-value.md) |
 | §432 | JSON takes a string-literal alias | active | [`s432-json-takes-a-string-literal-alias.md`](compiler/s432-json-takes-a-string-literal-alias.md) |
 | §433 | A nullable alias is legal in the nested positions | active | [`s433-a-nullable-alias-is-legal-in-nested-positions.md`](compiler/s433-a-nullable-alias-is-legal-in-nested-positions.md) |
+| §434 | A spread reads its source at its position | active | [`s434-a-spread-reads-its-source-at-its-position.md`](compiler/s434-a-spread-reads-its-source-at-its-position.md) |
