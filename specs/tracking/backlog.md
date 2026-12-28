@@ -28,12 +28,6 @@ implementation commit of that section.
     needs a decision: reject the local form too, or place the
     temporary for each kind (§430.6).
 
-83. A string method with an alias argument checks, and the build
-    stops: `"xay".replace(a, a)` and `"xay".split(a)` with
-    `a: A` give "internal lowering error … arg 2 has type i32,
-    expected i64". The alias argument does not convert to a
-    `string` there (§431.5).
-
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
 78. A `switch` on `A | null` with a `case null`, each member, and
@@ -126,6 +120,9 @@ implementation commit of that section.
     alias as a `for…of` subject, as a spread source, and as an
     indexed value is S014 or S100, and `a < "y"` is S100
     ("operator not defined"). Measured at `4baac696` (§435.2).
+    Also S100: `A | null` where a `string | null` is expected
+    (an argument, a result, an assignment, `push`, `Map.set`),
+    `new Error(a)`, and `b ? a : s` with `s: string` (§435.6).
 
 85. Three null forms of a string-literal alias that `tsc`
     accepts are S100 (§431.5): `c = q = b ? null : null` with a
@@ -140,7 +137,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §434 did not run on that host. The Windows
+    `525f516d`: §407 to §435 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

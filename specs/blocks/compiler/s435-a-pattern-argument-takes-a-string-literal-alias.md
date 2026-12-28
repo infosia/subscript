@@ -59,9 +59,73 @@ the receiver of a string method.
    accepts a `string`, one program with a `string` argument and
    one with an alias argument of the same text: the verdict and
    the code are equal, and where the two run, the outputs are
-   equal. The test names the methods that reject a string
-   pattern. The cost is stated and measured.
+   equal. The test holds the three methods that reject a string
+   pattern (`match`, `matchAll`, `search`): the verdict and the
+   code are equal for the three argument kinds. The method
+   table has no row for them, so the test cannot derive that
+   set. The cost is stated and measured.
 3. `check` and `run` of each `.ts` of `corpus/` and `examples/`
    equal the pin; the emitted C of each accept entry is
    byte-equal.
 4. `tools/gate.sh full`: exit 0.
+
+### 435.4 The form
+
+`check_string_pattern_method`
+(`compiler/src/check/expr/namespace.rs`) applied the conversion
+to a copy of the pattern argument, so the argument kept the
+type of its expression. It applies `require_expr_assignable` to
+the argument, for the `string` side and for the `RegExp` side.
+The same function converts the replacement.
+
+The other argument positions that select a type by a test of
+the argument (`Array.from`, a `Set` source, `JSON.stringify`,
+`new Date`, `Context.free`, the byte functions of `Context`, a
+collection callback) have no such copy: the coding agent read
+them, and the review ran 1,080 programs on them.
+
+`codegen/tests/string_pattern_alias.rs` derives its positions
+from `StrFn::ALL` and `params()`: 25 methods, 13 positions that
+take a `string`. It runs a `string`, a plain alias, and a
+wire-mapped alias in one module each in the interpreter. It is
+Red with the copy form ("expected runtime handle, found I(0)").
+Cost: 0.014 to 0.045 s in a debug build.
+
+### 435.5 Open
+
+None from this section. The forms where `tsc` reads an alias as
+a `string` and the checker rejects are backlog item 87.
+
+### 435.6 Phase Review
+
+Two rounds of the coding agent and one review: CRITICAL 0,
+MAJOR 0, MINOR 3.
+
+- 1,463 programs on the pattern positions: 692 stop at the pin
+  and run now, 461 run with the output of the pin, and 310 have
+  the same rejection. 121 `RegExp` patterns and 170 programs
+  with `string` and `RegExp` arguments only equal the pin. 134
+  programs that stop at the pin run in the ship tier with the
+  output of the dev tier. The emitted C of 34 programs is
+  byte-equal to the pin.
+- An alias has the result of the same text as a `string`, as a
+  pattern and as a replacement, for `.`, `$1`, `$&`, `$$`, the
+  empty text, a character outside the BMP, and a combining
+  sequence.
+- MINOR 1 and 2, the test file: an assertion compared a list
+  with itself, and one test ran `a602` in the three tiers as
+  the corpus harness does. Round 2 removed both; the production
+  diff is equal before and after it.
+- MINOR 3, at the pin: three more forms that `tsc` accepts and
+  the checker rejects (backlog item 87).
+
+Gate, on the tree of round 1:
+`gate full d4272e56… dirty:5 debug 4803/0/10 release 4780/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0`.
+Round 2 changed the test file only; the test ran three times
+after it. The Linux and Windows gates did not run.
+
+Red at the pin `d4272e56`: `a602` stops the build with a
+verifier error (`i32`, expected `i64`). `check` and `run` of
+the 1,469 existing files equal the pin; the emitted C of the
+640 existing accept entries is byte-equal.
+

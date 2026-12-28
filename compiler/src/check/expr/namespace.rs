@@ -1240,7 +1240,7 @@ impl<'p> Checker<'p> {
                 pos: pos.clone(),
             });
         }
-        let Some(pattern) = checked.first() else {
+        let Some(pattern) = checked.first_mut() else {
             return self.err_expr(pos);
         };
         if literal_without_global {
@@ -1248,6 +1248,7 @@ impl<'p> Checker<'p> {
         }
 
         if self.apparent_type(&(pattern.ty)) == Type::RegExp {
+            self.require_expr_assignable(pattern, &Type::RegExp, fx, "the pattern");
             let function = match name {
                 "search" => RegexFn::Search,
                 "replace" => RegexFn::Replace,
@@ -1286,8 +1287,8 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         }
 
-        // A `string` place takes no function conversion.
-        self.require_expr_assignable(&mut pattern.clone(), &Type::Str, fx, "the pattern");
+        // The selected string parameter keeps its conversion (§435).
+        self.require_expr_assignable(pattern, &Type::Str, fx, "the pattern");
         let function = match name {
             "replace" => StrFn::Replace,
             "replaceAll" => StrFn::ReplaceAll,
