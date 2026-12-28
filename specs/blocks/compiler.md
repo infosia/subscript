@@ -472,3 +472,4 @@ Every section, with its status:
 | §429 | An optional alias parameter shows its absence | active | [`s429-an-optional-alias-parameter-shows-its-absence.md`](compiler/s429-an-optional-alias-parameter-shows-its-absence.md) |
 | §430 | A constructor parameter default is checked against its type | active | [`s430-a-constructor-parameter-default-is-checked-against-its-type.md`](compiler/s430-a-constructor-parameter-default-is-checked-against-its-type.md) |
 | §431 | An assignment of `null` to an alias place is a value | active | [`s431-an-assignment-of-null-to-an-alias-place-is-a-value.md`](compiler/s431-an-assignment-of-null-to-an-alias-place-is-a-value.md) |
+| §432 | JSON takes a string-literal alias | active | [`s432-json-takes-a-string-literal-alias.md`](compiler/s432-json-takes-a-string-literal-alias.md) |
