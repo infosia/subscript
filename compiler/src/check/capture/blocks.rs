@@ -94,6 +94,7 @@ impl<'a> Analysis<'a> {
         Some(match &e.kind {
             E::LambdaMember(id) => self.members.get(id).is_some_and(|member| visit(member)),
             E::Null
+            | E::Unassigned
             | E::Zero
             | E::FuncRef(_)
             | E::Global(_, _)

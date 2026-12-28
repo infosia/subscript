@@ -1018,3 +1018,81 @@ fn nullable_alias_zero_form_control() {
         );
     }
 }
+
+/// §431 rule 3: an unsupported value kind must retain the total-check hit.
+#[test]
+fn assignment_null_unsupported_kind_keeps_total_check() {
+    let mut module = accepts("let v: A | null = null;");
+    let violation = |value: &hir::Expr| hir::Expr {
+        kind: hir::ExprKind::Unary {
+            op: hir::UnOp::Not,
+            operand: Box::new(hir::Expr {
+                kind: hir::ExprKind::Null,
+                ty: Type::Null,
+                ..value.clone()
+            }),
+        },
+        ty: Type::Null,
+        ..value.clone()
+    };
+    assert!(replace_in_module(&mut module, &violation) > 0);
+    let _ = hir::nullable_alias::represent(&mut module);
+    assert!(!hir::nullable_alias_flow::null_flows(&module).is_empty());
+}
+
+/// §431 rule 2: the mapping emits each alias's null discriminant.
+#[test]
+fn assignment_null_value_has_its_reader_discriminant() {
+    fn expression(value: &hir::Expr, module: &hir::Module, count: &mut usize) {
+        if let (hir::ExprKind::Int(actual), Type::StringAlias(id)) = (&value.kind, &value.ty) {
+            assert_eq!(*actual, module.string_aliases[id.0].absence_discriminant());
+            *count += 1;
+        }
+        for child in value.children() {
+            if let hir::HirChild::Expr(child) = child {
+                expression(child, module, count);
+            }
+        }
+    }
+    let module = accepts("function f(): void { let p: A | null = null; let q: W | null = null; q = p = null; p = q = null; }");
+    let mut count = 0;
+    for function in &module.functions {
+        for statement in &function.body {
+            for child in statement.children() {
+                if let hir::HirChild::Expr(child) = child {
+                    expression(child, &module, &mut count);
+                }
+            }
+        }
+    }
+    assert!(count >= 6);
+}
+
+/// §431 rule 4: an alias value cannot initialize a class reader.
+#[test]
+fn alias_value_to_class_is_a_total_check_hit() {
+    let mut module = accepts("class C {} let p: A | null = null; let c: C | null = null;");
+    let alias = module
+        .globals
+        .iter()
+        .find(|g| matches!(g.ty, Type::StringAlias(_)))
+        .expect("alias")
+        .init
+        .clone();
+    let class = module
+        .globals
+        .iter_mut()
+        .find(|g| matches!(g.ty, Type::Nullable(_, _)))
+        .expect("class");
+    class.init = alias;
+    let errors = super::nullable_alias::represent(&mut module);
+    assert!(errors
+        .iter()
+        .any(|error| error.message.contains("internal error")));
+}
+
+/// §431 rule 2: a chain supplies the null of each alias.
+#[test]
+fn assignment_null_chain_accepts_another_alias() {
+    accepts("function f(c: boolean): void { let p: A | null = c ? \"a\" : null; let q: B | null = c ? \"b\" : null; q = p = null; p = q = null; }");
+}

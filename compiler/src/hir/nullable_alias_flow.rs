@@ -1,5 +1,5 @@
-//! The total check of the null of a string-literal alias (compiler.md
-//! §407 rule 10).
+//! The total checks of null and alias representation flows (compiler.md
+//! §407 rule 10 and §431 rule 4).
 //!
 //! After [`super::nullable_alias::represent`], a `null` reaches an alias
 //! place only as the reserved discriminant. This check derives each flow
@@ -7,7 +7,8 @@
 //! conversion, a store, an argument, a result, an arm of a join, and an
 //! operand of an equality. It does not read the list of places that the
 //! mapping reads. A value of the type `null` that flows into a place of
-//! an alias type is a hit.
+//! an alias type is a hit. An alias value read by another representation
+//! is also a hit.
 
 use super::declared_signatures::DeclaredSignatures;
 
@@ -29,17 +30,33 @@ impl<'m> Signatures<'m> {
         }
     }
 
-    /// The parameter types of a call target. A standard, builtin, or
-    /// foreign operation has no alias parameter, so it gives none.
-    fn callee(&self, callee: &Callee) -> Vec<Type> {
+    /// The reader types of declared calls and array operations with element
+    /// readers. Other standard, builtin, and foreign calls give none.
+    fn callee(&self, callee: &Callee, args: &[Expr]) -> Vec<Type> {
         match callee {
             Callee::Func(symbol) => self.declared.function(symbol),
             Callee::Method { recv, name } => match recv.ty {
                 Type::Class(id) => self.declared.method(id.0, name).unwrap_or_default(),
+                Type::Array(ref inner) if name.source_name() == "push" => vec![(**inner).clone()],
                 _ => Vec::new(),
             },
             Callee::Value(value) | Callee::NamedLambda { value, .. } => function_params(&value.ty),
             Callee::LambdaSelf { signature, .. } => signature.params.clone(),
+            Callee::Arr(
+                super::ArrFn::Fill
+                | super::ArrFn::Unshift
+                | super::ArrFn::IndexOf
+                | super::ArrFn::LastIndexOf
+                | super::ArrFn::Includes,
+            ) => {
+                let mut places = args.iter().map(|arg| arg.ty.clone()).collect::<Vec<_>>();
+                if let Some(item) = args.first().and_then(|arg| element(&arg.ty)) {
+                    if let Some(place) = places.get_mut(1) {
+                        *place = item;
+                    }
+                }
+                places
+            }
             Callee::Standard(_)
             | Callee::Foreign(_)
             | Callee::Ambient(_)
@@ -92,12 +109,20 @@ struct Walk<'m> {
     zeros_only: bool,
 }
 
+fn alias(ty: &Type) -> Option<crate::types::StringAliasId> {
+    match ty {
+        Type::StringAlias(id) => Some(*id),
+        Type::Nullable(inner, _) => alias(inner),
+        _ => None,
+    }
+}
+
 impl Walk<'_> {
     fn flow(&mut self, value: &Expr, place: &Type) {
         if !self.zeros_only
             && !self.switches_only
-            && value.ty == Type::Null
-            && matches!(place, Type::StringAlias(_))
+            && ((alias(place).is_some() && value.ty == Type::Null)
+                || (alias(&value.ty).is_some() && alias(&value.ty) != alias(place)))
         {
             self.hits.push(value.pos.clone());
         }
@@ -157,8 +182,12 @@ impl Walk<'_> {
             }
             ExprKind::Binary { op, left, right } => {
                 if matches!(op, BinOp::Eq | BinOp::Ne | BinOp::StrEq | BinOp::StrNe) {
-                    self.flow(left, &right.ty);
-                    self.flow(right, &left.ty);
+                    if right.ty != Type::Null {
+                        self.flow(left, &right.ty);
+                    }
+                    if left.ty != Type::Null {
+                        self.flow(right, &left.ty);
+                    }
                 }
             }
             ExprKind::Assign {
@@ -169,9 +198,14 @@ impl Walk<'_> {
                 }
             }
             ExprKind::BoxValue(_) => {}
-            ExprKind::Cast(inner) => self.flow(inner, &value.ty),
+            ExprKind::Cast(inner) => {
+                // §43 and §259: the explicit alias-to-string conversion.
+                if value.ty != Type::Str || alias(&inner.ty).is_none() {
+                    self.flow(inner, &value.ty);
+                }
+            }
             ExprKind::Call { callee, args, .. } => {
-                let places = self.signatures.callee(callee);
+                let places = self.signatures.callee(callee, args);
                 self.flows(args, &places);
                 if let Some(defaults) = callee.lambda_defaults() {
                     self.params(&defaults.params);
@@ -277,7 +311,8 @@ impl Walk<'_> {
                 }
             }
             Stmt::Switch { disc, cases, pos } => {
-                if !self.zeros_only
+                if self.switches_only
+                    && !self.zeros_only
                     && matches!(
                         disc.ty.nullable_switch_discriminant(),
                         Some(crate::types::Type::StringAlias(_))

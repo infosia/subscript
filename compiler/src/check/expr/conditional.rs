@@ -287,7 +287,11 @@ impl<'p> Checker<'p> {
             && void_leaves.is_none())
         .then(|| self.place_function_list(&mut [&mut then, &mut els], fx))
         .flatten();
-        let ty = if let Some(ty) = void_join {
+        let ty = if self.apparent_type(&declared_types.0) == Type::Null
+            && self.apparent_type(&declared_types.1) == Type::Null
+        {
+            Type::Null
+        } else if let Some(ty) = void_join {
             ty
         } else if nested {
             then.ty.clone()

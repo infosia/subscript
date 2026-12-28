@@ -181,20 +181,21 @@ export function main(): void {
 
 A borrowed capture stays in its defining function and each captured counted binding block; a task group requires one lexical owner.
 
-Pinned corpus: [`corpus/reject/r546-capture-of-a-for-of-element.ts`](../corpus/reject/r546-capture-of-a-for-of-element.ts), line 12.
+Pinned corpus: [`corpus/reject/r682-unassigned-capture-field.ts`](../corpus/reject/r682-unassigned-capture-field.ts), line 12.
 
 Header guidance:
 
 ```text
 // tsc: accepts
-// expected-error: S009: captured binding `h` borrows an element of array `hs`; the array can drop that element before the lambda runs; local `f` is declared outside that block
+// pin: S009; control that the analysis still rejects.
+// expected-error: S009 at line 12
 ```
 
 ```ts
-  const hs: Promise<i32>[] = [work(1), work(2)];
-  let f: () => Promise<i32> = () => work(0);
-  for (const h of hs) { f = () => h; }
-  print(`${await f()}`);
+ test(): void {
+ let f: () => i32; f = (): i32 => this.n;
+ this.g = f;
+ }
 }
 ```
 

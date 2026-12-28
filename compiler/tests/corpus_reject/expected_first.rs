@@ -5,6 +5,9 @@
 use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
+    ("r682-unassigned-capture-field.ts", RuleCode::S009, 12),
+    ("r683-unassigned-capture-return.ts", RuleCode::S009, 12),
+    ("r684-unassigned-capture-push.ts", RuleCode::S009, 12),
     ("r677-constructor-type.ts", RuleCode::S100, 8),
     ("r678-parameter-property-type.ts", RuleCode::S100, 8),
     ("r679-generic-constructor-type.ts", RuleCode::S100, 8),

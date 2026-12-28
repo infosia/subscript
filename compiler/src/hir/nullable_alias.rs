@@ -106,10 +106,105 @@ fn is_null(value: &Expr) -> bool {
     matches!(value.kind, ExprKind::Null)
 }
 
-/// Gives a `null` literal the type of its place, if the place is `A | null`.
+/// Whether a null value chain needs the reader's representation (§431 rule 3).
+pub(crate) fn null_needs_reader(value: &Expr, reader: &Type) -> bool {
+    fn representation(ty: &Type) -> (u8, Option<crate::types::StringAliasId>) {
+        match ty {
+            Type::Nullable(inner, _) => representation(inner),
+            Type::StringAlias(id) => (0, Some(*id)),
+            Type::Func(_) => (1, None),
+            Type::Null => (2, None),
+            Type::Str
+            | Type::Object
+            | Type::Class(_)
+            | Type::Array(_)
+            | Type::Map(_, _)
+            | Type::Set(_)
+            | Type::RegExp
+            | Type::Worker(_, _)
+            | Type::Inbox(_)
+            | Type::Outbox(_)
+            | Type::Generator(_)
+            | Type::AsyncHandle(_) => (3, None),
+            // These types have no null form in a checked value chain (§431 rule 3).
+            Type::I8
+            | Type::U8
+            | Type::I16
+            | Type::U16
+            | Type::I32
+            | Type::U32
+            | Type::I64
+            | Type::U64
+            | Type::F16
+            | Type::F32
+            | Type::F64
+            | Type::Bool
+            | Type::Date
+            | Type::TaskGroup
+            | Type::Void
+            | Type::Enum(_)
+            | Type::TypeParameter(_)
+            | Type::ConstrainedInstance(_)
+            | Type::Interface(_)
+            | Type::GenericNumber
+            | Type::GenericUnion(_)
+            | Type::FixedArray(_, _)
+            | Type::IterResult(_)
+            | Type::Error => (4, None),
+        }
+    }
+    let differs = |ty: &Type| representation(ty) != representation(reader);
+    match &value.kind {
+        ExprKind::Assign { target, value, .. } => {
+            differs(&target.ty) || null_needs_reader(value, reader)
+        }
+        ExprKind::Seq { .. } => true,
+        ExprKind::Cast(inner) => differs(&value.ty) || null_needs_reader(inner, reader),
+        ExprKind::Cond { then, els, .. } => {
+            null_needs_reader(then, reader) || null_needs_reader(els, reader)
+        }
+        _ => false,
+    }
+}
+
+/// Gives the value chain its alias place type (§431 rule 1).
 fn type_null(value: &mut Expr, place: &Type) {
-    if is_null(value) && nullable_alias(place).is_some() {
-        value.ty = place.clone();
+    if value.ty != Type::Null
+        || (nullable_alias(place).is_none() && !null_needs_reader(value, place))
+    {
+        return;
+    }
+    match &mut value.kind {
+        ExprKind::Null if nullable_alias(place).is_some() => value.ty = place.clone(),
+        ExprKind::Assign { op: None, .. }
+        | ExprKind::Cond { .. }
+        | ExprKind::Seq { .. }
+        | ExprKind::Cast(_)
+        | ExprKind::Local(..)
+        | ExprKind::Global(..)
+        | ExprKind::Field { .. }
+        | ExprKind::Index { .. }
+        | ExprKind::Call { .. }
+        | ExprKind::AsyncCall { .. }
+        | ExprKind::AsyncHandleAwait(_) => {
+            // §431 rule 3: each reader gets its null after one evaluation.
+            let producer = value.clone();
+            let reader = if nullable_alias(place).is_some() {
+                place.clone()
+            } else {
+                Type::Null
+            };
+            value.kind = ExprKind::Seq {
+                effects: vec![producer],
+                value: Box::new(Expr {
+                    kind: ExprKind::Null,
+                    ty: reader.clone(),
+                    ..value.clone()
+                }),
+            };
+            value.ty = reader;
+        }
+        _ => {}
     }
 }
 
@@ -136,7 +231,12 @@ fn type_nulls_in_node(value: &mut Expr) {
             target,
             value: assigned,
             ..
-        } => type_null(assigned, &target.ty),
+        } => {
+            type_null(assigned, &target.ty);
+            if value.ty == Type::Null && nullable_alias(&target.ty).is_some() {
+                value.ty = target.ty.clone();
+            }
+        }
         ExprKind::Lambda { params, .. } => {
             for parameter in params {
                 if let Some(default) = &mut parameter.default {
@@ -229,6 +329,9 @@ fn call_site_copies(value: &mut Expr, aliases: &[StringAliasDef]) {
 }
 
 fn expression(value: &mut Expr, ret: Option<&Type>, aliases: &[StringAliasDef]) {
+    if let ExprKind::Cast(inner) = &mut value.kind {
+        type_null(inner, &value.ty);
+    }
     type_nulls_in_node(value);
     call_site_copies(value, aliases);
     unwrap_narrowing(value);
@@ -292,7 +395,7 @@ fn place(value: &mut Expr, ty: &Type, aliases: &[StringAliasDef]) {
 
 /// Maps the module to the representation of §407 rule 10: no type holds
 /// `A | null`, and each `null` of `A | null` is the reserved discriminant.
-pub(crate) fn represent(module: &mut Module) {
+pub(crate) fn represent(module: &mut Module) -> Vec<crate::diag::Pos> {
     let aliases = module.string_aliases.clone();
     for class in &mut module.classes {
         for field in &mut class.fields {
@@ -316,5 +419,7 @@ pub(crate) fn represent(module: &mut Module) {
     for value in &mut module.top_level {
         statement(value, None, &aliases);
     }
+    let hits = super::nullable_alias_flow::null_flows(module);
     super::spelling::for_each_type(module, &mut |ty, _, _| erase(ty));
+    hits
 }

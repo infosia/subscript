@@ -479,6 +479,23 @@ pub(super) fn verify_instruction_contract(
             {
                 bad("cast signature is invalid", errors);
             }
+            // §431 rule 4: an alias discriminant cannot become a null pointer.
+            if matches!(
+                operand_types.as_slice(),
+                [l::ValueType::Data(Type::StringAlias(_))]
+            ) && matches!(
+                result_type,
+                Some(l::ValueType::Data(
+                    Type::Nullable(_, _)
+                        | Type::Class(_)
+                        | Type::Array(_)
+                        | Type::Func(_)
+                        | Type::Map(_, _)
+                        | Type::Set(_)
+                ))
+            ) {
+                bad("alias discriminant cast to a pointer", errors);
+            }
         }
         l::InstructionKind::AllocateClass(class) => {
             let expected = module.classes.get(class.0).map(|definition| {

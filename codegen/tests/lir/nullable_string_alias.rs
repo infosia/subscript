@@ -302,3 +302,35 @@ fn verifier_rejects_a_null_that_reaches_an_alias_value() {
         "{errors:?}"
     );
 }
+
+/// Rejects an alias discriminant used as a pointer (§431 rule 4).
+#[test]
+fn alias_discriminant_cannot_be_cast_to_pointer() {
+    let mut invalid = module();
+    let function = &mut invalid.functions[0];
+    let result = lir::ValueId(function.values.len() as u32);
+    let mut definition = function.values[0].clone();
+    definition.id = result;
+    definition.ty = ValueType::Data(Type::nullable(Type::Str));
+    definition.fresh_owner = false;
+    definition.source_name = None;
+    function.values.push(definition);
+    let mut cast = function.blocks[0].instructions[0].clone();
+    cast.kind = InstructionKind::Cast;
+    cast.result = Some(result);
+    cast.operands = vec![Operand::Constant(lir::Constant {
+        ty: Type::StringAlias(subscript_compiler::StringAliasId(0)),
+        kind: lir::ConstantKind::Integer(-1),
+    })];
+    cast.count_action = None;
+    cast.invalidates.clear();
+    cast.traps.clear();
+    function.blocks[0].instructions.insert(0, cast);
+    let errors = verify_module(&invalid).expect_err("alias pointer cast");
+    assert!(
+        errors.iter().any(|error| error
+            .message
+            .contains("alias discriminant cast to a pointer")),
+        "{errors:?}"
+    );
+}

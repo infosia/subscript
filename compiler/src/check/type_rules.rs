@@ -1159,7 +1159,21 @@ impl<'p> Checker<'p> {
         if matches!(value.kind, hir::ExprKind::Null) && self.nullable_alias_context(to).is_some() {
             value.ty = self.apparent_type(to);
         }
-        self.assignable(&value.ty, to)
+        let accepted = self.assignable(&value.ty, to);
+        // §431 rule 3: retain the reader for the representation pass.
+        if accepted
+            && self.apparent_type(&value.ty) == Type::Null
+            && !matches!(value.kind, hir::ExprKind::Null)
+            && (self.nullable_alias_context(to).is_some()
+                || hir::nullable_alias::null_needs_reader(value, to))
+        {
+            *value = hir::Expr {
+                kind: hir::ExprKind::Cast(Box::new(value.clone())),
+                ty: self.apparent_type(to),
+                ..value.clone()
+            };
+        }
+        accepted
     }
 
     /// Gives each named C callback adapter one program-wide function

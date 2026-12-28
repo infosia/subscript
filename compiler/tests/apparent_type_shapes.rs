@@ -535,6 +535,14 @@ struct AllowGroup {
 
 const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup {
+        name: "mapped-alias-controls",
+        reason: "These controls inspect represented HIR, after apparent types have been resolved (compiler.md §431 rule 4).",
+        sites: &[
+            ("nullable_alias_tests.rs", "alias_value_to_class_is_a_total_check_hit", 0x60c4f17bef01ea90),
+            ("nullable_alias_tests.rs", "expression", 0x35a25430f5e847ec),
+        ],
+    },
+    AllowGroup {
         name: "complete-member-function-type",
         reason: "The complete method type is constructed as Func and projected through the shared member rule (compiler.md §335 rule 1a).",
         sites: &[("constraint_call.rs", "member_signature", 0x41f5b508b2d6c477)],

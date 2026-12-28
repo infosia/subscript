@@ -17,13 +17,6 @@ implementation commit of that section.
 
 ## 1. Wrong output, a stopped process, or a failed build on accepted code
 
-80. `q = p = null` with two places of type `A | null` gives
-    "internal error: a `null` reaches a string-literal alias
-    place with no reserved discriminant" (§407 rule 10).
-    Measured at `a21ea9d2`. `C | null` and `string | null` run.
-    The inner assignment keeps the type `null`, and the mapping
-    types a literal `null` only (read, not measured).
-
 81. A default of a lambda in a module `const` with `??` on a
     value that is not a place checks, and the build fails
     ("internal lowering error: LIR construction failed … unknown
@@ -35,6 +28,12 @@ implementation commit of that section.
     needs a decision: reject the local form too, or place the
     temporary for each kind (§430.6).
 
+83. A string method with an alias argument checks, and the build
+    stops: `"xay".replace(a, a)` and `"xay".split(a)` with
+    `a: A` give "internal lowering error … arg 2 has type i32,
+    expected i64". The alias argument does not convert to a
+    `string` there (§431.5).
+
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
 78. A `switch` on `A | null` with a `case null`, each member, and
@@ -45,6 +44,9 @@ implementation commit of that section.
 82. An interface method with a parameter default checks
     (`interface I { m(a: i32, b: i32 = 3): i32; }`); `tsc` gives
     TS2371 (§430.6).
+
+84. `o1(null)` for `o1(v?: A)` with a string-literal alias `A`
+    checks and gives the absence; `tsc` gives TS2345 (§431.5).
 
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
@@ -122,6 +124,12 @@ implementation commit of that section.
       `Enum | null`, and `find` on `A[]` stay as they are; they
       are not open items.
 
+85. Three null forms of a string-literal alias that `tsc`
+    accepts are S100 (§431.5): `c = q = b ? null : null` with a
+    class place and an alias place; `l = null` for
+    `l: X | null` with `X extends A`; and `p = null; const t:
+    C | null = p;` (`tsc` narrows `p` to `null`). Rare.
+
 ## 3. Gate and test infrastructure
 
 20. Platform runs not recorded: §298.4 item 1 (`cl`), §280.4 item 3
@@ -129,7 +137,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §430 did not run on that host. The Windows
+    `525f516d`: §407 to §431 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -275,6 +283,7 @@ tier alone ranks below groups 2 to 5a.
   items 1 to 5.
 - The function tables: §424.4 items 3, 4.
 - The method and field tables: §425.4 items 1, 4, 5.
+- A `null`-typed value and its reader: §431.4 items 1 to 6.
 - A constructor parameter default: §430.5 items 1 and 2.
 - An optional alias parameter: §429.4 items 1 and 2.
 - A `switch` on a nullable discriminant: §428.5 items 2 to 7.
