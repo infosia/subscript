@@ -477,3 +477,4 @@ Every section, with its status:
 | §434 | A spread reads its source at its position | active | [`s434-a-spread-reads-its-source-at-its-position.md`](compiler/s434-a-spread-reads-its-source-at-its-position.md) |
 | §435 | A pattern argument takes a string-literal alias | active | [`s435-a-pattern-argument-takes-a-string-literal-alias.md`](compiler/s435-a-pattern-argument-takes-a-string-literal-alias.md) |
 | §436 | Two forms that `tsc` rejects are rejected | active | [`s436-two-forms-that-tsc-rejects.md`](compiler/s436-two-forms-that-tsc-rejects.md) |
+| §437 | An alias is a string in each value position | active | [`s437-an-alias-is-a-string-in-each-value-position.md`](compiler/s437-an-alias-is-a-string-in-each-value-position.md) |
