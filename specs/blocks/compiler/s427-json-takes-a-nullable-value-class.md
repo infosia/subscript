@@ -82,12 +82,10 @@ Problem, measured at `72507510` with the release CLI.
    `$.v.x`.
 4. A trap entry: a non-finite number inside a boxed value, at the
    second call of the same type on a later line (§426 rule 8).
-5. A reject entry: `JSON.stringify` of a class with a `B | null`
-   field of a boundary value class stays S014, if a boundary
-   class can be written in a corpus entry (read how the entries
-   with a mirror class do it); otherwise a checker test.
-6. A reject entry or a test: a `@ValueType` class with a
-   `W | null` field stays S100 with the text of C2.
+5. A checker test: `JSON.stringify` of a class with a `B | null`
+   field of a boundary value class stays S014.
+6. A `@ValueType` class with a `W | null` field stays S100 with
+   the text of C2: the entry `r652` holds this form.
 7. Helper counts: a class with a `V | null` field adds no helper
    set for each call (§426 rule 6); a test counts the helpers
    for 1 call and for 20 calls.
@@ -97,3 +95,53 @@ Problem, measured at `72507510` with the release CLI.
 
 - A field `W | null` of a `@ValueType` class.
 - `V | undefined` forms beyond what a reference class has today.
+
+### 427.5 Open
+
+1. The test of acceptance 5 asserts the field form of
+   `JSON.stringify` only. A root `B | null` and `JSON.parse<D>`
+   with a `B | null` field are S014 too (measured with the
+   release CLI and a mirror file); no test holds them.
+2. The serializer reads the box as a local of the declared type
+   `V | null` with the expression type `V`. That is the form the
+   checker makes for a narrowed place
+   (`compiler/src/check/expr/nullable_operator.rs` builds the
+   same node), and the lowering emits `NarrowNonNull` for it.
+   The form has no constructor that the two sites share.
+3. Not run: `Context.free` of a box before a `JSON.stringify`
+   (a wrong free is by design, invariant 6), a worker, and the
+   reload path.
+
+### 427.6 Phase Review
+
+One round of the coding agent, and one review by a reviewer with
+no context, against the pin CLI: CRITICAL 0, MAJOR 0, MINOR 2.
+
+- MINOR 1: a line of §409.2 still stated the rejection. Fixed in
+  this commit.
+- MINOR 2: §427.5 item 1.
+- The reviewer ran 105 programs. 100 of them have a twin with a
+  reference class in place of the value class: 97 pairs give the
+  same output and the same trap position, and 3 differ by a
+  rejection that this section does not change. Two parses share
+  no box; each array element has its own box; a box that two
+  fields share prints two times and does not trap as a cycle. The
+  38 corpus entries with a JSON call differ from the pin only in
+  the three new entries.
+- The reviewer ran a release binary that was 69 s older than the
+  last save of `compiler/src/check/json.rs`. After the gate, the
+  binary of the gate ran the three new entries with their
+  expected output, and the first program of the problem
+  statement prints `{"v":{"x":2},"n":1}` and `3`.
+
+Gate: `gate full 8904fccf… dirty:16 debug 4750/0/10 release
+4727/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0`. The
+Linux and Windows gates did not run.
+
+Red at the pin `8904fccf`: `a568` gives five S014, `a569` four,
+`t131` two. `node` v24.22.1 prints each line of `a568`, and each
+line of `a569` except the mismatch message (C6).
+
+Helper counts for a class with a `V | null` field: 6 for
+`JSON.stringify` and 11 for `JSON.parse`, with 1 call and with
+20 calls.

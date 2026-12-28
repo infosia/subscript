@@ -94,12 +94,6 @@ No item is open in this group.
     `find` on `A[]` has no result form. `Enum | null` stays S011
     (§407.5 item 4).
 
-71. `JSON.stringify` and `JSON.parse<D>` reject a field of type
-    `V | null` of a source value class (§409.7 item 2). §427 takes
-    it. A field `W | null` of a `@ValueType` class stays rejected:
-    owner decision of 2026-12-28 (§427 rule 6); it is not an open
-    item.
-
 ## 3. Gate and test infrastructure
 
 20. Platform runs not recorded: §298.4 item 1 (`cl`), §280.4 item 3
@@ -107,7 +101,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §426 did not run on that host. The Windows
+    `525f516d`: §407 to §427 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -253,6 +247,7 @@ tier alone ranks below groups 2 to 5a.
   items 1 to 5.
 - The function tables: §424.4 items 3, 4.
 - The method and field tables: §425.4 items 1, 4, 5.
+- JSON of a nullable value class: §427.5 items 1 to 3.
 - The shared JSON helpers: §426.5 items 1 to 6 (the order and the
   count of helper diagnostics in a rejected program, the call fact
   check, paths that no round ran).

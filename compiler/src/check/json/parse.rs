@@ -129,7 +129,7 @@ impl<'p> Checker<'p> {
                 format!(
                     "`JSON.parse` cannot deserialize `{name}`; Q28 accepts sized numerics \
                      except f16, boolean, string, arrays, @ValueType values, reference \
-                     classes, and Ref | null"
+                     classes, and `T | null`"
                 ),
                 member_pos,
             );

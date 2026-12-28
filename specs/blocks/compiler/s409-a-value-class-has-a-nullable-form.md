@@ -131,7 +131,8 @@ too, and the form of a value record does not depend on its origin.
 - §406: the optional parameter `x?: V` keeps its form.
 - A value of `V` has no null test.
 - `JSON.stringify` and `JSON.parse<D>` reject a class with a field of
-  type `V | null`, as for `B | null`.
+  type `B | null` of a boundary value class. *(§427: a source value
+  class `V` in `V | null` is a JSON type.)*
 
 ### 409.3 Acceptance
 

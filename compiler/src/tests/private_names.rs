@@ -187,7 +187,7 @@ fn json_stringify_names_the_private_field_that_blocks_it() {
          export function main(): void { print(JSON.stringify(new Holder())); }\n",
     );
     assert!(
-        diagnostic.message.ends_with("classes, and Ref | null"),
+        diagnostic.message.ends_with("classes, and `T | null`"),
         "{}",
         diagnostic.message
     );

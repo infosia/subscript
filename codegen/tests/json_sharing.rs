@@ -120,3 +120,25 @@ export function main(): void { print("ok"); }
         b"ok\n"
     );
 }
+
+#[test]
+fn json_nullable_value_corpus_runs_in_interpreter() {
+    for (source, expected) in [
+        (
+            include_str!("../../corpus/accept/a568-json-nullable-value-class-stringify.ts"),
+            include_str!("../../corpus/accept/a568-json-nullable-value-class-stringify.expected"),
+        ),
+        (
+            include_str!("../../corpus/accept/a569-json-nullable-value-class-parse.ts"),
+            include_str!("../../corpus/accept/a569-json-nullable-value-class-parse.expected"),
+        ),
+    ] {
+        let hir = check_program(&[SourceFile::new("main.ts", source)]).unwrap();
+        let lir = lower_module(&hir).unwrap();
+        verify_module(&lir).unwrap();
+        assert_eq!(
+            subscript_codegen::interpreter::interpret(&lir).unwrap(),
+            expected.as_bytes()
+        );
+    }
+}

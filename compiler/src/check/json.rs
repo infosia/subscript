@@ -129,7 +129,7 @@ impl<'p> Checker<'p> {
                 None => format!(
                     "`JSON.stringify` cannot serialize `{name}`; P13 accepts sized numerics \
                      except f16, boolean, string, Date, arrays, @ValueType values, reference \
-                     classes, and Ref | null"
+                     classes, and `T | null`"
                 ),
             };
             self.reject_subset(RejectionSite::JsonStringifyDomain, message, member_pos);
@@ -302,8 +302,7 @@ impl<'p> Checker<'p> {
                 }
                 Type::Nullable(inner, _) => {
                     let shape = checker.apparent_type(inner);
-                    (matches!(shape, Type::Array(_) | Type::Str)
-                        || matches!(shape, Type::Class(id) if !checker.classes[id.0].is_value))
+                    (matches!(shape, Type::Array(_) | Type::Str) || matches!(shape, Type::Class(_)))
                         && visit(checker, inner, active, done)
                 }
                 Type::Class(id) => {
@@ -581,7 +580,12 @@ impl<'p> Checker<'p> {
                     ty: Type::Bool,
                     pos: pos.clone(),
                 };
-                let narrowed = locals.value((**inner).clone());
+                let mut narrowed = locals.value((**inner).clone());
+                if matches!(self.apparent_type(inner), Type::Class(id) if self.classes[id.0].is_value)
+                {
+                    narrowed = locals.value(ty.clone());
+                    narrowed.ty = (**inner).clone();
+                }
                 Ok(vec![hir::Stmt::If {
                     cond,
                     then: vec![hir::Stmt::Expr(self.json_call(

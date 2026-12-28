@@ -125,6 +125,7 @@ pub fn trap_expectation(id: &str) -> (TrapKind, u32, u32) {
         "t127-json-shared-helper-non-finite" => (TrapKind::JsonNumber, 13, 9),
         "t128-json-shared-helper-cycle" => (TrapKind::JsonCycle, 12, 9),
         "t129-json-shared-helper-child-fault" => (TrapKind::JsonNumber, 17, 9),
+        "t131-json-nullable-value-class-non-finite" => (TrapKind::JsonNumber, 14, 9),
         "t130-json-shared-helper-parse-uncaught" => (TrapKind::UncaughtException, 13, 13),
 
         "t126-regex-test-after-free-q6" => (TrapKind::UseAfterDelete, 12, 3),

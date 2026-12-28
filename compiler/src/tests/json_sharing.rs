@@ -395,3 +395,44 @@ export function main(): void { print(new Store().dump("a")); }
         ]
     );
 }
+
+#[test]
+fn json_nullable_value_helpers_are_shared() {
+    for (parse, direction) in [(false, "stringify"), (true, "parse")] {
+        let make = |calls| {
+            let mut source = String::from(
+                "@ValueType class V { x: f32 = 2; y: i32 = 3; } class D { v: V | null = null; }",
+            );
+            for i in 0..calls {
+                source.push_str(&if parse {
+                    format!("function f{i}(s: string): D {{ return JSON.parse<D>(s); }}")
+                } else {
+                    format!("function f{i}(d: D): string {{ return JSON.stringify(d); }}")
+                });
+            }
+            check_one(&source).unwrap()
+        };
+        let one = helpers(&make(1), direction);
+        println!("{direction}: {one}, {}", helpers(&make(20), direction));
+        assert!(one > 0);
+        assert_eq!(one, helpers(&make(20), direction));
+    }
+    for source in [
+        include_str!("../../../corpus/accept/a568-json-nullable-value-class-stringify.ts"),
+        include_str!("../../../corpus/accept/a569-json-nullable-value-class-parse.ts"),
+    ] {
+        check_one(source).unwrap();
+    }
+}
+
+#[test]
+fn json_nullable_boundary_value_stays_rejected() {
+    let errors = check_program(&[
+        SourceFile::ambient("mirror.d.ts", "declare class B { x: f32; }"),
+        SourceFile::entry("main.ts", "class D { v: B | null = null; } function f(d: D): string { return JSON.stringify(d); }"),
+    ]).unwrap_err();
+    assert!(
+        errors.iter().any(|d| d.code.as_str() == "S014"),
+        "{errors:?}"
+    );
+}

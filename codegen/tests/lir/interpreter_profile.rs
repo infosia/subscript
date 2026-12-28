@@ -8,6 +8,7 @@ const FULL_INTERPRETER_SWEEP_ENV: &str = "SUBSCRIPT_FULL_INTERPRETER_SWEEP";
 /// subset. Each entry proves both the trap kind/site and trap-stop stdout.
 #[cfg(debug_assertions)]
 const DEBUG_INTERPRETER_TRAPS: &[(&str, &str, &str, u32, u32)] = &[
+    ("t131-json-nullable-value-class-non-finite", "§427 nullable JSON value", "json-non-finite-number", 14, 9),
     ("t127-json-shared-helper-non-finite", "§426 shared JSON caller", "json-non-finite-number", 13, 9),
     ("t128-json-shared-helper-cycle", "§426 shared JSON caller", "json-cycle", 12, 9),
     ("t129-json-shared-helper-child-fault", "§426 shared JSON caller", "json-non-finite-number", 17, 9),

@@ -1,0 +1,6 @@
+true
+2
+5
+null
+[{"x":2,"y":3},null]
+JSON.parse: document does not match D at $.v.x: expected f32, found string
