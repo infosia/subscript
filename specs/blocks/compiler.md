@@ -470,3 +470,4 @@ Every section, with its status:
 | §427 | JSON takes a nullable value class | active | [`s427-json-takes-a-nullable-value-class.md`](compiler/s427-json-takes-a-nullable-value-class.md) |
 | §428 | A `switch` takes a nullable discriminant | active | [`s428-a-switch-takes-a-nullable-discriminant.md`](compiler/s428-a-switch-takes-a-nullable-discriminant.md) |
 | §429 | An optional alias parameter shows its absence | active | [`s429-an-optional-alias-parameter-shows-its-absence.md`](compiler/s429-an-optional-alias-parameter-shows-its-absence.md) |
+| §430 | A constructor parameter default is checked against its type | active | [`s430-a-constructor-parameter-default-is-checked-against-its-type.md`](compiler/s430-a-constructor-parameter-default-is-checked-against-its-type.md) |
