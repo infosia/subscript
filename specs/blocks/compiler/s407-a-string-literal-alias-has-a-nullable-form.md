@@ -76,7 +76,9 @@ C layout of an `i32` (invariant 1). An integer has no such value, so
    rejects `print(x)` (TS2345) and `const s: string = x` (TS2322).
    *(Amended 2026-12-28 by §428: a `switch` discriminant takes
    `A | null`.)*
-7. **Nested positions stay rejected.** `A | null` is not legal as an
+7. *(Amended by §433: the nested positions are legal, as for
+   `string | null`. The text below states the rule before §433.)*
+   **Nested positions stay rejected.** `A | null` is not legal as an
    array element, as a type argument (explicit or inferred), as a
    `Map` key or value, as a `Set` element, as a `FixedArray` element,
    as the result of an async function or a generator, or in a tuple

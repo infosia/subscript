@@ -21,7 +21,9 @@ of an alias value is the text of its member.
 
 ### 432.1 Rules
 
-1. **A string-literal alias is a JSON type**, plain or
+1. *(Amended by §433 rule 4: a nested `A | null` is a JSON type
+   where a nested `string | null` is one.)*
+   **A string-literal alias is a JSON type**, plain or
    wire-mapped (§52), in each position where a `string` is one:
    a root value, a field of a reference class and of a
    `@ValueType` class, an array element, and a `FixedArray`
