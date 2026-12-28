@@ -469,3 +469,4 @@ Every section, with its status:
 | §426 | A JSON helper takes the position of its call | active | [`s426-a-json-helper-takes-the-position-of-its-call.md`](compiler/s426-a-json-helper-takes-the-position-of-its-call.md) |
 | §427 | JSON takes a nullable value class | active | [`s427-json-takes-a-nullable-value-class.md`](compiler/s427-json-takes-a-nullable-value-class.md) |
 | §428 | A `switch` takes a nullable discriminant | active | [`s428-a-switch-takes-a-nullable-discriminant.md`](compiler/s428-a-switch-takes-a-nullable-discriminant.md) |
+| §429 | An optional alias parameter shows its absence | active | [`s429-an-optional-alias-parameter-shows-its-absence.md`](compiler/s429-an-optional-alias-parameter-shows-its-absence.md) |
