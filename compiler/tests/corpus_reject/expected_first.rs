@@ -5,6 +5,17 @@
 use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
+    ("r694-s436-interface-unused.ts", RuleCode::S100, 8),
+    ("r695-s436-interface-used.ts", RuleCode::S100, 8),
+    ("r696-s436-interface-call.ts", RuleCode::S100, 8),
+    ("r697-s436-function-type.ts", RuleCode::S100, 8),
+    ("r704-s436-constructor-default.ts", RuleCode::S100, 8),
+    ("r698-s436-optional-function.ts", RuleCode::S100, 8),
+    ("r699-s436-optional-method.ts", RuleCode::S100, 8),
+    ("r700-s436-wire-function.ts", RuleCode::S100, 8),
+    ("r701-s436-wire-method.ts", RuleCode::S100, 8),
+    ("r702-s436-constructor.ts", RuleCode::S100, 8),
+    ("r703-s436-conditional.ts", RuleCode::S100, 8),
     ("r691-nullable-alias-find.ts", RuleCode::S014, 7),
     ("r692-nullable-alias-get.ts", RuleCode::S014, 7),
     ("r693-nullable-alias-join.ts", RuleCode::S014, 7),

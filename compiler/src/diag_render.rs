@@ -230,9 +230,11 @@ pub(crate) fn render_detail_lines(
         let _ = writeln!(rendered, "{gutter_padding}= note: {note}");
     }
     if let Some(entry) = example {
-        let _ = writeln!(rendered, "{gutter_padding}= TypeScript accepts:");
-        for line in entry.ts.lines() {
-            let _ = writeln!(rendered, "{gutter_padding}|   {line}");
+        if !entry.ts.is_empty() {
+            let _ = writeln!(rendered, "{gutter_padding}= TypeScript accepts:");
+            for line in entry.ts.lines() {
+                let _ = writeln!(rendered, "{gutter_padding}|   {line}");
+            }
         }
         let _ = writeln!(rendered, "{gutter_padding}= subscript:");
         for line in entry.subscript.lines() {

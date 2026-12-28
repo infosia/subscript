@@ -874,6 +874,14 @@ impl<'p> Checker<'p> {
                     }
                     let mut params = Vec::new();
                     for param in &ctor.value.params.items {
+                        if ctor.value.body.is_none() && param.initializer.is_some() {
+                            let name = self.prog.snippet(param.pattern.span()).unwrap_or_default();
+                            self.reject_subset(
+                                RejectionSite::DefaultConstructorSignatureParameter,
+                                format!("a constructor signature cannot declare a default for parameter `{name}`; remove the default and put it on the constructor body"),
+                                self.pos(param.span),
+                            );
+                        }
                         {
                             self.allow_wire_alias_boundary = self.in_boundary;
                             let saved = self.task_group_parameters;

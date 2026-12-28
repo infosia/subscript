@@ -225,7 +225,8 @@ impl Diagnostic {
         (
             self.rule.unwrap_or_else(|| self.code.explanation()),
             self.divergence
-                .map(|divergence| self.example.copied().unwrap_or_else(|| divergence.entry())),
+                .map(|divergence| self.example.copied().unwrap_or_else(|| divergence.entry()))
+                .or_else(|| self.example.filter(|entry| entry.ts.is_empty()).copied()),
         )
     }
 

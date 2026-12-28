@@ -35,12 +35,10 @@ implementation commit of that section.
     TS2366 or TS2454 (§428.5 item 1). The output equals `node`.
     Contrived: 7 of 1,200 generated programs.
 
-82. An interface method with a parameter default checks
-    (`interface I { m(a: i32, b: i32 = 3): i32; }`); `tsc` gives
-    TS2371 (§430.6).
-
-84. `o1(null)` for `o1(v?: A)` with a string-literal alias `A`
-    checks and gives the absence; `tsc` gives TS2345 (§431.5).
+88. A constructor overload signature is not compared with its
+    implementation: `constructor(a: string, b: string);
+    constructor(a: i32) {…}` checks, and `tsc` gives TS2394
+    (§436.4). Rare.
 
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
@@ -137,7 +135,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §435 did not run on that host. The Windows
+    `525f516d`: §407 to §436 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

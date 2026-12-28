@@ -912,6 +912,18 @@ impl<'p> Checker<'p> {
             &fn_ty.params,
             self.prog.allocator,
         ) {
+            if parameter.initializer.is_some() {
+                let name = self
+                    .prog
+                    .snippet(parameter.pattern.span())
+                    .unwrap_or_default();
+                self.reject_subset(
+                    RejectionSite::DefaultFunctionTypeParameter,
+                    format!("a function type cannot declare a default for parameter `{name}`; remove the default and put it on the function body"),
+                    self.pos(parameter.span),
+                );
+                return Type::Error;
+            }
             if parameter.optional {
                 self.reject_subset(
                     RejectionSite::OptionalFunctionTypeParameter,

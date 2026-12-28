@@ -15,6 +15,19 @@ macro_rules! optional_example {
     }};
 }
 
+// §436: defaults require a declaration with a body.
+macro_rules! surface_example {
+    ($ts:expr, $subscript:expr, $why:expr) => {{
+        const ENTRY: DivergenceEntry = DivergenceEntry {
+            ts: $ts,
+            subscript: $subscript,
+            why: $why,
+            ..Divergence::BodilessDeclareGenericMethod.entry()
+        };
+        Some(&ENTRY)
+    }};
+}
+
 pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
     match site {
         RejectionSite::OptionalTypeParameter => optional_example!(
@@ -31,6 +44,21 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
             "const g = (x?: i32): i32 => 0;",
             "function g(x?: i32): i32 { return x !== undefined ? x : 0; }",
             "A lambda has no presence parameter. A function declaration can declare an optional parameter of a non-nullable type."
+        ),
+        RejectionSite::DefaultInterfaceMethodParameter => surface_example!(
+            "",
+            "interface I { m(x: i32): i32; }",
+            "An interface method has no body. Put the default on the class method."
+        ),
+        RejectionSite::DefaultConstructorSignatureParameter => surface_example!(
+            "",
+            "class C { v: i32; constructor(a: i32) { this.v = a; } }",
+            "A constructor signature has no body. Put the default on the constructor body."
+        ),
+        RejectionSite::DefaultFunctionTypeParameter => surface_example!(
+            "",
+            "type F = (x: i32) => i32;",
+            "A function type has no body. Put the default on the function body."
         ),
         RejectionSite::OptionalInterfaceMethodParameter => optional_example!(
             "interface I { m(x?: i32): i32; }",

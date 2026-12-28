@@ -968,3 +968,39 @@ fn absent_alias_call_uses_its_absence_representation() {
         }
     }
 }
+
+/// §436: a declaration without a body cannot carry a default.
+#[test]
+fn bodyless_defaults() {
+    let files = [SourceFile::entry(
+        "main.ts",
+        "interface I { m(x:i32=3):i32; }",
+    )];
+    let errors = check_program(&files).expect_err("a bodyless default is invalid");
+    let rendered = crate::render_diagnostics(&files, &errors);
+    assert!(rendered.contains("= subscript:"));
+    assert!(!rendered.contains("= TypeScript accepts:"));
+    rejects("interface I { m(x:i32=3):i32; }", "S100", "parameter `x`");
+    rejects("type F=(x:i32=3)=>i32;", "S100", "parameter `x`");
+    rejects(
+        "class C { v: i32; constructor(a: i32 = 3); constructor(a: i32) { this.v = a; } }",
+        "S100",
+        "parameter `a`",
+    );
+    check_program(&[SourceFile::entry("main.ts", "interface I { m(x:i32):i32; } class C implements I { m(x:i32=3):i32{return x;} } type F=(x:i32)=>i32;")]).expect("body defaults are valid");
+}
+
+/// §436: only null-spelled alias places accept null literals.
+#[test]
+fn optional_alias_null() {
+    for alias in ["type A=\"x\"|\"y\";", "type A=CEnum<{x:0;y:1}>;"] {
+        for argument in ["null", "true ? null : \"x\""] {
+            rejects(
+                &format!("{alias} function f(v?:A):void{{}} f({argument});"),
+                "S100",
+                "null",
+            );
+        }
+        check_program(&[SourceFile::entry("main.ts", format!("{alias} function f(v?:A):void{{}} function n(v:A|null):void{{}} f();f(\"x\");f(undefined);n(null);n(true ? null : \"x\");"))]).expect("valid alias arguments");
+    }
+}

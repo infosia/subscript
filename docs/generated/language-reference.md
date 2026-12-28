@@ -366,21 +366,20 @@ export function main(): void { const e = new Error("x"); print(`${e.stack}`); pr
 
 Constructs outside the decided language surface are rejected.
 
-Pinned corpus: [`corpus/reject/r677-constructor-type.ts`](../corpus/reject/r677-constructor-type.ts), line 8.
+Pinned corpus: [`corpus/reject/r694-s436-interface-unused.ts`](../corpus/reject/r694-s436-interface-unused.ts), line 8.
 
 Header guidance:
 
 ```text
-// tsc: rejects TS2322
-// pin: checks without diagnostics (Red).
+// tsc: rejects TS2371
+// pin: accepts
 // expected-error: S100 at line 8
 ```
 
 ```ts
-// pin: checks without diagnostics (Red).
+// pin: accepts
 // expected-error: S100 at line 8
-class C { s: string; constructor(b: string = 5) { this.s = b; } }
-export function main(): void {}
+interface I { m(x:i32=3):i32; } export function main():void{}
 ```
 
 ## Listed diagnostic examples (§182)

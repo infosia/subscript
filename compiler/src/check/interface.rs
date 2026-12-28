@@ -231,6 +231,14 @@ impl<'p> Checker<'p> {
                                 ast::BindingPattern::BindingIdentifier(_)
                             ) =>
                         {
+                            if parameter.initializer.is_some() {
+                                let name = self.prog.snippet(parameter.pattern.span()).unwrap_or_default();
+                                self.reject_subset(
+                                    RejectionSite::DefaultInterfaceMethodParameter,
+                                    format!("an interface method cannot declare a default for parameter `{name}`; remove the default and put it on the class method"),
+                                    self.pos(parameter.span),
+                                );
+                            }
                             self.resolve_param_pat_kind(
                                 parameter,
                                 super::OptionalPlace::InterfaceMethod,

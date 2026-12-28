@@ -1155,8 +1155,14 @@ impl<'p> Checker<'p> {
         }
         self.convert_string_operand(value, super::string_operand::StringOperand::Place(to));
         self.place_function_value(value, to, fx);
-        // compiler.md §407 rule 9: a `null` of `A | null` carries its alias.
-        if matches!(value.kind, hir::ExprKind::Null) && self.nullable_alias_context(to).is_some() {
+        // §436: only a null-spelled alias place accepts the null literal.
+        if matches!(value.kind, hir::ExprKind::Null)
+            && matches!(
+                self.apparent_type(to),
+                Type::Nullable(_, crate::types::Absence::Null)
+            )
+            && self.nullable_alias_context(to).is_some()
+        {
             value.ty = self.apparent_type(to);
         }
         let accepted = self.assignable(&value.ty, to);

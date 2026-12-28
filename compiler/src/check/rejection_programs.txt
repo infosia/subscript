@@ -10703,3 +10703,21 @@ function f(v: string | null, l: string | null): void { switch(v) { case l: break
 export function main(): void {}
 END FILE
 END PROGRAM
+PROGRAM	s436-interface-default	TS2371		0
+FILE	E	main.ts
+interface I { m(x: i32 = 3): i32; }
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s436-function-type-default	TS2371		0
+FILE	E	main.ts
+type F = (x: i32 = 3) => i32;
+export function main(): void {}
+END FILE
+END PROGRAM
+PROGRAM	s436-constructor-signature-default	TS2371		0
+FILE	E	main.ts
+class C { v: i32; constructor(a: i32 = 3); constructor(a: i32) { this.v = a; } }
+export function main(): void {}
+END FILE
+END PROGRAM

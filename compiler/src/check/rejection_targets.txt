@@ -1658,3 +1658,6 @@ LiteralAliasSwitchCoverage	s428-missing.ts	S100	non-exhaustive switch over strin
 LiteralAliasDuplicateCase	s428-duplicate.ts	S100	duplicate case label null
 SwitchDiscriminantKind	s428-class.ts	S100	switch discriminants are integers, enums, strings, or string-literal union aliases; got `C | null`
 NullableSwitchLabel	s428-label.ts	S100	case label has nullable type `string | null`; test the label value with `!== null` first, or use `case null`
+DefaultInterfaceMethodParameter	s436-interface-default	S100	an interface method cannot declare a default for parameter `x`; remove the default and put it on the class method
+DefaultFunctionTypeParameter	s436-function-type-default	S100	a function type cannot declare a default for parameter `x`; remove the default and put it on the function body
+DefaultConstructorSignatureParameter	s436-constructor-signature-default	S100	a constructor signature cannot declare a default for parameter `a`; remove the default and put it on the constructor body
