@@ -1254,7 +1254,8 @@ serializer for it.
 
 Serializable: the sized numerics, `boolean`, `string`, `Date`, `T[]`,
 `FixedArray<T, N>`, `@ValueType` value classes, reference classes, and
-`Ref | null`. Rejected (S014): `object` (boundary-opaque — it has no
+`Ref | null`. `V | null` of a source value class `V` is serializable
+too (compiler §427). Rejected (S014): `object` (boundary-opaque — it has no
 type to serialize), function types, `Map`/`Set`, and `f16`.
 
 - **`Map`/`Set` are rejected rather than serialized.** JS gives `{}`

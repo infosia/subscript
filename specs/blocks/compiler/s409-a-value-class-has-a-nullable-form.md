@@ -222,8 +222,9 @@ it.
 ### 409.7 Open
 
 1. A field `W | null` of a `@ValueType` class stays rejected (C2).
+   Owner decision of 2026-12-28: it stays rejected (§427 rule 6).
 2. `JSON.stringify` and `JSON.parse<D>` reject a field of type
-   `V | null`, as for `B | null`.
+   `V | null`, as for `B | null`. *(Closed by §427.)*
 3. The payload alignment of a box (rule 5) has a dev-tier test that
    reads the address. The ship tier has no test that reads the
    address; `a553` reads the values of aligned boxes.

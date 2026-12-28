@@ -94,10 +94,11 @@ No item is open in this group.
     `find` on `A[]` has no result form. `Enum | null` stays S011
     (§407.5 item 4).
 
-71. A nullable value class `V | null` (§409) has positions that
-    `tsc` accepts and the checker rejects: a field `W | null` of a
-    `@ValueType` class, and a field `V | null` in `JSON.stringify`
-    and `JSON.parse<D>` (§409.7 items 1, 2).
+71. `JSON.stringify` and `JSON.parse<D>` reject a field of type
+    `V | null` of a source value class (§409.7 item 2). §427 takes
+    it. A field `W | null` of a `@ValueType` class stays rejected:
+    owner decision of 2026-12-28 (§427 rule 6); it is not an open
+    item.
 
 ## 3. Gate and test infrastructure
 
