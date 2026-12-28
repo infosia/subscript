@@ -1643,12 +1643,6 @@ BinaryStringOperand	s407-string-operand	S100	operator not defined for `string` a
 CompoundStringOperand	s407-compound-string-operand	S100	operator `+=` is not defined for `string` and `A | null`; a null test first gives the alias `A`
 AssignmentTypeMismatch	s407-print	S100	type mismatch: the argument expects `string`, got `A | null`; a null test first gives the alias `A`
 AssignmentTypeMismatch	s407-alias-argument	S100	type mismatch: the argument expects `A`, got `A | null`; a null test first gives the alias `A`
-NullableNonReference	s407-array-element	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as an array element
-NullableNonReference	s407-type-argument	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as a type argument
-NullableNonReference	s407-map-value	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as a `Map` value
-NullableNonReference	s407-fixed-array-element	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as a `FixedArray` element
-NullableNonReference	s407-async-result	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as the result of an async function
-NullableNonReference	s407-generator-result	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as the result of a generator
 NullableNonReference	s407-descriptor-field	S011	unions are limited to `Ref | null`; the field `m` of `D` crosses the C boundary, and `A | null` of a string-literal alias has no C form
 NullableNonReference	s407-worker-entry	S011	unions are limited to `Ref | null`; the parameter `n` of the `Worker.spawn` entry `w` crosses the C boundary, and `A | null` of a string-literal alias has no C form
 WireAliasNestedForeignReturn	s407-mirror-result	S100	wire-mapped aliases are supported only as direct foreign-function returns; the result of `give` nests one inside another boundary type

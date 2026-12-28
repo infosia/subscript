@@ -91,7 +91,7 @@ NonNullableNullEquality	nonnull-null-equality-0,nonnull-null-equality-1,nonnull-
 NullableCallFinallyJump	s315-call-loop,s315-call-switch
 NullableMemberFinallyJump	r521-loop-break-finalizer,r522-switch-break-finalizer
 NullableNominalAssignmentFinallyJump	s315-nominal-loop,s315-nominal-switch
-NullableNonReference	c-nullable-scalar,s407-array-element,s407-async-result,s407-descriptor-field,s407-fixed-array-element,s407-generator-result,s407-map-value,s407-type-argument,s407-worker-entry
+NullableNonReference	c-nullable-scalar,s407-descriptor-field,s407-worker-entry
 NullableStringAssertion	NullableStringAssertion,nullable-string-assertion-witness-2,nullable-string-assertion-witness-3
 NumberGlobalValue	s020.ts,s021.ts
 NumberLiteralAnnotation	NumberLiteralAnnotation,c-annotation-literal

@@ -5,6 +5,9 @@
 use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
+    ("r691-nullable-alias-find.ts", RuleCode::S014, 7),
+    ("r692-nullable-alias-get.ts", RuleCode::S014, 7),
+    ("r693-nullable-alias-join.ts", RuleCode::S014, 7),
     ("r682-unassigned-capture-field.ts", RuleCode::S009, 12),
     ("r683-unassigned-capture-return.ts", RuleCode::S009, 12),
     ("r684-unassigned-capture-push.ts", RuleCode::S009, 12),
@@ -108,11 +111,6 @@ pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
     ("r518-undefined-type-parameter.ts", RuleCode::S100, 8),
     ("r519-mirror-generator.ts", RuleCode::S100, 10),
     ("r520-loop-nullable-continue.ts", RuleCode::S011, 14),
-    ("r690-json-nullable-alias-map-chain.ts", RuleCode::S014, 12),
-    ("r689-json-nullable-alias-bound.ts", RuleCode::S014, 11),
-    ("r688-json-nullable-alias-fixed.ts", RuleCode::S014, 10),
-    ("r687-json-nullable-alias-indexed.ts", RuleCode::S014, 10),
-    ("r686-json-nullable-alias-for-of.ts", RuleCode::S014, 10),
     (
         "r685-json-nullable-alias-value-field.ts",
         RuleCode::S011,

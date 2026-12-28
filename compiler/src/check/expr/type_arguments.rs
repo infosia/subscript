@@ -112,36 +112,9 @@ impl<'p> Checker<'p> {
         (arguments.params.len() == count).then_some(arguments.params.as_slice())
     }
 
-    /// Resolves one explicit type argument of an intrinsic call. `A | null`
-    /// is not a type argument (compiler.md §407 rule 7).
+    /// Resolves one explicit type argument (§433 rule 1).
     pub(in crate::check) fn resolve_type_argument(&mut self, argument: &ast::TSType) -> Type {
-        self.resolve_type_argument_at(argument, Some(crate::hir::nullable_alias::TYPE_ARGUMENT))
-    }
-
-    /// Resolves one explicit type argument. `position` is the position
-    /// text of the whole argument, or `None` if the argument is the type of
-    /// a value: the accumulator of `reduce` and `reduceRight` is a
-    /// parameter and a result of the callback (compiler.md §407 rule 7).
-    fn resolve_type_argument_at(
-        &mut self,
-        argument: &ast::TSType,
-        position: Option<&'static str>,
-    ) -> Type {
-        let ty = self.resolve_type(argument);
-        let instance = ty.instance_type();
-        let Some((position, nullable)) =
-            crate::hir::nullable_alias::nested_position(&instance, position)
-        else {
-            return ty;
-        };
-        let message =
-            super::super::nullable_alias::nested_message(&self.type_name(nullable), position);
-        self.reject_subset(
-            RejectionSite::NullableNonReference,
-            message,
-            self.pos(argument.span()),
-        );
-        Type::Error
+        self.resolve_type(argument)
     }
 
     /// Records that `call` reaches a user method (`method`) or a user
@@ -165,7 +138,7 @@ impl<'p> Checker<'p> {
     ) -> (Option<Type>, Option<hir::Expr>, Option<Type>) {
         let explicit = self
             .type_arguments_of(call, 1)
-            .map(|arguments| self.resolve_type_argument_at(&arguments[0], None))
+            .map(|arguments| self.resolve_type_argument(&arguments[0]))
             .filter(|ty| !matches!(&self.apparent_type(ty), Type::Error));
         let arg = &call.arguments[0];
         if matches!(arg, ast::Argument::SpreadElement(_)) {

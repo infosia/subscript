@@ -402,7 +402,7 @@ impl<'p> Checker<'p> {
         )));
         // A `void` result has no placeholder value.
         let placeholder = (self.apparent_type(ret) != Type::Void)
-            .then(|| expr(hir::ExprKind::Zero, ret.clone(), pos));
+            .then(|| super::optional_parameter::optional_absence(ret, pos.clone()));
         out.push(hir::Stmt::Return {
             value: placeholder,
             pos: pos.clone(),

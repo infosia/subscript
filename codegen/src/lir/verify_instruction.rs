@@ -894,17 +894,28 @@ pub(super) fn verify_instruction_contract(
                         && spreads.iter().zip(&operand_types).all(
                             |(spread, operand)| match spread {
                                 None => operand == &l::ValueType::Data((**element).clone()),
-                                Some(_) => matches!(operand, l::ValueType::Data(source)
-                                    if !matches!((source, element.as_ref()),
-                                        (Type::Array(source) | Type::FixedArray(source, _) | Type::Set(source), Type::Nullable(target, _))
-                                        if source == target && matches!(source.as_ref(), Type::Class(id) if is_value_class(*id)))),
+                                Some(kind) => matches!(operand, l::ValueType::Data(source)
+                                    if match (kind, source) {
+                                        (l::SpreadKind::Array, Type::Array(source))
+                                        | (l::SpreadKind::FixedArray, Type::FixedArray(source, _))
+                                        | (l::SpreadKind::SetValues, Type::Set(source)) => source == element || (matches!(element.as_ref(), Type::Nullable(target, _) if target == source)
+                                            && !matches!(source.as_ref(), Type::Class(id) if is_value_class(*id)))
+                                            || (source.as_ref() == &Type::Null
+                                            && matches!(element.as_ref(), Type::Nullable(_, _))
+                                            && hir::same_null_representation(source, element)),
+                                        (l::SpreadKind::StringCodePoints, Type::Str) => matches!(element.as_ref(), Type::Str) || matches!(element.as_ref(), Type::Nullable(inner, _) if inner.as_ref() == &Type::Str),
+                                        _ => false,
+                                    }),
                             },
                         )
                 }
                 _ => false,
             };
             if !valid {
-                bad("spread-array literal signature is invalid", errors);
+                bad(
+                    "spread-array literal signature is invalid: element representations differ",
+                    errors,
+                );
             }
         }
         l::InstructionKind::MapFromSource => {

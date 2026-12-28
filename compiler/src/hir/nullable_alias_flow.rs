@@ -95,7 +95,10 @@ fn function_params(ty: &Type) -> Vec<Type> {
 
 fn element(ty: &Type) -> Option<Type> {
     match ty {
-        Type::Array(element) | Type::FixedArray(element, _) => Some(element.as_ref().clone()),
+        Type::Array(element) | Type::FixedArray(element, _) | Type::Set(element) => {
+            Some(element.as_ref().clone())
+        }
+        Type::Str => Some(Type::Str),
         _ => None,
     }
 }
@@ -241,8 +244,17 @@ impl Walk<'_> {
             }
             ExprKind::ArraySpreadLit(elements) => {
                 if let Some(place) = element(&value.ty) {
-                    for item in elements.iter().filter(|item| item.spread.is_none()) {
-                        self.flow(&item.expr, &place);
+                    for item in elements {
+                        if item.spread.is_none() {
+                            self.flow(&item.expr, &place);
+                        } else if let Some(source) = element(&item.expr.ty) {
+                            if super::nullable_alias::representation(&source)
+                                != super::nullable_alias::representation(&place)
+                                && !item.box_value
+                            {
+                                self.hits.push(item.expr.pos.clone());
+                            }
+                        }
                     }
                 }
             }
@@ -345,8 +357,7 @@ impl Walk<'_> {
 }
 
 /// The position of each `null` that reaches an alias place with no
-/// reserved discriminant (§407 rule 10). A module with no string-literal
-/// alias has no such place, and the walk does not run.
+/// reserved discriminant (§407 rule 10), or an unconverted container copy (§433 rule 7).
 pub(crate) fn null_flows(module: &Module) -> Vec<Pos> {
     check(module, false, false)
 }
@@ -357,7 +368,7 @@ pub(crate) fn switch_exits(module: &Module) -> Vec<Pos> {
 }
 
 fn check(module: &Module, switches_only: bool, zeros_only: bool) -> Vec<Pos> {
-    if module.string_aliases.is_empty() {
+    if module.string_aliases.is_empty() && (switches_only || zeros_only) {
         return Vec::new();
     }
     let mut walk = Walk {

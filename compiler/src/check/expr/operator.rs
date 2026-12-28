@@ -929,7 +929,7 @@ impl<'p> Checker<'p> {
                     "operator `{operator}` is not defined for `{}` and `{}`{}",
                     self.type_name(&lt),
                     self.type_name(&rt),
-                    self.null_test_fix(&[&lt, &rt])
+                    self.null_test_fix_for_exprs(&[&left, &right])
                 ),
                 pos.clone(),
             );
@@ -1045,7 +1045,7 @@ impl<'p> Checker<'p> {
                 equality_operator.map_or_else(
                     || {
                         let fix = if op == B::Addition {
-                            self.null_test_fix(&[&lt, &rt])
+                            self.null_test_fix_for_exprs(&[&left, &right])
                         } else {
                             String::new()
                         };

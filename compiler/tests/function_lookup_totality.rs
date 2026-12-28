@@ -492,14 +492,6 @@ const ALLOW: &[(&str, &str, &str, &str, usize, &str)] = &[
         "Initializer effects enumerate generator methods.",
     ),
     (
-        "compiler/src/check/nullable_alias.rs",
-        "represent",
-        "functions",
-        "filter",
-        1,
-        "Nullable validation enumerates async declarations.",
-    ),
-    (
         "compiler/src/check/pipeline.rs",
         "run_with_effects",
         "functions",

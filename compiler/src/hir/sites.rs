@@ -533,12 +533,17 @@ impl Expr {
                 sites.push(allocation(&self.pos));
                 sites.extend(elems.iter().map(|elem| allocation(&elem.expr.pos)));
                 for elem in elems.iter().filter(|elem| elem.box_value) {
-                    sites.extend([
-                        allocation(&elem.expr.pos),
-                        allocation(&elem.expr.pos),
-                        lifetime(&elem.expr.pos),
-                        lifetime(&elem.expr.pos),
-                    ]);
+                    // Null conversion allocates the output array, but no element box (§433 rule 7).
+                    sites.push(allocation(&elem.expr.pos));
+                    if !elem
+                        .expr
+                        .ty
+                        .iteration_element()
+                        .is_some_and(|(_, ty)| ty == Type::Null)
+                    {
+                        sites.push(allocation(&elem.expr.pos));
+                    }
+                    sites.extend([lifetime(&elem.expr.pos), lifetime(&elem.expr.pos)]);
                 }
                 sites
             }

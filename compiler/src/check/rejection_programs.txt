@@ -10606,49 +10606,6 @@ function f(x: A | null): void { g(x); }
 export function main(): void { f(null); }
 END FILE
 END PROGRAM
-PROGRAM	s407-array-element			0
-FILE	E	main.ts
-type A = "a" | "b";
-const xs: (A | null)[] = [];
-export function main(): void {}
-END FILE
-END PROGRAM
-PROGRAM	s407-type-argument			0
-FILE	E	main.ts
-type A = "a" | "b";
-class Box<T> { constructor(readonly v: T) {} }
-function f(x: A | null): void { const b = new Box(x); }
-export function main(): void { f(null); }
-END FILE
-END PROGRAM
-PROGRAM	s407-map-value			0
-FILE	E	main.ts
-type A = "a" | "b";
-const m = new Map<i32, A | null>();
-export function main(): void {}
-END FILE
-END PROGRAM
-PROGRAM	s407-fixed-array-element			0
-FILE	E	main.ts
-type A = "a" | "b";
-function f(xs: FixedArray<A | null, 2>): void {}
-export function main(): void {}
-END FILE
-END PROGRAM
-PROGRAM	s407-async-result			0
-FILE	E	main.ts
-type A = "a" | "b";
-async function f(): Promise<A | null> { return null; }
-export function main(): void {}
-END FILE
-END PROGRAM
-PROGRAM	s407-generator-result			0
-FILE	E	main.ts
-type A = "a" | "b";
-function* f(): Generator<A | null> { yield null; }
-export function main(): void {}
-END FILE
-END PROGRAM
 PROGRAM	s407-descriptor-field			0
 FILE	E	main.ts
 type A = "a" | "b";

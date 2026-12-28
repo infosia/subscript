@@ -9,13 +9,13 @@ impl FunctionBuilder<'_, '_> {
     ) -> Result<l::Operand, LowerError> {
         let pos = &subject.pos;
         let ty = match &subject.ty {
-            Type::Array(t) | Type::FixedArray(t, _) => t.as_ref(),
+            Type::Array(t) | Type::FixedArray(t, _) | Type::Set(t) => t.as_ref(),
             _ => return Err(self.error(pos, "boxing spread requires an array")),
         };
-        let kind = if matches!(subject.ty, Type::Array(_)) {
-            hir::ForOfKind::ArrayValues
-        } else {
-            hir::ForOfKind::FixedArrayValues
+        let kind = match subject.ty {
+            Type::Array(_) => hir::ForOfKind::ArrayValues,
+            Type::Set(_) => hir::ForOfKind::SetValues,
+            _ => hir::ForOfKind::FixedArrayValues,
         };
         let output = self
             .emit(
@@ -97,11 +97,28 @@ impl FunctionBuilder<'_, '_> {
             }
             (None, None) => return Err(self.error(pos, "a traversal has no cursor")),
         };
-        let Type::Class(payload) = ty else {
-            return Err(self.error(pos, "boxing spread payload is not a class"));
-        };
-        let boxed = self
-            .emit(
+        let boxed = if ty == &Type::Null {
+            let kind = if let Type::StringAlias(alias) = element {
+                let discriminant = self
+                    .lowering
+                    .hir
+                    .string_aliases
+                    .get(alias.0)
+                    .map(hir::StringAliasDef::absence_discriminant)
+                    .ok_or_else(|| self.error(pos, "spread alias is missing"))?;
+                l::ConstantKind::Integer(discriminant)
+            } else {
+                l::ConstantKind::Null
+            };
+            l::Operand::Constant(l::Constant {
+                ty: element.clone(),
+                kind,
+            })
+        } else {
+            let Type::Class(payload) = ty else {
+                return Err(self.error(pos, "boxing spread payload is not a class"));
+            };
+            self.emit(
                 l::InstructionKind::BoxValue { payload: *payload },
                 vec![value],
                 Some(l::ValueType::Data(element.clone())),
@@ -112,7 +129,8 @@ impl FunctionBuilder<'_, '_> {
                 }],
                 pos.clone(),
             )?
-            .ok_or_else(|| self.error(pos, "boxing spread produced no handle"))?;
+            .ok_or_else(|| self.error(pos, "boxing spread produced no handle"))?
+        };
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
                 position: l::CallPosition::None,

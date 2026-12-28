@@ -259,9 +259,9 @@ reference class, opaque handle, function type, boundary struct pointer,
 an array with no counted element (`compiler.md` §217), or a string
 (`compiler.md` §218). A named string-literal alias `A` has the form
 `A | null` too: its null is the reserved discriminant of the alias, in
-a field, a parameter, a local, and a result, and not as an array
-element or a type argument (`compiler.md` §407; `a550`,
-`r646`–`r651`).
+each position where `string | null` is legal, and not in a field of a
+value class or at the C boundary (`compiler.md` §407, §433; `a550`,
+`a581`–`a597`, `r646`, `r647`, `r650`, `r651`, `r691`–`r693`).
 A value class `V` has the form `V | null`: a box that holds a copy
 (`compiler.md` §409, §33.5; `a552`, `a553`, `a554`, `r652`–`r655`).
 General unions (`i32 | string`), a scalar with `null`, and each other use of

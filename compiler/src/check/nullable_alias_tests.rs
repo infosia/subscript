@@ -37,8 +37,7 @@ fn rejects(source: &str, code: &str, message: &str) {
 fn holds_nullable_alias(module: &mut hir::Module) -> bool {
     let mut found = false;
     hir::spelling::for_each_type(module, &mut |ty, _, _| {
-        found |= hir::nullable_alias::nested_position(ty, Some(hir::nullable_alias::TYPE_ARGUMENT))
-            .is_some();
+        found |= hir::nullable_alias::nested_alias(ty).is_some();
     });
     found
 }
@@ -215,16 +214,16 @@ fn rule_10_the_module_holds_no_nullable_alias_type() {
     assert!(format!("{:?}", global.ty).starts_with("Nullable("));
 }
 
-/// Rule 7 in the present form: a nested position keeps S011.
+/// §433 rule 1: nested positions accept nullable aliases.
 #[test]
-fn nested_positions_stay_rejected() {
+fn nested_positions_accept_nullable_aliases() {
     for source in [
         "const xs: (A | null)[] = [];",
         "function f(x: A | null): void { const xs = [x]; }",
         "class Box<T> { constructor(readonly v: T) {} }\nconst b = new Box<A | null>(null);",
         "async function f(): Promise<A | null> { return null; }",
     ] {
-        rejects(source, "S011", "string-literal alias `A | null`");
+        accepts(source);
     }
 }
 
@@ -314,58 +313,48 @@ fn rule_6_divergence_blocks_follow_the_tsc_class() {
     }
 }
 
-/// Rule 7: each nested position gives S011 that names the position. The
-/// control is the same position with the alias itself.
+/// §433: nested positions accept aliases; nullable keys stay rejected.
 #[test]
-fn rule_7_each_nested_position_names_the_position() {
-    for (source, control, position) in [
+fn nested_positions_and_key_controls() {
+    for (source, control) in [
         (
             "const xs: (A | null)[] = [];",
             "const xs: A[] = [];",
-            "an array element",
         ),
         (
             "function f(x: A | null): void { const xs = [x]; }",
             "function f(x: A): void { const xs = [x]; }",
-            "an array element",
         ),
         (
             "class Box<T> { constructor(readonly v: T) {} }\nconst b = new Box<A | null>(null);",
             "class Box<T> { constructor(readonly v: T) {} }\nconst b = new Box<A>(\"a\");",
-            "a type argument",
         ),
         (
             "class Box<T> { constructor(readonly v: T) {} }\nfunction f(x: A | null): void { const b = new Box(x); }",
             "class Box<T> { constructor(readonly v: T) {} }\nfunction f(x: A): void { const b = new Box(x); }",
-            "a type argument",
         ),
         (
             "function id<T>(v: T): T { return v; }\nfunction f(x: A | null): void { const b = id(x); }",
             "function id<T>(v: T): T { return v; }\nfunction f(x: A): void { const b = id(x); }",
-            "a type argument",
         ),
         (
             "const m = new Map<i32, A | null>();",
             "const m = new Map<i32, A>();",
-            "a `Map` value",
         ),
         (
             "function f(xs: FixedArray<A | null, 2>): void {}",
             "function f(xs: FixedArray<A, 2>): void {}",
-            "a `FixedArray` element",
         ),
         (
             "async function f(): Promise<A | null> { return null; }",
             "async function f(): Promise<A> { return \"a\"; }",
-            "the result of an async function",
         ),
         (
             "function* f(): Generator<A | null> { yield null; }",
             "function* f(): Generator<A> { yield \"a\"; }",
-            "the result of a generator",
         ),
     ] {
-        rejects(source, "S011", &format!("not as {position}"));
+        accepts(source);
         accepts(control);
     }
     // A `Map` key and a `Set` element keep S014, which names the type.
@@ -380,25 +369,6 @@ fn rule_7_each_nested_position_names_the_position() {
         );
     }
     accepts("const s = new Set<i32>();");
-    // One declaration gives one diagnostic: a later read of the binding,
-    // of a field, and of a call result gives none.
-    let errors = checks(
-        "class H { xs: (A | null)[] = []; }\n\
-         function g(): (A | null)[] { return []; }\n\
-         function f(h: H): i32 {\n\
-         const xs: (A | null)[] = [null, \"a\"];\n\
-         return xs.length + h.xs.length + g().length;\n\
-         }",
-    )
-    .expect_err("nested reads");
-    assert_eq!(
-        errors
-            .iter()
-            .map(|error| error.pos.line)
-            .collect::<Vec<_>>(),
-        vec![4, 5, 7],
-        "{errors:?}"
-    );
 }
 
 /// Rule 8: each boundary position gives a diagnostic that names the
@@ -503,8 +473,8 @@ fn rule_8_optional_forms_stay_rejected_and_name_a_form_that_checks() {
 }
 
 /// The suggested form of each new diagnostic checks: a null test before
-/// the formatted read (rule 6), the whole type of a value for a nested
-/// position (rule 7), and the alias at the boundary (rule 8).
+/// the formatted read (rule 6), a nested position (§433), and the alias
+/// at the boundary (rule 8).
 #[test]
 fn each_suggested_form_checks() {
     accepts(
@@ -754,8 +724,8 @@ fn rule_3_each_loop_form_agrees_with_a_class_and_a_string() {
 /// Rule 7: the accumulator of `reduce` and `reduceRight` is a parameter
 /// and a result of the callback, so `A | null` is legal there with a type
 /// argument that is explicit or inferred, on an array and on a
-/// `FixedArray`. Each other built-in generic call with an `A | null` type
-/// argument, explicit or inferred, stays rejected.
+/// `FixedArray`. Each built-in generic call with an `A | null` type
+/// argument, explicit or inferred, follows §433.
 #[test]
 fn rule_7_the_reduce_accumulator_admits_the_nullable_form() {
     for receiver in ["A[]", "FixedArray<A, 2>"] {
@@ -766,42 +736,15 @@ fn rule_7_the_reduce_accumulator_admits_the_nullable_form() {
             accepts(&format!(
                 "function f(xs: {receiver}): A | null {{ return xs.{method}<A | null>((acc, d) => acc ?? d, null); }}"
             ));
-            // A nested position in the accumulator stays rejected.
-            rejects(
-                &format!(
-                    "function f(xs: {receiver}): void {{ const r = xs.{method}<(A | null)[]>((acc, d) => acc, []); }}"
-                ),
-                "S011",
-                "not as an array element",
-            );
+            accepts(&format!("function f(xs: {receiver}): void {{ const r = xs.{method}<(A | null)[]>((acc, d) => acc, []); }}"));
         }
     }
     for (body, code, message) in [
-        (
-            "const r = xs.map<A | null>((d) => d);",
-            "S011",
-            "not as a type argument",
-        ),
-        (
-            "const r = xs.map((d: A): A | null => d);",
-            "S011",
-            "not as an array element",
-        ),
-        (
-            "const r = Array.from<A | null>(xs);",
-            "S011",
-            "not as an array element",
-        ),
-        (
-            "const r = Array.from([n]);",
-            "S011",
-            "not as an array element",
-        ),
-        (
-            "const r = new Map<i32, A | null>();",
-            "S011",
-            "not as a `Map` value",
-        ),
+        ("const r = xs.map<A | null>((d) => d);", "accept", ""),
+        ("const r = xs.map((d: A): A | null => d);", "accept", ""),
+        ("const r = Array.from<A | null>(xs);", "accept", ""),
+        ("const r = Array.from([n]);", "accept", ""),
+        ("const r = new Map<i32, A | null>();", "accept", ""),
         (
             "const r = new Map<A | null, i32>();",
             "S014",
@@ -817,15 +760,11 @@ fn rule_7_the_reduce_accumulator_admits_the_nullable_form() {
             "S014",
             "not a permitted Map/Set key kind",
         ),
-        (
-            "const r = xs.flatMap<A | null>((d) => [d]);",
-            "S011",
-            "not as a type argument",
-        ),
+        ("const r = xs.flatMap<A | null>((d) => [d]);", "accept", ""),
         (
             "const r = xs.flatMap((d: A): (A | null)[] => [d]);",
-            "S011",
-            "not as an array element",
+            "accept",
+            "",
         ),
         (
             "const r = xs.filter<A | null>((d) => true);",
@@ -833,51 +772,28 @@ fn rule_7_the_reduce_accumulator_admits_the_nullable_form() {
             "`filter` takes no type arguments",
         ),
     ] {
-        rejects(
-            &format!("function f(xs: A[], n: A | null): void {{ {body} }}"),
-            code,
-            message,
-        );
+        let source = format!("function f(xs: A[], n: A | null): void {{ {body} }}");
+        if code == "accept" {
+            accepts(&source);
+        } else {
+            rejects(&source, code, message);
+        }
     }
     for body in [
         "const r = await Promise.resolve<A | null>(null);",
         "const r = await Promise.resolve(n);",
     ] {
-        rejects(
-            &format!("async function f(n: A | null): Promise<void> {{ {body} }}"),
-            "S011",
-            "not as the result of an async function",
-        );
+        accepts(&format!(
+            "async function f(n: A | null): Promise<void> {{ {body} }}"
+        ));
     }
 }
 
-/// Rule 7: the report keys a nested position by its declaration. Two
-/// declarations on one line give two diagnostics, the annotation and the
-/// initializer of one declaration give one, and a `for…of` over a
-/// rejected field gives none: it reads the field.
+/// §433: adjacent declarations and field reads accept nullable elements.
 #[test]
-fn rule_7_one_diagnostic_for_each_declaration() {
-    let errors =
-        checks("function f(): void { let a: (A | null)[] = []; let b: (A | null)[] = []; }")
-            .expect_err("two declarations");
-    assert_eq!(
-        errors.iter().map(|error| error.pos.col).collect::<Vec<_>>(),
-        vec![26, 52],
-        "{errors:?}"
-    );
-    let errors = checks(
-        "class P { ds: (A | null)[] = []; }\n\
-         function f(p: P): void { for (const d of p.ds) { const n = d === null; } }",
-    )
-    .expect_err("for-of over a rejected field");
-    assert_eq!(
-        errors
-            .iter()
-            .map(|error| error.pos.line)
-            .collect::<Vec<_>>(),
-        vec![4],
-        "{errors:?}"
-    );
+fn nested_declarations_and_reads_accept() {
+    accepts("function f(): void { let a: (A | null)[] = []; let b: (A | null)[] = []; }");
+    accepts("class P { ds: (A | null)[] = []; } function f(p: P): void { for (const d of p.ds) { const n = d === null; } }");
 }
 
 /// §428: clause facts use the null-test store.
@@ -1085,9 +1001,9 @@ fn assignment_null_chain_accepts_another_alias() {
     accepts("function f(c: boolean): void { let p: A | null = c ? \"a\" : null; let q: B | null = c ? \"b\" : null; q = p = null; p = q = null; }");
 }
 
-/// §432 rule 1: JSON rejects nested nullable aliases from expression types.
+/// §433 rule 4: JSON accepts nested nullable aliases from expression types.
 #[test]
-fn json_expression_types_reject_nested_nullable_aliases() {
+fn json_expression_types_accept_nested_nullable_aliases() {
     accepts("type Bad = (A | null)[];");
     for body in [
         "for (const a of JSON.parse<(A | null)[]>('[]')) {}",
@@ -1097,20 +1013,8 @@ fn json_expression_types_reject_nested_nullable_aliases() {
         "JSON.parse<FixedArray<A | null, 2>>('[]');",
         "JSON.parse<(A | null)[] | null>('[]');",
     ] {
-        rejects(
-            &format!("function f(): void {{ {body} }}"),
-            "S014",
-            "cannot deserialize",
-        );
+        accepts(&format!("function f(): void {{ {body} }}"));
     }
-    rejects(
-        "function f(p: A | null, nn: A | null): void { const q = [p, nn]; print(JSON.stringify(q)); }",
-        "S014",
-        "cannot serialize",
-    );
-    rejects(
-        "function f(): void { const q = JSON.parse<(A | null)[]>('[]'); }",
-        "S014",
-        "cannot deserialize",
-    );
+    accepts("function f(p: A | null, nn: A | null): void { const q = [p, nn]; print(JSON.stringify(q)); }");
+    accepts("function f(): void { const q = JSON.parse<(A | null)[]>('[]'); }");
 }

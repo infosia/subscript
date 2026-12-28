@@ -1322,6 +1322,20 @@ impl<'p> Checker<'p> {
             .unwrap_or_default()
     }
 
+    /// Indexed nullable aliases use the nullable string reason (§433 rule 3).
+    pub(super) fn null_test_fix_for_exprs(&self, operands: &[&hir::Expr]) -> String {
+        let types = operands.iter().map(|value| &value.ty).collect::<Vec<_>>();
+        let fix = self.null_test_fix(&types);
+        if operands
+            .iter()
+            .any(|value| matches!(value.kind, hir::ExprKind::Index { .. }))
+        {
+            fix.replace("the alias", "a")
+        } else {
+            fix
+        }
+    }
+
     /// Keeps the C17 classification at an assignment rejection.
     pub(super) fn require_expr_assignable(
         &mut self,
@@ -1375,7 +1389,7 @@ impl<'p> Checker<'p> {
                 );
                 return;
             }
-            if matches!(self.apparent_type(&from.ty), Type::Nullable(inner, _) if *inner == self.apparent_type(to))
+            if matches!(self.apparent_type(&from.ty), Type::Nullable(inner, _) if *inner == self.apparent_type(to) || (matches!(self.apparent_type(&inner), Type::StringAlias(_)) && self.apparent_type(to) == Type::Str))
                 && self.indexed_nullable_error(
                     from,
                     fx,

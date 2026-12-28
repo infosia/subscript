@@ -424,7 +424,7 @@ impl<'p> Checker<'p> {
                         format!(
                             "type `{}` cannot be interpolated into a template{}",
                             name,
-                            self.null_test_fix(&[&checked.ty])
+                            self.null_test_fix_for_exprs(&[&checked])
                         ),
                         checked.pos.clone(),
                     );

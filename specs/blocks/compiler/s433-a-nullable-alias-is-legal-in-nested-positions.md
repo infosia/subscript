@@ -64,9 +64,12 @@ or not by whether a binding holds it.
    value, a `return` in an async function, a `yield`, a type
    argument instance.
 6. **A program that HEAD accepts keeps its result**, and its
-   emitted C is byte-equal. One form is the exception: a spread
-   of a `null[]` into an array of a nullable function type gets
-   the conversion of rule 7.
+   emitted C is byte-equal. Two forms are the exception. A
+   spread of a `null[]` into an array of a nullable function
+   type gets the conversion of rule 7. An async function that
+   returns a promise with no `await`, with a nullable result
+   type, stores a `null` as the placeholder of its result; its
+   output does not change.
 
 7. **An element copy converts the absence.** A form that copies
    elements from one container into another states the element
@@ -132,3 +135,104 @@ or not by whether a binding holds it.
    elements, read through an exhaustive `switch`. A test builds
    the LIR that spreads a pointer element into a discriminant
    element, and the verifier names it.
+
+### 433.4 The form
+
+- The rejection of §407 rule 7 is out of the checker
+  (`compiler/src/check/nullable_alias.rs`,
+  `check/expr/type_arguments.rs`, `check/instance_chain.rs`),
+  and the nested rejection is out of `json_serializable`. The
+  mapping of §407 rule 10 has no change for a nested place.
+- Rule 7: a spread and `Array.from` use one conversion loop in
+  the lowering. It evaluates the source one time and stores the
+  absence of the result element type: the reserved discriminant
+  of an alias, the pair of a function type, the box form of a
+  value class. The check before the erasure does not skip a
+  spread and uses the `representation` function of §431. The
+  LIR verifier compares the element type of a spread operand
+  with the element type of the result.
+- The placeholder of a result after an adopted promise is the
+  absence of the result type where the type has one
+  (`compiler/src/check/async_return.rs`), so the check of §429
+  rule 3 holds with no exception.
+- The parity test reads the method tables of the checker
+  (29 array methods, 8 `FixedArray` methods, 10 `Map`
+  operations): 150 checker calls in 0.104 s, 47 interpreter
+  comparisons in 0.261 s.
+
+### 433.5 Open
+
+1. A spread reads its source after the later elements are
+   evaluated: `const r = [...n, f(), ...n]` where `f` pushes
+   to `n` gives a length of 5; `node` gives 4. The pin has the
+   same result, for each element type with no conversion
+   (backlog item 86).
+2. The check before the erasure accepts a copy when the form
+   carries the conversion flag, which the mapping sets. The
+   independent comparison is the one of the LIR verifier.
+3. The `representation` function gives one class to each array
+   type. A copy between two nested arrays with different
+   element representations is not reachable: the checker
+   requires identical container types there.
+4. No interpreter run of review-generated programs; no worker,
+   mirror host, or hot reload program.
+5. Files near the limit: `compiler/src/check/type_rules.rs`
+   1,866 lines, `check/rejection_witness_index.rs` 1,860,
+   `check/json.rs` 1,797, `compiler/tests/corpus_reject.rs`
+   1,794.
+
+### 433.6 Phase Review
+
+Three rounds of the coding agent and three reviews.
+
+- Review 1 (round 1: the rejections out, no other change):
+  CRITICAL 1, MAJOR 0, MINOR 6. The CRITICAL, realistic:
+  `["y", ...[null, null]]` into `(A | null)[]` stored the first
+  member for each absence, and `Array.from<A | null>(n)` did
+  the same; the three tiers agreed, so the gate of round 1
+  passed. 1,440 other programs equal `node`. The measurement
+  M70 and the matrix of round 1 held no spread of a `null[]`.
+  Rule 7 and acceptance 7 are the answer: the form states both
+  element types.
+- Review 2 (round 2): CRITICAL 0, MAJOR 1, MINOR 7. 10,484
+  programs against `node` and `tsc`: no wrong value of an
+  alias; each conversion with no `null`-typed expression
+  (`() => null` to `() => A | null`, `Promise<null>`,
+  `Generator<null>`, `Box<null>`, `null[]` in each position) is
+  rejected; 190 programs in the ship tier equal `node`. The
+  MAJOR, realistic: `return load();` in an async function with
+  the result `A | null` gave the internal diagnostic of §429
+  rule 3 (33 programs, one site). The review found item 1 of
+  §433.5 at the pin.
+- Review 3 (round 3, the placeholder only): CRITICAL 0,
+  MAJOR 0, MINOR 2. 564 programs with an adopted return over 25
+  result types: each accepted one equals `node`, and the 510
+  that the tree of round 2 accepts keep their output; 230 in
+  the ship tier. The emitted C changes for the nullable
+  reference result types only (rule 6 has the exception). The
+  second MINOR is backlog item 84, which the pin has.
+
+Gate, on the tree of round 3: `gate full ba371a1a… dirty:85
+debug 4786/0/10 release 4763/0/10 skips 2/0 clippy 5/10/12
+goldens-moved 1 exit 0`. The golden that moved is the LIR
+snapshot (the async and generator entries). The gates of round
+1 and round 2 passed too and did not see the findings of
+reviews 1 and 2. After the gate, rule 6 got its second
+exception and this record; no code changed. The Linux and
+Windows gates did not run.
+
+Red at the pin `b51b8f89`: `a581` to `a597` (S011 or S014).
+`a595` and `a596` are Red at the tree of round 2 too. `r691` to
+`r693` have the code of the `string | null` form (S014). `r648`,
+`r649`, and `r686` to `r690` moved to `a581` to `a587`. The
+headers of `a54`, `a61`, and `a272` are `js-comparable` with
+the `Map.getOr` shim of the `node` runner.
+
+Existing files: `check` and `run` of 1,445 programs equal the
+pin; the emitted C of 568 accept entries is byte-equal.
+
+Corrections to the handoffs: the pin CLI of round 1 was the
+build of the M70 prototype, so the round reported no Red; the
+planner measured Red against the build of the pin. The handoff
+of round 3 stated that no `Map` method rejects a nullable
+value; `Map.get` does (S014), and the coding agent measured it.

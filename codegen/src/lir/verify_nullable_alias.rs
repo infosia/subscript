@@ -41,9 +41,7 @@ fn operand(operand: &l::Operand, errors: &mut Vec<VerifyError>) {
     }
 }
 
-/// A conversion of a null to an alias: the type and the copy of each
-/// store, argument, edge, and result are equal, so a conversion is the one
-/// instruction that can carry a null into an alias value (§407 rule 10).
+/// Rejects scalar null conversions. Container copies require separate element checks (§433 rule 7).
 fn null_conversion(
     function: &l::Function,
     instruction: &l::Instruction,

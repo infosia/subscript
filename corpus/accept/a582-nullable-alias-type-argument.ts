@@ -1,9 +1,8 @@
-// corpus: reject/r649-nullable-alias-type-argument
-// purpose: compiler.md §407 rule 7: a type argument inferred as `A | null` is rejected.
+// corpus: accept/a582-nullable-alias-type-argument
+// purpose: Accept a type argument inferred as a nullable alias (§433).
 // exercises: string-alias, nullable, generic-function, inference
-// questions: compiler.md §407 rule 7
-// tsc: accepts
-// expected-error: S011 at line 14
+// questions: compiler.md §433
+// tsc: accepts; js-comparable: yes
 type Depth = "depth24plus" | "depth32float";
 
 function keep<T>(value: T): T {

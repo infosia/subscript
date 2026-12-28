@@ -1293,12 +1293,10 @@ impl<'p> Checker<'p> {
                     )
                 })
             {
-                out.push(hir::Expr {
-                    pending_work: None,
-                    kind: ExprKind::Zero,
-                    ty: params[i].ty().clone(),
-                    pos: self.pos(argument.span()),
-                });
+                out.push(super::super::optional_parameter::optional_absence(
+                    params[i].ty(),
+                    self.pos(argument.span()),
+                ));
                 explicit.push(None);
                 continue;
             }

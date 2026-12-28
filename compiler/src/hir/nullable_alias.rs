@@ -31,45 +31,28 @@ pub(crate) fn type_text(aliases: &[StringAliasDef], ty: &Type) -> String {
     format!("{name} | null")
 }
 
-/// The position text of a type argument (§407 rule 11).
-pub(crate) const TYPE_ARGUMENT: &str = "a type argument";
-
-/// The first nested `A | null` of `ty`, with the text of its position
-/// (§407 rules 7 and 11). `position` is the position of `ty` itself, or
-/// `None` for a value position.
-pub(crate) fn nested_position<'t>(
-    ty: &'t Type,
-    position: Option<&'static str>,
-) -> Option<(&'static str, &'t Type)> {
-    if nullable_alias(ty).is_some() {
-        return position.map(|position| (position, ty));
-    }
-    let inner = |inner: &'t Type, position: &'static str| nested_position(inner, Some(position));
-    match ty {
-        Type::Func(signature) => signature
-            .params
-            .iter()
-            .chain(std::iter::once(&signature.ret))
-            .find_map(|ty| nested_position(ty, None)),
-        Type::Nullable(element, _) => match element.as_ref() {
-            Type::Func(_) => nested_position(element, None),
-            _ => nested_position(element, position),
-        },
-        Type::Array(element) => inner(element, "an array element"),
-        Type::FixedArray(element, _) => inner(element, "a `FixedArray` element"),
-        Type::Set(element) => inner(element, "a `Set` element"),
-        Type::Map(key, value) => {
-            inner(key, "a `Map` key").or_else(|| inner(value, "a `Map` value"))
+/// The first nested nullable alias, without unused position text (§433).
+pub(crate) fn nested_alias(ty: &Type) -> Option<&Type> {
+    fn visit(ty: &Type, nested: bool) -> Option<&Type> {
+        if nullable_alias(ty).is_some() {
+            return nested.then_some(ty);
         }
-        Type::Generator(element) | Type::IterResult(element) => {
-            inner(element, "the result of a generator")
+        match ty {
+            Type::Func(signature) => signature
+                .params
+                .iter()
+                .chain(std::iter::once(&signature.ret))
+                .find_map(|ty| visit(ty, false)),
+            Type::Nullable(inner, _) => {
+                visit(inner, nested && !matches!(inner.as_ref(), Type::Func(_)))
+            }
+            _ => ty
+                .contained_types()
+                .into_iter()
+                .find_map(|ty| visit(ty, true)),
         }
-        Type::AsyncHandle(element) => inner(element, "the result of an async function"),
-        _ => ty
-            .contained_types()
-            .into_iter()
-            .find_map(|ty| nested_position(ty, Some(TYPE_ARGUMENT))),
     }
+    visit(ty, true)
 }
 
 /// Maps every `A | null` in `ty` to `A` (§407 rule 10).
@@ -106,53 +89,55 @@ fn is_null(value: &Expr) -> bool {
     matches!(value.kind, ExprKind::Null)
 }
 
+/// The physical representation used by null flows and container copies (§431, §433).
+pub(crate) fn representation(ty: &Type) -> (u8, Option<crate::types::StringAliasId>) {
+    match ty {
+        Type::Nullable(inner, _) => representation(inner),
+        Type::StringAlias(id) => (0, Some(*id)),
+        Type::Func(_) => (1, None),
+        Type::Null
+        | Type::Str
+        | Type::Object
+        | Type::Class(_)
+        | Type::Array(_)
+        | Type::Map(_, _)
+        | Type::Set(_)
+        | Type::RegExp
+        | Type::Worker(_, _)
+        | Type::Inbox(_)
+        | Type::Outbox(_)
+        | Type::Generator(_)
+        | Type::AsyncHandle(_) => (3, None),
+        // These types have no null form in a checked value chain (§431 rule 3).
+        Type::I8
+        | Type::U8
+        | Type::I16
+        | Type::U16
+        | Type::I32
+        | Type::U32
+        | Type::I64
+        | Type::U64
+        | Type::F16
+        | Type::F32
+        | Type::F64
+        | Type::Bool
+        | Type::Date
+        | Type::TaskGroup
+        | Type::Void
+        | Type::Enum(_)
+        | Type::TypeParameter(_)
+        | Type::ConstrainedInstance(_)
+        | Type::Interface(_)
+        | Type::GenericNumber
+        | Type::GenericUnion(_)
+        | Type::FixedArray(_, _)
+        | Type::IterResult(_)
+        | Type::Error => (4, None),
+    }
+}
+
 /// Whether a null value chain needs the reader's representation (§431 rule 3).
 pub(crate) fn null_needs_reader(value: &Expr, reader: &Type) -> bool {
-    fn representation(ty: &Type) -> (u8, Option<crate::types::StringAliasId>) {
-        match ty {
-            Type::Nullable(inner, _) => representation(inner),
-            Type::StringAlias(id) => (0, Some(*id)),
-            Type::Func(_) => (1, None),
-            Type::Null => (2, None),
-            Type::Str
-            | Type::Object
-            | Type::Class(_)
-            | Type::Array(_)
-            | Type::Map(_, _)
-            | Type::Set(_)
-            | Type::RegExp
-            | Type::Worker(_, _)
-            | Type::Inbox(_)
-            | Type::Outbox(_)
-            | Type::Generator(_)
-            | Type::AsyncHandle(_) => (3, None),
-            // These types have no null form in a checked value chain (§431 rule 3).
-            Type::I8
-            | Type::U8
-            | Type::I16
-            | Type::U16
-            | Type::I32
-            | Type::U32
-            | Type::I64
-            | Type::U64
-            | Type::F16
-            | Type::F32
-            | Type::F64
-            | Type::Bool
-            | Type::Date
-            | Type::TaskGroup
-            | Type::Void
-            | Type::Enum(_)
-            | Type::TypeParameter(_)
-            | Type::ConstrainedInstance(_)
-            | Type::Interface(_)
-            | Type::GenericNumber
-            | Type::GenericUnion(_)
-            | Type::FixedArray(_, _)
-            | Type::IterResult(_)
-            | Type::Error => (4, None),
-        }
-    }
     let differs = |ty: &Type| representation(ty) != representation(reader);
     match &value.kind {
         ExprKind::Assign { target, value, .. } => {
@@ -331,6 +316,20 @@ fn call_site_copies(value: &mut Expr, aliases: &[StringAliasDef]) {
 fn expression(value: &mut Expr, ret: Option<&Type>, aliases: &[StringAliasDef]) {
     if let ExprKind::Cast(inner) = &mut value.kind {
         type_null(inner, &value.ty);
+    }
+    if let ExprKind::ArraySpreadLit(elements) = &mut value.kind {
+        if let Type::Array(target) = &value.ty {
+            for item in elements {
+                if item.spread.is_some() {
+                    if let Type::Array(source) | Type::FixedArray(source, _) | Type::Set(source) =
+                        &item.expr.ty
+                    {
+                        item.box_value |= source.as_ref() == &Type::Null
+                            && representation(source) != representation(target);
+                    }
+                }
+            }
+        }
     }
     type_nulls_in_node(value);
     call_site_copies(value, aliases);

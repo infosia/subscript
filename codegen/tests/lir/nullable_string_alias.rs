@@ -334,3 +334,57 @@ fn alias_discriminant_cannot_be_cast_to_pointer() {
         "{errors:?}"
     );
 }
+
+#[test]
+fn verifier_rejects_pointer_null_spread_into_discriminants() {
+    let hir = check_program(&[SourceFile::entry(
+        "spread.ts",
+        r#"
+        type A = CEnum<{x:3;y:7}>;
+        export function main(): void {
+            const target: (A | null)[] = ["y", null];
+            print(`${target.length}`);
+            const n = [null, null];
+            const xs = [...n];
+            print(`${xs.length}`);
+        }
+    "#,
+    )])
+    .expect("control checks");
+    let mut module = lower_module(&hir).expect("control lowers");
+    verify_module(&module).expect("control verifies");
+    let erased = module
+        .functions
+        .iter()
+        .flat_map(|f| &f.values)
+        .find_map(|value| match &value.ty {
+            ValueType::Data(Type::Array(element))
+                if matches!(element.as_ref(), Type::StringAlias(_)) =>
+            {
+                Some(value.ty.clone())
+            }
+            _ => None,
+        })
+        .expect("nullable alias array keeps its alias discriminant type");
+    let mut changed = false;
+    for function in &mut module.functions {
+        for block in &mut function.blocks {
+            for instruction in &block.instructions {
+                if matches!(instruction.kind, InstructionKind::ArraySpreadLiteral(_)) {
+                    let result = instruction.result.expect("spread result");
+                    // §407 rule 10 erases the nullable wrapper and keeps the alias discriminant.
+                    function.values[result.0 as usize].ty = erased.clone();
+                    changed = true;
+                }
+            }
+        }
+    }
+    assert!(changed);
+    let errors = verify_module(&module).expect_err("element representations differ");
+    assert!(
+        errors.iter().any(|e| e
+            .message
+            .contains("spread-array literal signature is invalid: element representations differ")),
+        "{errors:?}"
+    );
+}

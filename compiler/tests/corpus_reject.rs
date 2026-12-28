@@ -636,8 +636,6 @@ const EXPECTED: &[(&str, RuleCode, u32)] = &[
     ("r645-optional-parameter-null-test.ts", RuleCode::S012, 8),
     ("r646-nullable-alias-argument.ts", RuleCode::S100, 14),
     ("r647-nullable-alias-template.ts", RuleCode::S100, 10),
-    ("r648-nullable-alias-array-element.ts", RuleCode::S011, 10),
-    ("r649-nullable-alias-type-argument.ts", RuleCode::S011, 14),
     ("r650-nullable-inline-literal-union.ts", RuleCode::S011, 7),
     ("r651-nullable-alias-mirror-result.ts", RuleCode::S100, 11),
     ("r652-nullable-value-field.ts", RuleCode::S100, 10),

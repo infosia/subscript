@@ -287,21 +287,20 @@ export async function main(): Promise<void> {
 
 Out-of-subset standard-library use and arithmetic on storage-only `f16` are rejected.
 
-Pinned corpus: [`corpus/reject/r690-json-nullable-alias-map-chain.ts`](../corpus/reject/r690-json-nullable-alias-map-chain.ts), line 12.
+Pinned corpus: [`corpus/reject/r691-nullable-alias-find.ts`](../corpus/reject/r691-nullable-alias-find.ts), line 7.
 
 Header guidance:
 
 ```text
 // tsc: accepts
-// pin: S014; rejected by §432 rule 1.
-// expected-error: S014 at line 12
+// expected-error: S014 at line 7
 ```
 
 ```ts
-export function main(): void {
-  const users = [new User()];
-  JSON.stringify(users.map((u) => u.role));
-}
+// tsc: accepts
+// expected-error: S014 at line 7
+type A="x"|"y"; function f(p:A|null):void{const xs:(A|null)[]=["x",null];xs.find(x=>x===null);}
+export function main():void{}
 ```
 
 ### S016
@@ -672,9 +671,9 @@ Corpus: [`corpus/accept/a400-nullable-array.ts`](../corpus/accept/a400-nullable-
 
 ### Nullable strings
 
-`string | null` is a legal `Ref | null` form (§218), in each position of `T[] | null`. Its absence is a null pointer. An empty string is not absent: an `s: string | null` that holds `""` gives `false` for `s === null`. A compare against `null` is a null test, which reads no content. `===`, `!==`, `==`, and `!=` compare by content if one operand has type `string | null` and the other has type `string` or `string | null`, and an absent operand equals an absent operand only. The order of the operands does not change the result. A `string | undefined` result compares in the same way and with `== null`. `includes`, `indexOf`, and `lastIndexOf` on `(string | null)[]` use the same comparison. A template operand, `+`, `+=`, a `string` parameter such as that of `print`, and a `switch` discriminant reject a `string | null`, and the text states the fix: a null test first gives a `string`. `.length`, an index, a method call, and `for...of` need a null test first. `??`, `??=`, and `?.` with a member or a call are legal. `join`, `toString()`, and `sort()` on `(string | null)[]` are rejected, and so is a `string | null` key of `Map` or `Set`. `JSON.stringify` and `JSON.parse<D>` accept a field of this type, and a missing key raises, as for `C | null`. A Worker message field, a host entry, and each mirror declaration reject it, as for `T[] | null`: the C ABI of a `string` is a view, which has no null form. A string-literal alias `A`, plain or wire-mapped, has the nullable form `A | null` (§407) in each value position: a field, a static field, a parameter property, a module variable, a local, a parameter, and a result. Its null is the reserved discriminant of `A`, so the form needs no storage beyond a value of `A`. `null`, a value of `A`, and a member literal convert to `A | null`, and a value of `A | null` converts to no other type. The four null tests narrow it to `A`, as for `C | null`. `===`, `!==`, `==`, and `!=` compare it with `A | null`, `A`, and a member literal, and a null equals a null only. `x ?? d` gives `A` if `d` is an `A` or a member literal. A template operand, `+`, `+=`, a `string` place such as the parameter of `print`, `as string`, and a `switch` discriminant reject it, and the text states the fix: a null test first gives the alias. An array element, a type argument, a `Map` value, a `FixedArray` element, and the result of an async function or a generator reject it with S011, and the text names the position. A `Map` key and a `Set` element reject it with S014. A mirror declaration, a host entry, a Worker entry, a Worker message field, and a `@Descriptor` field reject it. `JSON` accepts aliases and their nullable forms (§432), but `A | null` is a JSON type only as the whole type of the root value or of a field of a reference class; a nullable alias in an array element, a `FixedArray` element, a field of a `@ValueType` class, or a type argument is not a JSON type (S014). An inline union of literals with `null` stays rejected.
+`string | null` is a legal `Ref | null` form (§218), in each position of `T[] | null`. Its absence is a null pointer. An empty string is not absent: an `s: string | null` that holds `""` gives `false` for `s === null`. A compare against `null` is a null test, which reads no content. `===`, `!==`, `==`, and `!=` compare by content if one operand has type `string | null` and the other has type `string` or `string | null`, and an absent operand equals an absent operand only. The order of the operands does not change the result. A `string | undefined` result compares in the same way and with `== null`. `includes`, `indexOf`, and `lastIndexOf` on `(string | null)[]` use the same comparison. A template operand, `+`, `+=`, and a `string` parameter such as that of `print` reject a `string | null`, and the text states the fix: a null test first gives a `string`. A `switch` discriminant accepts `string | null`, including `case null`. `.length`, an index, a method call, and `for...of` need a null test first. `??`, `??=`, and `?.` with a member or a call are legal. `join`, `toString()`, and `sort()` on `(string | null)[]` are rejected, and so is a `string | null` key of `Map` or `Set`. `JSON.stringify` and `JSON.parse<D>` accept a field of this type, and a missing key raises, as for `C | null`. A Worker message field, a host entry, and each mirror declaration reject it, as for `T[] | null`: the C ABI of a `string` is a view, which has no null form. A string-literal alias `A`, plain or wire-mapped, has the nullable form `A | null` (§407) in each value position: a field, a static field, a parameter property, a module variable, a local, a parameter, and a result. Its null is the reserved discriminant of `A`, so the form needs no storage beyond a value of `A`. `null`, a value of `A`, and a member literal convert to `A | null`, and a value of `A | null` converts to no other type. The four null tests narrow it to `A`, as for `C | null`. `===`, `!==`, `==`, and `!=` compare it with `A | null`, `A`, and a member literal, and a null equals a null only. `x ?? d` gives `A` if `d` is an `A` or a member literal. A template operand, `+`, `+=`, a `string` place such as the parameter of `print`, and `as string` reject it, and the text states the fix: a null test first gives the alias. A `switch` discriminant accepts it (§428). An array element, a type argument, a `Map` value, a `FixedArray` element, and the result of an async function or a generator accept it (§433). A `Map` key and a `Set` element reject it with S014. A mirror declaration, a host entry, a Worker entry, a Worker message field, and a `@Descriptor` field reject it. `JSON` accepts aliases and their nullable forms (§432), and nested nullable aliases follow nullable strings (§433). A field of a `@ValueType` class stays rejected. An inline union of literals with `null` stays rejected.
 
-Corpus: [`corpus/accept/a402-nullable-string.ts`](../corpus/accept/a402-nullable-string.ts), [`corpus/accept/a550-a-nullable-string-literal-alias.ts`](../corpus/accept/a550-a-nullable-string-literal-alias.ts), [`corpus/reject/r461-nullable-string-template.ts`](../corpus/reject/r461-nullable-string-template.ts), [`corpus/reject/r647-nullable-alias-template.ts`](../corpus/reject/r647-nullable-alias-template.ts), [`corpus/reject/r648-nullable-alias-array-element.ts`](../corpus/reject/r648-nullable-alias-array-element.ts).
+Corpus: [`corpus/accept/a402-nullable-string.ts`](../corpus/accept/a402-nullable-string.ts), [`corpus/accept/a550-a-nullable-string-literal-alias.ts`](../corpus/accept/a550-a-nullable-string-literal-alias.ts), [`corpus/reject/r461-nullable-string-template.ts`](../corpus/reject/r461-nullable-string-template.ts), [`corpus/reject/r647-nullable-alias-template.ts`](../corpus/reject/r647-nullable-alias-template.ts), [`corpus/accept/a581-nullable-alias-array-element.ts`](../corpus/accept/a581-nullable-alias-array-element.ts).
 
 ### Undefined results
 

@@ -2,7 +2,7 @@
 // purpose: Function references support Map.get and field calls.
 // exercises: map, function-field, narrowing, receiver-order
 // questions: Q8, Q10, Q24
-// tsc: accepts; js-comparable: no Q24: Map.getOr is a language intrinsic; Map.get returns undefined on a miss.
+// tsc: accepts; js-comparable: yes
 function dbl(x: i32): i32 { return x * 2; }
 function fallback(x: i32): i32 { return x + 100; }
 class Holder {

@@ -579,7 +579,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::ConversionAcrossSpellings => WitnessEntry::General { files: &["s195-cross-conversion"], variant: None, reason: "" },
         RejectionSite::UndefinedResultHostEntry => WitnessEntry::General { files: &["s195-host-entry"], variant: Some(Divergence::UndefinedResultBoundary), reason: "" },
         RejectionSite::UndefinedResultFunctionValue => WitnessEntry::General { files: &["s195-function-value"], variant: Some(Divergence::UndefinedResultFunctionValue), reason: "" },
-        RejectionSite::NullableNonReference => WitnessEntry::General { files: &["nullable-non-reference", "c-nullable-scalar", "c-value-nullable-array-reject", "s407-array-element", "s407-type-argument", "s407-map-value", "s407-fixed-array-element", "s407-async-result", "s407-generator-result", "s407-descriptor-field", "s407-worker-entry"], variant: Some(Divergence::NullableNonReference), reason: "" },
+        RejectionSite::NullableNonReference => WitnessEntry::General { files: &["nullable-non-reference", "c-nullable-scalar", "c-value-nullable-array-reject", "s407-descriptor-field", "s407-worker-entry"], variant: Some(Divergence::NullableNonReference), reason: "" },
         RejectionSite::ConstructorTypeAnnotation => WitnessEntry::General { files: &["c-constructor-type"], variant: Some(Divergence::ConstructorTypeAnnotationForm), reason: "" },
         RejectionSite::FunctionTypeParameterAnnotationMissing => WitnessEntry::General { files: &["c-function-unannotated"], variant: None, reason: "" },
         RejectionSite::FunctionTypeRestParameter => WitnessEntry::General { files: &["c-function-rest", "FunctionTypeRestParameter"], variant: Some(Divergence::FunctionTypeRestParameter), reason: "" },

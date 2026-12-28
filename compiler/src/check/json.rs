@@ -284,9 +284,6 @@ impl<'p> Checker<'p> {
             active: &mut HashSet<ClassId>,
             done: &mut HashSet<ClassId>,
         ) -> bool {
-            if crate::hir::nullable_alias::nested_position(ty, None).is_some() {
-                return false;
-            }
             match &checker.apparent_type(ty) {
                 Type::I8
                 | Type::U8

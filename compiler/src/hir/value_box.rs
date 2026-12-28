@@ -216,7 +216,7 @@ impl Walk<'_> {
                         if item.spread.is_none() {
                             self.flow(&mut item.expr, &place);
                         } else if let Some(source) = element(&item.expr.ty) {
-                            item.box_value = matches!(&place, Type::Nullable(inner, _) if inner.as_ref() == &source)
+                            item.box_value |= matches!(&place, Type::Nullable(inner, _) if inner.as_ref() == &source)
                                 && matches!(source, Type::Class(id) if self.signatures.module.classes.get(id.0).is_some_and(|c| c.is_value));
                             if item.box_value {
                                 self.spread_elements.push(place.clone());

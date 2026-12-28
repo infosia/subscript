@@ -1118,3 +1118,46 @@ fn regex_text_reads_have_one_allocation_site() {
         );
     }
 }
+
+#[test]
+fn null_copy_representation_matches_pointer_but_not_discriminant() {
+    assert!(super::same_null_representation(
+        &Type::Null,
+        &Type::nullable(Type::Str)
+    ));
+    assert!(!super::same_null_representation(
+        &Type::Null,
+        &Type::StringAlias(crate::types::StringAliasId(0))
+    ));
+}
+
+#[test]
+fn copy_flow_check_runs_without_string_aliases() {
+    let mut module = crate::check_program(&[crate::SourceFile::entry(
+        "copy.ts",
+        r#"
+        export function main(): void {
+            const n = [null, null];
+            const fs: (((v: i32) => i32) | null)[] = [...n, v => v];
+        }
+    "#,
+    )])
+    .expect("copy checks");
+    assert!(module.string_aliases.is_empty());
+    assert!(super::nullable_alias_flow::null_flows(&module).is_empty());
+    let mut changed = false;
+    for function in &mut module.functions {
+        for stmt in &mut function.body {
+            if let Stmt::Let { init, .. } = stmt {
+                if let ExprKind::ArraySpreadLit(elements) = &mut init.kind {
+                    for item in elements.iter_mut().filter(|item| item.spread.is_some()) {
+                        item.box_value = false;
+                        changed = true;
+                    }
+                }
+            }
+        }
+    }
+    assert!(changed);
+    assert!(!super::nullable_alias_flow::null_flows(&module).is_empty());
+}

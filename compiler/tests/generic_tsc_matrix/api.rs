@@ -497,10 +497,10 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
     // rule 1 admits an `A | null` parameter for a string-literal alias, and
     // rule 7 an `A | null` accumulator of `reduce` and `reduceRight`.
     // §409 admits the nullable source value-class instances.
-    // §432 admits JSON of string-literal aliases.
+    // §433 admits nested nullable string-literal aliases.
     assert_eq!(
         omissions.len(),
-        9636,
+        9624,
         "ambient instance admission changed; inspect SUBSCRIPT_API_OMISSIONS"
     );
     eprintln!(

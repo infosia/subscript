@@ -1350,7 +1350,7 @@ pub enum AsyncCallee {
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct ArrayLitElem {
-    /// Box each spread element (§409).
+    /// Convert each spread element to the result representation (§409, §433 rule 7).
     pub box_value: bool,
     /// Checked value or container operand.
     pub expr: Expr,
@@ -1371,6 +1371,12 @@ pub enum SpreadKind {
     SetValues,
     /// String code points.
     StringCodePoints,
+}
+
+/// Whether two element types share the null representation (§433 rule 7).
+#[must_use]
+pub fn same_null_representation(source: &Type, target: &Type) -> bool {
+    nullable_alias::representation(source) == nullable_alias::representation(target)
 }
 
 #[cfg(test)]
