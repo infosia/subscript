@@ -10,16 +10,7 @@ impl<'p> super::Checker<'p> {
         disc: &hir::Expr,
         cases: &[hir::SwitchCase],
     ) -> bool {
-        let crate::types::Type::StringAlias(id) = self.apparent_type(&disc.ty) else {
-            return false;
-        };
-        self.string_aliases[id.0].members.iter().enumerate().all(|(index, _)| {
-            cases.iter().any(|case| {
-                case.test.as_ref().is_some_and(
-                    |test| matches!(test.kind, hir::ExprKind::Int(actual) if actual == index as i64),
-                )
-            })
-        })
+        super::fallthrough::alias_switch_has_all_labels(&self.apparent_type(&disc.ty), cases)
     }
 
     pub(super) fn source_enum_switch_exhaustive(

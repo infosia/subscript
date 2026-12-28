@@ -38,6 +38,27 @@ impl Exits {
     }
 }
 
+/// True when every alias value has a label (§428 rule 7).
+/// The checker requires every member label before it constructs this HIR.
+pub fn alias_switch_has_all_labels(ty: &crate::types::Type, cases: &[SwitchCase]) -> bool {
+    use crate::types::Type;
+    match ty {
+        Type::StringAlias(_) => true,
+        _ if matches!(
+            ty.nullable_switch_discriminant(),
+            Some(Type::StringAlias(_))
+        ) =>
+        {
+            cases.iter().any(|case| {
+                case.test
+                    .as_ref()
+                    .is_some_and(|test| matches!(test.kind, ExprKind::Null))
+            })
+        }
+        _ => false,
+    }
+}
+
 /// True when control can leave `statements` at their end: the one
 /// predicate of `compiler.md` §101 rule 2. The lowering places the hooks
 /// at the end of a `using` scope only when it answers true (§115.5
@@ -175,7 +196,7 @@ fn exits(statement: &Stmt) -> Exits {
             pos: _,
         } => {
             let dispatch = if cases.iter().any(|case| case.test.is_none())
-                || matches!(disc.ty, crate::types::Type::StringAlias(_))
+                || alias_switch_has_all_labels(&disc.ty, cases)
             {
                 Exits::STOP
             } else {

@@ -87,7 +87,7 @@ MirrorStringModuleDeclaration	export-source-module-missing-witness-2,named-impor
 ModuleInitializerMissing	module-initializer-missing,worker-endpoint-module-global
 NestedNominalClass	s173-nested-0-equal,s173-nested-1-equal,s173-nested-2-equal,s173-nested-3-equal,s173-nested-4-equal,s173-nested-5-equal
 NeverAnnotation	NeverAnnotation,c-annotation-never
-NonNullableNullEquality	nonnull-null-equality-0,nonnull-null-equality-1,nonnull-null-equality-2,nonnull-null-equality-3
+NonNullableNullEquality	nonnull-null-equality-0,nonnull-null-equality-1,nonnull-null-equality-2,nonnull-null-equality-3,s428-nonnull-alias.ts,s428-nonnull-string.ts
 NullableCallFinallyJump	s315-call-loop,s315-call-switch
 NullableMemberFinallyJump	r521-loop-break-finalizer,r522-switch-break-finalizer
 NullableNominalAssignmentFinallyJump	s315-nominal-loop,s315-nominal-switch
@@ -114,7 +114,6 @@ SourceNamespaceDeclaration	SourceNamespaceDeclaration,unsupported-module-declara
 StaticFieldInitializerMissing	context-affine-static-field,static-field-initializer-missing,static-field-optional
 SuperConstructorCall	reference-class-inheritance-witness-2,reference-class-inheritance-witness-3,reference-class-inheritance-witness-4,reference-class-inheritance-witness-5
 SwitchCaseClosureRead	c-lookup-switch-let-closure,switch-case-closure-read,switch-closure-0,switch-closure-1,switch-closure-2,switch-closure-3
-SwitchDiscriminantKind	s407-switch,switch-discriminant-kind
 TaggedTemplateExpression	TaggedTemplateExpression,a-s087
 TemplateInterpolationKind	a-s113,c-lookup-context-capture,s407-template
 TextModuleImportForm	s193-bare,s193-default,s193-namespace
@@ -136,3 +135,6 @@ VoidTypeOutsideResult	c-corpus-r337-void-array,c-promise-arity-alias
 WeakMapConstructor	lib-constructor,s312-WeakMapConstructor.ts
 WireAliasNestedForeignReturn	s407-mirror-result,wire-alias-nested-foreign-return
 WriteAccessorWithoutRead	a-s029,a-s032,a-s138,a-s180
+LiteralAliasSwitchCoverage	literal-alias-switch-coverage,s428-missing.ts
+LiteralAliasDuplicateCase	literal-alias-duplicate-case-witness-2,s428-duplicate.ts
+SwitchDiscriminantKind	s428-class.ts,switch-discriminant-kind

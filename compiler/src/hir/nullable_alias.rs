@@ -248,6 +248,11 @@ fn expression(value: &mut Expr, ret: Option<&Type>, aliases: &[StringAliasDef]) 
 
 fn statement(value: &mut Stmt, ret: Option<&Type>, aliases: &[StringAliasDef]) {
     match value {
+        Stmt::Switch { disc, cases, .. } => {
+            for test in cases.iter_mut().filter_map(|case| case.test.as_mut()) {
+                type_null(test, &disc.ty);
+            }
+        }
         Stmt::Let { ty, init, .. } => type_null(init, ty),
         Stmt::Return {
             value: Some(result),

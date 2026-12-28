@@ -260,6 +260,7 @@ pub(crate) enum RejectionSite {
     LiteralAliasUnknownCase,
     AliasCaseNonLiteral,
     SwitchDiscriminantKind,
+    NullableSwitchLabel,
     LiteralAliasSwitchCoverage,
     DuplicateReadAccessor,
     DuplicateWriteAccessor,

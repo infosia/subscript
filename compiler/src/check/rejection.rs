@@ -466,6 +466,7 @@ rejection_classes! {
     Self::AliasCaseNonLiteral => {
         (RuleCode::S100, Diverges(Divergence::AliasCaseNonLiteral))
     }
+    Self::NullableSwitchLabel => (RuleCode::S100, Diverges(Divergence::NullableSwitchLabel)),
     Self::SwitchDiscriminantKind => (
         RuleCode::S100,
         Diverges(Divergence::SwitchDiscriminantKindForm),

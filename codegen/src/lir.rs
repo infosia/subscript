@@ -43,6 +43,7 @@ mod place;
 mod reference_description_tests;
 pub mod script_entry;
 mod stmt;
+mod switch;
 mod unroll;
 mod using;
 mod value_box;

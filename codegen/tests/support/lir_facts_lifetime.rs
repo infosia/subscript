@@ -198,10 +198,13 @@ pub(super) fn statements(
             }
             S::Switch {
                 cases,
-                disc: _,
+                disc,
                 pos: _,
             } => {
                 for case in cases {
+                    for site in case.comparison_trap_sites(disc) {
+                        *expected.entry(hir_trap_key(&site)).or_default() += 1;
+                    }
                     statements(&case.body, hir, expected);
                 }
             }

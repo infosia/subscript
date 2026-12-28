@@ -368,6 +368,8 @@ pub enum Divergence {
     GeneratorMethodForm,
     /// A switch dispatches integer, enum, or alias cases; a boolean condition uses if.
     SwitchDiscriminantKindForm,
+    /// A nullable switch label needs an absence test (§428 rule 3).
+    NullableSwitchLabel,
     /// Spread arguments require variadic parameters, which the language does not have.
     ForOfSpreadCall,
     /// An iteration head declares a binding; an assignment belongs in the loop body.
@@ -1241,6 +1243,7 @@ impl Divergence {
         Divergence::IdentifierFieldName,
         Divergence::GeneratorMethodForm,
         Divergence::SwitchDiscriminantKindForm,
+        Divergence::NullableSwitchLabel,
         Divergence::ForOfSpreadCall,
         Divergence::ForOfBindingKindForm,
         Divergence::ForOfVarBindingForm,

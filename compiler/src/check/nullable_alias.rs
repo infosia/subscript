@@ -265,6 +265,12 @@ pub(super) fn represent(module: &mut hir::Module) -> Vec<Diagnostic> {
     if !report.diagnostics.is_empty() {
         return report.diagnostics;
     }
+    let invalid_switches = hir::nullable_alias_flow::switch_exits(module);
+    if !invalid_switches.is_empty() {
+        return invalid_switches.into_iter().map(|pos| diagnostic(
+            RejectionSite::NullableAliasNullFlow,
+            "internal error: a nullable alias switch has no null exit (compiler.md §428 rule 9)".to_owned(), pos)).collect();
+    }
     hir::nullable_alias::represent(module);
     // §407 rule 10: a `null` reaches an alias place only as the reserved
     // discriminant. A hit is a form that the mapping does not read.

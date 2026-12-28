@@ -189,3 +189,52 @@ pub struct SwitchCase {
     /// Position of the arm.
     pub pos: Pos,
 }
+
+impl SwitchCase {
+    /// Sites of the implicit alias-to-string comparison conversion (§428 rule 3, §321).
+    #[must_use]
+    pub fn comparison_trap_sites(&self, discriminant: &Expr) -> Vec<super::TrapSite> {
+        if let (Type::StringAlias(_), Some(test)) = (
+            &discriminant.ty,
+            self.test.as_ref().filter(|test| test.ty == Type::Str),
+        ) {
+            return vec![super::TrapSite::Allocation {
+                pos: test.pos.clone(),
+            }];
+        }
+        Vec::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn alias_string_comparison_owns_its_allocation() {
+        let pos = Pos::new("switch.ts", 1, 1);
+        let mut disc = Expr {
+            pending_work: None,
+            kind: super::super::ExprKind::Int(0),
+            ty: Type::StringAlias(crate::StringAliasId(0)),
+            pos: pos.clone(),
+        };
+        let mut case = SwitchCase {
+            test: Some(Expr {
+                kind: super::super::ExprKind::Str("x".into()),
+                ty: Type::Str,
+                ..disc.clone()
+            }),
+            body: Vec::new(),
+            pos: pos.clone(),
+        };
+        assert_eq!(
+            case.comparison_trap_sites(&disc),
+            vec![super::super::TrapSite::Allocation { pos }]
+        );
+        disc.ty = Type::Str;
+        assert!(case.comparison_trap_sites(&disc).is_empty());
+        case.test = None;
+        assert!(case.comparison_trap_sites(&disc).is_empty());
+    }
+}

@@ -178,6 +178,51 @@ impl<'p> Checker<'p> {
         let disc = &mut subject_value;
         self.mark_operand_calls(t);
         let mut checked = self.check_expr(t, Some(&disc.ty), fx);
+        if self.apparent_type(&checked.ty) == Type::Null
+            && matches!(checked.kind, hir::ExprKind::Null)
+        {
+            if self
+                .apparent_type(&disc.ty)
+                .nullable_switch_discriminant()
+                .is_none()
+            {
+                if self.involves_type_parameter(&disc.ty) {
+                    self.reject_subset(RejectionSite::SwitchDiscriminantKind,
+                        format!("case null needs a concrete nullable string or alias discriminant; type parameter in `{}` has no instance label representation", self.type_name(&disc.ty)), checked.pos.clone());
+                } else if self.apparent_type(&disc.ty).is_integer()
+                    || matches!(
+                        self.apparent_type(&disc.ty),
+                        Type::Enum(_) | Type::Str | Type::StringAlias(_)
+                    )
+                {
+                    self.reject_subset(
+                        RejectionSite::NonNullableNullEquality,
+                        format!(
+                        "case null is not defined for `{}`; only a nullable type has a null value",
+                        self.type_name(&disc.ty)
+                    ),
+                        checked.pos.clone(),
+                    );
+                }
+            }
+            return checked;
+        }
+        let apparent = self.apparent_type(&disc.ty);
+        if let Some(inner) = apparent.nullable_switch_discriminant() {
+            if matches!(self.apparent_type(&checked.ty), Type::Nullable(_, _)) {
+                let absence = if self.apparent_type(&checked.ty).absence()
+                    == Some(crate::types::Absence::Undefined)
+                {
+                    "undefined"
+                } else {
+                    "null"
+                };
+                self.reject_subset(RejectionSite::NullableSwitchLabel,
+                    format!("case label has nullable type `{}`; test the label value with `!== {absence}` first, or use `case null`", self.type_name(&checked.ty)), checked.pos.clone());
+                return self.err_expr(checked.pos.clone());
+            }
+            disc.ty = inner.clone();
+        }
         let label_operand = self.checked_literal_operand(t, &checked, fx);
         self.check_literal_case(
             disc,
@@ -368,4 +413,38 @@ impl<'p> Checker<'p> {
             pos: disc.pos.clone(),
         };
     }
+}
+
+/// §428 rule 5: unknown kinds conservatively end the clause fact.
+pub(super) fn label_ends_switch_fact(value: &hir::Expr) -> bool {
+    use hir::ExprKind as K;
+    if !matches!(
+        value.kind,
+        K::Int(_)
+            | K::Float(_)
+            | K::Bool(_)
+            | K::Str(_)
+            | K::Null
+            | K::This
+            | K::Local(..)
+            | K::Global(..)
+            | K::FuncRef(_)
+            | K::EnumMember { .. }
+            | K::Unary { .. }
+            | K::Binary { .. }
+            | K::AbsenceTest { .. }
+            | K::Cast(_)
+            | K::Field { .. }
+            | K::Length(_)
+            | K::Index { .. }
+            | K::Cond { .. }
+            | K::Seq { .. }
+            | K::Template(_)
+    ) {
+        return true;
+    }
+    value.children().into_iter().any(|child| match child {
+        hir::HirChild::Expr(expr) => label_ends_switch_fact(expr),
+        _ => true,
+    })
 }

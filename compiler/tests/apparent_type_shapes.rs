@@ -692,7 +692,8 @@ const ALLOWLIST: &[AllowGroup] = &[
         ("pipeline.rs", "normalize_operation_parameter_types", 0x3a8927e5a46cd33f),
     ] },
     AllowGroup { name: "closed-alias", reason: "The switch checker admits exhaustive aliases only from a declared StringAlias, never T.", sites: &[
-        ("fallthrough.rs", "exits", 0x236c857a745d8fa1),
+        ("fallthrough.rs", "alias_switch_has_all_labels", 0x66b8dc65e0a0edb4),
+        ("stmt.rs", "check_switch", 0x057ca974f326537a),
     ] },
     AllowGroup { name: "assignability", reason: "Assignability and its diagnostics must inspect T itself (§143 rule 1b). The nested-nominality guard requires a declared compound type (§173 rule 3).", sites: &[
         ("type_rules.rs", "assignable_through_constraints", 0x31a177474a276034),

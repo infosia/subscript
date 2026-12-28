@@ -232,11 +232,6 @@ fn rule_5_each_text_states_the_fix() {
             RuleCode::S100,
             "type mismatch: the argument expects `string`, got `string | null`",
         ),
-        (
-            "function f(a: string | null): void { switch (a) { default: break; } }",
-            RuleCode::S100,
-            "switch discriminants are integers, enums, strings, or string-literal union aliases; got `string | null`",
-        ),
     ] {
         let diagnostics = check_one(&with_function(form)).expect_err(form);
         assert_eq!(diagnostics[0].code, code, "{form}");
@@ -379,4 +374,52 @@ fn rule_10_a_string_literal_alias_has_a_nullable_form() {
         diagnostics[0].divergence,
         Some(Divergence::NullableNonReference)
     );
+}
+
+#[test]
+fn switch_label_effects_end_clause_facts() {
+    let prefix = "type A = \"x\" | \"y\"; class H { v: A | null = \"x\"; } function wr(h: H): string { h.v = null; return \"x\"; } function g(a: A): string { return a; }";
+    for clauses in [
+        "case wr(h): return g(h.v); default: return \"D\";",
+        "case wr(h): return \"X\"; case \"y\": return g(h.v); default: return \"D\";",
+        "default: return g(h.v); case wr(h): return \"X\"; case null: return \"N\";",
+    ] {
+        let source = with_function(&format!(
+            "{prefix} function f(h: H): string {{ switch(h.v) {{ {clauses} }} }}"
+        ));
+        let errors = check_one(&source).expect_err("a label ends the fact");
+        assert_eq!(errors[0].code, RuleCode::S100, "{source}");
+    }
+    check_one(&with_function(&format!("{prefix} function f(h: H): string {{ switch(h.v) {{ case \"x\": return g(h.v); default: return \"D\"; }} }}"))).expect("literal label");
+}
+
+#[test]
+fn switch_stores_need_a_later_null_test() {
+    let prefix = "type A = \"x\" | \"y\"; function g(a: A): string { return a; }";
+    let body = "switch(a) { case null: a = \"x\"; break; default: a = \"y\"; break; }";
+    let source = |guard: &str| {
+        with_function(&format!(
+            "{prefix} function f(a: A | null): string {{ {body} {guard} return g(a); }}"
+        ))
+    };
+    let diagnostics = check_one(&source("")).expect_err("store facts end");
+    assert_eq!(diagnostics[0].code, RuleCode::S100);
+    check_one(&source("if (a === null) { return \"n\"; }")).expect("later null test");
+}
+
+#[test]
+fn nullable_switch_rejects_nullable_labels() {
+    for disc in ["A | null", "string | null"] {
+        for label in ["label: A | null", "label: string | null", "label?: string"] {
+            let source = with_function(&format!("type A = \"x\" | \"y\"; function f(a: {disc}, {label}): void {{ switch(a) {{ case label: break; default: break; }} }}"));
+            let errors = check_one(&source).expect_err("nullable label");
+            assert_eq!(errors[0].code, RuleCode::S100);
+            assert!(
+                errors
+                    .iter()
+                    .any(|error| error.message.contains("test the label value with `!==")),
+                "{errors:?}"
+            );
+        }
+    }
 }

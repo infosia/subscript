@@ -4,7 +4,11 @@ use super::*;
 
 impl<'a, 'm> FunctionBuilder<'a, 'm> {
     /// One operand of a content comparison: a `string` stays as it is.
-    fn string_operand(&mut self, operand: l::Operand, pos: &Pos) -> Result<l::Operand, LowerError> {
+    pub(super) fn string_operand(
+        &mut self,
+        operand: l::Operand,
+        pos: &Pos,
+    ) -> Result<l::Operand, LowerError> {
         let string = l::ValueType::Data(Type::Str);
         if self.operand_type(&operand, pos)? == string {
             return Ok(operand);

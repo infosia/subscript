@@ -1413,10 +1413,16 @@ impl<'p> Checker<'p> {
         let mut disc = self.check_expr(&sw.discriminant, None, fx);
         let subject_literal = self.checked_literal_operand(&sw.discriminant, &disc, fx);
         let prior_literal_test = self.literal_test_precedes(&disc, sw.span.start, false, fx);
-        if !self.instance_restriction(
-            crate::check::opaque::InstanceRestriction::SwitchKind,
-            &disc.ty,
-        ) && !self.apparent_type(&disc.ty).is_integer()
+        let nullable_switch = self
+            .apparent_type(&disc.ty)
+            .nullable_switch_discriminant()
+            .is_some();
+        if !nullable_switch
+            && !self.instance_restriction(
+                crate::check::opaque::InstanceRestriction::SwitchKind,
+                &disc.ty,
+            )
+            && !self.apparent_type(&disc.ty).is_integer()
             && !matches!(
                 self.apparent_type(&disc.ty),
                 Type::Enum(_) | Type::Str | Type::StringAlias(_) | Type::Error
@@ -1430,7 +1436,11 @@ impl<'p> Checker<'p> {
                 ), disc.pos.clone());
         }
         let disc_ty = disc.ty.clone();
-        let alias_switch = match &self.apparent_type(&disc_ty) {
+        let label_ty = match self.apparent_type(&disc_ty) {
+            Type::Nullable(inner, crate::types::Absence::Null) if nullable_switch => *inner,
+            ty => ty,
+        };
+        let alias_switch = match &label_ty {
             Type::StringAlias(id) => self
                 .string_aliases
                 .get(id.0)
@@ -1440,6 +1450,31 @@ impl<'p> Checker<'p> {
         let mut alias_members_seen = HashSet::new();
         let mut alias_labels_valid = true;
         let mut has_default = false;
+        let mut has_null = false;
+        let source_has_null = sw.cases.iter().any(|case| {
+            case.test.as_ref().is_some_and(|test| {
+                matches!(
+                    super::expr::unparen_expr(test),
+                    ast::Expression::NullLiteral(_)
+                )
+            })
+        });
+        let condition = hir::Expr {
+            pending_work: None,
+            kind: hir::ExprKind::Binary {
+                op: hir::BinOp::Ne,
+                left: Box::new(disc.clone()),
+                right: Box::new(hir::Expr {
+                    pending_work: None,
+                    kind: hir::ExprKind::Null,
+                    ty: Type::Null,
+                    pos: pos.clone(),
+                }),
+            },
+            ty: Type::Bool,
+            pos: pos.clone(),
+        };
+        let (nonnull_facts, _) = self.narrowing_paths(&condition, fx);
         fx.switch_depth += 1;
         fx.scopes.push(super::Scope {
             is_switch: true,
@@ -1475,25 +1510,18 @@ impl<'p> Checker<'p> {
         let dispatch_finally = fx.finally_ended_narrowing.clone();
         let dispatch_notes = fx.ended_shared_narrowing.clone();
         let mut exit_notes = dispatch_notes.clone();
+        let before_switch = fx.narrowed.clone();
         let mut dispatch = fx.narrowed.clone();
         let mut fallthrough: Option<super::LoopEdge> = None;
         fx.switch_break_facts.push((fx.loop_depth, Vec::new()));
         let reachable = fx.flow_reachable;
         let mut cases = Vec::new();
-        for (case_index, case) in sw.cases.iter().enumerate() {
-            if let Some(scope) = fx.scopes.last_mut() {
-                scope.switch_case = Some(case_index);
-                scope.dispose_on_exit = false;
-            }
-            fx.flow_reachable = reachable;
-            fx.narrowed = dispatch.clone();
-            fx.finally_ended_narrowing = dispatch_finally.clone();
-            let case_pos = self.pos(case.span);
-            let test = if let Some(t) = &case.test {
+        let mut check_label = |this: &mut Self, case: &ast::SwitchCase<'_>, fx: &mut FnCtx<'p>| {
+            if let Some(t) = &case.test {
                 let (checked, _) = fx.with_synthetic_owner(
-                    super::SyntheticOwnerKind::SwitchCase(self.pos(t.span())),
+                    super::SyntheticOwnerKind::SwitchCase(this.pos(t.span())),
                     |fx| {
-                        self.check_switch_case_test(
+                        this.check_switch_case_test(
                             t,
                             (&disc, subject_literal.as_ref(), prior_literal_test),
                             alias_switch.as_ref(),
@@ -1503,12 +1531,86 @@ impl<'p> Checker<'p> {
                         )
                     },
                 );
+                if this.apparent_type(&checked.ty) == Type::Null
+                    && matches!(checked.kind, hir::ExprKind::Null)
+                {
+                    if has_null && alias_switch.is_some() {
+                        this.reject_subset(
+                            RejectionSite::LiteralAliasDuplicateCase,
+                            "duplicate case label null",
+                            checked.pos.clone(),
+                        );
+                    }
+                    has_null = true;
+                }
                 Some(checked)
             } else {
                 has_default = true;
                 None
+            }
+        };
+        let mut labels = Vec::new();
+        if nullable_switch {
+            for (case_index, case) in sw.cases.iter().enumerate() {
+                if let Some(scope) = fx.scopes.last_mut() {
+                    scope.switch_case = Some(case_index);
+                    scope.dispose_on_exit = false;
+                }
+                fx.flow_reachable = reachable;
+                fx.narrowed = dispatch.clone();
+                fx.finally_ended_narrowing = dispatch_finally.clone();
+                let test = check_label(self, case, fx);
+                dispatch = fx.narrowed.clone();
+                labels.push((test, dispatch.clone(), fx.finally_ended_narrowing.clone()));
+            }
+        }
+        // §428 rule 5: default dispatch follows every label evaluation.
+        for (test, facts, finally) in &mut labels {
+            if test.is_none() {
+                *facts = dispatch.clone();
+                *finally = fx.finally_ended_narrowing.clone();
+            }
+        }
+        let all_labels_safe = labels.iter().all(|(test, _, _)| {
+            test.as_ref()
+                .is_none_or(|test| !super::string_operand::label_ends_switch_fact(test))
+        });
+        let mut preceding_labels_safe = true;
+        let mut labels = labels.into_iter();
+        for (case_index, case) in sw.cases.iter().enumerate() {
+            if let Some(scope) = fx.scopes.last_mut() {
+                scope.switch_case = Some(case_index);
+                scope.dispose_on_exit = false;
+            }
+            fx.flow_reachable = reachable;
+            let test = if let Some((test, facts, finally)) = labels.next() {
+                fx.narrowed = facts;
+                fx.finally_ended_narrowing = finally;
+                test
+            } else {
+                fx.narrowed = dispatch.clone();
+                fx.finally_ended_narrowing = dispatch_finally.clone();
+                let test = check_label(self, case, fx);
+                dispatch = fx.narrowed.clone();
+                test
             };
-            dispatch = fx.narrowed.clone();
+            let case_pos = self.pos(case.span);
+            preceding_labels_safe &= test
+                .as_ref()
+                .is_none_or(|test| !super::string_operand::label_ends_switch_fact(test));
+            if nullable_switch
+                && if test.is_none() {
+                    all_labels_safe
+                } else {
+                    preceding_labels_safe
+                }
+                && (test
+                    .as_ref()
+                    .is_some_and(|test| !matches!(test.kind, hir::ExprKind::Null))
+                    || (test.is_none() && source_has_null))
+            {
+                fx.add_facts(&nonnull_facts);
+            }
             if let Some(previous) = &fallthrough {
                 fx.merge_finally_causes(&previous.finally_ended, &previous.facts);
                 fx.narrowed.retain(|key| previous.facts.contains(key));
@@ -1545,6 +1647,11 @@ impl<'p> Checker<'p> {
             });
         }
         Self::join_flow_edges(fx, exits);
+        if nullable_switch {
+            fx.narrowed.retain(|fact| {
+                before_switch.contains(fact) || !nonnull_facts.iter().any(|added| added == fact)
+            });
+        }
         fx.ended_shared_narrowing.extend_facts(exit_notes);
         fx.finish_narrowing_join(&note_paths);
         fx.pop_scope();
@@ -1562,6 +1669,17 @@ impl<'p> Checker<'p> {
                         "non-exhaustive switch over string-literal union alias `{alias_name}`; missing case labels: {missing}"
                     ), pos.clone());
             }
+        }
+        if nullable_switch
+            && alias_switch.is_some()
+            && !has_default
+            && !super::fallthrough::alias_switch_has_all_labels(&disc.ty, &cases)
+        {
+            cases.push(hir::SwitchCase {
+                test: None,
+                body: Vec::new(),
+                pos: pos.clone(),
+            });
         }
         self.finish_alias_string_switch(&mut disc, &mut cases, out);
         self.finish_literal_string_switch(

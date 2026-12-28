@@ -1641,7 +1641,6 @@ OptionalParameterUndefinedStore	s406-undefined-store	S012	the optional parameter
 TemplateInterpolationKind	s407-template	S100	type `A | null` cannot be interpolated into a template; a null test first gives the alias `A`
 BinaryStringOperand	s407-string-operand	S100	operator not defined for `string` and `A | null`; a null test first gives the alias `A`
 CompoundStringOperand	s407-compound-string-operand	S100	operator `+=` is not defined for `string` and `A | null`; a null test first gives the alias `A`
-SwitchDiscriminantKind	s407-switch	S100	switch discriminants are integers, enums, strings, or string-literal union aliases; got `A | null`; a null test first gives the alias `A`
 AssignmentTypeMismatch	s407-print	S100	type mismatch: the argument expects `string`, got `A | null`; a null test first gives the alias `A`
 AssignmentTypeMismatch	s407-alias-argument	S100	type mismatch: the argument expects `A`, got `A | null`; a null test first gives the alias `A`
 NullableNonReference	s407-array-element	S011	unions are limited to `Ref | null`; a string-literal alias `A | null` is legal only as the whole type of a value, not as an array element
@@ -1659,3 +1658,9 @@ AbsentOptionalFallback	s412-absent-fallback	S100	`d` is an optional parameter, s
 DefaultOptionalArgument	s412-default-optional	S100	`size` is an optional parameter, so a read needs the presence fact; read it where `size !== undefined` holds
 FieldTypeReadInProgress	field-type-read-in-progress	S100	the type of field `s` is read before its initializer has a type; add a type annotation to the field
 MirrorFieldTypeAnnotation	mirror-field-type-annotation	S100	field `v` of a mirror class needs a type annotation
+NonNullableNullEquality	s428-nonnull-alias.ts	S100	case null is not defined for `A`; only a nullable type has a null value
+NonNullableNullEquality	s428-nonnull-string.ts	S100	case null is not defined for `string`; only a nullable type has a null value
+LiteralAliasSwitchCoverage	s428-missing.ts	S100	non-exhaustive switch over string-literal union alias `A`; missing case labels: "y"
+LiteralAliasDuplicateCase	s428-duplicate.ts	S100	duplicate case label null
+SwitchDiscriminantKind	s428-class.ts	S100	switch discriminants are integers, enums, strings, or string-literal union aliases; got `C | null`
+NullableSwitchLabel	s428-label.ts	S100	case label has nullable type `string | null`; test the label value with `!== null` first, or use `case null`

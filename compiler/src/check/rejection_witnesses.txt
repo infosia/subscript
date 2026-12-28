@@ -1635,3 +1635,38 @@ s419-field-reader.ts	FieldTypeReadInProgress		S100
 the type of field `s` is read before its initializer has a type; add a type annotation to the field
 class C { v = 3; s = JSON.stringify(new C()); } export function main(): void {}
 ===
+s428-nonnull-alias.ts	NonNullableNullEquality		S100		§428
+case null is not defined for `A`; only a nullable type has a null value
+type A = "x" | "y";
+function f(a: A): void { switch(a) { case null: break; default: break; } }
+export function main(): void {}
+===
+s428-nonnull-string.ts	NonNullableNullEquality		S100		§428
+case null is not defined for `string`; only a nullable type has a null value
+type A = "x" | "y";
+function f(a: string): void { switch(a) { case null: break; } }
+export function main(): void {}
+===
+s428-missing.ts	LiteralAliasSwitchCoverage		S100		§428
+non-exhaustive switch over string-literal union alias `A`; missing case labels: "y"
+type A = "x" | "y";
+function f(a: A | null): void { switch(a) { case null: break; case "x": break; } }
+export function main(): void {}
+===
+s428-duplicate.ts	LiteralAliasDuplicateCase		S100		§428
+duplicate case label null
+type A = "x" | "y";
+function f(a: A | null): void { switch(a) { case null: break; case null: break; default: break; } }
+export function main(): void {}
+===
+s428-class.ts	SwitchDiscriminantKind		S100		§428
+switch discriminants are integers, enums, strings, or string-literal union aliases; got `C | null`
+class C {}
+function f(a: C | null): void { switch(a) { case null: break; } }
+export function main(): void {}
+===
+s428-label.ts	NullableSwitchLabel		S100		§428
+case label has nullable type `string | null`; test the label value with `!== null` first, or use `case null`
+function f(v: string | null, l: string | null): void { switch(v) { case l: break; default: break; } }
+export function main(): void {}
+===

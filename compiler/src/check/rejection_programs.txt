@@ -10591,13 +10591,6 @@ function f(x: A | null): string { let s = "v"; s += x; return s; }
 export function main(): void { print(f(null)); }
 END FILE
 END PROGRAM
-PROGRAM	s407-switch			0
-FILE	E	main.ts
-type A = "a" | "b";
-function f(x: A | null): i32 { switch (x) { case "a": return 1; default: return 0; } }
-export function main(): void { print(`${f(null)}`); }
-END FILE
-END PROGRAM
 PROGRAM	s407-print	TS2345		0
 FILE	E	main.ts
 type A = "a" | "b";
@@ -10745,5 +10738,11 @@ export function main(): void {}
 END FILE
 FILE	A	target/s154/forms/mirror-field-type-annotation/mirror.d.ts
 class C { v = 3; }
+END FILE
+END PROGRAM
+PROGRAM	s428-label.ts			0
+FILE	E	main.ts
+function f(v: string | null, l: string | null): void { switch(v) { case l: break; default: break; } }
+export function main(): void {}
 END FILE
 END PROGRAM

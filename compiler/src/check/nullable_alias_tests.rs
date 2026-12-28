@@ -234,8 +234,16 @@ fn nested_positions_stay_rejected() {
 fn rule_6_each_formatted_place_states_the_null_test() {
     const FIX: &str = "a null test first gives the alias `A`";
     for (code, body, control) in [
-        ("S100", "return `${x}`;", "return x !== null ? `${x}` : \"\";"),
-        ("S100", "return \"v\" + x;", "return x !== null ? \"v\" + x : \"\";"),
+        (
+            "S100",
+            "return `${x}`;",
+            "return x !== null ? `${x}` : \"\";",
+        ),
+        (
+            "S100",
+            "return \"v\" + x;",
+            "return x !== null ? \"v\" + x : \"\";",
+        ),
         (
             "S100",
             "let s = \"v\"; s += x; return s;",
@@ -250,11 +258,6 @@ fn rule_6_each_formatted_place_states_the_null_test() {
             "S100",
             "print(x); return \"\";",
             "if (x !== null) { print(x); } return \"\";",
-        ),
-        (
-            "S100",
-            "switch (x) { case \"a\": return \"1\"; default: return \"0\"; }",
-            "if (x === null) { return \"\"; } switch (x) { case \"a\": return \"1\"; default: return \"0\"; }",
         ),
         (
             "S100",
@@ -296,10 +299,6 @@ fn rule_6_divergence_blocks_follow_the_tsc_class() {
         ("return `${x}`;", true),
         ("return \"v\" + x;", true),
         ("let s = \"v\"; s += x; return s;", true),
-        (
-            "switch (x) { case \"a\": return \"1\"; default: return \"0\"; }",
-            true,
-        ),
         ("return x as string;", true),
         ("const y: A = x as A; return `${y}`;", true),
         ("print(x); return \"\";", false),
@@ -891,4 +890,100 @@ fn rule_7_one_diagnostic_for_each_declaration() {
         vec![4],
         "{errors:?}"
     );
+}
+
+/// §428: clause facts use the null-test store.
+#[test]
+fn nullable_switch_clause_facts_and_flow() {
+    for body in [
+        "case null: return; case \"a\": g(x); break; default: g(x);",
+        "case \"a\": g(x); break; case null: return; default: g(x);",
+    ] {
+        accepts(&format!("function g(a: A): void {{}} function f(x: A | null): void {{ switch(x) {{ {body} }} }}"));
+    }
+    for body in [
+        "case \"a\": break; default: g(x);",
+        "case null: case \"a\": g(x); break; default: break;",
+        "case null: default: g(x); break;",
+        "case null: break; default: x = null; g(x);",
+    ] {
+        assert!(checks(&format!("function g(a: A): void {{}} function f(x: A | null): void {{ switch(x) {{ {body} }} }}")).is_err(), "{body}");
+    }
+    assert!(checks("function g(a: A): void {} function f(x: A | null): void { switch(x) { case null: return; default: break; } g(x); }").is_err());
+    accepts("function f(x: A | null): string { switch(x) { case null: return \"n\"; case \"a\": return x; case \"b\": return x; } }");
+    assert!(checks("function f(x: A | null): string { switch(x) { case \"a\": return x; case \"b\": return x; } }").is_err());
+    for null_case in ["", "case null: return;"] {
+        rejects(&format!("function f(x: A | null): void {{ switch(x) {{ {null_case} case \"a\": return; }} }}"), "S100", "missing case labels: \"b\"");
+    }
+    let field = "class H { value: A | null = null; } function g(a: A): void {} function write(h: H): void { h.value = null; }";
+    accepts(&format!("{field} function f(h: H): void {{ switch(h.value) {{ case \"a\": g(h.value); break; default: break; }} }}"));
+    assert!(checks(&format!("{field} function f(h: H): void {{ switch(h.value) {{ case \"a\": write(h); g(h.value); break; default: break; }} }}")).is_err());
+}
+
+/// §428 rule 9: construct a violating HIR and check the internal diagnostic.
+#[test]
+fn nullable_switch_exit_form_control() {
+    let mut module = accepts(
+        "function f(x: A | null): void { switch(x) { case \"a\": break; case \"b\": break; } }",
+    );
+    assert!(hir::nullable_alias_flow::switch_exits(&module).is_empty());
+    let hir::Stmt::Switch { disc, cases, .. } = &mut module.functions[0].body[0] else {
+        panic!("switch")
+    };
+    disc.ty = Type::nullable(Type::StringAlias(crate::types::StringAliasId(0)));
+    cases.retain(|case| case.test.is_some());
+    let errors = super::nullable_alias::represent(&mut module);
+    assert!(
+        errors.iter().any(|error| error
+            .message
+            .contains("internal error: a nullable alias switch has no null exit")),
+        "{errors:?}"
+    );
+}
+
+/// §428 rule 8: the alias corpus module erases the nullable alias type.
+#[test]
+fn nullable_switch_hir_representation() {
+    for source in [include_str!(
+        "../../../corpus/accept/a570-switch-nullable-alias.ts"
+    )] {
+        let mut module = check_program(&[SourceFile::entry("switch.ts", source)]).expect("checks");
+        assert!(!holds_nullable_alias(&mut module));
+        module.functions[0].ret = Type::nullable(Type::StringAlias(crate::types::StringAliasId(0)));
+        assert!(holds_nullable_alias(&mut module));
+    }
+}
+
+#[test]
+fn nullable_switch_local_assignment() {
+    for (label, accepted) in [("case null: r = \"N\"; break;", true), ("", false)] {
+        let source = format!(
+            r#"type A = "x" | "y"; function f(a: A | null): string {{ let r: string; switch(a) {{ case "x": r = "X"; break; {label} case "y": r = "Y"; break; }} return r; }}"#
+        );
+        assert_eq!(
+            check_program(&[SourceFile::new("assignment.ts", source)]).is_ok(),
+            accepted
+        );
+    }
+}
+
+#[test]
+fn generic_nullable_switch_null_label_names_parameter() {
+    let source = r#"function f<T>(v: T | null): void { switch(v) { case null: break; default: break; } } export function main(): void { f<string>(null); }"#;
+    let errors =
+        check_program(&[SourceFile::entry("generic.ts", source)]).expect_err("opaque label");
+    assert!(
+        errors
+            .iter()
+            .any(|error| error.message.contains("type parameter in `T | null`")),
+        "{errors:?}"
+    );
+}
+
+#[test]
+fn rejected_nullable_discriminant_has_one_diagnostic() {
+    let source = r#"class C {} function f(v: C | null): void { switch(v) { case null: break; } }"#;
+    let errors = check_program(&[SourceFile::new("class.ts", source)]).expect_err("class switch");
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(errors[0].message.contains("switch discriminants"));
 }

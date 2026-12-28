@@ -5,6 +5,19 @@
 use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
+    ("r671-switch-optional-alias.ts", RuleCode::S100, 10),
+    ("r672-switch-optional-string.ts", RuleCode::S100, 9),
+    ("r673-switch-map-result.ts", RuleCode::S100, 9),
+    ("r674-switch-nullable-alias-label.ts", RuleCode::S100, 9),
+    ("r675-switch-nullable-string-label.ts", RuleCode::S100, 8),
+    ("r676-switch-nullable-assignment.ts", RuleCode::S100, 8),
+    ("r670-switch-nullable-class.ts", RuleCode::S100, 9),
+    ("r664-switch-nonnull-alias.ts", RuleCode::S100, 9),
+    ("r665-switch-nonnull-string.ts", RuleCode::S100, 9),
+    ("r666-switch-default-null.ts", RuleCode::S100, 9),
+    ("r667-switch-fallthrough-null.ts", RuleCode::S100, 9),
+    ("r668-switch-missing-member.ts", RuleCode::S100, 9),
+    ("r669-switch-duplicate-null.ts", RuleCode::S100, 9),
     (
         "r558-external-generic-member-callback.ts",
         RuleCode::S100,

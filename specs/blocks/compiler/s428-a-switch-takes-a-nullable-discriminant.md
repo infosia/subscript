@@ -53,7 +53,11 @@ chain of comparisons.
    `string | undefined` (an optional parameter, a `Map.get`
    result) keep their rejection.
 2. **`case null`.** The label `null` is legal if the type of the
-   discriminant is one of rule 1. A `case null` for a
+   discriminant is one of rule 1. A `switch` on `T | null` of a
+   type parameter `T` checks with no `case null`; its
+   `case null` is rejected, and the text names the type
+   parameter. A discriminant that is rejected gives no second
+   diagnostic for its `case null`. A `case null` for a
    discriminant with no null stays rejected, with the reason of
    `x === null` for such an operand (C7). A second `case null`
    takes the rule of a duplicate label of the discriminant kind
@@ -117,8 +121,7 @@ chain of comparisons.
 9. **The form of a `switch` that a null can leave.** The LIR
    lowering reads an alias `switch` with no `default` as a
    `switch` that covers each value: a value with no label
-   reaches `Unreachable` (`lower_switch`,
-   `codegen/src/lir/stmt.rs`). The mapping of §407 rule 10
+   reaches `Unreachable` (`lower_switch`). The mapping of §407 rule 10
    erases the null from the type of the discriminant, so the
    lowering cannot read that a null can arrive. So the HIR keeps
    this rule: **a `switch` on an alias with no `default` has a
@@ -129,8 +132,10 @@ chain of comparisons.
    the `switch`. The mapping pass reads the type before it
    erases it, and it reports an internal diagnostic at the build
    for a `switch` on `A | null` that has no `default` and no
-   `null` label. The lowering does not change, and `Stmt::Switch`
-   gets no field.
+   `null` label. `Stmt::Switch` gets no field. The lowering
+   (`lower_switch`, `codegen/src/lir/switch.rs`) keeps its rule
+   for a `switch` with no `default`, and it reads the answer of
+   rule 7; it adds the null test of rule 8.
 10. **Text.** The S100 of rule 1 for another type keeps its text.
    The rejection of `case null` for a discriminant with no null
    names the type and states that only a nullable type has a
@@ -186,3 +191,88 @@ chain of comparisons.
 - A `switch` on `C | null`, `V | null`, and on an optional
   parameter with `case undefined`.
 - JSON positions of an alias: the next section.
+
+### 428.5 Open
+
+1. A `switch` on `A | null` with a `case null`, a literal label
+   for each member, and one more label that is a run-time string
+   (§321) ends the return flow and the definite assignment.
+   `tsc` rejects the function (TS2366, TS2454). The selection is
+   correct and the output equals `node`. On a `switch` on `A`
+   the checker rejects the shape, because the run-time label
+   rewrites the discriminant. The answer of rule 7 must be false
+   for the two analyses if a label has the type `string`. 7 of
+   1,200 generated programs have the shape.
+2. The fix text of a nullable label (rule 3) names the absence
+   test. For an alias label on an alias discriminant the label
+   needs `as string` too (`r674` with the test added gives the
+   member-label S100).
+3. `function f<T extends A>(v: T | null)` with a `case null` and
+   each member does not end the flow: two callers of the answer
+   of rule 7 pass the type before the apparent type. The
+   rejection is safe.
+4. A local of the type `null` as a label is rejected ("the case
+   label expects `string`, got `null`"); `node` selects the
+   clause.
+5. The S100 of a `case null` on `T | null` has the help block of
+   the discriminant kind (`switch(true)`); it does not show the
+   null test before the `switch`, which checks.
+6. The S100 of a discriminant with the `undefined` absence has
+   the text of the pin, which states "a null test first" for
+   `A | undefined`.
+7. Not run by a reviewer: the interpreter beyond `a570` and
+   `a571`, the reload path, a `switch` inside a `using` scope.
+
+### 428.6 Phase Review
+
+Four rounds of the coding agent that changed the tree, and three
+reviews by reviewers with no context, each against the pin CLI
+and `node`.
+
+| Review | Tree | CRITICAL | MAJOR | MINOR |
+|---|---|---|---|---|
+| 1 | round 2 | 1 | 0 | 6 |
+| 2 | round 3 | 0 | 1 | 4 |
+| 3 | round 4 | 0 | 0 | 4 |
+
+- Round 1 stopped with a report: the erased `Stmt::Switch` did
+  not carry that a null can arrive. Rule 9 is the answer.
+- Review 1, CRITICAL: the new code matched `Nullable(_, _)` with
+  no test of the absence, so a `switch` on `A | undefined` and
+  on a `Map.get` result ran the wrong clause. Round 3 made one
+  function for the type of rule 1. Review 1 also gave the
+  nullable label (rule 3), the label that ends the fact
+  (rule 5), and the fact after the `switch` (rule 6).
+- Round 3 stopped one time with a report: a fact has no origin,
+  so the join cannot keep a store fact and drop a clause fact.
+  Rule 6 states the result, and §428.4 names the difference from
+  `tsc`.
+- Review 2, MAJOR: the definite assignment had its own answer
+  for "each value has a label". Round 4 made one function
+  (rule 7).
+- Review 3: §428.5 items 1 to 3 and 5; rule 9 named the old
+  file (fixed in this commit).
+
+Measured by the reviews: about 7,800 generated programs. Each
+accepted program with a nullable discriminant equals `node`
+(972 of 1,060 in review 2, 305 of 1,200 in review 3). The
+emitted C of 256 programs that the pin accepts is byte-equal to
+the pin. 44 programs built with the ship tier equal the dev
+tier. Of 700 programs with a plain discriminant, 5 differ from
+the pin: the pin rejected a `switch` on a wire-mapped alias that
+assigns a local in each clause, because the definite assignment
+compared the member index with the wire value; the one answer
+of rule 7 accepts them, and `node` and `tsc` agree.
+
+Gate, on the tree of round 4: `gate full 8a3c1958… dirty:52
+debug 4762/0/10 release 4739/0/10 skips 2/0 clippy 5/10/12
+goldens-moved 0 exit 0`. The Linux and Windows gates did not
+run.
+
+Red at the pin: `a570` and `a571` give S100 at 12:11.
+
+Found by review 1 and not part of this section: an optional
+parameter of an alias type (`a?: A`, §406) does not show its
+absence. `function f(a?: A): string { if (a === undefined) {
+return "U"; } return a; }` prints `x` for `f()` at the pin
+`a65f7646`; `node` prints `U`. The backlog holds it in group 1.

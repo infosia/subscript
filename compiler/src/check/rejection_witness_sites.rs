@@ -224,6 +224,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::LiteralAliasDuplicateCase,
     RejectionSite::LiteralAliasUnknownCase,
     RejectionSite::AliasCaseNonLiteral,
+    RejectionSite::NullableSwitchLabel,
     RejectionSite::SwitchDiscriminantKind,
     RejectionSite::LiteralAliasSwitchCoverage,
     RejectionSite::DuplicateReadAccessor,

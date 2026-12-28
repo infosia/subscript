@@ -664,3 +664,10 @@ pub(super) const ASYNC_ARROW_CAPTURE: DivergenceEntry = DivergenceEntry {
     why: "An async arrow owns its captures by value. A write that can run after the arrow starts needs a const copy or a class field.",
     collision: "C24",
 };
+
+pub(super) const NULLABLE_SWITCH_LABEL: DivergenceEntry = DivergenceEntry {
+    ts: "function f(v: string | null, l: string | null): void { switch(v) { case l: break; default: break; } } export function main(): void {}",
+    subscript: "function f(v: string | null, l: string | null): void { if (l !== null) { switch(v) { case l: break; default: break; } } } export function main(): void {}",
+    why: "A nullable switch label needs an absence test first (§428 rule 3). Use !== null for null and !== undefined for undefined.",
+    collision: "C24",
+};

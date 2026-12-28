@@ -88,11 +88,12 @@ fn element(ty: &Type) -> Option<Type> {
 struct Walk<'m> {
     signatures: Signatures<'m>,
     hits: Vec<Pos>,
+    switches_only: bool,
 }
 
 impl Walk<'_> {
     fn flow(&mut self, value: &Expr, place: &Type) {
-        if value.ty == Type::Null && matches!(place, Type::StringAlias(_)) {
+        if !self.switches_only && value.ty == Type::Null && matches!(place, Type::StringAlias(_)) {
             self.hits.push(value.pos.clone());
         }
     }
@@ -115,6 +116,9 @@ impl Walk<'_> {
     /// The flows of one node into its places. The match has no wildcard,
     /// so a new form of the HIR states its flows here.
     fn node(&mut self, value: &Expr, ret: Option<&Type>) {
+        if self.switches_only {
+            return;
+        }
         match &value.kind {
             ExprKind::Int(_)
             | ExprKind::Float(_)
@@ -254,7 +258,15 @@ impl Walk<'_> {
                     self.flow(result, ret);
                 }
             }
-            Stmt::Switch { disc, cases, .. } => {
+            Stmt::Switch { disc, cases, pos } => {
+                if matches!(
+                    disc.ty.nullable_switch_discriminant(),
+                    Some(crate::types::Type::StringAlias(_))
+                ) && !crate::alias_switch_has_all_labels(&disc.ty, cases)
+                    && !cases.iter().any(|case| case.test.is_none())
+                {
+                    self.hits.push(pos.clone());
+                }
                 for test in cases.iter().filter_map(|case| case.test.as_ref()) {
                     self.flow(test, &disc.ty);
                 }
@@ -281,12 +293,22 @@ impl Walk<'_> {
 /// reserved discriminant (§407 rule 10). A module with no string-literal
 /// alias has no such place, and the walk does not run.
 pub(crate) fn null_flows(module: &Module) -> Vec<Pos> {
+    check(module, false)
+}
+
+/// Checks the nullable switch exit before type erasure (§428 rule 9).
+pub(crate) fn switch_exits(module: &Module) -> Vec<Pos> {
+    check(module, true)
+}
+
+fn check(module: &Module, switches_only: bool) -> Vec<Pos> {
     if module.string_aliases.is_empty() {
         return Vec::new();
     }
     let mut walk = Walk {
         signatures: Signatures::new(module),
         hits: Vec::new(),
+        switches_only,
     };
     for class in &module.classes {
         for field in &class.fields {

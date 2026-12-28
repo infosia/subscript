@@ -38,7 +38,7 @@ mod trap_sites;
 mod warn;
 
 pub use check::constant_value::{constant_operation_value, ConstantOperation, ConstantValue};
-pub use check::fallthrough::sequence_can_fall_through;
+pub use check::fallthrough::{alias_switch_has_all_labels, sequence_can_fall_through};
 pub use diag::{Diagnostic, Pos, RuleCode};
 pub use diag_render::{render_diagnostics, render_warnings, MAX_ITEMS};
 pub use module_path::{module_key, resolve_module_specifier};

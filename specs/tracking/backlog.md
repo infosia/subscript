@@ -17,11 +17,20 @@ implementation commit of that section.
 
 ## 1. Wrong output, a stopped process, or a failed build on accepted code
 
-No item is open in this group.
+77. An optional parameter of a string-literal alias type does not
+    show its absence (§406 admits `a?: A`). Measured at `a65f7646`
+    with the release CLI: `function f(a?: A): string { if (a ===
+    undefined) { return "U"; } return a; }` prints `x` for `f()`
+    and for `f(undefined)`; `node` prints `U`. `a ?? "y"` and a
+    method parameter give the first member too. An optional
+    `string` is correct. Found by the first review of §428.
 
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
-No item is open in this group.
+78. A `switch` on `A | null` with a `case null`, each member, and
+    one more run-time string label ends the flow; `tsc` gives
+    TS2366 or TS2454 (§428.5 item 1). The output equals `node`.
+    Contrived: 7 of 1,200 generated programs.
 
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
@@ -88,7 +97,7 @@ No item is open in this group.
 
 70. A nullable string-literal alias `A | null` (§407). Owner
     decision of 2026-12-28 on the scope:
-    - a `switch` with `case null`: §428;
+    - a `switch` with `case null`: done, §428;
     - JSON: a plain alias `A` is not a JSON type either (measured
       at `a65f7646`: S014 for a class with a field `a: A`), so the
       section takes `A` and `A | null`;
@@ -106,7 +115,7 @@ No item is open in this group.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §427 did not run on that host. The Windows
+    `525f516d`: §407 to §428 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -252,6 +261,7 @@ tier alone ranks below groups 2 to 5a.
   items 1 to 5.
 - The function tables: §424.4 items 3, 4.
 - The method and field tables: §425.4 items 1, 4, 5.
+- A `switch` on a nullable discriminant: §428.5 items 2 to 7.
 - JSON of a nullable value class: §427.5 items 1 to 3.
 - The shared JSON helpers: §426.5 items 1 to 6 (the order and the
   count of helper diagnostics in a rejected program, the call fact

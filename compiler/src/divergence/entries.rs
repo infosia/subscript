@@ -317,6 +317,7 @@ impl Divergence {
             }
             Divergence::IdentifierFieldName => surface_forms::IDENTIFIERFIELDNAME,
             Divergence::GeneratorMethodForm => surface_forms::GENERATORMETHODFORM,
+            Divergence::NullableSwitchLabel => surface_forms::NULLABLE_SWITCH_LABEL,
             Divergence::SwitchDiscriminantKindForm => surface_forms::SWITCHDISCRIMINANTKINDFORM,
             Divergence::ForOfSpreadCall => surface_forms::FOROFSPREADCALL,
             Divergence::ForOfBindingKindForm => surface_forms::FOROFBINDINGKINDFORM,
