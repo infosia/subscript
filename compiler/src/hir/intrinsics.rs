@@ -417,7 +417,7 @@ impl NumFn {
 
 impl JsonFn {
     /// Every internal JSON runtime leaf in discriminant order.
-    pub const ALL: [JsonFn; 34] = [
+    pub const ALL: [JsonFn; 36] = [
         JsonFn::Begin,
         JsonFn::BeginTracked,
         JsonFn::Finish,
@@ -443,6 +443,8 @@ impl JsonFn {
         JsonFn::ParseInteger,
         JsonFn::ParseBool,
         JsonFn::ParseString,
+        JsonFn::ParseStringEquals,
+        JsonFn::ParseAliasValue,
         JsonFn::ParseArrayLen,
         JsonFn::ParseArrayGet,
         JsonFn::ParseObjectGet,
@@ -491,6 +493,8 @@ impl JsonFn {
             JsonFn::ParseNumber => "subscript_rt_json_parse_number",
             JsonFn::ParseInteger => "subscript_rt_json_parse_integer",
             JsonFn::ParseBool => "subscript_rt_json_parse_bool",
+            JsonFn::ParseAliasValue => "subscript_rt_json_parse_alias_value",
+            JsonFn::ParseStringEquals => "subscript_rt_json_parse_string_equals",
             JsonFn::ParseString => "subscript_rt_json_parse_string",
             JsonFn::ParseArrayLen => "subscript_rt_json_parse_array_len",
             JsonFn::ParseArrayGet => "subscript_rt_json_parse_array_get",
@@ -509,7 +513,11 @@ impl JsonFn {
     pub fn returns_bool(self) -> bool {
         matches!(
             self,
-            JsonFn::Visit | JsonFn::ParseIsKind | JsonFn::ParseNumberFits | JsonFn::ParseBool
+            JsonFn::Visit
+                | JsonFn::ParseStringEquals
+                | JsonFn::ParseIsKind
+                | JsonFn::ParseNumberFits
+                | JsonFn::ParseBool
         )
     }
 }

@@ -128,7 +128,7 @@ impl<'p> Checker<'p> {
                 RejectionSite::JsonParseDomain,
                 format!(
                     "`JSON.parse` cannot deserialize `{name}`; Q28 accepts sized numerics \
-                     except f16, boolean, string, arrays, @ValueType values, reference \
+                     except f16, boolean, string, string-literal aliases, arrays, @ValueType values, reference \
                      classes, and `T | null`"
                 ),
                 member_pos,

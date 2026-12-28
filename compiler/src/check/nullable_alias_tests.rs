@@ -436,18 +436,6 @@ fn rule_8_each_boundary_position_names_the_declaration() {
             "S011",
             "the field `m` of the value class `V`",
         ),
-        (
-            "class J { m: A | null = null; }\nfunction s(): string { return JSON.stringify(new J()); }",
-            "class J { m: string | null = null; }\nfunction s(): string { return JSON.stringify(new J()); }",
-            "S014",
-            "cannot serialize `J`",
-        ),
-        (
-            "class J { m: A | null = null; }\nfunction s(): void { const j = JSON.parse<J>(\"{}\"); }",
-            "class J { m: string | null = null; }\nfunction s(): void { const j = JSON.parse<J>(\"{}\"); }",
-            "S014",
-            "cannot deserialize `J`",
-        ),
     ] {
         rejects(source, code, declaration);
         accepts(control);
@@ -1095,4 +1083,34 @@ fn alias_value_to_class_is_a_total_check_hit() {
 #[test]
 fn assignment_null_chain_accepts_another_alias() {
     accepts("function f(c: boolean): void { let p: A | null = c ? \"a\" : null; let q: B | null = c ? \"b\" : null; q = p = null; p = q = null; }");
+}
+
+/// §432 rule 1: JSON rejects nested nullable aliases from expression types.
+#[test]
+fn json_expression_types_reject_nested_nullable_aliases() {
+    accepts("type Bad = (A | null)[];");
+    for body in [
+        "for (const a of JSON.parse<(A | null)[]>('[]')) {}",
+        "JSON.parse<(A | null)[]>('[]')[0];",
+        "JSON.parse<(A | null)[]>('[]').length;",
+        "JSON.parse<(A | null)[]>('[]');",
+        "JSON.parse<FixedArray<A | null, 2>>('[]');",
+        "JSON.parse<(A | null)[] | null>('[]');",
+    ] {
+        rejects(
+            &format!("function f(): void {{ {body} }}"),
+            "S014",
+            "cannot deserialize",
+        );
+    }
+    rejects(
+        "function f(p: A | null, nn: A | null): void { const q = [p, nn]; print(JSON.stringify(q)); }",
+        "S014",
+        "cannot serialize",
+    );
+    rejects(
+        "function f(): void { const q = JSON.parse<(A | null)[]>('[]'); }",
+        "S014",
+        "cannot deserialize",
+    );
 }

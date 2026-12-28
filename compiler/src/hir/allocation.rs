@@ -127,6 +127,8 @@ impl JsonFn {
             | Self::ParseBegin
             | Self::ParseEnd
             | Self::ParseRoot
+            | Self::ParseAliasValue
+            | Self::ParseStringEquals
             | Self::ParseIsKind
             | Self::ParseNumberFits
             | Self::ParseNumber

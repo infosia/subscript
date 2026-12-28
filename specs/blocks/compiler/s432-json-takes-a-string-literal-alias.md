@@ -95,3 +95,101 @@ of an alias value is the text of its member.
    accept entry is byte-equal, except where the S014 text
    changes.
 6. `tools/gate.sh full`: exit 0.
+
+### 432.4 The form
+
+- `json_serializable` (`compiler/src/check/json.rs`) decides for
+  the two directions, before a helper is made. It admits a
+  nullable alias only as the whole type of the root and of a
+  reference-class field.
+- `JSON.stringify` uses the conversion from an alias to its
+  text (§43) and the string serializer.
+- `JSON.parse` validates the document first. For an alias it
+  compares the decoded token with each member through one
+  runtime function, with no language string, and keeps the
+  discriminant in the token; the construction reads it.
+- The mismatch text is "TypeError: JSON.parse: document does not
+  match D at $.a: expected A, found string" (`found number`,
+  `found null`; `expected A | null` for the nullable form). The
+  paths are `$`, `$.a`, and `$[0]`.
+- 100 parses of a document retain 100 allocations with an alias
+  field, 100 with a number field, and 200 with a `string`
+  field.
+
+### 432.5 Open
+
+1. The nested positions of `A | null` (§407.5 item 1) are not
+   moved. Measured by the reviews of this section, at the pin
+   and at this tree, outside JSON: an inferred `(A | null)[]`
+   checks and runs with the output of `node` in about 55 uses
+   (`for…of`, `indexOf`, `includes(null)`, `pop`, `sort`,
+   `fill(null)`, `reduce`, `concat`, `splice`, `switch`, `??`),
+   in the dev tier, for a plain and a wire-mapped alias;
+   `new Map<string, A | null>()` with no binding runs. The same
+   types in an annotation are S011. This is input for the
+   measurement round of the nested positions.
+2. A one-member plain alias (`type A = "x"`) is S100 for a
+   reason older than JSON, so JSON has no such form.
+3. A process that stops at an uncaught trap ends with the code 1
+   from `subscript run` and 3 from a built program. The trap
+   text is equal. Not from this section.
+4. Not run by a reviewer: the interpreter on generated programs,
+   a mirror type in JSON, a worker.
+
+### 432.6 Phase Review
+
+Four rounds of the coding agent and three reviews, each by a
+reviewer with no context, against the pin CLI, `node`, and
+`tsc`.
+
+| Review | CRITICAL | MAJOR | MINOR | Main finding |
+|---|---|---|---|---|
+| 1 (round 1) | 0 | 1 | 6 | `JSON.parse<(A \| null)[]>` with no binding checks |
+| 2 (rounds 1 and 2) | 0 | 1 | 6 | the wider position check of round 2 rejects programs that the pin runs |
+| 3 (rounds 1 to 3) | 0 | 0 | 2 | the reference text; no entry with a binding |
+
+- No review found a wrong value. Review 1: 392 value programs
+  (12,632 output lines) equal `node`; 15,840 mismatch messages
+  equal a model of the label, the path, and the found kind; 81
+  programs in the ship tier equal the dev tier. Members: a
+  prefix of another member, the empty string, a quote, a
+  backslash, a control character, an emoji, `"null"`, 300
+  characters, 40 members. Wire values from -2147483647 to
+  2147483647. No stale state of the discriminant in the token.
+- The handoff of round 2 asked for a wider position check of
+  §407 for the whole language. Review 2 measured the result:
+  `for (const q of [p, nn])`, `cs().map((c) => c.a)` as a
+  `for…of` subject, and `new Map<string, A | null>()` with no
+  binding run at the pin and were S011; one wrong field gave
+  four diagnostics in place of one. Round 3 took the change
+  out: `compiler/src/check/nullable_alias.rs`,
+  `expr/construction.rs`, `source_alias.rs`, and `tyres.rs` have
+  no difference from the pin. Rule 1 has the corrected text:
+  JSON decides from the type it gets.
+- Review 3: 1,598 programs with a nested nullable alias in a
+  JSON call, none accepted; 276 programs with a legal form, each
+  accepted and equal to `node` (the pin rejects each, `tsc`
+  accepts each); 89 programs outside JSON with exit code,
+  output, and diagnostics equal to the pin. The decision is in
+  one place, and no type passes it and then fails in a helper.
+- Round 4 changed one sentence of the generated reference and
+  added `r689` and test cases. No full gate ran after it; the
+  compiler and CLI tests, clippy, and the format check passed.
+
+Gate, on the tree of round 3: `gate full 96562719… dirty:41
+debug 4780/0/10 release 4757/0/10 skips 2/0 clippy 5/10/12
+goldens-moved 1 exit 0`. The golden that moved is the LIR
+snapshot: rows of the two new intrinsics, and the shift of the
+ids after them. The gate of round 2 passed too, and did not see
+the finding of review 2: no accept entry holds an inferred
+`(A | null)[]`. The Linux and Windows gates did not run.
+
+Red at the pin `5185b9fe`: `a580` and `t132` to `t136` (S014).
+`r686` to `r690` have the code of the pin (S014) and are
+controls that the walk keeps the rejection; `r685` (S011) is a
+control too.
+
+Existing files: `check` and `run` of 1,459 programs equal the
+pin, except the new entries and the S014 text that lists the
+alias; the emitted C of 618 accept entries is byte-equal.
+

@@ -7,6 +7,7 @@
 //! tree before constructing any language value. Representation-neutral
 //! leaves go through the shared `subscript_rt_json_*` runtime.
 
+mod alias;
 mod parse;
 
 use super::argument_expression;
@@ -128,7 +129,7 @@ impl<'p> Checker<'p> {
                 ),
                 None => format!(
                     "`JSON.stringify` cannot serialize `{name}`; P13 accepts sized numerics \
-                     except f16, boolean, string, Date, arrays, @ValueType values, reference \
+                     except f16, boolean, string, string-literal aliases, Date, arrays, @ValueType values, reference \
                      classes, and `T | null`"
                 ),
             };
@@ -283,6 +284,9 @@ impl<'p> Checker<'p> {
             active: &mut HashSet<ClassId>,
             done: &mut HashSet<ClassId>,
         ) -> bool {
+            if crate::hir::nullable_alias::nested_position(ty, None).is_some() {
+                return false;
+            }
             match &checker.apparent_type(ty) {
                 Type::I8
                 | Type::U8
@@ -296,13 +300,15 @@ impl<'p> Checker<'p> {
                 | Type::F64
                 | Type::Bool
                 | Type::Str
+                | Type::StringAlias(_)
                 | Type::Date => true,
                 Type::Array(element) | Type::FixedArray(element, _) => {
                     visit(checker, element, active, done)
                 }
                 Type::Nullable(inner, _) => {
                     let shape = checker.apparent_type(inner);
-                    (matches!(shape, Type::Array(_) | Type::Str) || matches!(shape, Type::Class(_)))
+                    (matches!(shape, Type::Array(_) | Type::Str | Type::StringAlias(_))
+                        || matches!(shape, Type::Class(_)))
                         && visit(checker, inner, active, done)
                 }
                 Type::Class(id) => {
@@ -324,10 +330,12 @@ impl<'p> Checker<'p> {
                     // environment, so a function-typed private name field must
                     // reject the class. This check also rejects every other
                     // private name field type outside the JSON types.
+                    let is_value = class.is_value;
                     let fields = crate::check::initializer::field_inputs(&class.fields);
                     let ok = fields.iter().all(|field| {
                         let field_ty = checker.field_type(*id, field);
-                        visit(checker, &field_ty, active, done)
+                        !(is_value && matches!(checker.apparent_type(&field_ty), Type::Nullable(inner, _) if matches!(checker.apparent_type(&inner), Type::StringAlias(_))))
+                            && visit(checker, &field_ty, active, done)
                     });
                     active.remove(id);
                     if ok {
@@ -342,7 +350,6 @@ impl<'p> Checker<'p> {
                 | Type::Object
                 | Type::RegExp
                 | Type::Enum(_)
-                | Type::StringAlias(_)
                 | Type::Map(..)
                 | Type::Set(_)
                 | Type::Worker(..)
@@ -559,6 +566,10 @@ impl<'p> Checker<'p> {
             Type::F64 => Ok(vec![append(JsonFn::F64, locals.value(ty.clone()))]),
             Type::Bool => Ok(vec![append(JsonFn::Bool, locals.value(ty.clone()))]),
             Type::Str => Ok(vec![append(JsonFn::Str, locals.value(ty.clone()))]),
+            Type::StringAlias(_) => Ok(vec![append(
+                JsonFn::Str,
+                json_cast(locals.value(ty.clone()), Type::Str, pos),
+            )]),
             Type::Date => Ok(vec![append(JsonFn::Date, locals.value(ty.clone()))]),
             Type::Array(element) | Type::FixedArray(element, _) => {
                 self.json_array_body(ty, element, types, names, pos)
@@ -1033,6 +1044,7 @@ impl<'p> Checker<'p> {
             ));
         }
         match ty {
+            Type::StringAlias(id) => Ok(self.json_alias_body(*id, true, pos)),
             Type::Bool => Ok(checked(kind(JsonKind::BOOL), -1)),
             Type::Str => Ok(checked(kind(JsonKind::STRING), -1)),
             Type::Nullable(inner, _) => Ok(vec![hir::Stmt::If {
@@ -1295,6 +1307,7 @@ impl<'p> Checker<'p> {
             })]);
         }
         match ty {
+            Type::StringAlias(id) => Ok(self.json_alias_body(*id, false, pos)),
             Type::Bool => Ok(vec![return_value(self.json_call(
                 JsonFn::ParseBool,
                 vec![locals.parser(), locals.node()],

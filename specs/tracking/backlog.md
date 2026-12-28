@@ -114,12 +114,13 @@ implementation commit of that section.
 70. A nullable string-literal alias `A | null` (§407). Owner
     decision of 2026-12-28 on the scope:
     - a `switch` with `case null`: done, §428;
-    - JSON: a plain alias `A` is not a JSON type either (measured
-      at `a65f7646`: S014 for a class with a field `a: A`), so the
-      section takes `A` and `A | null`;
+    - JSON takes `A` and `A | null`: done, §432;
     - the nested positions (an array element, a type argument, a
       `Map` value, an async or generator result; §407.5 item 1)
-      start with a measurement round;
+      start with a measurement round. Input: §432.5 item 1 (an
+      inferred `(A | null)[]` runs with the output of `node` in
+      about 55 uses at `5185b9fe`), and the JSON forms that
+      §432 rule 1 rejects;
     - a field of a `@ValueType` class, a boundary position,
       `Enum | null`, and `find` on `A[]` stay as they are; they
       are not open items.
@@ -137,7 +138,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §431 did not run on that host. The Windows
+    `525f516d`: §407 to §432 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -283,6 +284,7 @@ tier alone ranks below groups 2 to 5a.
   items 1 to 5.
 - The function tables: §424.4 items 3, 4.
 - The method and field tables: §425.4 items 1, 4, 5.
+- JSON of a string-literal alias: §432.5 items 2 to 4.
 - A `null`-typed value and its reader: §431.4 items 1 to 6.
 - A constructor parameter default: §430.5 items 1 and 2.
 - An optional alias parameter: §429.4 items 1 and 2.

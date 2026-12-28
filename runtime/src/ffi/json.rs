@@ -597,6 +597,58 @@ pub unsafe extern "C" fn subscript_rt_json_parse_bool(
     parsed(ctx, value, 0, "boolean read", pos_id)
 }
 
+/// Stores or reads a validated alias discriminant without an allocation (§432).
+///
+/// # Safety
+///
+/// The context, parser, and string node must be live. Reads require a prior store.
+#[no_mangle]
+pub unsafe extern "C" fn subscript_rt_json_parse_alias_value(
+    ctx: *mut Context,
+    parser: u64,
+    node: u64,
+    value: i32,
+    write: i32,
+    pos_id: u32,
+) -> i32 {
+    // SAFETY: the caller supplies a live context.
+    let ctx = unsafe { &mut *ctx };
+    let result =
+        ctx.json_parsers()
+            .alias_value(parser, node, (write != 0).then_some(i64::from(value)));
+    parsed(
+        ctx,
+        result.map(|value| value as i32),
+        0,
+        "alias discriminant",
+        pos_id,
+    )
+}
+
+/// Compares a parsed string with member text without a language allocation (§432).
+///
+/// # Safety
+///
+/// The context, parser, node, and string handle must be live.
+#[no_mangle]
+pub unsafe extern "C" fn subscript_rt_json_parse_string_equals(
+    ctx: *mut Context,
+    parser: u64,
+    node: u64,
+    text: *const u8,
+    pos_id: u32,
+) -> i32 {
+    // SAFETY: the caller supplies a live context.
+    let ctx = unsafe { &mut *ctx };
+    // SAFETY: the caller supplies a live string handle in this context.
+    let text = unsafe { ctx.str_view(text) };
+    let value = ctx
+        .json_parsers()
+        .string(parser, node)
+        .map(|value| i32::from(value.as_bytes() == text));
+    parsed(ctx, value, 0, "string comparison", pos_id)
+}
+
 /// Allocates a language string from a previously validated parsed string.
 ///
 /// # Safety
@@ -690,4 +742,39 @@ pub unsafe extern "C" fn subscript_rt_json_parse_object_get(
     };
     let value = ctx.json_parsers().object_get(parser, node, key);
     parsed(ctx, value, 0, "object field", pos_id)
+}
+
+#[cfg(test)]
+mod alias_tests {
+    #[test]
+    fn parsed_member_comparison_uses_decoded_text() {
+        use super::*;
+        let mut context = Context::new();
+        let text = context.alloc_str(br#""x\u00e9""#, 0);
+        let member = context.alloc_str("xé".as_bytes(), 0);
+        let other = context.alloc_str(b"y", 0);
+        let ctx: *mut Context = &mut *context;
+        // SAFETY: the context and all handles remain live through parser teardown.
+        unsafe {
+            let parser = subscript_rt_json_parse_begin(ctx, text, 0);
+            let node = subscript_rt_json_parse_root(ctx, parser, 0);
+            assert_eq!(
+                subscript_rt_json_parse_string_equals(ctx, parser, node, member, 0),
+                1
+            );
+            assert_eq!(
+                subscript_rt_json_parse_string_equals(ctx, parser, node, other, 0),
+                0
+            );
+            assert_eq!(
+                subscript_rt_json_parse_alias_value(ctx, parser, node, -17, 1, 0),
+                -17
+            );
+            assert_eq!(
+                subscript_rt_json_parse_alias_value(ctx, parser, node, 0, 0, 0),
+                -17
+            );
+            subscript_rt_json_parse_end(ctx, parser, 0);
+        }
+    }
 }

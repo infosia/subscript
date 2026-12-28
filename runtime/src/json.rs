@@ -74,7 +74,7 @@ enum JsonValue {
     Null,
     Bool(bool),
     Number(JsonNumber),
-    String(String),
+    String(String, std::cell::Cell<Option<i64>>),
     UnpairedString,
     Array(Vec<u64>),
     Object(Vec<(Option<String>, u64)>),
@@ -86,7 +86,7 @@ impl JsonValue {
             JsonValue::Null => KIND_NULL,
             JsonValue::Bool(_) => KIND_BOOL,
             JsonValue::Number(_) => KIND_NUMBER,
-            JsonValue::String(_) => KIND_STRING,
+            JsonValue::String(..) => KIND_STRING,
             JsonValue::UnpairedString => KIND_UNPAIRED_STRING,
             JsonValue::Array(_) => KIND_ARRAY,
             JsonValue::Object(_) => KIND_OBJECT,
@@ -189,9 +189,20 @@ impl JsonParsers {
         }
     }
 
+    /// Stores or reads the validated alias discriminant on its string node (§432).
+    pub(crate) fn alias_value(&self, parser: u64, node: u64, value: Option<i64>) -> Option<i64> {
+        let JsonValue::String(_, slot) = self.value(parser, node)? else {
+            return None;
+        };
+        if let Some(value) = value {
+            slot.set(Some(value));
+        }
+        slot.get()
+    }
+
     pub(crate) fn string(&self, parser: u64, node: u64) -> Option<&str> {
         match self.value(parser, node)? {
-            JsonValue::String(value) => Some(value),
+            JsonValue::String(value, _) => Some(value),
             _ => None,
         }
     }
@@ -466,7 +477,7 @@ impl<'a> Parser<'a> {
                 self.push(if value.unpaired {
                     JsonValue::UnpairedString
                 } else {
-                    JsonValue::String(value.text)
+                    JsonValue::String(value.text, std::cell::Cell::new(None))
                 })
             }
             b'[' | b'{' if depth >= MAX_JSON_DEPTH => self.fail(ParseFailure::Depth(self.at)),

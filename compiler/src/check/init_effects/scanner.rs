@@ -591,6 +591,8 @@ impl<'a> ModuleEffectScanner<'a> {
                     | hir::JsonFn::ParseNumber
                     | hir::JsonFn::ParseInteger
                     | hir::JsonFn::ParseBool
+                    | hir::JsonFn::ParseAliasValue
+                    | hir::JsonFn::ParseStringEquals
                     | hir::JsonFn::ParseString
                     | hir::JsonFn::ParseArrayLen
                     | hir::JsonFn::ParseArrayGet

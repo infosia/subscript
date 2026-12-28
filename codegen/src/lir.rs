@@ -573,6 +573,8 @@ fn intrinsic_runtime_symbol(family: l::IntrinsicFamily, name: &str) -> Option<&'
         (l::IntrinsicFamily::Json, "ParseNumber") => "subscript_rt_json_parse_number",
         (l::IntrinsicFamily::Json, "ParseInteger") => "subscript_rt_json_parse_integer",
         (l::IntrinsicFamily::Json, "ParseBool") => "subscript_rt_json_parse_bool",
+        (l::IntrinsicFamily::Json, "ParseAliasValue") => "subscript_rt_json_parse_alias_value",
+        (l::IntrinsicFamily::Json, "ParseStringEquals") => "subscript_rt_json_parse_string_equals",
         (l::IntrinsicFamily::Json, "ParseString") => "subscript_rt_json_parse_string",
         (l::IntrinsicFamily::Json, "ParseArrayLen") => "subscript_rt_json_parse_array_len",
         (l::IntrinsicFamily::Json, "ParseArrayGet") => "subscript_rt_json_parse_array_get",

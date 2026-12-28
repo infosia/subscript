@@ -181,6 +181,10 @@ pub enum JsonFn {
     ParseBool,
     /// Allocates a language string from a validated string node.
     ParseString,
+    /// Compares a parsed string with constant member text (§432).
+    ParseStringEquals,
+    /// Stores or reads a validated alias discriminant (§432).
+    ParseAliasValue,
     /// Returns a validated array node's length.
     ParseArrayLen,
     /// Returns an array element node.

@@ -72,7 +72,7 @@ impl JsonParsers {
                     }
                 }
                 JsonValue::Number(_) => "number".to_string(),
-                JsonValue::String(_) => "string".to_string(),
+                JsonValue::String(..) => "string".to_string(),
                 JsonValue::UnpairedString => "a string with a lone surrogate".to_string(),
                 JsonValue::Array(values) if failure.target == -2 => {
                     format!("an array of length {}", values.len())

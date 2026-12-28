@@ -94,6 +94,8 @@ pub(super) fn declare_rt<M: Module>(module: &mut M, call_conv: CallConv) -> Resu
             J::ParseNumber => (&[I64, I64, I64, I32], Some(F64)),
             J::ParseInteger => (&[I64, I64, I64, I32, I32], Some(I64)),
             J::ParseBool => (&[I64, I64, I64, I32], Some(I32)),
+            J::ParseAliasValue => (&[I64, I64, I64, I32, I32, I32], Some(I32)),
+            J::ParseStringEquals => (&[I64, I64, I64, I64, I32], Some(I32)),
             J::ParseString => (&[I64, I64, I64, I32], Some(I64)),
             J::ParseArrayLen => (&[I64, I64, I64, I32], Some(I32)),
             J::ParseArrayGet => (&[I64, I64, I64, I32, I32], Some(I64)),

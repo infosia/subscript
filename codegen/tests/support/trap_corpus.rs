@@ -125,6 +125,11 @@ pub fn trap_expectation(id: &str) -> (TrapKind, u32, u32) {
         "t127-json-shared-helper-non-finite" => (TrapKind::JsonNumber, 13, 9),
         "t128-json-shared-helper-cycle" => (TrapKind::JsonCycle, 12, 9),
         "t129-json-shared-helper-child-fault" => (TrapKind::JsonNumber, 17, 9),
+        "t132-json-alias-field"
+        | "t133-json-alias-root"
+        | "t134-json-alias-array"
+        | "t135-json-alias-number"
+        | "t136-json-alias-null" => (TrapKind::UncaughtException, 11, 3),
         "t131-json-nullable-value-class-non-finite" => (TrapKind::JsonNumber, 14, 9),
         "t130-json-shared-helper-parse-uncaught" => (TrapKind::UncaughtException, 13, 13),
 
@@ -322,6 +327,21 @@ pub fn callback_userdata_diagnostic(id: &str) -> bool {
 /// messages of [`regex_error_message`].
 pub fn trap_message(id: &str) -> Option<&'static str> {
     match id {
+        "t132-json-alias-field" => Some(
+            "TypeError: JSON.parse: document does not match D at $.a: expected A, found string",
+        ),
+        "t133-json-alias-root" => {
+            Some("TypeError: JSON.parse: document does not match A at $: expected A, found string")
+        }
+        "t134-json-alias-array" => Some(
+            "TypeError: JSON.parse: document does not match A[] at $[0]: expected A, found string",
+        ),
+        "t135-json-alias-number" => {
+            Some("TypeError: JSON.parse: document does not match A at $: expected A, found number")
+        }
+        "t136-json-alias-null" => {
+            Some("TypeError: JSON.parse: document does not match A at $: expected A, found null")
+        }
         "t68-narrowing-accessor-compound"
         | "t69-narrowing-static-accessor-compound"
         | "t70-narrowing-optional-getter"

@@ -112,6 +112,8 @@ pub(crate) fn register_runtime(builder: &mut JITBuilder) {
         subscript_rt_json_parse_integer,
         subscript_rt_json_parse_bool,
         subscript_rt_json_parse_string,
+        subscript_rt_json_parse_string_equals,
+        subscript_rt_json_parse_alias_value,
         subscript_rt_json_parse_array_len,
         subscript_rt_json_parse_array_get,
         subscript_rt_json_parse_object_get,

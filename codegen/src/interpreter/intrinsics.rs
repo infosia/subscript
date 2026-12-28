@@ -856,6 +856,29 @@ impl Interpreter<'_> {
                 unsafe { ffi::subscript_rt_json_parse_bool(context, id(0)?, id(1)?, 0) } != 0,
             ),
             // SAFETY: parser/node handles are live.
+            "ParseAliasValue" => Value::I(unsafe {
+                ffi::subscript_rt_json_parse_alias_value(
+                    context,
+                    id(0)?,
+                    id(1)?,
+                    integer(2)? as i32,
+                    integer(3)? as i32,
+                    0,
+                )
+            } as i64),
+            // SAFETY: parser/node handles and the comparison string are live.
+            "ParseStringEquals" => Value::Bool(
+                unsafe {
+                    ffi::subscript_rt_json_parse_string_equals(
+                        context,
+                        id(0)?,
+                        id(1)?,
+                        handle(2)?,
+                        0,
+                    )
+                } != 0,
+            ),
+            // SAFETY: parser/node handles are live.
             "ParseString" => Value::Handle(unsafe {
                 ffi::subscript_rt_json_parse_string(context, id(0)?, id(1)?, 0)
             }),
