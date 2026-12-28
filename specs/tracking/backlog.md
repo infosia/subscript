@@ -122,6 +122,11 @@ implementation commit of that section.
       `Enum | null`, and `find` on `A[]` stay as they are; they
       are not open items.
 
+87. A string-literal alias where `tsc` reads a `string`: an
+    alias as a `for…of` subject, as a spread source, and as an
+    indexed value is S014 or S100, and `a < "y"` is S100
+    ("operator not defined"). Measured at `4baac696` (§435.2).
+
 85. Three null forms of a string-literal alias that `tsc`
     accepts are S100 (§431.5): `c = q = b ? null : null` with a
     class place and an alias place; `l = null` for

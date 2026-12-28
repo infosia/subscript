@@ -475,3 +475,4 @@ Every section, with its status:
 | §432 | JSON takes a string-literal alias | active | [`s432-json-takes-a-string-literal-alias.md`](compiler/s432-json-takes-a-string-literal-alias.md) |
 | §433 | A nullable alias is legal in the nested positions | active | [`s433-a-nullable-alias-is-legal-in-nested-positions.md`](compiler/s433-a-nullable-alias-is-legal-in-nested-positions.md) |
 | §434 | A spread reads its source at its position | active | [`s434-a-spread-reads-its-source-at-its-position.md`](compiler/s434-a-spread-reads-its-source-at-its-position.md) |
+| §435 | A pattern argument takes a string-literal alias | active | [`s435-a-pattern-argument-takes-a-string-literal-alias.md`](compiler/s435-a-pattern-argument-takes-a-string-literal-alias.md) |
