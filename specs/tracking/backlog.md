@@ -117,10 +117,10 @@ implementation commit of that section.
     - JSON takes `A` and `A | null`: done, §432;
     - the nested positions (an array element, a type argument, a
       `Map` value, an async or generator result; §407.5 item 1)
-      start with a measurement round. Input: §432.5 item 1 (an
-      inferred `(A | null)[]` runs with the output of `node` in
-      about 55 uses at `5185b9fe`), and the JSON forms that
-      §432 rule 1 rejects;
+      were measured (`m70-nested-nullable-alias.md`): the
+      rejection has no reason in the representation; the
+      prototype removes 78 lines and adds 5, with no wrong value
+      in 271 programs. The section follows (§433);
     - a field of a `@ValueType` class, a boundary position,
       `Enum | null`, and `find` on `A[]` stay as they are; they
       are not open items.
