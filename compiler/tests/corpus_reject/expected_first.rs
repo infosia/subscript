@@ -5,6 +5,11 @@
 use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
+    ("r677-constructor-type.ts", RuleCode::S100, 8),
+    ("r678-parameter-property-type.ts", RuleCode::S100, 8),
+    ("r679-generic-constructor-type.ts", RuleCode::S100, 8),
+    ("r680-unrelated-constructor-type.ts", RuleCode::S005, 10),
+    ("r681-earlier-constructor-type.ts", RuleCode::S100, 8),
     ("r671-switch-optional-alias.ts", RuleCode::S100, 10),
     ("r672-switch-optional-string.ts", RuleCode::S100, 9),
     ("r673-switch-map-result.ts", RuleCode::S100, 9),

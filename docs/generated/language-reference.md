@@ -97,21 +97,21 @@ export function main(): void {
 
 No structural substitution between nominal types.
 
-Pinned corpus: [`corpus/reject/r528-finalizer-nominal.ts`](../corpus/reject/r528-finalizer-nominal.ts), line 12.
+Pinned corpus: [`corpus/reject/r680-unrelated-constructor-type.ts`](../corpus/reject/r680-unrelated-constructor-type.ts), line 10.
 
 Header guidance:
 
 ```text
-// tsc: accepts
-// expected-error: S005 at line 12, the finalizer can end the local fact
+// tsc: rejects TS2741
+// pin: checks without diagnostics (Red).
+// expected-error: S005 at line 10
 ```
 
 ```ts
-function mk(): A | null { return null; }
-function take(a: A): void {}
-function f(): void { let e: A | null = new A(); for (let i = 0; i < 3; i++) { try { break; } finally { e = mk(); } } take(e); }
-
-// tsc-version: TypeScript 5.9.2; exit 0.
+class D { d: i32 = 1; }
+class E { e: string = "x"; }
+class C { constructor(b: E = new D()) {} }
+export function main(): void {}
 ```
 
 ### S006
@@ -364,21 +364,20 @@ export function main(): void { const e = new Error("x"); print(`${e.stack}`); pr
 
 Constructs outside the decided language surface are rejected.
 
-Pinned corpus: [`corpus/reject/r671-switch-optional-alias.ts`](../corpus/reject/r671-switch-optional-alias.ts), line 10.
+Pinned corpus: [`corpus/reject/r677-constructor-type.ts`](../corpus/reject/r677-constructor-type.ts), line 8.
 
 Header guidance:
 
 ```text
-// tsc: accepts
-// node: exits without output.
-// pin: rejects with the same S100 diagnostic.
-// expected-error: S100 at line 10
+// tsc: rejects TS2322
+// pin: checks without diagnostics (Red).
+// expected-error: S100 at line 8
 ```
 
 ```ts
-// expected-error: S100 at line 10
-type A = "x" | "y";
-function f(a?: A): void { switch(a) { case "x": break; default: break; } }
+// pin: checks without diagnostics (Red).
+// expected-error: S100 at line 8
+class C { s: string; constructor(b: string = 5) { this.s = b; } }
 export function main(): void {}
 ```
 

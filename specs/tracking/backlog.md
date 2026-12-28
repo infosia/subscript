@@ -17,14 +17,6 @@ implementation commit of that section.
 
 ## 1. Wrong output, a stopped process, or a failed build on accepted code
 
-79. A default of a constructor parameter is not checked against
-    the type of the parameter (`compiler/src/check/bodies.rs`, the
-    constructor path). Measured at `a21ea9d2`: `class C { s:
-    string; constructor(n: i32, b: string = n) { this.s = b; } }`
-    checks; the same default on a method is S100 "the default
-    value expects `string`, got `i32`". `tsc` rejects the class.
-    The second review of §429 measured a stopped process for
-    `new C(1)`, and a wrong character for an alias form.
 80. `q = p = null` with two places of type `A | null` gives
     "internal error: a `null` reaches a string-literal alias
     place with no reserved discriminant" (§407 rule 10).
@@ -32,12 +24,27 @@ implementation commit of that section.
     The inner assignment keeps the type `null`, and the mapping
     types a literal `null` only (read, not measured).
 
+81. A default of a lambda in a module `const` with `??` on a
+    value that is not a place checks, and the build fails
+    ("internal lowering error: LIR construction failed … unknown
+    local"): `const F = (v: string = gns() ?? "d"): string => v;`.
+    The same lambda as a local runs; the same default on a
+    function or a constructor is S100 "a non-place receiver of
+    `??` or `?.` cannot be used in an initializer". The lambda
+    path sets no initializer owner (read, not measured). The fix
+    needs a decision: reject the local form too, or place the
+    temporary for each kind (§430.6).
+
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
 78. A `switch` on `A | null` with a `case null`, each member, and
     one more run-time string label ends the flow; `tsc` gives
     TS2366 or TS2454 (§428.5 item 1). The output equals `node`.
     Contrived: 7 of 1,200 generated programs.
+
+82. An interface method with a parameter default checks
+    (`interface I { m(a: i32, b: i32 = 3): i32; }`); `tsc` gives
+    TS2371 (§430.6).
 
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
@@ -122,7 +129,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §429 did not run on that host. The Windows
+    `525f516d`: §407 to §430 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -268,6 +275,7 @@ tier alone ranks below groups 2 to 5a.
   items 1 to 5.
 - The function tables: §424.4 items 3, 4.
 - The method and field tables: §425.4 items 1, 4, 5.
+- A constructor parameter default: §430.5 items 1 and 2.
 - An optional alias parameter: §429.4 items 1 and 2.
 - A `switch` on a nullable discriminant: §428.5 items 2 to 7.
 - JSON of a nullable value class: §427.5 items 1 to 3.

@@ -916,6 +916,21 @@ impl<'p> Checker<'p> {
         Some(value)
     }
 
+    /// Checks the expression and conversion of a parameter default (§430 rule 2).
+    pub(crate) fn check_parameter_default(
+        &mut self,
+        source: &ast::Expression,
+        initializer: &mut Option<Initializer<'p>>,
+        ty: &Type,
+        fx: &mut FnCtx<'p>,
+    ) -> hir::Expr {
+        let mut value = self
+            .finish_parameter_initializer(initializer, ty)
+            .unwrap_or_else(|| self.check_expr(source, Some(ty), fx));
+        self.require_expr_assignable(&mut value, ty, fx, "the default value");
+        value
+    }
+
     /// Check a handle default in its body so its origins use that body's
     /// registry (compiler.md §329 rule 3). Type inference has its own frame.
     pub(crate) fn finish_parameter_initializer(

@@ -420,23 +420,12 @@ impl<'p> Checker<'p> {
             let Some(ps) = sig.params.get(i) else { break };
             let pos = self.pos(p.span);
             let mut initializer = ps.initializer.clone();
-            let default = if let Some(value) =
-                self.finish_parameter_initializer(&mut initializer, ps.ty())
-            {
-                Some(value)
-            } else {
-                p.initializer.as_ref().map(|a| {
-                    fx.with_synthetic_owner(
-                        SyntheticOwnerKind::Initializer(self.pos(a.span())),
-                        |fx| {
-                            let mut e = self.check_expr(a, Some(ps.ty()), fx);
-                            self.require_expr_assignable(&mut e, ps.ty(), fx, "the default value");
-                            e
-                        },
-                    )
-                    .0
+            let default = p.initializer.as_ref().map(|a| {
+                fx.with_synthetic_owner(SyntheticOwnerKind::Initializer(self.pos(a.span())), |fx| {
+                    self.check_parameter_default(a, &mut initializer, ps.ty(), fx)
                 })
-            };
+                .0
+            });
             if let Some(scope) = fx.scopes.last_mut() {
                 scope.parameter_names.insert(ps.name.clone());
             }
@@ -620,19 +609,13 @@ impl<'p> Checker<'p> {
                     for (i, param) in ctor.value.params.items.iter().enumerate() {
                         let Some(ps) = sig.params.get(i) else { break };
                         let mut initializer = ps.initializer.clone();
-                        let default = if let Some(value) =
-                            self.finish_parameter_initializer(&mut initializer, ps.ty())
-                        {
-                            Some(value)
-                        } else {
-                            param.initializer.as_ref().map(|a| {
-                                fx.with_synthetic_owner(
-                                    SyntheticOwnerKind::Initializer(self.pos(a.span())),
-                                    |fx| self.check_expr(a, Some(ps.ty()), fx),
-                                )
-                                .0
-                            })
-                        };
+                        let default = param.initializer.as_ref().map(|a| {
+                            fx.with_synthetic_owner(
+                                SyntheticOwnerKind::Initializer(self.pos(a.span())),
+                                |fx| self.check_parameter_default(a, &mut initializer, ps.ty(), fx),
+                            )
+                            .0
+                        });
                         let param_pos = self.pos(param.span);
                         let origins = default.as_ref().map_or_else(Default::default, |value| {
                             self.expr_async_origins(value, &fx)

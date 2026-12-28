@@ -390,16 +390,8 @@ impl<'p> Checker<'p> {
                 }
             }
             let mut initializer = p.initializer.clone();
-            let default =
-                if let Some(value) = self.finish_parameter_initializer(&mut initializer, p.ty()) {
-                    Some(value)
-                } else if let Some(source) = source {
-                    let mut value = self.check_expr(source, Some(p.ty()), fx);
-                    self.require_expr_assignable(&mut value, p.ty(), fx, "the default value");
-                    Some(value)
-                } else {
-                    None
-                };
+            let default = source
+                .map(|source| self.check_parameter_default(source, &mut initializer, p.ty(), fx));
             let param_pos = self.pos(param_span);
             let origins = default
                 .as_ref()

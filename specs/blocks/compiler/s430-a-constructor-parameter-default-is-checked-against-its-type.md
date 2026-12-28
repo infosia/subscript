@@ -56,7 +56,10 @@ wrong value (§429.5 holds two more measured forms).
 2. An accept entry, `js-comparable`: constructor defaults that
    convert, of each implicit conversion that a function default
    accepts, with the same defaults on a function beside them,
-   so that the two agree. The output equals `node` and the pin.
+   so that the two agree. The output equals `node`. Where the
+   pin runs the form, the output equals the pin (`a574`); the
+   forms that the pin does not run are a second entry (`a575`,
+   §430.3).
 3. A test compares a constructor and a function: for a table of
    pairs (parameter type, default expression) that holds legal
    and illegal pairs of each type kind, the verdict and the
@@ -69,3 +72,82 @@ wrong value (§429.5 holds two more measured forms).
    it is a wrong program in the corpus or a wrong rule, and the
    round does not change it without the report.
 5. `tools/gate.sh full`: exit 0.
+
+### 430.3 A second result of the one function
+
+A constructor default that needs a conversion (an alias value
+for a `string` parameter, a function with fewer parameters for a
+function type) checks at the pin, and `run` stops: "internal
+lowering error: function conversion requires a matching pair",
+exit 2. The constructor path did not apply the conversion that
+the function path applies. With the one function of rule 2 the
+forms run, and the output equals `node` (`a575`, Red at the pin
+by the stopped run).
+
+### 430.4 Defaults that the rule now rejects
+
+Of 545 pairs (parameter type, default) on a constructor, the pin
+accepts 378 and the tree accepts 275. Each of the 103 pairs gets
+the code and the text of the same default on a function. `tsc`
+rejects 64 of them. 28 of them ran at the pin with the output of
+`node`, and `tsc` accepts them; a function rejects each of them
+at the pin too, so rule 1 gives the result:
+
+- an implicit numeric width (`b: i64 = n` with `n: i32`, and 20
+  more pairs): S007, "spell it `as i64`";
+- an enum member for an integer and an integer for an enum (4
+  pairs): S100;
+- an alias for a wider alias (2 pairs): S100;
+- a `@ValueType` class for another class (1 pair): S005.
+
+### 430.5 Open
+
+1. Not run by a reviewer: the ship tier, a class of a mirror
+   header, and a program of two files.
+2. `constructor(public v = 1)` gives "a parameter property
+   requires a type annotation", as at the pin. An inferred
+   default is legal on a function.
+
+### 430.6 Phase Review
+
+Two rounds of the coding agent (the second added one entry and
+rows of the test table, and changed no library code), and one
+review by a reviewer with no context, against the pin CLI,
+`node`, and `tsc`: CRITICAL 0, MAJOR 0, MINOR 2.
+
+- MINOR 1: no entry held the forms of §430.3. `a575` holds them.
+- MINOR 2: the test table had no row for some type kinds. It
+  has 52 rows now: 312 programs, 330 ms, no tier run.
+- The review ran 6,540 programs: 545 pairs in 12 kinds of
+  declaration. A constructor and a function agree on each pair.
+  The diagnostics of a function, a method, and a lambda are
+  byte-equal to the pin. No constructor default gives two
+  diagnostics. Each constructor program that checks gives the
+  output of `node`. The order of evaluation of the defaults is
+  equal on the pin, the tree, and `node`.
+- The contract stated S100 for each mismatch; a function gives
+  S005 for two unrelated classes. Rule 1 has the corrected
+  text.
+
+Gate, on the tree of round 2: `gate full 240be6d8… dirty:16
+debug 4766/0/10 release 4743/0/10 skips 2/0 clippy 5/10/12
+goldens-moved 0 exit 0`. The Linux and Windows gates did not
+run.
+
+Red at the pin `6cc3f2a2`: the pin checks `r677` to `r681` with
+no diagnostic; the pin stops at `a575`. `a574` is a control and
+is not Red.
+
+Found by the review and not part of this section; the backlog
+holds each:
+
+- A default of a lambda in a module `const` with `??` on a call
+  result checks, and the build fails: `const F = (v: string =
+  gns() ?? "d"): string => v;` gives "internal lowering error:
+  LIR construction failed … unknown local". The same lambda as a
+  local runs. The same default on a function is S100. Measured
+  at this tree and at the pin.
+- An interface method with a parameter default checks
+  (`interface I { m(a: i32, b: i32 = 3): i32; }`); `tsc` gives
+  TS2371.
+
