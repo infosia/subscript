@@ -29,6 +29,20 @@ pub(super) fn expression(
         } => args
             .first()
             .is_some_and(|receiver| receiver.ty.counted_type().is_some()),
+        K::ArraySpreadLit(elements) if expr.requires_ordered_spread() => {
+            for element in elements {
+                if !element.box_value
+                    && element.spread == Some(hir::SpreadKind::Array)
+                    && element.expr.ty.counted_type().is_some()
+                {
+                    let site = hir::TrapSite::Call {
+                        pos: element.expr.pos.clone(),
+                    };
+                    *expected.entry(hir_trap_key(&site)).or_default() += 1;
+                }
+            }
+            false
+        }
         K::ArraySpreadLit(_) | K::AsyncCall { .. } | K::AsyncHandleAwait(_) => {
             expr.ty.counted_type().is_some()
         }

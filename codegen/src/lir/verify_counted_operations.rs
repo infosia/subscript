@@ -166,6 +166,23 @@ pub(super) fn verify(module: &l::Module, function: &l::Function, errors: &mut Ve
                 ));
             }
             let expected_type = match &instruction.kind {
+                l::InstructionKind::Call(target)
+                    if target.kind
+                        == l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend) =>
+                {
+                    instruction
+                        .operands
+                        .get(1)
+                        .and_then(|operand| operand_type(function, operand))
+                        .and_then(|ty| match ty {
+                            l::ValueType::Data(Type::Array(element) | Type::Set(element)) => {
+                                Some(*element)
+                            }
+                            l::ValueType::Data(Type::FixedArray(..) | Type::Str) => Some(Type::I32),
+                            _ => None,
+                        })
+                }
+
                 l::InstructionKind::ArraySpreadLiteral(spreads) => instruction
                     .operands
                     .first()

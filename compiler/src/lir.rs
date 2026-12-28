@@ -794,6 +794,8 @@ pub enum IntrinsicFamily {
 pub enum BuiltinMethod {
     /// Dynamic-array `push`.
     ArrayPush,
+    /// Append a source array and reserve later scalar slots.
+    ArrayAppend,
     /// Dynamic-array `push` into capacity that the lowering reserved before
     /// a loop whose trip count cannot exceed it (`compiler.md` §342 rule 10b).
     ArrayPushReserved,

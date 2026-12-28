@@ -242,6 +242,7 @@ fn call_reads(
                 vec![0]
             }
         }
+        l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend) => vec![0, 1],
         l::CallTargetKind::BuiltinMethod(
             l::BuiltinMethod::ArrayPop
             | l::BuiltinMethod::ArrayClear

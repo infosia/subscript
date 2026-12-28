@@ -178,6 +178,8 @@ pub(crate) struct RtFns {
     pub array_byte_range: FuncId,
     pub array_len: FuncId,
     pub array_push: FuncId,
+    pub array_append: FuncId,
+    pub array_append_fixed: FuncId,
     pub array_pop: FuncId,
     /// `subscript_rt_array_pop_or_absent` (compiler.md §196.1).
     pub array_pop_or_absent: FuncId,

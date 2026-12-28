@@ -126,7 +126,8 @@ fn call_target_entry(
         l::CallTargetKind::Intrinsic(_) => runtime_operation(function_operand),
         l::CallTargetKind::BuiltinMethod(method) => match method {
             l::BuiltinMethod::GeneratorNext => ScriptEntry::GeneratorBody,
-            l::BuiltinMethod::ArrayPush
+            l::BuiltinMethod::ArrayAppend
+            | l::BuiltinMethod::ArrayPush
             | l::BuiltinMethod::ArrayPushReserved
             | l::BuiltinMethod::ArrayStoreKept
             | l::BuiltinMethod::ArrayTruncateKept

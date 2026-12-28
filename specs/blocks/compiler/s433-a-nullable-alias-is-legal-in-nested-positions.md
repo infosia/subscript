@@ -165,8 +165,8 @@ or not by whether a binding holds it.
 1. A spread reads its source after the later elements are
    evaluated: `const r = [...n, f(), ...n]` where `f` pushes
    to `n` gives a length of 5; `node` gives 4. The pin has the
-   same result, for each element type with no conversion
-   (backlog item 86).
+   same result, for each element type with no conversion.
+   Closed by §434.
 2. The check before the erasure accepts a copy when the form
    carries the conversion flag, which the mapping sets. The
    independent comparison is the one of the LIR verifier.

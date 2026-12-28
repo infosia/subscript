@@ -552,7 +552,18 @@ pub(super) fn verify_instruction_contract(
             }
         }
         l::InstructionKind::Call(target) => {
-            if is_operation_table_target(&target.kind) {
+            let append =
+                target.kind == l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend);
+            if append {
+                if operand_types.len() != 3
+                    || operand_types.get(2) != Some(&l::ValueType::Data(Type::I32))
+                    || !target.parameter_types.is_empty()
+                    || target.return_type != Some(l::ValueType::Data(Type::I32))
+                    || result_type != target.return_type
+                {
+                    bad("append signature is invalid", errors);
+                }
+            } else if is_operation_table_target(&target.kind) {
                 if !target.parameter_types.is_empty() {
                     bad(
                         "intrinsic or built-in target restates table parameter types",
@@ -604,6 +615,20 @@ pub(super) fn verify_instruction_contract(
                             errors,
                         );
                     }
+                }
+            }
+            if target.kind == l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend) {
+                let valid = match (operand_types.first(), operand_types.get(1)) {
+                    (
+                        Some(l::ValueType::Data(Type::Array(destination))),
+                        Some(l::ValueType::Data(source)),
+                    ) => {
+                        super::spread_compat::accepts(source, destination, &is_value_class).is_ok()
+                    }
+                    _ => false,
+                };
+                if !valid {
+                    bad("append element representations disagree (pointer-null source cannot enter a discriminant destination)", errors);
                 }
             }
             let target_exists = match &target.kind {
@@ -661,6 +686,7 @@ pub(super) fn verify_instruction_contract(
                                 && operation.operation == intrinsic.operation
                         })
                 }
+                l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend) => true,
                 l::CallTargetKind::BuiltinMethod(_) => {
                     module.operation_signatures(&target.kind).next().is_some()
                 }
@@ -895,17 +921,8 @@ pub(super) fn verify_instruction_contract(
                             |(spread, operand)| match spread {
                                 None => operand == &l::ValueType::Data((**element).clone()),
                                 Some(kind) => matches!(operand, l::ValueType::Data(source)
-                                    if match (kind, source) {
-                                        (l::SpreadKind::Array, Type::Array(source))
-                                        | (l::SpreadKind::FixedArray, Type::FixedArray(source, _))
-                                        | (l::SpreadKind::SetValues, Type::Set(source)) => source == element || (matches!(element.as_ref(), Type::Nullable(target, _) if target == source)
-                                            && !matches!(source.as_ref(), Type::Class(id) if is_value_class(*id)))
-                                            || (source.as_ref() == &Type::Null
-                                            && matches!(element.as_ref(), Type::Nullable(_, _))
-                                            && hir::same_null_representation(source, element)),
-                                        (l::SpreadKind::StringCodePoints, Type::Str) => matches!(element.as_ref(), Type::Str) || matches!(element.as_ref(), Type::Nullable(inner, _) if inner.as_ref() == &Type::Str),
-                                        _ => false,
-                                    }),
+                                    if super::spread_compat::kind_matches(*kind, source)
+                                        && super::spread_compat::accepts(source, element, &is_value_class).is_ok()),
                             },
                         )
                 }

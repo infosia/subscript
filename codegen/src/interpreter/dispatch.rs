@@ -172,6 +172,84 @@ impl Interpreter<'_> {
         pos: Option<&Pos>,
     ) -> Result<Value, InterpretError> {
         match method {
+            l::BuiltinMethod::ArrayAppend => {
+                let destination = operands[0].as_handle()?;
+                if matches!(
+                    &parameter_types[1],
+                    l::ValueType::Data(Type::Set(_) | Type::Str)
+                ) {
+                    let source = operands[1].as_handle()?;
+                    // SAFETY: typed LIR supplies live source and destination handles.
+                    let length = unsafe {
+                        if matches!(&parameter_types[1], l::ValueType::Data(Type::Str)) {
+                            ffi::subscript_rt_array_spread_string(
+                                &mut *self.context,
+                                destination,
+                                source,
+                                0,
+                            );
+                        } else {
+                            ffi::subscript_rt_array_spread_assoc(
+                                &mut *self.context,
+                                destination,
+                                source,
+                                0,
+                            );
+                        }
+                        ffi::subscript_rt_array_len(&mut *self.context, destination)
+                    };
+                    self.check_runtime(&Pos::new("<builtin>", 1, 1))?;
+                    return Ok(Value::I(i64::from(length)));
+                }
+                if let (
+                    l::ValueType::Data(Type::FixedArray(_, count)),
+                    Value::Blob(bytes),
+                    Value::I(reserve),
+                ) = (&parameter_types[1], &operands[1], &operands[2])
+                {
+                    // SAFETY: the typed fixed blob contains count elements.
+                    let length = unsafe {
+                        ffi::subscript_rt_array_append_fixed(
+                            &mut *self.context,
+                            destination,
+                            bytes.as_ptr(),
+                            u64::from(*count),
+                            *reserve as u32,
+                            0,
+                        )
+                    };
+                    self.check_runtime(&Pos::new("<builtin>", 1, 1))?;
+                    return Ok(Value::I(length as i64));
+                }
+                let source = operands[1].as_handle()?;
+                if let Some(count_type) = self
+                    .count_action
+                    .as_ref()
+                    .and_then(l::CountAction::release_type)
+                {
+                    self.counted_array_elements(
+                        source,
+                        &count_type,
+                        false,
+                        &Pos::new("<builtin>", 1, 1),
+                    )?;
+                }
+                let Value::I(reserve) = operands[2] else {
+                    return Err(self.invalid(None, "append reserve is not an integer"));
+                };
+                // SAFETY: typed LIR supplies equal-width live arrays.
+                let length = unsafe {
+                    ffi::subscript_rt_array_append(
+                        &mut *self.context,
+                        destination,
+                        source,
+                        reserve as u32,
+                        0,
+                    )
+                };
+                self.check_runtime(&Pos::new("<builtin>", 1, 1))?;
+                Ok(Value::I(length as i64))
+            }
             l::BuiltinMethod::ArrayPush | l::BuiltinMethod::ArrayPushReserved => {
                 let array = operands
                     .first()

@@ -517,6 +517,40 @@ impl Expr {
                 sites
             }
             K::ArraySpreadLit(elems) => {
+                if self.requires_ordered_spread() {
+                    let mut sites = vec![allocation(&self.pos)];
+                    for elem in elems {
+                        sites.push(allocation(&elem.expr.pos));
+                        sites.push(lifetime(&elem.expr.pos));
+                        if elem.spread.is_none() {
+                            continue;
+                        }
+                        let bulk = !elem.box_value
+                            && matches!(
+                                &elem.expr.ty,
+                                Type::Array(_) | Type::FixedArray(_, _) | Type::Set(_) | Type::Str
+                            );
+                        if bulk {
+                            if matches!(elem.expr.ty, Type::Array(_) | Type::Set(_)) {
+                                sites.push(lifetime(&elem.expr.pos));
+                            }
+                        } else {
+                            if reference_value(&elem.expr.ty) {
+                                sites.push(lifetime(&elem.expr.pos));
+                            }
+                            if elem.box_value
+                                && !elem
+                                    .expr
+                                    .ty
+                                    .iteration_element()
+                                    .is_some_and(|(_, ty)| ty == Type::Null)
+                            {
+                                sites.push(allocation(&elem.expr.pos));
+                            }
+                        }
+                    }
+                    return sites;
+                }
                 let mut sites = Vec::with_capacity(elems.len() + 1);
                 sites.extend(
                     elems

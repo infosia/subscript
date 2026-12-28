@@ -941,3 +941,170 @@ fn array_extension_borrowed_growth_appends_nothing() {
         assert_eq!((*array.cast::<ArrayHeader>()).len, 7);
     }
 }
+
+#[cfg(test)]
+mod append_tests {
+    use super::*;
+    use crate::ffi::{subscript_rt_array_append, subscript_rt_array_append_fixed};
+
+    #[test]
+    fn append_reports_allocation_overflow_without_mutation() {
+        let mut ctx = Context::new();
+        let source = ctx.array_new(4, 0);
+        let destination = ctx.array_new(4, 0);
+        // SAFETY: live headers; restore the width before Context destruction.
+        unsafe {
+            let header = &mut *destination.cast::<ArrayHeader>();
+            header.elem_size = u64::MAX;
+            assert_eq!(
+                subscript_rt_array_append(&mut *ctx, destination, source, 2, 7),
+                -1
+            );
+            header.elem_size = 4;
+            assert_eq!(ctx.array_len(destination), 0);
+        }
+        assert_eq!(
+            ctx.trap_record().map(|trap| trap.kind),
+            Some(TrapKind::AllocationFailure)
+        );
+    }
+
+    #[test]
+    fn append_keeps_reference_and_string_elements_reachable() {
+        for string in [false, true] {
+            let mut ctx = Context::new();
+            let element = if string {
+                ctx.alloc_str(b"owned", 0)
+            } else {
+                ctx.alloc(8, 1, 0)
+            };
+            let source = ctx.array_new(8, 0);
+            let destination = ctx.array_new(8, 0);
+            let mut root = destination as usize;
+            // SAFETY: live arrays, initialized pointer word, and root storage valid through collect.
+            unsafe {
+                ctx.array_push(source, (&element as *const *mut u8).cast(), 0);
+                assert_eq!(
+                    subscript_rt_array_append(&mut *ctx, destination, source, 0, 0),
+                    1
+                );
+                ctx.root_add(&mut root as *mut usize as usize, 1);
+            }
+            ctx.collect();
+            assert!(ctx.is_live(element as usize));
+            assert!(ctx.is_live(destination as usize));
+            assert!(!ctx.is_live(source as usize));
+        }
+    }
+
+    #[test]
+    fn append_keeps_array_and_function_environments_reachable() {
+        for function in [false, true] {
+            let mut ctx = Context::new();
+            let element = if function {
+                ctx.alloc(8, 1, 0)
+            } else {
+                ctx.array_new(4, 0)
+            };
+            let words = if function {
+                [counted_test_resume as *const () as usize, element as usize]
+            } else {
+                [element as usize, 0]
+            };
+            let width = if function { 16 } else { 8 };
+            let source = ctx.array_new(width, 0);
+            let destination = ctx.array_new(width, 0);
+            let mut root = destination as usize;
+            // SAFETY: live arrays and initialized pointer words; the root lives through collection.
+            unsafe {
+                ctx.array_push(source, words.as_ptr().cast(), 0);
+                assert_eq!(
+                    subscript_rt_array_append(&mut *ctx, destination, source, 0, 0),
+                    1
+                );
+                ctx.root_add(&mut root as *mut usize as usize, 1);
+            }
+            ctx.collect();
+            assert!(ctx.is_live(element as usize));
+            assert!(!ctx.is_live(source as usize));
+        }
+    }
+
+    #[test]
+    fn append_counted_elements_keep_the_copy_count_until_both_arrays_release() {
+        let mut ctx = Context::new();
+        let frame = ctx.alloc(
+            core::mem::size_of::<TestCountedAsyncFrame>(),
+            CLASS_GENERATOR,
+            0,
+        );
+        let source = ctx.array_new(8, 0);
+        let destination = ctx.array_new(8, 0);
+        // SAFETY: the frame has the emitted prefix; each array owns one initialized handle slot.
+        unsafe {
+            frame
+                .cast::<TestCountedAsyncFrame>()
+                .write(TestCountedAsyncFrame {
+                    state: 0,
+                    count: 0,
+                    resume: counted_test_resume,
+                });
+            ctx.async_register(frame, 4);
+            let result = 7i32;
+            ctx.async_complete(frame, (&result as *const i32).cast(), 4);
+            ctx.array_push(source, (&frame as *const *mut u8).cast(), 0);
+            // The typed builtin acquires copied elements, as concat does.
+            ctx.async_retain(frame);
+            assert_eq!(
+                subscript_rt_array_append(&mut *ctx, destination, source, 0, 0),
+                1
+            );
+            assert_eq!(ctx.async_count(frame), 2);
+            ctx.release_handle_array(source, 0);
+            assert_eq!(ctx.async_count(frame), 1);
+            ctx.release_handle_array(destination, 0);
+        }
+        assert!(!ctx.is_live(frame as usize));
+    }
+
+    #[test]
+    fn append_handles_empty_growth_and_reserve() {
+        for width in [1, 4, 8, 16] {
+            let mut ctx = Context::new();
+            let source = ctx.array_new(width, 0);
+            let destination = ctx.array_new(width, 0);
+            let value = [7u8; 16];
+            // SAFETY: both live arrays use width-byte initialized elements.
+            unsafe {
+                assert_eq!(
+                    subscript_rt_array_append(&mut *ctx, destination, source, 0, 0),
+                    0
+                );
+                ctx.array_push(source, value.as_ptr(), 0);
+                assert_eq!(
+                    subscript_rt_array_append(&mut *ctx, destination, source, 3, 0),
+                    1
+                );
+                for _ in 0..10 {
+                    assert!(subscript_rt_array_append(&mut *ctx, destination, source, 0, 0) > 0);
+                }
+                assert_eq!(ctx.array_len(destination), 11);
+                assert_eq!(
+                    std::slice::from_raw_parts(ctx.array_data(destination), width * 11),
+                    vec![7u8; width * 11]
+                );
+                assert_eq!(
+                    subscript_rt_array_append_fixed(
+                        &mut *ctx,
+                        destination,
+                        value.as_ptr(),
+                        1,
+                        2,
+                        0
+                    ),
+                    12
+                );
+            }
+        }
+    }
+}

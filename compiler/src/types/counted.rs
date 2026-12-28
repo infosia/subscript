@@ -18,6 +18,29 @@ pub enum CountedType {
     IterResult(Box<CountedType>),
 }
 
+impl CountedType {
+    /// Returns one representative for each recursive owner operation.
+    pub fn samples() -> Vec<Self> {
+        let samples = vec![
+            Self::Handle,
+            Self::Generator,
+            Self::Array(Box::new(Self::Generator)),
+            Self::FixedArray(Box::new(Self::Generator), 1),
+            Self::IterResult(Box::new(Self::Generator)),
+        ];
+        for sample in &samples {
+            match sample {
+                Self::Handle
+                | Self::Generator
+                | Self::Array(_)
+                | Self::FixedArray(..)
+                | Self::IterResult(_) => {}
+            }
+        }
+        samples
+    }
+}
+
 impl Type {
     /// Derives the recursive owner operation, or returns `None` for an uncounted type.
     pub fn counted_type(&self) -> Option<CountedType> {
@@ -69,6 +92,20 @@ mod tests {
             ty.counted_type(),
             Some(CountedType::IterResult(Box::new(description)))
         );
+    }
+
+    #[test]
+    fn samples_cover_owner_operations() {
+        assert_eq!(CountedType::samples().len(), 5);
+        for sample in CountedType::samples() {
+            assert_eq!(
+                CountedType::samples()
+                    .iter()
+                    .filter(|s| std::mem::discriminant(*s) == std::mem::discriminant(&sample))
+                    .count(),
+                1
+            );
+        }
     }
 
     #[test]

@@ -441,6 +441,16 @@ pub(super) fn declare_rt<M: Module>(module: &mut M, call_conv: CallConv) -> Resu
             Some(I64),
         )?,
         array_len: mk("subscript_rt_array_len", &[I64, I64], Some(I32))?,
+        array_append_fixed: mk(
+            "subscript_rt_array_append_fixed",
+            &[I64, I64, I64, I64, I32, I32],
+            Some(I32),
+        )?,
+        array_append: mk(
+            "subscript_rt_array_append",
+            &[I64, I64, I64, I32, I32],
+            Some(I32),
+        )?,
         array_push: mk("subscript_rt_array_push", &[I64, I64, I64, I32], Some(I32))?,
         array_pop: mk("subscript_rt_array_pop", &[I64, I64, I64, I32], None)?,
         array_pop_or_absent: mk(

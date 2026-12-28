@@ -30,6 +30,13 @@ pub(super) fn print_snapshot_module(module: &Module) -> String {
                         Operand::Constant(constant) => ValueType::Data(constant.ty.clone()),
                     })
                     .collect::<Vec<_>>();
+                if target.kind
+                    == lir::CallTargetKind::BuiltinMethod(lir::BuiltinMethod::ArrayAppend)
+                {
+                    // Display ArrayAppend operand types; the verifier checks its builtin signature directly.
+                    target.parameter_types = operand_types;
+                    continue;
+                }
                 let signature = module
                     .operation_signatures(&target.kind)
                     .find(|signature| {

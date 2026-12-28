@@ -134,6 +134,8 @@ pub(crate) fn register_runtime(builder: &mut JITBuilder) {
         subscript_rt_array_byte_range,
         subscript_rt_array_len,
         subscript_rt_array_push,
+        subscript_rt_array_append,
+        subscript_rt_array_append_fixed,
         subscript_rt_array_pop,
         subscript_rt_array_pop_or_absent,
         subscript_rt_array_truncate,

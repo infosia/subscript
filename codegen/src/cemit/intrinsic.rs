@@ -14,6 +14,102 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
         result: Option<String>,
     ) -> Result<(), String> {
         match method {
+            l::BuiltinMethod::ArrayAppend => {
+                if matches!(
+                    &operand_types[1],
+                    l::ValueType::Data(Type::Set(_) | Type::Str)
+                ) {
+                    let walker = if matches!(&operand_types[1], l::ValueType::Data(Type::Str)) {
+                        "subscript_rt_array_spread_string"
+                    } else {
+                        "subscript_rt_array_spread_assoc"
+                    };
+                    let pos = self.position_operand(&instruction.pos)?;
+                    let call = self.emitter.runtime_call(
+                        "void",
+                        walker,
+                        &[
+                            "void*".into(),
+                            "void*".into(),
+                            "void*".into(),
+                            "uint32_t".into(),
+                        ],
+                        &["ctx".into(), operands[0].clone(), operands[1].clone(), pos],
+                    );
+                    writeln!(out, "    {call};").map_err(|error| error.to_string())?;
+                    let length = self.emitter.runtime_call(
+                        "int32_t",
+                        "subscript_rt_array_len",
+                        &["void*".into(), "void*".into()],
+                        &["ctx".into(), operands[0].clone()],
+                    );
+                    self.assign(out, result, &length)?;
+                    return self.consume_runtime_traps(out, &instruction.traps, true, true);
+                }
+                if instruction
+                    .count_action
+                    .as_ref()
+                    .and_then(l::CountAction::release_type)
+                    .is_some()
+                {
+                    self.emit_counted_array_operation(
+                        out,
+                        &operands[1],
+                        0,
+                        "NULL",
+                        "0",
+                        "0",
+                        "0",
+                        instruction,
+                    )?;
+                }
+                if let l::ValueType::Data(Type::FixedArray(_, count)) = &operand_types[1] {
+                    let pos = self.position_operand(&instruction.pos)?;
+                    let call = self.emitter.runtime_call(
+                        "int32_t",
+                        "subscript_rt_array_append_fixed",
+                        &[
+                            "void*".into(),
+                            "void*".into(),
+                            "const void*".into(),
+                            "uint64_t".into(),
+                            "uint32_t".into(),
+                            "uint32_t".into(),
+                        ],
+                        &[
+                            "ctx".into(),
+                            operands[0].clone(),
+                            format!("&({})", operands[1]),
+                            format!("{count}ull"),
+                            operands[2].clone(),
+                            pos,
+                        ],
+                    );
+                    self.assign(out, result, &call)?;
+                    return self.consume_runtime_traps(out, &instruction.traps, true, true);
+                }
+                let pos = self.position_operand(&instruction.pos)?;
+                let call = self.emitter.runtime_call(
+                    "int32_t",
+                    "subscript_rt_array_append",
+                    &[
+                        "void*".into(),
+                        "void*".into(),
+                        "void*".into(),
+                        "uint32_t".into(),
+                        "uint32_t".into(),
+                    ],
+                    &[
+                        "ctx".into(),
+                        operands[0].clone(),
+                        operands[1].clone(),
+                        operands[2].clone(),
+                        pos,
+                    ],
+                );
+                self.assign(out, result, &call)?;
+                self.consume_runtime_traps(out, &instruction.traps, true, true)
+            }
             l::BuiltinMethod::ArrayPush | l::BuiltinMethod::ArrayPushReserved => {
                 let l::ValueType::Data(Type::Array(element)) = &operand_types[0] else {
                     return Err(internal("array push receiver is not an array"));

@@ -102,6 +102,48 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
         pos: &Pos,
     ) -> Result<RV, String> {
         match method {
+            l::BuiltinMethod::ArrayAppend => {
+                let destination = self.expect_scalar(operands[0])?;
+                let reserve = self.expect_scalar(operands[2])?;
+                let position = self.position_id(pos)?;
+                let result = if matches!(
+                    &parameter_types[1],
+                    l::ValueType::Data(Type::Set(_) | Type::Str)
+                ) {
+                    let source = self.expect_scalar(operands[1])?;
+                    let walker = if matches!(&parameter_types[1], l::ValueType::Data(Type::Str)) {
+                        self.ml.rt.array_spread_string
+                    } else {
+                        self.ml.rt.array_spread_assoc
+                    };
+                    self.call_runtime(walker, &[self.ctx, destination, source, position], false)?;
+                    self.call_runtime(self.ml.rt.array_len, &[self.ctx, destination], false)?
+                } else if let l::ValueType::Data(Type::FixedArray(_, count)) = &parameter_types[1] {
+                    let source = self.expect_aggregate(operands[1])?;
+                    let count = self.iconst(types::I64, i64::from(*count));
+                    self.call_runtime(
+                        self.ml.rt.array_append_fixed,
+                        &[self.ctx, destination, source, count, reserve, position],
+                        false,
+                    )?
+                } else {
+                    let source = self.expect_scalar(operands[1])?;
+                    self.acquire_copied_array_elements(source, pos)?;
+                    self.call_runtime(
+                        self.ml.rt.array_append,
+                        &[self.ctx, destination, source, reserve, position],
+                        false,
+                    )?
+                };
+                for trap in traps {
+                    if matches!(trap.kind, l::TrapKind::Allocation | l::TrapKind::Call) {
+                        self.emit_trap(trap, TrapOperand::Pending)?;
+                    }
+                }
+                Ok(RV::Scalar(
+                    result.ok_or_else(|| internal("append result missing"))?,
+                ))
+            }
             l::BuiltinMethod::ArrayPush | l::BuiltinMethod::ArrayPushReserved => {
                 let l::ValueType::Data(Type::Array(element)) = parameter_types
                     .first()

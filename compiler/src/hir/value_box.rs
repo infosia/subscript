@@ -138,6 +138,7 @@ impl Walk<'_> {
     /// The flows of one node into its places. The match has no wildcard,
     /// so a new form of the HIR states its flows here.
     fn node(&mut self, value: &mut Expr, ret: Option<&Type>) {
+        let ordered_spread = value.requires_ordered_spread();
         match &mut value.kind {
             ExprKind::Int(_)
             | ExprKind::Float(_)
@@ -212,6 +213,9 @@ impl Walk<'_> {
             }
             ExprKind::ArraySpreadLit(elements) => {
                 if let Some(place) = element(&value.ty) {
+                    if ordered_spread {
+                        self.spread_elements.push(place.clone());
+                    }
                     for item in elements {
                         if item.spread.is_none() {
                             self.flow(&mut item.expr, &place);

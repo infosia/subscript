@@ -30,7 +30,7 @@ pub(super) fn compare_iterator_bounds(
         if let hir::ExprKind::ArraySpreadLit(elements) = &expr.kind {
             for element in elements
                 .iter()
-                .filter(|e| e.box_value && matches!(e.expr.ty, Type::Array(_)))
+                .filter(|e| e.box_value && !matches!(e.expr.ty, Type::FixedArray(..)))
             {
                 require(
                     &mut expected,

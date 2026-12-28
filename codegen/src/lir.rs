@@ -1303,3 +1303,6 @@ fn function_lookup_builds_are_constant() {
         assert_eq!(builds, 1);
     }
 }
+
+mod ordered_spread;
+mod spread_compat;

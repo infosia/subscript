@@ -1209,7 +1209,9 @@ fn instruction_arity(
             _ => Arity::Exact(usize::MAX),
         },
         K::Call(target) | K::AsyncHandleCreate(target) => Arity::MatchesPayload(
-            if matches!(
+            if target.kind == l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend) {
+                3
+            } else if matches!(
                 target.kind,
                 l::CallTargetKind::Intrinsic(_) | l::CallTargetKind::BuiltinMethod(_)
             ) {

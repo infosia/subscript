@@ -22,7 +22,7 @@ impl BuiltinMethod {
             | Self::ArrayTruncateKept => false,
             // A push can grow the storage, a slice makes a string, and a
             // generator resume runs script code.
-            Self::ArrayPush | Self::StringSlice | Self::GeneratorNext => true,
+            Self::ArrayAppend | Self::ArrayPush | Self::StringSlice | Self::GeneratorNext => true,
         }
     }
 }

@@ -409,6 +409,11 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                         self.error(&expr.pos, "spread literal result is not a dynamic array")
                     );
                 };
+                if expr.requires_ordered_spread() {
+                    return self
+                        .lower_ordered_spread(expr, elements, element_type)
+                        .map(Some);
+                }
                 let mut base = expr.clone();
                 if let K::ArraySpreadLit(elements) = &mut base.kind {
                     for element in elements {

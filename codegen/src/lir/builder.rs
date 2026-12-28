@@ -534,6 +534,17 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             Vec::new()
         };
         let action_type = match &kind {
+            l::InstructionKind::Call(target)
+                if target.kind
+                    == l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend)
+                    && matches!(
+                        self.operand_type(&operands[1], &pos)?,
+                        l::ValueType::Data(Type::FixedArray(..))
+                    ) =>
+            {
+                Some(Type::I32)
+            }
+
             l::InstructionKind::ArraySpreadLiteral(_) => match result_type.as_ref() {
                 Some(l::ValueType::Data(Type::Array(element))) => Some((**element).clone()),
                 _ => None,
@@ -547,7 +558,9 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     Some("Fill" | "CopyWithin" | "Slice" | "Concat")
                 ) || matches!(
                     target.kind,
-                    l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayClear)
+                    l::CallTargetKind::BuiltinMethod(
+                        l::BuiltinMethod::ArrayClear | l::BuiltinMethod::ArrayAppend
+                    )
                 ) =>
             {
                 operands

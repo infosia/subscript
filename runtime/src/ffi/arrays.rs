@@ -603,3 +603,68 @@ mod truncate_tests {
         assert!(ctx.trap_record().is_none());
     }
 }
+
+/// Appends a source array and reserves space for later elements.
+///
+/// # Safety
+/// Shared contract; both arrays have the same element representation.
+/// The source storage must not overlap the destination storage.
+#[no_mangle]
+pub unsafe extern "C" fn subscript_rt_array_append(
+    ctx: *mut Context,
+    destination: *mut u8,
+    source: *mut u8,
+    reserve: u32,
+    pos: u32,
+) -> i32 {
+    // SAFETY: the caller supplies the Context and live array handles.
+    unsafe {
+        let runtime = &mut *ctx;
+        if !runtime.require_live_handle(destination as usize, pos)
+            || !runtime.require_live_handle(source as usize, pos)
+        {
+            return -1;
+        }
+        let count = runtime.array_len(source).max(0) as usize;
+        if runtime
+            .array_reserve(destination, count + reserve as usize, pos)
+            .is_none()
+        {
+            return -1;
+        }
+        let data = runtime.array_data(source);
+        if !runtime.array_extend(destination, data, count, pos) {
+            return -1;
+        }
+        runtime.array_len(destination)
+    }
+}
+
+/// Appends a fixed source and reserves later element slots.
+///
+/// # Safety
+/// Shared contract; source holds count elements of the destination representation.
+#[no_mangle]
+pub unsafe extern "C" fn subscript_rt_array_append_fixed(
+    ctx: *mut Context,
+    destination: *mut u8,
+    source: *const u8,
+    count: u64,
+    reserve: u32,
+    pos: u32,
+) -> i32 {
+    // SAFETY: the caller supplies the Context, array, and fixed source.
+    unsafe {
+        let runtime = &mut *ctx;
+        if runtime
+            .array_reserve(destination, count as usize + reserve as usize, pos)
+            .is_none()
+        {
+            return -1;
+        }
+        if !runtime.array_extend(destination, source, count as usize, pos) {
+            return -1;
+        }
+        runtime.array_len(destination)
+    }
+}

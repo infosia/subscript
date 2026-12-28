@@ -1404,7 +1404,7 @@ impl Context {
     ///
     /// # Safety
     /// `handle` must be an array payload owned by this context.
-    pub(super) unsafe fn array_reserve(
+    pub(crate) unsafe fn array_reserve(
         &mut self,
         handle: *mut u8,
         additional: usize,

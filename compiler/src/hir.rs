@@ -30,6 +30,7 @@ mod host_entry;
 pub use host_entry::{HostEntry, HostSignature};
 mod effects;
 mod expression;
+mod spread_effect;
 pub(crate) use effects::{LoopValueSources, NarrowingEffects, StoreTypes};
 mod intrinsics;
 mod shared;

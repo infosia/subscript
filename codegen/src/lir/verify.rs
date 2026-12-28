@@ -222,6 +222,21 @@ pub(super) fn counted_instruction_stores<'i>(
         l::InstructionKind::StoreAddress
         | l::InstructionKind::TaskGroup(hir::TaskGroupOperation::Add) => Some(1),
         l::InstructionKind::ArrayLiteral | l::InstructionKind::ArraySpreadLiteral(_) => Some(0),
+        l::InstructionKind::Call(target)
+            if target.kind == l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend) =>
+        {
+            if matches!(
+                instruction
+                    .operands
+                    .get(1)
+                    .and_then(|operand| operand_type(function, operand)),
+                Some(l::ValueType::Data(Type::FixedArray(..)))
+            ) {
+                Some(1)
+            } else {
+                None
+            }
+        }
         l::InstructionKind::Call(target) => {
             if let Some(name) =
                 array_ownership::array_operation_name(&module.intrinsic_operations, &target.kind)

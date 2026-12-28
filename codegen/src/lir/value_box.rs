@@ -7,6 +7,15 @@ impl FunctionBuilder<'_, '_> {
         subject: &hir::Expr,
         element: &Type,
     ) -> Result<l::Operand, LowerError> {
+        self.append_spread_into(subject, element, None)
+    }
+
+    pub(super) fn append_spread_into(
+        &mut self,
+        subject: &hir::Expr,
+        element: &Type,
+        output: Option<l::Operand>,
+    ) -> Result<l::Operand, LowerError> {
         let pos = &subject.pos;
         let ty = match &subject.ty {
             Type::Array(t) | Type::FixedArray(t, _) | Type::Set(t) => t.as_ref(),
@@ -17,8 +26,11 @@ impl FunctionBuilder<'_, '_> {
             Type::Set(_) => hir::ForOfKind::SetValues,
             _ => hir::ForOfKind::FixedArrayValues,
         };
-        let output = self
-            .emit(
+        let append_existing = output.is_some();
+        let output = if let Some(output) = output {
+            output
+        } else {
+            self.emit(
                 l::InstructionKind::ArrayLiteral,
                 Vec::new(),
                 Some(l::ValueType::Data(Type::Array(Box::new(element.clone())))),
@@ -29,7 +41,8 @@ impl FunctionBuilder<'_, '_> {
                 }],
                 pos.clone(),
             )?
-            .ok_or_else(|| self.error(pos, "boxing spread has no result"))?;
+            .ok_or_else(|| self.error(pos, "boxing spread has no result"))?
+        };
         self.scopes.push(HashMap::new());
         let (cursor, fixed_subject) = match convert_for_of(kind) {
             Some(kind) => {
@@ -131,7 +144,18 @@ impl FunctionBuilder<'_, '_> {
             )?
             .ok_or_else(|| self.error(pos, "boxing spread produced no handle"))?
         };
-        self.emit(
+        let boxed = self.coerce_operand(boxed, l::ValueType::Data(element.clone()), pos)?;
+        let mut push_traps = vec![l::Trap {
+            kind: l::TrapKind::DevOnlyLifetime(0),
+            pos: pos.clone(),
+        }];
+        if append_existing {
+            push_traps.push(l::Trap {
+                kind: l::TrapKind::Allocation,
+                pos: pos.clone(),
+            });
+        }
+        self.emit_store_instruction(
             l::InstructionKind::Call(l::CallTarget {
                 position: l::CallPosition::None,
                 kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPush),
@@ -139,12 +163,14 @@ impl FunctionBuilder<'_, '_> {
                 return_type: Some(l::ValueType::Data(Type::I32)),
             }),
             vec![output.clone(), boxed],
-            Some(l::ValueType::Data(Type::I32)),
-            true,
-            vec![l::Trap {
-                kind: l::TrapKind::DevOnlyLifetime(0),
+            vec![StoredOperand {
+                index: 1,
+                ty: l::ValueType::Data(element.clone()),
+                action: OwnerStoreAction::Acquire(hir::AsyncCopySite::SpreadElement),
                 pos: pos.clone(),
             }],
+            (Some(l::ValueType::Data(Type::I32)), true),
+            push_traps,
             pos.clone(),
         )?;
         if self.current.is_some() {

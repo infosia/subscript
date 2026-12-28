@@ -34,13 +34,6 @@ implementation commit of that section.
     expected i64". The alias argument does not convert to a
     `string` there (§431.5).
 
-86. A spread reads its source after the later elements of the
-    literal are evaluated: `const n: i32[] = [1];` and
-    `const r = [...n, f(), ...n];` where `f` pushes to `n` give
-    `r.length` 5; `node` gives 4. Each element type with no
-    conversion has it (§433.5 item 1). A wrong value with no
-    diagnostic.
-
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
 78. A `switch` on `A | null` with a `case null`, each member, and
@@ -142,7 +135,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §433 did not run on that host. The Windows
+    `525f516d`: §407 to §434 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -290,6 +283,7 @@ tier alone ranks below groups 2 to 5a.
 - The method and field tables: §425.4 items 1, 4, 5.
 - JSON of a string-literal alias: §432.5 items 2 to 4.
 - The nested positions of a nullable alias: §433.5 items 2 to 5.
+- The ordered form of a spread: §434.4 items 1 to 6.
 - A `null`-typed value and its reader: §431.4 items 1 to 6.
 - A constructor parameter default: §430.5 items 1 and 2.
 - An optional alias parameter: §429.4 items 1 and 2.
