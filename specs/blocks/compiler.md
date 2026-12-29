@@ -478,4 +478,5 @@ Every section, with its status:
 | §435 | A pattern argument takes a string-literal alias | active | [`s435-a-pattern-argument-takes-a-string-literal-alias.md`](compiler/s435-a-pattern-argument-takes-a-string-literal-alias.md) |
 | §436 | Two forms that `tsc` rejects are rejected | active | [`s436-two-forms-that-tsc-rejects.md`](compiler/s436-two-forms-that-tsc-rejects.md) |
 | §437 | An alias is a string in each value position | active | [`s437-an-alias-is-a-string-in-each-value-position.md`](compiler/s437-an-alias-is-a-string-in-each-value-position.md) |
-| §438 | A lambda parameter default is an initializer | active | [`s438-a-lambda-parameter-default-is-an-initializer.md`](compiler/s438-a-lambda-parameter-default-is-an-initializer.md) |
+| §438 | A lambda parameter default is an initializer | active; rules 1 and 2 superseded by §439 | [`s438-a-lambda-parameter-default-is-an-initializer.md`](compiler/s438-a-lambda-parameter-default-is-an-initializer.md) |
+| §439 | An initializer holds a stored operand | active | [`s439-an-initializer-holds-a-stored-operand.md`](compiler/s439-an-initializer-holds-a-stored-operand.md) |

@@ -29,6 +29,9 @@ time; the default runs at each call.
 
 ### 438.1 Rules
 
+*(Rules 1 and 2 withdrawn 2026-12-29 by §439: a default that
+needs a stored receiver runs, in a lambda and in a function.)*
+
 1. **A lambda parameter default is an initializer.** A default
    of a lambda parameter that needs a stored receiver has the
    S100 of a function parameter default, with the same text.

@@ -77,12 +77,13 @@ options):
    the statement list that holds the statement. An initializer that
    has no statement list (a module-level binding initializer, a
    field initializer, a static field initializer, a parameter
-   default, a descriptor default) cannot hold the local: there a
-   non-place receiver of `??` or `?.` fails with S100 and a
-   divergence block (`tsc` accepts; C7). A compound write in such an
+   default, a descriptor default) holds the local in a `Prefix`
+   expression (§439 rule 2). *(Changed 2026-12-29 by §439: such an
+   initializer was S100.)* A compound write in such an
    initializer is value position and fails under rule 5 first. The
    checker wraps nothing in a lambda, and
-   `ModuleEffectScanner` (§67) does not change. *(Added 2026-09-02
+   `ModuleEffectScanner` (§67) reads the statements of the `Prefix`
+   as it reads a body. *(Added 2026-09-02
    after the review: the first implementation wrapped such an
    initializer in an immediately-invoked lambda and taught the
    scanner to walk a called lambda literal, which accepted a C14
@@ -242,7 +243,8 @@ Corpus:
     synthetic local (rule 3 of §82.1) whose declaration carries no
     side effect; the evaluation order of the statement does not
     change. In an initializer that has no statement list, a
-    non-place receiver fails as §82.1 rule 3 states.
+    non-place receiver binds as §82.1 rule 3 and §439 state; §439
+    adds the one HIR form.
 
 `collisions.md` C7 gains the two operators.
 
