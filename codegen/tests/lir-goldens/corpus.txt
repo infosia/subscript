@@ -118861,7 +118861,7 @@ fn f15 "<default a611-initializer-owners.ts:46:17>" kind=SynthesizedHelper expor
   value %1: Data(Nullable(Class(ClassId(1)))) name=None
   value %2: Data(Nullable(Class(ClassId(1)))) name=None
   value %3: Data(Bool) name=None
-  value %4: Data(Str) name=None
+  value %4: Data(Bool) name=None
   value %5: Data(Class(ClassId(4))) name=None
   value %6: Data(Nullable(Class(ClassId(1)))) name=None
   value %7: Data(Class(ClassId(1))) name=None
@@ -118874,32 +118874,28 @@ fn f15 "<default a611-initializer-owners.ts:46:17>" kind=SynthesizedHelper expor
   value %14: Data(Nullable(Str)) name=None
   value %15: Data(Str) name=None
   value %16: Data(Str) name=None
-  value %17: Data(Str) name=None
   b0 Some("entry"):
     %1: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a611-initializer-owners.ts:46:17
     %2: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 46, col: 17 } }] @ a611-initializer-owners.ts:46:17
     %3: Data(Bool) = Binary(Ne)(%2, Null:Null) @ a611-initializer-owners.ts:46:17
-    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
-  b1 Some("cond.then"):
+    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] } }
+  b1 Some("logic.rhs"):
     %7: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%2) @ a611-initializer-owners.ts:46:17
     %8: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%7) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 46, col: 17 } }] @ a611-initializer-owners.ts:46:23
     %9: Data(Bool) = Binary(Ne)(%8, Null:Null) @ a611-initializer-owners.ts:46:23
-    -> ConditionalBranch { condition: Value(ValueId(9)), then_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
-  b2 Some("cond.else"):
-    %17: Data(Str) = StringLiteral("md")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 46, col: 28 } }] @ a611-initializer-owners.ts:46:28
-    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(17)), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] })
-  b3(%4: Data(Str), %5: Data(Class(ClassId(4))), %6: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a611-initializer-owners.ts", line: 46, col: 17 } }
-  b4 Some("cond.then"):
-    %13: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%2) @ a611-initializer-owners.ts:46:17
+    -> Branch(BlockTarget { block: BlockId(2), arguments: [Value(ValueId(9)), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] })
+  b2(%4: Data(Bool), %5: Data(Class(ClassId(4))), %6: Data(Nullable(Class(ClassId(1))))) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(4)), then_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] } }
+  b3 Some("cond.then"):
+    %13: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%6) @ a611-initializer-owners.ts:46:17
     %14: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%13) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 46, col: 17 } }] @ a611-initializer-owners.ts:46:23
     %15: Data(Str) = NarrowNonNull(SharedRead)(%14) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a611-initializer-owners.ts", line: 46, col: 23 } }] @ a611-initializer-owners.ts:46:23
-    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(15)), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] })
-  b5 Some("cond.else"):
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(15)), Value(ValueId(5)), Value(ValueId(6))], ownership: [false, false, false] })
+  b4 Some("cond.else"):
     %16: Data(Str) = StringLiteral("md")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 46, col: 28 } }] @ a611-initializer-owners.ts:46:28
-    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(16)), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] })
-  b6(%10: Data(Str), %11: Data(Class(ClassId(4))), %12: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(10)), Value(ValueId(11)), Value(ValueId(12))], ownership: [false, false, false] })
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(16)), Value(ValueId(5)), Value(ValueId(6))], ownership: [false, false, false] })
+  b5(%10: Data(Str), %11: Data(Class(ClassId(4))), %12: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
+    -> Return { value: Some(Value(ValueId(10))), pos: Pos { file: "a611-initializer-owners.ts", line: 46, col: 17 } }
 fn f16 "<default a611-initializer-owners.ts:47:25>" kind=SynthesizedHelper exported=false generator=false async=false -> Str entry=b0 @ a611-initializer-owners.ts:47:25
   value %0: Data(Nullable(Str)) name=None
   value %1: Data(Nullable(Str)) name=None
@@ -118948,7 +118944,7 @@ fn f18 "<default a611-initializer-owners.ts:49:51>" kind=SynthesizedHelper expor
   value %1: Data(Nullable(Class(ClassId(1)))) name=None
   value %2: Data(Nullable(Class(ClassId(1)))) name=None
   value %3: Data(Bool) name=None
-  value %4: Data(Str) name=None
+  value %4: Data(Bool) name=None
   value %5: Data(Str) name=None
   value %6: Data(Nullable(Class(ClassId(1)))) name=None
   value %7: Data(Class(ClassId(1))) name=None
@@ -118962,33 +118958,29 @@ fn f18 "<default a611-initializer-owners.ts:49:51>" kind=SynthesizedHelper expor
   value %15: Data(Str) name=None
   value %16: Data(Str) name=None
   value %17: Data(Str) name=None
-  value %18: Data(Str) name=None
   b0 Some("entry"):
     %1: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a611-initializer-owners.ts:49:56
     %2: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 56 } }] @ a611-initializer-owners.ts:49:56
     %3: Data(Bool) = Binary(Ne)(%2, Null:Null) @ a611-initializer-owners.ts:49:56
-    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
-  b1 Some("cond.then"):
+    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] } }
+  b1 Some("logic.rhs"):
     %7: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%2) @ a611-initializer-owners.ts:49:56
     %8: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%7) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 56 } }] @ a611-initializer-owners.ts:49:62
     %9: Data(Bool) = Binary(Ne)(%8, Null:Null) @ a611-initializer-owners.ts:49:62
-    -> ConditionalBranch { condition: Value(ValueId(9)), then_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
-  b2 Some("cond.else"):
-    %17: Data(Str) = StringLiteral("!")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 67 } }] @ a611-initializer-owners.ts:49:67
-    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(17)), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] })
-  b3(%4: Data(Str), %5: Data(Str), %6: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    %18: Data(Str) = Template([Operand { index: 0, format: Str }, Operand { index: 1, format: Str }])(%0, %4) traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 51 } }] @ a611-initializer-owners.ts:49:51
-    -> Return { value: Some(Value(ValueId(18))), pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 51 } }
-  b4 Some("cond.then"):
-    %13: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%2) @ a611-initializer-owners.ts:49:56
+    -> Branch(BlockTarget { block: BlockId(2), arguments: [Value(ValueId(9)), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] })
+  b2(%4: Data(Bool), %5: Data(Str), %6: Data(Nullable(Class(ClassId(1))))) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(4)), then_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] } }
+  b3 Some("cond.then"):
+    %13: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%6) @ a611-initializer-owners.ts:49:56
     %14: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%13) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 56 } }] @ a611-initializer-owners.ts:49:62
     %15: Data(Str) = NarrowNonNull(SharedRead)(%14) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 62 } }] @ a611-initializer-owners.ts:49:62
-    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(15)), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] })
-  b5 Some("cond.else"):
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(15)), Value(ValueId(5)), Value(ValueId(6))], ownership: [false, false, false] })
+  b4 Some("cond.else"):
     %16: Data(Str) = StringLiteral("!")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 67 } }] @ a611-initializer-owners.ts:49:67
-    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(16)), Value(ValueId(0)), Value(ValueId(2))], ownership: [false, false, false] })
-  b6(%10: Data(Str), %11: Data(Str), %12: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(10)), Value(ValueId(11)), Value(ValueId(12))], ownership: [false, false, false] })
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(16)), Value(ValueId(5)), Value(ValueId(6))], ownership: [false, false, false] })
+  b5(%10: Data(Str), %11: Data(Str), %12: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
+    %17: Data(Str) = Template([Operand { index: 0, format: Str }, Operand { index: 1, format: Str }])(%0, %10) traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 51 } }] @ a611-initializer-owners.ts:49:51
+    -> Return { value: Some(Value(ValueId(17))), pos: Pos { file: "a611-initializer-owners.ts", line: 49, col: 51 } }
 fn f19 "<default a611-initializer-owners.ts:50:27>" kind=SynthesizedHelper exported=false generator=false async=false -> Str entry=b0 @ a611-initializer-owners.ts:50:27
   value %0: Data(Nullable(Str)) name=None
   value %1: Data(Nullable(Str)) name=None
@@ -119132,7 +119124,7 @@ fn f24 "<module initializer>" kind=ModuleInitializer exported=false generator=fa
   value %27: Data(Nullable(Class(ClassId(1)))) name=None
   value %28: Data(Nullable(Class(ClassId(1)))) name=None
   value %29: Data(Bool) name=None
-  value %30: Data(Str) name=None
+  value %30: Data(Bool) name=None
   value %31: Data(Nullable(Class(ClassId(1)))) name=None
   value %32: Data(Class(ClassId(1))) name=None
   value %33: Data(Nullable(Str)) name=None
@@ -119143,120 +119135,117 @@ fn f24 "<module initializer>" kind=ModuleInitializer exported=false generator=fa
   value %38: Data(Nullable(Str)) name=None
   value %39: Data(Str) name=None
   value %40: Data(Str) name=None
-  value %41: Data(Str) name=None
+  value %41: Data(Array(I32)) name=None
   value %42: Data(Array(I32)) name=None
-  value %43: Data(Array(I32)) name=None
+  value %43: Data(I32) name=None
   value %44: Data(I32) name=None
-  value %45: Data(I32) name=None
+  value %45: Data(Class(ClassId(2))) name=None
   value %46: Data(Class(ClassId(2))) name=None
-  value %47: Data(Class(ClassId(2))) name=None
+  value %47: Data(Bool) name=None
   value %48: Data(Bool) name=None
-  value %49: Data(Bool) name=None
-  value %50: Data(Class(ClassId(2))) name=None
-  value %51: Data(Bool) name=None
-  value %52: Address(AddressType { pointee: Bool, array_base: None }) name=None
-  value %53: Data(Nullable(Str)) name=None
-  value %54: Data(Map(Str, Str)) name=None
-  value %55: Data(Str) name=None
-  value %56: Data(Nullable(Str)) name=None
-  value %57: Data(Bool) name=None
-  value %58: Data(Str) name=None
-  value %59: Data(Nullable(Str)) name=None
+  value %49: Data(Class(ClassId(2))) name=None
+  value %50: Data(Bool) name=None
+  value %51: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %52: Data(Nullable(Str)) name=None
+  value %53: Data(Map(Str, Str)) name=None
+  value %54: Data(Str) name=None
+  value %55: Data(Nullable(Str)) name=None
+  value %56: Data(Bool) name=None
+  value %57: Data(Str) name=None
+  value %58: Data(Nullable(Str)) name=None
+  value %59: Data(Str) name=None
   value %60: Data(Str) name=None
-  value %61: Data(Str) name=None
+  value %61: Data(Nullable(Str)) name=None
   value %62: Data(Nullable(Str)) name=None
-  value %63: Data(Nullable(Str)) name=None
-  value %64: Data(Bool) name=None
-  value %65: Data(Str) name=None
-  value %66: Data(Nullable(Str)) name=None
+  value %63: Data(Bool) name=None
+  value %64: Data(Str) name=None
+  value %65: Data(Nullable(Str)) name=None
+  value %66: Data(Str) name=None
   value %67: Data(Str) name=None
-  value %68: Data(Str) name=None
+  value %68: Data(Nullable(Class(ClassId(1)))) name=None
   value %69: Data(Nullable(Class(ClassId(1)))) name=None
-  value %70: Data(Nullable(Class(ClassId(1)))) name=None
+  value %70: Data(Bool) name=None
   value %71: Data(Bool) name=None
-  value %72: Data(Str) name=None
-  value %73: Data(Nullable(Class(ClassId(1)))) name=None
-  value %74: Data(Class(ClassId(1))) name=None
-  value %75: Data(Nullable(Str)) name=None
-  value %76: Data(Bool) name=None
-  value %77: Data(Str) name=None
-  value %78: Data(Nullable(Class(ClassId(1)))) name=None
-  value %79: Data(Class(ClassId(1))) name=None
-  value %80: Data(Nullable(Str)) name=None
+  value %72: Data(Nullable(Class(ClassId(1)))) name=None
+  value %73: Data(Class(ClassId(1))) name=None
+  value %74: Data(Nullable(Str)) name=None
+  value %75: Data(Bool) name=None
+  value %76: Data(Str) name=None
+  value %77: Data(Nullable(Class(ClassId(1)))) name=None
+  value %78: Data(Class(ClassId(1))) name=None
+  value %79: Data(Nullable(Str)) name=None
+  value %80: Data(Str) name=None
   value %81: Data(Str) name=None
-  value %82: Data(Str) name=None
-  value %83: Data(Str) name=None
-  value %84: Data(Nullable(Str)) name=None
-  value %85: Data(Map(Str, Str)) name=None
-  value %86: Data(Str) name=None
-  value %87: Data(Nullable(Str)) name=None
-  value %88: Data(Bool) name=None
+  value %82: Data(Nullable(Str)) name=None
+  value %83: Data(Map(Str, Str)) name=None
+  value %84: Data(Str) name=None
+  value %85: Data(Nullable(Str)) name=None
+  value %86: Data(Bool) name=None
+  value %87: Data(Str) name=None
+  value %88: Data(Nullable(Str)) name=None
   value %89: Data(Str) name=None
-  value %90: Data(Nullable(Str)) name=None
-  value %91: Data(Str) name=None
-  value %92: Data(Str) name=None
-  value %93: Data(Array(I32)) name=None
-  value %94: Data(Array(I32)) name=None
-  value %95: Data(I32) name=None
-  value %96: Data(I32) name=None
-  value %97: Data(Class(ClassId(2))) name=None
-  value %98: Data(Class(ClassId(2))) name=None
-  value %99: Data(Bool) name=None
+  value %90: Data(Str) name=None
+  value %91: Data(Array(I32)) name=None
+  value %92: Data(Array(I32)) name=None
+  value %93: Data(I32) name=None
+  value %94: Data(I32) name=None
+  value %95: Data(Class(ClassId(2))) name=None
+  value %96: Data(Class(ClassId(2))) name=None
+  value %97: Data(Bool) name=None
+  value %98: Data(Bool) name=None
+  value %99: Data(Class(ClassId(2))) name=None
   value %100: Data(Bool) name=None
-  value %101: Data(Class(ClassId(2))) name=None
-  value %102: Data(Bool) name=None
-  value %103: Address(AddressType { pointee: Bool, array_base: None }) name=None
-  value %104: Data(Nullable(Str)) name=None
-  value %105: Data(Nullable(Str)) name=None
-  value %106: Data(Bool) name=None
+  value %101: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %102: Data(Nullable(Str)) name=None
+  value %103: Data(Nullable(Str)) name=None
+  value %104: Data(Bool) name=None
+  value %105: Data(Str) name=None
+  value %106: Data(Nullable(Str)) name=None
   value %107: Data(Str) name=None
-  value %108: Data(Nullable(Str)) name=None
-  value %109: Data(Str) name=None
-  value %110: Data(Str) name=None
-  value %111: Data(Nullable(Class(ClassId(1)))) name=None
-  value %112: Data(Nullable(Class(ClassId(1)))) name=None
-  value %113: Data(Bool) name=None
-  value %114: Data(Str) name=None
-  value %115: Data(Nullable(Class(ClassId(1)))) name=None
-  value %116: Data(Class(ClassId(1))) name=None
-  value %117: Data(Nullable(Str)) name=None
-  value %118: Data(Bool) name=None
-  value %119: Data(Str) name=None
-  value %120: Data(Nullable(Class(ClassId(1)))) name=None
-  value %121: Data(Class(ClassId(1))) name=None
-  value %122: Data(Nullable(Str)) name=None
-  value %123: Data(Str) name=None
-  value %124: Data(Str) name=None
+  value %108: Data(Str) name=None
+  value %109: Data(Nullable(Class(ClassId(1)))) name=None
+  value %110: Data(Nullable(Class(ClassId(1)))) name=None
+  value %111: Data(Bool) name=None
+  value %112: Data(Bool) name=None
+  value %113: Data(Nullable(Class(ClassId(1)))) name=None
+  value %114: Data(Class(ClassId(1))) name=None
+  value %115: Data(Nullable(Str)) name=None
+  value %116: Data(Bool) name=None
+  value %117: Data(Str) name=None
+  value %118: Data(Nullable(Class(ClassId(1)))) name=None
+  value %119: Data(Class(ClassId(1))) name=None
+  value %120: Data(Nullable(Str)) name=None
+  value %121: Data(Str) name=None
+  value %122: Data(Str) name=None
+  value %123: Data(Nullable(Str)) name=None
+  value %124: Data(Map(Str, Str)) name=None
   value %125: Data(Str) name=None
   value %126: Data(Nullable(Str)) name=None
-  value %127: Data(Map(Str, Str)) name=None
+  value %127: Data(Bool) name=None
   value %128: Data(Str) name=None
   value %129: Data(Nullable(Str)) name=None
-  value %130: Data(Bool) name=None
+  value %130: Data(Str) name=None
   value %131: Data(Str) name=None
-  value %132: Data(Nullable(Str)) name=None
-  value %133: Data(Str) name=None
-  value %134: Data(Str) name=None
-  value %135: Data(Array(I32)) name=None
-  value %136: Data(Array(I32)) name=None
-  value %137: Data(I32) name=None
-  value %138: Data(I32) name=None
-  value %139: Data(Class(ClassId(2))) name=None
+  value %132: Data(Array(I32)) name=None
+  value %133: Data(Array(I32)) name=None
+  value %134: Data(I32) name=None
+  value %135: Data(I32) name=None
+  value %136: Data(Class(ClassId(2))) name=None
+  value %137: Data(Class(ClassId(2))) name=None
+  value %138: Data(Bool) name=None
+  value %139: Data(Bool) name=None
   value %140: Data(Class(ClassId(2))) name=None
   value %141: Data(Bool) name=None
-  value %142: Data(Bool) name=None
-  value %143: Data(Class(ClassId(2))) name=None
-  value %144: Data(Bool) name=None
-  value %145: Address(AddressType { pointee: Bool, array_base: None }) name=None
-  value %146: Data(Nullable(Str)) name=None
+  value %142: Address(AddressType { pointee: Bool, array_base: None }) name=None
+  value %143: Data(Nullable(Str)) name=None
+  value %144: Data(Nullable(Str)) name=None
+  value %145: Data(Bool) name=None
+  value %146: Data(Str) name=None
   value %147: Data(Nullable(Str)) name=None
-  value %148: Data(Bool) name=None
+  value %148: Data(Str) name=None
   value %149: Data(Str) name=None
-  value %150: Data(Nullable(Str)) name=None
-  value %151: Data(Str) name=None
-  value %152: Data(Str) name=None
-  value %153: Data(Func(FuncType { params: [Str], ret: Str })) name=None
-  value %154: Data(Func(FuncType { params: [Str], ret: Str })) name=None
+  value %150: Data(Func(FuncType { params: [Str], ret: Str })) name=None
+  value %151: Data(Func(FuncType { params: [Str], ret: Str })) name=None
   b0 Some("entry"):
     StoreGlobal(GlobalId(0))(Integer(0):I32) @ a611-initializer-owners.ts:7:5
     %0: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 11, col: 24 } }] @ a611-initializer-owners.ts:11:24
@@ -119306,211 +119295,202 @@ fn f24 "<module initializer>" kind=ModuleInitializer exported=false generator=fa
     %27: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a611-initializer-owners.ts:22:20
     %28: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 22, col: 20 } }] @ a611-initializer-owners.ts:22:20
     %29: Data(Bool) = Binary(Ne)(%28, Null:Null) @ a611-initializer-owners.ts:22:20
-    -> ConditionalBranch { condition: Value(ValueId(29)), then_target: BlockTarget { block: BlockId(7), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(8), arguments: [], ownership: [] } }
-  b7 Some("cond.then"):
+    -> ConditionalBranch { condition: Value(ValueId(29)), then_target: BlockTarget { block: BlockId(7), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(8), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(28))], ownership: [false, false] } }
+  b7 Some("logic.rhs"):
     %32: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%28) @ a611-initializer-owners.ts:22:20
     %33: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 22, col: 20 } }] @ a611-initializer-owners.ts:22:26
     %34: Data(Bool) = Binary(Ne)(%33, Null:Null) @ a611-initializer-owners.ts:22:26
-    -> ConditionalBranch { condition: Value(ValueId(34)), then_target: BlockTarget { block: BlockId(10), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(11), arguments: [], ownership: [] } }
-  b8 Some("cond.else"):
-    %41: Data(Str) = StringLiteral("none")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 22, col: 31 } }] @ a611-initializer-owners.ts:22:31
-    -> Branch(BlockTarget { block: BlockId(9), arguments: [Value(ValueId(41)), Value(ValueId(28))], ownership: [false, false] })
-  b9(%30: Data(Str), %31: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    StoreGlobal(GlobalId(8))(%30) @ a611-initializer-owners.ts:22:7
-    %42: Data(Array(I32)) = Zero() @ a611-initializer-owners.ts:23:17
-    %43: Data(Array(I32)) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: Some(Data(Array(I32))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }] @ a611-initializer-owners.ts:23:17
-    %44: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%43, Integer(1):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }] @ a611-initializer-owners.ts:23:17
-    %45: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%43, Integer(2):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }] @ a611-initializer-owners.ts:23:17
-    StoreGlobal(GlobalId(9))(%45) @ a611-initializer-owners.ts:23:7
-    %46: Data(Class(ClassId(2))) = Zero() @ a611-initializer-owners.ts:24:22
-    %47: Data(Class(ClassId(2))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [], return_type: Some(Data(Class(ClassId(2)))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 24, col: 22 } }] @ a611-initializer-owners.ts:24:22
-    %48: Data(Bool) = LoadField(Class(FieldId(4)))(%47) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 24, col: 22 } }] @ a611-initializer-owners.ts:24:27
-    -> ConditionalBranch { condition: Value(ValueId(48)), then_target: BlockTarget { block: BlockId(13), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(14), arguments: [], ownership: [] } }
-  b10 Some("cond.then"):
-    %37: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%28) @ a611-initializer-owners.ts:22:20
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(34)), Value(ValueId(28))], ownership: [false, false] })
+  b8(%30: Data(Bool), %31: Data(Nullable(Class(ClassId(1))))) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(30)), then_target: BlockTarget { block: BlockId(9), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(10), arguments: [], ownership: [] } }
+  b9 Some("cond.then"):
+    %37: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%31) @ a611-initializer-owners.ts:22:20
     %38: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%37) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 22, col: 20 } }] @ a611-initializer-owners.ts:22:26
     %39: Data(Str) = NarrowNonNull(SharedRead)(%38) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a611-initializer-owners.ts", line: 22, col: 26 } }] @ a611-initializer-owners.ts:22:26
-    -> Branch(BlockTarget { block: BlockId(12), arguments: [Value(ValueId(39)), Value(ValueId(28))], ownership: [false, false] })
-  b11 Some("cond.else"):
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [Value(ValueId(39)), Value(ValueId(31))], ownership: [false, false] })
+  b10 Some("cond.else"):
     %40: Data(Str) = StringLiteral("none")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 22, col: 31 } }] @ a611-initializer-owners.ts:22:31
-    -> Branch(BlockTarget { block: BlockId(12), arguments: [Value(ValueId(40)), Value(ValueId(28))], ownership: [false, false] })
-  b12(%35: Data(Str), %36: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    -> Branch(BlockTarget { block: BlockId(9), arguments: [Value(ValueId(35)), Value(ValueId(36))], ownership: [false, false] })
-  b13 Some("cond.then"):
-    %51: Data(Bool) = LoadField(Class(FieldId(4)))(%47) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 24, col: 22 } }] @ a611-initializer-owners.ts:24:27
-    -> Branch(BlockTarget { block: BlockId(15), arguments: [Value(ValueId(51)), Value(ValueId(47))], ownership: [false, false] })
-  b14 Some("cond.else"):
-    %52: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(4)))(%47) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 24, col: 22 } }] @ a611-initializer-owners.ts:24:27
-    StoreAddress(%52, Boolean(true):Bool) @ a611-initializer-owners.ts:24:27
-    -> Branch(BlockTarget { block: BlockId(15), arguments: [Constant(Constant { ty: Bool, kind: Boolean(true) }), Value(ValueId(47))], ownership: [false, false] })
-  b15(%49: Data(Bool), %50: Data(Class(ClassId(2)))) Some("cond.merge"):
-    StoreGlobal(GlobalId(10))(%49) @ a611-initializer-owners.ts:24:7
-    %53: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:25:20
-    %54: Data(Map(Str, Str)) = LoadGlobal(GlobalId(2))() @ a611-initializer-owners.ts:25:20
-    %55: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 25, col: 26 } }] @ a611-initializer-owners.ts:25:26
-    %56: Data(Nullable(Str)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Str)), Data(Str)], return_type: Some(Data(Nullable(Str))) })(%54, %55) count=Uncounted invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 25, col: 20 } }] @ a611-initializer-owners.ts:25:20
-    %57: Data(Bool) = Binary(Ne)(%56, Null:Null) @ a611-initializer-owners.ts:25:20
-    -> ConditionalBranch { condition: Value(ValueId(57)), then_target: BlockTarget { block: BlockId(16), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(17), arguments: [], ownership: [] } }
-  b16 Some("cond.then"):
-    %60: Data(Str) = NarrowNonNull(Local)(%56) @ a611-initializer-owners.ts:25:20
-    -> Branch(BlockTarget { block: BlockId(18), arguments: [Value(ValueId(60)), Value(ValueId(56))], ownership: [false, false] })
-  b17 Some("cond.else"):
-    %61: Data(Str) = StringLiteral("nokey")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 25, col: 34 } }] @ a611-initializer-owners.ts:25:34
-    -> Branch(BlockTarget { block: BlockId(18), arguments: [Value(ValueId(61)), Value(ValueId(56))], ownership: [false, false] })
-  b18(%58: Data(Str), %59: Data(Nullable(Str))) Some("cond.merge"):
-    StoreGlobal(GlobalId(11))(%58) @ a611-initializer-owners.ts:25:7
-    %62: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:27:18
-    %63: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 27, col: 18 } }] @ a611-initializer-owners.ts:27:18
-    %64: Data(Bool) = Binary(Ne)(%63, Null:Null) @ a611-initializer-owners.ts:27:18
-    -> ConditionalBranch { condition: Value(ValueId(64)), then_target: BlockTarget { block: BlockId(19), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(20), arguments: [], ownership: [] } }
-  b19 Some("cond.then"):
-    %67: Data(Str) = NarrowNonNull(Local)(%63) @ a611-initializer-owners.ts:27:18
-    -> Branch(BlockTarget { block: BlockId(21), arguments: [Value(ValueId(67)), Value(ValueId(63))], ownership: [false, false] })
-  b20 Some("cond.else"):
-    %68: Data(Str) = StringLiteral("let")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 27, col: 27 } }] @ a611-initializer-owners.ts:27:27
-    -> Branch(BlockTarget { block: BlockId(21), arguments: [Value(ValueId(68)), Value(ValueId(63))], ownership: [false, false] })
-  b21(%65: Data(Str), %66: Data(Nullable(Str))) Some("cond.merge"):
-    StoreGlobal(GlobalId(12))(%65) @ a611-initializer-owners.ts:27:5
-    %69: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a611-initializer-owners.ts:28:18
-    %70: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 18 } }] @ a611-initializer-owners.ts:28:18
-    %71: Data(Bool) = Binary(Ne)(%70, Null:Null) @ a611-initializer-owners.ts:28:18
-    -> ConditionalBranch { condition: Value(ValueId(71)), then_target: BlockTarget { block: BlockId(22), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(23), arguments: [], ownership: [] } }
-  b22 Some("cond.then"):
-    %74: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%70) @ a611-initializer-owners.ts:28:18
-    %75: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%74) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 18 } }] @ a611-initializer-owners.ts:28:24
-    %76: Data(Bool) = Binary(Ne)(%75, Null:Null) @ a611-initializer-owners.ts:28:24
-    -> ConditionalBranch { condition: Value(ValueId(76)), then_target: BlockTarget { block: BlockId(25), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(26), arguments: [], ownership: [] } }
-  b23 Some("cond.else"):
-    %83: Data(Str) = StringLiteral("let optional")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 29 } }] @ a611-initializer-owners.ts:28:29
-    -> Branch(BlockTarget { block: BlockId(24), arguments: [Value(ValueId(83)), Value(ValueId(70))], ownership: [false, false] })
-  b24(%72: Data(Str), %73: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    StoreGlobal(GlobalId(13))(%72) @ a611-initializer-owners.ts:28:5
-    %84: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:29:18
-    %85: Data(Map(Str, Str)) = LoadGlobal(GlobalId(2))() @ a611-initializer-owners.ts:29:18
-    %86: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 29, col: 24 } }] @ a611-initializer-owners.ts:29:24
-    %87: Data(Nullable(Str)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Str)), Data(Str)], return_type: Some(Data(Nullable(Str))) })(%85, %86) count=Uncounted invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 29, col: 18 } }] @ a611-initializer-owners.ts:29:18
-    %88: Data(Bool) = Binary(Ne)(%87, Null:Null) @ a611-initializer-owners.ts:29:18
-    -> ConditionalBranch { condition: Value(ValueId(88)), then_target: BlockTarget { block: BlockId(28), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(29), arguments: [], ownership: [] } }
-  b25 Some("cond.then"):
-    %79: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%70) @ a611-initializer-owners.ts:28:18
-    %80: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%79) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 18 } }] @ a611-initializer-owners.ts:28:24
-    %81: Data(Str) = NarrowNonNull(SharedRead)(%80) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 24 } }] @ a611-initializer-owners.ts:28:24
-    -> Branch(BlockTarget { block: BlockId(27), arguments: [Value(ValueId(81)), Value(ValueId(70))], ownership: [false, false] })
-  b26 Some("cond.else"):
-    %82: Data(Str) = StringLiteral("let optional")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 29 } }] @ a611-initializer-owners.ts:28:29
-    -> Branch(BlockTarget { block: BlockId(27), arguments: [Value(ValueId(82)), Value(ValueId(70))], ownership: [false, false] })
-  b27(%77: Data(Str), %78: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    -> Branch(BlockTarget { block: BlockId(24), arguments: [Value(ValueId(77)), Value(ValueId(78))], ownership: [false, false] })
-  b28 Some("cond.then"):
-    %91: Data(Str) = NarrowNonNull(Local)(%87) @ a611-initializer-owners.ts:29:18
-    -> Branch(BlockTarget { block: BlockId(30), arguments: [Value(ValueId(91)), Value(ValueId(87))], ownership: [false, false] })
-  b29 Some("cond.else"):
-    %92: Data(Str) = StringLiteral("let map")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 29, col: 32 } }] @ a611-initializer-owners.ts:29:32
-    -> Branch(BlockTarget { block: BlockId(30), arguments: [Value(ValueId(92)), Value(ValueId(87))], ownership: [false, false] })
-  b30(%89: Data(Str), %90: Data(Nullable(Str))) Some("cond.merge"):
-    StoreGlobal(GlobalId(14))(%89) @ a611-initializer-owners.ts:29:5
-    %93: Data(Array(I32)) = Zero() @ a611-initializer-owners.ts:30:15
-    %94: Data(Array(I32)) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: Some(Data(Array(I32))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }] @ a611-initializer-owners.ts:30:15
-    %95: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%94, Integer(3):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }] @ a611-initializer-owners.ts:30:15
-    %96: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%94, Integer(4):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }] @ a611-initializer-owners.ts:30:15
-    StoreGlobal(GlobalId(15))(%96) @ a611-initializer-owners.ts:30:5
-    %97: Data(Class(ClassId(2))) = Zero() @ a611-initializer-owners.ts:31:20
-    %98: Data(Class(ClassId(2))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [], return_type: Some(Data(Class(ClassId(2)))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 31, col: 20 } }] @ a611-initializer-owners.ts:31:20
-    %99: Data(Bool) = LoadField(Class(FieldId(4)))(%98) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 31, col: 20 } }] @ a611-initializer-owners.ts:31:25
-    -> ConditionalBranch { condition: Value(ValueId(99)), then_target: BlockTarget { block: BlockId(31), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(32), arguments: [], ownership: [] } }
-  b31 Some("cond.then"):
-    %102: Data(Bool) = LoadField(Class(FieldId(4)))(%98) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 31, col: 20 } }] @ a611-initializer-owners.ts:31:25
-    -> Branch(BlockTarget { block: BlockId(33), arguments: [Value(ValueId(102)), Value(ValueId(98))], ownership: [false, false] })
-  b32 Some("cond.else"):
-    %103: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(4)))(%98) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 31, col: 20 } }] @ a611-initializer-owners.ts:31:25
-    StoreAddress(%103, Boolean(true):Bool) @ a611-initializer-owners.ts:31:25
-    -> Branch(BlockTarget { block: BlockId(33), arguments: [Constant(Constant { ty: Bool, kind: Boolean(true) }), Value(ValueId(98))], ownership: [false, false] })
-  b33(%100: Data(Bool), %101: Data(Class(ClassId(2)))) Some("cond.merge"):
-    StoreGlobal(GlobalId(16))(%100) @ a611-initializer-owners.ts:31:5
-    %104: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:33:21
-    %105: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 33, col: 21 } }] @ a611-initializer-owners.ts:33:21
-    %106: Data(Bool) = Binary(Ne)(%105, Null:Null) @ a611-initializer-owners.ts:33:21
-    -> ConditionalBranch { condition: Value(ValueId(106)), then_target: BlockTarget { block: BlockId(34), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(35), arguments: [], ownership: [] } }
-  b34 Some("cond.then"):
-    %109: Data(Str) = NarrowNonNull(Local)(%105) @ a611-initializer-owners.ts:33:21
-    -> Branch(BlockTarget { block: BlockId(36), arguments: [Value(ValueId(109)), Value(ValueId(105))], ownership: [false, false] })
-  b35 Some("cond.else"):
-    %110: Data(Str) = StringLiteral("static")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 33, col: 30 } }] @ a611-initializer-owners.ts:33:30
-    -> Branch(BlockTarget { block: BlockId(36), arguments: [Value(ValueId(110)), Value(ValueId(105))], ownership: [false, false] })
-  b36(%107: Data(Str), %108: Data(Nullable(Str))) Some("cond.merge"):
-    StoreGlobal(GlobalId(17))(%107) @ a611-initializer-owners.ts:33:9
-    %111: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a611-initializer-owners.ts:34:21
-    %112: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 21 } }] @ a611-initializer-owners.ts:34:21
-    %113: Data(Bool) = Binary(Ne)(%112, Null:Null) @ a611-initializer-owners.ts:34:21
-    -> ConditionalBranch { condition: Value(ValueId(113)), then_target: BlockTarget { block: BlockId(37), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(38), arguments: [], ownership: [] } }
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [Value(ValueId(40)), Value(ValueId(31))], ownership: [false, false] })
+  b11(%35: Data(Str), %36: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
+    StoreGlobal(GlobalId(8))(%35) @ a611-initializer-owners.ts:22:7
+    %41: Data(Array(I32)) = Zero() @ a611-initializer-owners.ts:23:17
+    %42: Data(Array(I32)) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: Some(Data(Array(I32))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }] @ a611-initializer-owners.ts:23:17
+    %43: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%42, Integer(1):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }] @ a611-initializer-owners.ts:23:17
+    %44: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%42, Integer(2):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 23, col: 17 } }] @ a611-initializer-owners.ts:23:17
+    StoreGlobal(GlobalId(9))(%44) @ a611-initializer-owners.ts:23:7
+    %45: Data(Class(ClassId(2))) = Zero() @ a611-initializer-owners.ts:24:22
+    %46: Data(Class(ClassId(2))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [], return_type: Some(Data(Class(ClassId(2)))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 24, col: 22 } }] @ a611-initializer-owners.ts:24:22
+    %47: Data(Bool) = LoadField(Class(FieldId(4)))(%46) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 24, col: 22 } }] @ a611-initializer-owners.ts:24:27
+    -> ConditionalBranch { condition: Value(ValueId(47)), then_target: BlockTarget { block: BlockId(12), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(13), arguments: [], ownership: [] } }
+  b12 Some("cond.then"):
+    %50: Data(Bool) = LoadField(Class(FieldId(4)))(%46) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 24, col: 22 } }] @ a611-initializer-owners.ts:24:27
+    -> Branch(BlockTarget { block: BlockId(14), arguments: [Value(ValueId(50)), Value(ValueId(46))], ownership: [false, false] })
+  b13 Some("cond.else"):
+    %51: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(4)))(%46) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 24, col: 22 } }] @ a611-initializer-owners.ts:24:27
+    StoreAddress(%51, Boolean(true):Bool) @ a611-initializer-owners.ts:24:27
+    -> Branch(BlockTarget { block: BlockId(14), arguments: [Constant(Constant { ty: Bool, kind: Boolean(true) }), Value(ValueId(46))], ownership: [false, false] })
+  b14(%48: Data(Bool), %49: Data(Class(ClassId(2)))) Some("cond.merge"):
+    StoreGlobal(GlobalId(10))(%48) @ a611-initializer-owners.ts:24:7
+    %52: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:25:20
+    %53: Data(Map(Str, Str)) = LoadGlobal(GlobalId(2))() @ a611-initializer-owners.ts:25:20
+    %54: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 25, col: 26 } }] @ a611-initializer-owners.ts:25:26
+    %55: Data(Nullable(Str)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Str)), Data(Str)], return_type: Some(Data(Nullable(Str))) })(%53, %54) count=Uncounted invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 25, col: 20 } }] @ a611-initializer-owners.ts:25:20
+    %56: Data(Bool) = Binary(Ne)(%55, Null:Null) @ a611-initializer-owners.ts:25:20
+    -> ConditionalBranch { condition: Value(ValueId(56)), then_target: BlockTarget { block: BlockId(15), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(16), arguments: [], ownership: [] } }
+  b15 Some("cond.then"):
+    %59: Data(Str) = NarrowNonNull(Local)(%55) @ a611-initializer-owners.ts:25:20
+    -> Branch(BlockTarget { block: BlockId(17), arguments: [Value(ValueId(59)), Value(ValueId(55))], ownership: [false, false] })
+  b16 Some("cond.else"):
+    %60: Data(Str) = StringLiteral("nokey")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 25, col: 34 } }] @ a611-initializer-owners.ts:25:34
+    -> Branch(BlockTarget { block: BlockId(17), arguments: [Value(ValueId(60)), Value(ValueId(55))], ownership: [false, false] })
+  b17(%57: Data(Str), %58: Data(Nullable(Str))) Some("cond.merge"):
+    StoreGlobal(GlobalId(11))(%57) @ a611-initializer-owners.ts:25:7
+    %61: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:27:18
+    %62: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 27, col: 18 } }] @ a611-initializer-owners.ts:27:18
+    %63: Data(Bool) = Binary(Ne)(%62, Null:Null) @ a611-initializer-owners.ts:27:18
+    -> ConditionalBranch { condition: Value(ValueId(63)), then_target: BlockTarget { block: BlockId(18), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(19), arguments: [], ownership: [] } }
+  b18 Some("cond.then"):
+    %66: Data(Str) = NarrowNonNull(Local)(%62) @ a611-initializer-owners.ts:27:18
+    -> Branch(BlockTarget { block: BlockId(20), arguments: [Value(ValueId(66)), Value(ValueId(62))], ownership: [false, false] })
+  b19 Some("cond.else"):
+    %67: Data(Str) = StringLiteral("let")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 27, col: 27 } }] @ a611-initializer-owners.ts:27:27
+    -> Branch(BlockTarget { block: BlockId(20), arguments: [Value(ValueId(67)), Value(ValueId(62))], ownership: [false, false] })
+  b20(%64: Data(Str), %65: Data(Nullable(Str))) Some("cond.merge"):
+    StoreGlobal(GlobalId(12))(%64) @ a611-initializer-owners.ts:27:5
+    %68: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a611-initializer-owners.ts:28:18
+    %69: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 18 } }] @ a611-initializer-owners.ts:28:18
+    %70: Data(Bool) = Binary(Ne)(%69, Null:Null) @ a611-initializer-owners.ts:28:18
+    -> ConditionalBranch { condition: Value(ValueId(70)), then_target: BlockTarget { block: BlockId(21), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(22), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(69))], ownership: [false, false] } }
+  b21 Some("logic.rhs"):
+    %73: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%69) @ a611-initializer-owners.ts:28:18
+    %74: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%73) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 18 } }] @ a611-initializer-owners.ts:28:24
+    %75: Data(Bool) = Binary(Ne)(%74, Null:Null) @ a611-initializer-owners.ts:28:24
+    -> Branch(BlockTarget { block: BlockId(22), arguments: [Value(ValueId(75)), Value(ValueId(69))], ownership: [false, false] })
+  b22(%71: Data(Bool), %72: Data(Nullable(Class(ClassId(1))))) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(71)), then_target: BlockTarget { block: BlockId(23), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(24), arguments: [], ownership: [] } }
+  b23 Some("cond.then"):
+    %78: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%72) @ a611-initializer-owners.ts:28:18
+    %79: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%78) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 18 } }] @ a611-initializer-owners.ts:28:24
+    %80: Data(Str) = NarrowNonNull(SharedRead)(%79) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 24 } }] @ a611-initializer-owners.ts:28:24
+    -> Branch(BlockTarget { block: BlockId(25), arguments: [Value(ValueId(80)), Value(ValueId(72))], ownership: [false, false] })
+  b24 Some("cond.else"):
+    %81: Data(Str) = StringLiteral("let optional")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 28, col: 29 } }] @ a611-initializer-owners.ts:28:29
+    -> Branch(BlockTarget { block: BlockId(25), arguments: [Value(ValueId(81)), Value(ValueId(72))], ownership: [false, false] })
+  b25(%76: Data(Str), %77: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
+    StoreGlobal(GlobalId(13))(%76) @ a611-initializer-owners.ts:28:5
+    %82: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:29:18
+    %83: Data(Map(Str, Str)) = LoadGlobal(GlobalId(2))() @ a611-initializer-owners.ts:29:18
+    %84: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 29, col: 24 } }] @ a611-initializer-owners.ts:29:24
+    %85: Data(Nullable(Str)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Str)), Data(Str)], return_type: Some(Data(Nullable(Str))) })(%83, %84) count=Uncounted invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 29, col: 18 } }] @ a611-initializer-owners.ts:29:18
+    %86: Data(Bool) = Binary(Ne)(%85, Null:Null) @ a611-initializer-owners.ts:29:18
+    -> ConditionalBranch { condition: Value(ValueId(86)), then_target: BlockTarget { block: BlockId(26), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(27), arguments: [], ownership: [] } }
+  b26 Some("cond.then"):
+    %89: Data(Str) = NarrowNonNull(Local)(%85) @ a611-initializer-owners.ts:29:18
+    -> Branch(BlockTarget { block: BlockId(28), arguments: [Value(ValueId(89)), Value(ValueId(85))], ownership: [false, false] })
+  b27 Some("cond.else"):
+    %90: Data(Str) = StringLiteral("let map")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 29, col: 32 } }] @ a611-initializer-owners.ts:29:32
+    -> Branch(BlockTarget { block: BlockId(28), arguments: [Value(ValueId(90)), Value(ValueId(85))], ownership: [false, false] })
+  b28(%87: Data(Str), %88: Data(Nullable(Str))) Some("cond.merge"):
+    StoreGlobal(GlobalId(14))(%87) @ a611-initializer-owners.ts:29:5
+    %91: Data(Array(I32)) = Zero() @ a611-initializer-owners.ts:30:15
+    %92: Data(Array(I32)) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: Some(Data(Array(I32))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }] @ a611-initializer-owners.ts:30:15
+    %93: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%92, Integer(3):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }] @ a611-initializer-owners.ts:30:15
+    %94: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%92, Integer(4):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 30, col: 15 } }] @ a611-initializer-owners.ts:30:15
+    StoreGlobal(GlobalId(15))(%94) @ a611-initializer-owners.ts:30:5
+    %95: Data(Class(ClassId(2))) = Zero() @ a611-initializer-owners.ts:31:20
+    %96: Data(Class(ClassId(2))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [], return_type: Some(Data(Class(ClassId(2)))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 31, col: 20 } }] @ a611-initializer-owners.ts:31:20
+    %97: Data(Bool) = LoadField(Class(FieldId(4)))(%96) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 31, col: 20 } }] @ a611-initializer-owners.ts:31:25
+    -> ConditionalBranch { condition: Value(ValueId(97)), then_target: BlockTarget { block: BlockId(29), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(30), arguments: [], ownership: [] } }
+  b29 Some("cond.then"):
+    %100: Data(Bool) = LoadField(Class(FieldId(4)))(%96) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 31, col: 20 } }] @ a611-initializer-owners.ts:31:25
+    -> Branch(BlockTarget { block: BlockId(31), arguments: [Value(ValueId(100)), Value(ValueId(96))], ownership: [false, false] })
+  b30 Some("cond.else"):
+    %101: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(4)))(%96) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 31, col: 20 } }] @ a611-initializer-owners.ts:31:25
+    StoreAddress(%101, Boolean(true):Bool) @ a611-initializer-owners.ts:31:25
+    -> Branch(BlockTarget { block: BlockId(31), arguments: [Constant(Constant { ty: Bool, kind: Boolean(true) }), Value(ValueId(96))], ownership: [false, false] })
+  b31(%98: Data(Bool), %99: Data(Class(ClassId(2)))) Some("cond.merge"):
+    StoreGlobal(GlobalId(16))(%98) @ a611-initializer-owners.ts:31:5
+    %102: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:33:21
+    %103: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 33, col: 21 } }] @ a611-initializer-owners.ts:33:21
+    %104: Data(Bool) = Binary(Ne)(%103, Null:Null) @ a611-initializer-owners.ts:33:21
+    -> ConditionalBranch { condition: Value(ValueId(104)), then_target: BlockTarget { block: BlockId(32), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(33), arguments: [], ownership: [] } }
+  b32 Some("cond.then"):
+    %107: Data(Str) = NarrowNonNull(Local)(%103) @ a611-initializer-owners.ts:33:21
+    -> Branch(BlockTarget { block: BlockId(34), arguments: [Value(ValueId(107)), Value(ValueId(103))], ownership: [false, false] })
+  b33 Some("cond.else"):
+    %108: Data(Str) = StringLiteral("static")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 33, col: 30 } }] @ a611-initializer-owners.ts:33:30
+    -> Branch(BlockTarget { block: BlockId(34), arguments: [Value(ValueId(108)), Value(ValueId(103))], ownership: [false, false] })
+  b34(%105: Data(Str), %106: Data(Nullable(Str))) Some("cond.merge"):
+    StoreGlobal(GlobalId(17))(%105) @ a611-initializer-owners.ts:33:9
+    %109: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a611-initializer-owners.ts:34:21
+    %110: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 21 } }] @ a611-initializer-owners.ts:34:21
+    %111: Data(Bool) = Binary(Ne)(%110, Null:Null) @ a611-initializer-owners.ts:34:21
+    -> ConditionalBranch { condition: Value(ValueId(111)), then_target: BlockTarget { block: BlockId(35), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(36), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(110))], ownership: [false, false] } }
+  b35 Some("logic.rhs"):
+    %114: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%110) @ a611-initializer-owners.ts:34:21
+    %115: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%114) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 21 } }] @ a611-initializer-owners.ts:34:27
+    %116: Data(Bool) = Binary(Ne)(%115, Null:Null) @ a611-initializer-owners.ts:34:27
+    -> Branch(BlockTarget { block: BlockId(36), arguments: [Value(ValueId(116)), Value(ValueId(110))], ownership: [false, false] })
+  b36(%112: Data(Bool), %113: Data(Nullable(Class(ClassId(1))))) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(112)), then_target: BlockTarget { block: BlockId(37), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(38), arguments: [], ownership: [] } }
   b37 Some("cond.then"):
-    %116: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%112) @ a611-initializer-owners.ts:34:21
-    %117: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%116) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 21 } }] @ a611-initializer-owners.ts:34:27
-    %118: Data(Bool) = Binary(Ne)(%117, Null:Null) @ a611-initializer-owners.ts:34:27
-    -> ConditionalBranch { condition: Value(ValueId(118)), then_target: BlockTarget { block: BlockId(40), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(41), arguments: [], ownership: [] } }
+    %119: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%113) @ a611-initializer-owners.ts:34:21
+    %120: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%119) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 21 } }] @ a611-initializer-owners.ts:34:27
+    %121: Data(Str) = NarrowNonNull(SharedRead)(%120) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 27 } }] @ a611-initializer-owners.ts:34:27
+    -> Branch(BlockTarget { block: BlockId(39), arguments: [Value(ValueId(121)), Value(ValueId(113))], ownership: [false, false] })
   b38 Some("cond.else"):
-    %125: Data(Str) = StringLiteral("static optional")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 32 } }] @ a611-initializer-owners.ts:34:32
-    -> Branch(BlockTarget { block: BlockId(39), arguments: [Value(ValueId(125)), Value(ValueId(112))], ownership: [false, false] })
-  b39(%114: Data(Str), %115: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    StoreGlobal(GlobalId(18))(%114) @ a611-initializer-owners.ts:34:9
-    %126: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:35:21
-    %127: Data(Map(Str, Str)) = LoadGlobal(GlobalId(2))() @ a611-initializer-owners.ts:35:21
-    %128: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 35, col: 27 } }] @ a611-initializer-owners.ts:35:27
-    %129: Data(Nullable(Str)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Str)), Data(Str)], return_type: Some(Data(Nullable(Str))) })(%127, %128) count=Uncounted invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 35, col: 21 } }] @ a611-initializer-owners.ts:35:21
-    %130: Data(Bool) = Binary(Ne)(%129, Null:Null) @ a611-initializer-owners.ts:35:21
-    -> ConditionalBranch { condition: Value(ValueId(130)), then_target: BlockTarget { block: BlockId(43), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(44), arguments: [], ownership: [] } }
+    %122: Data(Str) = StringLiteral("static optional")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 32 } }] @ a611-initializer-owners.ts:34:32
+    -> Branch(BlockTarget { block: BlockId(39), arguments: [Value(ValueId(122)), Value(ValueId(113))], ownership: [false, false] })
+  b39(%117: Data(Str), %118: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
+    StoreGlobal(GlobalId(18))(%117) @ a611-initializer-owners.ts:34:9
+    %123: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:35:21
+    %124: Data(Map(Str, Str)) = LoadGlobal(GlobalId(2))() @ a611-initializer-owners.ts:35:21
+    %125: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 35, col: 27 } }] @ a611-initializer-owners.ts:35:27
+    %126: Data(Nullable(Str)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Str)), Data(Str)], return_type: Some(Data(Nullable(Str))) })(%124, %125) count=Uncounted invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 35, col: 21 } }] @ a611-initializer-owners.ts:35:21
+    %127: Data(Bool) = Binary(Ne)(%126, Null:Null) @ a611-initializer-owners.ts:35:21
+    -> ConditionalBranch { condition: Value(ValueId(127)), then_target: BlockTarget { block: BlockId(40), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(41), arguments: [], ownership: [] } }
   b40 Some("cond.then"):
-    %121: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%112) @ a611-initializer-owners.ts:34:21
-    %122: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%121) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 21 } }] @ a611-initializer-owners.ts:34:27
-    %123: Data(Str) = NarrowNonNull(SharedRead)(%122) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 27 } }] @ a611-initializer-owners.ts:34:27
-    -> Branch(BlockTarget { block: BlockId(42), arguments: [Value(ValueId(123)), Value(ValueId(112))], ownership: [false, false] })
+    %130: Data(Str) = NarrowNonNull(Local)(%126) @ a611-initializer-owners.ts:35:21
+    -> Branch(BlockTarget { block: BlockId(42), arguments: [Value(ValueId(130)), Value(ValueId(126))], ownership: [false, false] })
   b41 Some("cond.else"):
-    %124: Data(Str) = StringLiteral("static optional")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 34, col: 32 } }] @ a611-initializer-owners.ts:34:32
-    -> Branch(BlockTarget { block: BlockId(42), arguments: [Value(ValueId(124)), Value(ValueId(112))], ownership: [false, false] })
-  b42(%119: Data(Str), %120: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    -> Branch(BlockTarget { block: BlockId(39), arguments: [Value(ValueId(119)), Value(ValueId(120))], ownership: [false, false] })
+    %131: Data(Str) = StringLiteral("static map")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 35, col: 35 } }] @ a611-initializer-owners.ts:35:35
+    -> Branch(BlockTarget { block: BlockId(42), arguments: [Value(ValueId(131)), Value(ValueId(126))], ownership: [false, false] })
+  b42(%128: Data(Str), %129: Data(Nullable(Str))) Some("cond.merge"):
+    StoreGlobal(GlobalId(19))(%128) @ a611-initializer-owners.ts:35:9
+    %132: Data(Array(I32)) = Zero() @ a611-initializer-owners.ts:36:18
+    %133: Data(Array(I32)) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: Some(Data(Array(I32))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92), ValueId(132)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }] @ a611-initializer-owners.ts:36:18
+    %134: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%133, Integer(5):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92), ValueId(132), ValueId(133)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }] @ a611-initializer-owners.ts:36:18
+    %135: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%133, Integer(6):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92), ValueId(132), ValueId(133)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }] @ a611-initializer-owners.ts:36:18
+    StoreGlobal(GlobalId(20))(%135) @ a611-initializer-owners.ts:36:9
+    %136: Data(Class(ClassId(2))) = Zero() @ a611-initializer-owners.ts:37:23
+    %137: Data(Class(ClassId(2))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [], return_type: Some(Data(Class(ClassId(2)))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92), ValueId(132), ValueId(133)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 37, col: 23 } }] @ a611-initializer-owners.ts:37:23
+    %138: Data(Bool) = LoadField(Class(FieldId(4)))(%137) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 37, col: 23 } }] @ a611-initializer-owners.ts:37:28
+    -> ConditionalBranch { condition: Value(ValueId(138)), then_target: BlockTarget { block: BlockId(43), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(44), arguments: [], ownership: [] } }
   b43 Some("cond.then"):
-    %133: Data(Str) = NarrowNonNull(Local)(%129) @ a611-initializer-owners.ts:35:21
-    -> Branch(BlockTarget { block: BlockId(45), arguments: [Value(ValueId(133)), Value(ValueId(129))], ownership: [false, false] })
+    %141: Data(Bool) = LoadField(Class(FieldId(4)))(%137) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 37, col: 23 } }] @ a611-initializer-owners.ts:37:28
+    -> Branch(BlockTarget { block: BlockId(45), arguments: [Value(ValueId(141)), Value(ValueId(137))], ownership: [false, false] })
   b44 Some("cond.else"):
-    %134: Data(Str) = StringLiteral("static map")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 35, col: 35 } }] @ a611-initializer-owners.ts:35:35
-    -> Branch(BlockTarget { block: BlockId(45), arguments: [Value(ValueId(134)), Value(ValueId(129))], ownership: [false, false] })
-  b45(%131: Data(Str), %132: Data(Nullable(Str))) Some("cond.merge"):
-    StoreGlobal(GlobalId(19))(%131) @ a611-initializer-owners.ts:35:9
-    %135: Data(Array(I32)) = Zero() @ a611-initializer-owners.ts:36:18
-    %136: Data(Array(I32)) = Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: Some(Data(Array(I32))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94), ValueId(135)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }] @ a611-initializer-owners.ts:36:18
-    %137: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%136, Integer(5):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94), ValueId(135), ValueId(136)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }] @ a611-initializer-owners.ts:36:18
-    %138: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(I32)), Data(I32)], return_type: Some(Data(I32)) })(%136, Integer(6):I32) invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94), ValueId(135), ValueId(136)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }, Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 36, col: 18 } }] @ a611-initializer-owners.ts:36:18
-    StoreGlobal(GlobalId(20))(%138) @ a611-initializer-owners.ts:36:9
-    %139: Data(Class(ClassId(2))) = Zero() @ a611-initializer-owners.ts:37:23
-    %140: Data(Class(ClassId(2))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [], return_type: Some(Data(Class(ClassId(2)))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94), ValueId(135), ValueId(136)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 37, col: 23 } }] @ a611-initializer-owners.ts:37:23
-    %141: Data(Bool) = LoadField(Class(FieldId(4)))(%140) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 37, col: 23 } }] @ a611-initializer-owners.ts:37:28
-    -> ConditionalBranch { condition: Value(ValueId(141)), then_target: BlockTarget { block: BlockId(46), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(47), arguments: [], ownership: [] } }
+    %142: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(4)))(%137) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 37, col: 23 } }] @ a611-initializer-owners.ts:37:28
+    StoreAddress(%142, Boolean(true):Bool) @ a611-initializer-owners.ts:37:28
+    -> Branch(BlockTarget { block: BlockId(45), arguments: [Constant(Constant { ty: Bool, kind: Boolean(true) }), Value(ValueId(137))], ownership: [false, false] })
+  b45(%139: Data(Bool), %140: Data(Class(ClassId(2)))) Some("cond.merge"):
+    StoreGlobal(GlobalId(21))(%139) @ a611-initializer-owners.ts:37:9
+    %143: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:41:22
+    %144: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(41), ValueId(42), ValueId(91), ValueId(92), ValueId(132), ValueId(133)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 41, col: 22 } }] @ a611-initializer-owners.ts:41:22
+    %145: Data(Bool) = Binary(Ne)(%144, Null:Null) @ a611-initializer-owners.ts:41:22
+    -> ConditionalBranch { condition: Value(ValueId(145)), then_target: BlockTarget { block: BlockId(46), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(47), arguments: [], ownership: [] } }
   b46 Some("cond.then"):
-    %144: Data(Bool) = LoadField(Class(FieldId(4)))(%140) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 37, col: 23 } }] @ a611-initializer-owners.ts:37:28
-    -> Branch(BlockTarget { block: BlockId(48), arguments: [Value(ValueId(144)), Value(ValueId(140))], ownership: [false, false] })
+    %148: Data(Str) = NarrowNonNull(Local)(%144) @ a611-initializer-owners.ts:41:22
+    -> Branch(BlockTarget { block: BlockId(48), arguments: [Value(ValueId(148)), Value(ValueId(144))], ownership: [false, false] })
   b47 Some("cond.else"):
-    %145: Address(AddressType { pointee: Bool, array_base: None }) = AddressOfField(Class(FieldId(4)))(%140) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a611-initializer-owners.ts", line: 37, col: 23 } }] @ a611-initializer-owners.ts:37:28
-    StoreAddress(%145, Boolean(true):Bool) @ a611-initializer-owners.ts:37:28
-    -> Branch(BlockTarget { block: BlockId(48), arguments: [Constant(Constant { ty: Bool, kind: Boolean(true) }), Value(ValueId(140))], ownership: [false, false] })
-  b48(%142: Data(Bool), %143: Data(Class(ClassId(2)))) Some("cond.merge"):
-    StoreGlobal(GlobalId(21))(%142) @ a611-initializer-owners.ts:37:9
-    %146: Data(Nullable(Str)) = Coerce(Null:Null) @ a611-initializer-owners.ts:41:22
-    %147: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() invalidates=[ValueId(1), ValueId(7), ValueId(21), ValueId(42), ValueId(43), ValueId(93), ValueId(94), ValueId(135), ValueId(136)] traps=[Trap { kind: Call, pos: Pos { file: "a611-initializer-owners.ts", line: 41, col: 22 } }] @ a611-initializer-owners.ts:41:22
-    %148: Data(Bool) = Binary(Ne)(%147, Null:Null) @ a611-initializer-owners.ts:41:22
-    -> ConditionalBranch { condition: Value(ValueId(148)), then_target: BlockTarget { block: BlockId(49), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(50), arguments: [], ownership: [] } }
-  b49 Some("cond.then"):
-    %151: Data(Str) = NarrowNonNull(Local)(%147) @ a611-initializer-owners.ts:41:22
-    -> Branch(BlockTarget { block: BlockId(51), arguments: [Value(ValueId(151)), Value(ValueId(147))], ownership: [false, false] })
-  b50 Some("cond.else"):
-    %152: Data(Str) = StringLiteral("sd")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 41, col: 31 } }] @ a611-initializer-owners.ts:41:31
-    -> Branch(BlockTarget { block: BlockId(51), arguments: [Value(ValueId(152)), Value(ValueId(147))], ownership: [false, false] })
-  b51(%149: Data(Str), %150: Data(Nullable(Str))) Some("cond.merge"):
-    StoreGlobal(GlobalId(22))(%149) @ a611-initializer-owners.ts:41:10
-    %153: Data(Func(FuncType { params: [Str], ret: Str })) = MakeClosure(FunctionId(25))() @ a611-initializer-owners.ts:53:11
-    StoreGlobal(GlobalId(23))(%153) @ a611-initializer-owners.ts:53:7
-    %154: Data(Func(FuncType { params: [Str], ret: Str })) = MakeClosure(FunctionId(26))() @ a611-initializer-owners.ts:54:12
-    StoreGlobal(GlobalId(24))(%154) @ a611-initializer-owners.ts:54:7
+    %149: Data(Str) = StringLiteral("sd")() traps=[Trap { kind: Allocation, pos: Pos { file: "a611-initializer-owners.ts", line: 41, col: 31 } }] @ a611-initializer-owners.ts:41:31
+    -> Branch(BlockTarget { block: BlockId(48), arguments: [Value(ValueId(149)), Value(ValueId(144))], ownership: [false, false] })
+  b48(%146: Data(Str), %147: Data(Nullable(Str))) Some("cond.merge"):
+    StoreGlobal(GlobalId(22))(%146) @ a611-initializer-owners.ts:41:10
+    %150: Data(Func(FuncType { params: [Str], ret: Str })) = MakeClosure(FunctionId(25))() @ a611-initializer-owners.ts:53:11
+    StoreGlobal(GlobalId(23))(%150) @ a611-initializer-owners.ts:53:7
+    %151: Data(Func(FuncType { params: [Str], ret: Str })) = MakeClosure(FunctionId(26))() @ a611-initializer-owners.ts:54:12
+    StoreGlobal(GlobalId(24))(%151) @ a611-initializer-owners.ts:54:7
     -> Return { value: None, pos: Pos { file: "a611-initializer-owners.ts", line: 7, col: 5 } }
 fn f25 "<lambda a611-initializer-owners.ts:53:11>" kind=Lambda exported=false generator=false async=false -> Str entry=b0 @ a611-initializer-owners.ts:53:11
   param %0 "v": Data(Str) kind=Explicit storage=None @ a611-initializer-owners.ts:53:11
@@ -120911,7 +120891,7 @@ fn f6 "flow" kind=Free exported=false generator=false async=true -> Str entry=b0
   value %23: Data(Nullable(Class(ClassId(1)))) name=None
   value %24: Data(Nullable(Class(ClassId(1)))) name=None
   value %25: Data(Bool) name=None
-  value %26: Data(Str) name=None
+  value %26: Data(Bool) name=None
   value %27: Data(Str) name=None
   value %28: Data(Str) name=None
   value %29: Data(Nullable(Class(ClassId(1)))) name=None
@@ -120926,17 +120906,16 @@ fn f6 "flow" kind=Free exported=false generator=false async=true -> Str entry=b0
   value %38: Data(Nullable(Str)) name=None
   value %39: Data(Str) name=None
   value %40: Data(Str) name=None
-  value %41: Data(Str) name=None
-  value %42: Data(Bool) name=None
+  value %41: Data(Bool) name=None
+  value %42: Data(Str) name=None
   value %43: Data(Str) name=None
   value %44: Data(Str) name=None
-  value %45: Data(Str) name=None
-  value %46: Data(Str) name=Some("s")
-  value %47: Data(Str) name=Some("v")
+  value %45: Data(Str) name=Some("s")
+  value %46: Data(Str) name=Some("v")
   b0 Some("entry"):
     CollectionPoll() @ a613-nested-initializers.ts:22:16
     -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: Some(Data(Str)) }, operands: [] }, pos: Pos { file: "a613-nested-initializers.ts", line: 23, col: 13 }, successor: BlockId(1), resume_value: Some(ValueId(2)), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false], invalidates: [], traps: [Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 23, col: 13 } }] }
-  b1(%2: Data(Str), %46: Data(Str), %47: Data(Str)) Some("async-call.resume"):
+  b1(%2: Data(Str), %45: Data(Str), %46: Data(Str)) Some("async-call.resume"):
     AwaitRaise() count=Uncounted @ a613-nested-initializers.ts:23:13
     %11: Data(Nullable(Str)) = Coerce(Null:Null) @ a613-nested-initializers.ts:24:21
     %12: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 21 } }] @ a613-nested-initializers.ts:24:21
@@ -120945,49 +120924,46 @@ fn f6 "flow" kind=Free exported=false generator=false async=true -> Str entry=b0
   b2(%3: Data(Str), %4: Data(Str)) Some("switch.exit"):
     -> Unreachable { pos: Pos { file: "a613-nested-initializers.ts", line: 22, col: 16 } }
   b3(%5: Data(Str), %6: Data(Str)) Some("switch.case.0"):
-    %43: Data(Str) = Template([Operand { index: 0, format: Str }, Operand { index: 1, format: Str }, Text("1")])(%2, %6) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 42 } }] @ a613-nested-initializers.ts:24:42
-    -> Return { value: Some(Value(ValueId(43))), pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 35 } }
+    %42: Data(Str) = Template([Operand { index: 0, format: Str }, Operand { index: 1, format: Str }, Text("1")])(%2, %6) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 42 } }] @ a613-nested-initializers.ts:24:42
+    -> Return { value: Some(Value(ValueId(42))), pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 35 } }
   b4(%7: Data(Str), %8: Data(Str)) Some("switch.case.1"):
-    %44: Data(Str) = Template([Operand { index: 0, format: Str }, Operand { index: 1, format: Str }, Text("2")])(%2, %8) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 83 } }] @ a613-nested-initializers.ts:24:83
-    -> Return { value: Some(Value(ValueId(44))), pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 76 } }
+    %43: Data(Str) = Template([Operand { index: 0, format: Str }, Operand { index: 1, format: Str }, Text("2")])(%2, %8) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 83 } }] @ a613-nested-initializers.ts:24:83
+    -> Return { value: Some(Value(ValueId(43))), pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 76 } }
   b5(%9: Data(Str), %10: Data(Str)) Some("switch.case.2"):
-    %45: Data(Str) = Template([Operand { index: 0, format: Str }, Operand { index: 1, format: Str }, Text("3")])(%2, %10) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 112 } }] @ a613-nested-initializers.ts:24:112
-    -> Return { value: Some(Value(ValueId(45))), pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 105 } }
+    %44: Data(Str) = Template([Operand { index: 0, format: Str }, Operand { index: 1, format: Str }, Text("3")])(%2, %10) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 112 } }] @ a613-nested-initializers.ts:24:112
+    -> Return { value: Some(Value(ValueId(44))), pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 105 } }
   b6 Some("cond.then"):
     %18: Data(Str) = NarrowNonNull(Local)(%12) @ a613-nested-initializers.ts:24:21
-    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(18)), Value(ValueId(46)), Value(ValueId(47)), Value(ValueId(12))], ownership: [false, false, false, false] })
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(18)), Value(ValueId(45)), Value(ValueId(46)), Value(ValueId(12))], ownership: [false, false, false, false] })
   b7 Some("cond.else"):
     %19: Data(Str) = StringLiteral("q")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 30 } }] @ a613-nested-initializers.ts:24:30
-    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(19)), Value(ValueId(46)), Value(ValueId(47)), Value(ValueId(12))], ownership: [false, false, false, false] })
+    -> Branch(BlockTarget { block: BlockId(8), arguments: [Value(ValueId(19)), Value(ValueId(45)), Value(ValueId(46)), Value(ValueId(12))], ownership: [false, false, false, false] })
   b8(%14: Data(Str), %15: Data(Str), %16: Data(Str), %17: Data(Nullable(Str))) Some("cond.merge"):
-    %20: Data(Bool) = Binary(Eq)(%46, %14) @ a613-nested-initializers.ts:24:21
+    %20: Data(Bool) = Binary(Eq)(%45, %14) @ a613-nested-initializers.ts:24:21
     -> ConditionalBranch { condition: Value(ValueId(20)), then_target: BlockTarget { block: BlockId(3), arguments: [Value(ValueId(15)), Value(ValueId(16))], ownership: [false, false] }, else_target: BlockTarget { block: BlockId(9), arguments: [Value(ValueId(15)), Value(ValueId(16))], ownership: [false, false] } }
   b9(%21: Data(Str), %22: Data(Str)) Some("switch.test.1"):
     %23: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a613-nested-initializers.ts:24:60
     %24: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 60 } }] @ a613-nested-initializers.ts:24:60
     %25: Data(Bool) = Binary(Ne)(%24, Null:Null) @ a613-nested-initializers.ts:24:60
-    -> ConditionalBranch { condition: Value(ValueId(25)), then_target: BlockTarget { block: BlockId(10), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(11), arguments: [], ownership: [] } }
-  b10 Some("cond.then"):
+    -> ConditionalBranch { condition: Value(ValueId(25)), then_target: BlockTarget { block: BlockId(10), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(11), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(21)), Value(ValueId(22)), Value(ValueId(24))], ownership: [false, false, false, false] } }
+  b10 Some("logic.rhs"):
     %30: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%24) @ a613-nested-initializers.ts:24:60
     %31: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%30) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 60 } }] @ a613-nested-initializers.ts:24:66
     %32: Data(Bool) = Binary(Ne)(%31, Null:Null) @ a613-nested-initializers.ts:24:66
-    -> ConditionalBranch { condition: Value(ValueId(32)), then_target: BlockTarget { block: BlockId(13), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(14), arguments: [], ownership: [] } }
-  b11 Some("cond.else"):
-    %41: Data(Str) = StringLiteral("z")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 71 } }] @ a613-nested-initializers.ts:24:71
-    -> Branch(BlockTarget { block: BlockId(12), arguments: [Value(ValueId(41)), Value(ValueId(21)), Value(ValueId(22)), Value(ValueId(24))], ownership: [false, false, false, false] })
-  b12(%26: Data(Str), %27: Data(Str), %28: Data(Str), %29: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    %42: Data(Bool) = Binary(Eq)(%46, %26) @ a613-nested-initializers.ts:24:60
-    -> ConditionalBranch { condition: Value(ValueId(42)), then_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(27)), Value(ValueId(28))], ownership: [false, false] }, else_target: BlockTarget { block: BlockId(5), arguments: [Value(ValueId(27)), Value(ValueId(28))], ownership: [false, false] } }
-  b13 Some("cond.then"):
-    %37: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%24) @ a613-nested-initializers.ts:24:60
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [Value(ValueId(32)), Value(ValueId(21)), Value(ValueId(22)), Value(ValueId(24))], ownership: [false, false, false, false] })
+  b11(%26: Data(Bool), %27: Data(Str), %28: Data(Str), %29: Data(Nullable(Class(ClassId(1))))) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(26)), then_target: BlockTarget { block: BlockId(12), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(13), arguments: [], ownership: [] } }
+  b12 Some("cond.then"):
+    %37: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%29) @ a613-nested-initializers.ts:24:60
     %38: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%37) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 60 } }] @ a613-nested-initializers.ts:24:66
     %39: Data(Str) = NarrowNonNull(SharedRead)(%38) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 66 } }] @ a613-nested-initializers.ts:24:66
-    -> Branch(BlockTarget { block: BlockId(15), arguments: [Value(ValueId(39)), Value(ValueId(21)), Value(ValueId(22)), Value(ValueId(24))], ownership: [false, false, false, false] })
-  b14 Some("cond.else"):
+    -> Branch(BlockTarget { block: BlockId(14), arguments: [Value(ValueId(39)), Value(ValueId(27)), Value(ValueId(28)), Value(ValueId(29))], ownership: [false, false, false, false] })
+  b13 Some("cond.else"):
     %40: Data(Str) = StringLiteral("z")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 24, col: 71 } }] @ a613-nested-initializers.ts:24:71
-    -> Branch(BlockTarget { block: BlockId(15), arguments: [Value(ValueId(40)), Value(ValueId(21)), Value(ValueId(22)), Value(ValueId(24))], ownership: [false, false, false, false] })
-  b15(%33: Data(Str), %34: Data(Str), %35: Data(Str), %36: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
-    -> Branch(BlockTarget { block: BlockId(12), arguments: [Value(ValueId(33)), Value(ValueId(34)), Value(ValueId(35)), Value(ValueId(36))], ownership: [false, false, false, false] })
+    -> Branch(BlockTarget { block: BlockId(14), arguments: [Value(ValueId(40)), Value(ValueId(27)), Value(ValueId(28)), Value(ValueId(29))], ownership: [false, false, false, false] })
+  b14(%33: Data(Str), %34: Data(Str), %35: Data(Str), %36: Data(Nullable(Class(ClassId(1))))) Some("cond.merge"):
+    %41: Data(Bool) = Binary(Eq)(%45, %33) @ a613-nested-initializers.ts:24:60
+    -> ConditionalBranch { condition: Value(ValueId(41)), then_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(34)), Value(ValueId(35))], ownership: [false, false] }, else_target: BlockTarget { block: BlockId(5), arguments: [Value(ValueId(34)), Value(ValueId(35))], ownership: [false, false] } }
 fn f7 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a613-nested-initializers.ts:26:23
   creation-traps [Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 26, col: 23 } }]
   can-raise
@@ -121273,13 +121249,13 @@ fn f13 "<module initializer>" kind=ModuleInitializer exported=false generator=fa
   value %2: Data(Nullable(Str)) name=None
   value %3: Data(Nullable(Class(ClassId(1)))) name=None
   value %4: Data(Bool) name=None
-  value %5: Data(Nullable(Str)) name=None
+  value %5: Data(Bool) name=None
   value %6: Data(Nullable(Class(ClassId(1)))) name=None
   value %7: Data(Nullable(Str)) name=None
   value %8: Data(Class(ClassId(1))) name=None
   value %9: Data(Nullable(Class(ClassId(1)))) name=None
   value %10: Data(Bool) name=None
-  value %11: Data(Nullable(Str)) name=None
+  value %11: Data(Bool) name=None
   value %12: Data(Nullable(Class(ClassId(1)))) name=None
   value %13: Data(Nullable(Str)) name=None
   value %14: Data(Class(ClassId(1))) name=None
@@ -121297,42 +121273,40 @@ fn f13 "<module initializer>" kind=ModuleInitializer exported=false generator=fa
   value %26: Data(Str) name=None
   value %27: Data(Nullable(Str)) name=None
   value %28: Data(Nullable(Str)) name=None
-  value %29: Data(Nullable(Str)) name=None
-  value %30: Data(Nullable(Str)) name=None
-  value %31: Data(Bool) name=None
-  value %32: Data(Str) name=None
-  value %33: Data(Nullable(Class(ClassId(1)))) name=None
-  value %34: Data(Nullable(Str)) name=None
-  value %35: Data(Str) name=None
-  value %36: Data(Str) name=None
+  value %29: Data(Bool) name=None
+  value %30: Data(Str) name=None
+  value %31: Data(Nullable(Class(ClassId(1)))) name=None
+  value %32: Data(Nullable(Str)) name=None
+  value %33: Data(Str) name=None
+  value %34: Data(Str) name=None
+  value %35: Data(Nullable(Str)) name=None
+  value %36: Data(Nullable(Str)) name=None
   value %37: Data(Nullable(Str)) name=None
-  value %38: Data(Nullable(Str)) name=None
-  value %39: Data(Nullable(Str)) name=None
-  value %40: Data(Bool) name=None
-  value %41: Data(Str) name=None
-  value %42: Data(Nullable(Str)) name=None
-  value %43: Data(Nullable(Str)) name=None
-  value %44: Data(Str) name=None
-  value %45: Data(Str) name=None
-  value %46: Data(Nullable(Str)) name=None
-  value %47: Data(Bool) name=None
-  value %48: Data(Str) name=None
-  value %49: Data(Nullable(Str)) name=None
-  value %50: Data(Nullable(Str)) name=None
-  value %51: Data(Str) name=None
-  value %52: Data(Str) name=None
-  value %53: Data(Array(Str)) name=None
-  value %54: Data(Func(FuncType { params: [], ret: Str })) name=None
-  value %55: Data(Nullable(Array(I32))) name=None
-  value %56: Data(Map(Str, Array(I32))) name=None
-  value %57: Data(Str) name=None
-  value %58: Data(Nullable(Array(I32))) name=None
-  value %59: Data(Bool) name=None
+  value %38: Data(Bool) name=None
+  value %39: Data(Str) name=None
+  value %40: Data(Nullable(Str)) name=None
+  value %41: Data(Nullable(Str)) name=None
+  value %42: Data(Str) name=None
+  value %43: Data(Str) name=None
+  value %44: Data(Nullable(Str)) name=None
+  value %45: Data(Bool) name=None
+  value %46: Data(Str) name=None
+  value %47: Data(Nullable(Str)) name=None
+  value %48: Data(Nullable(Str)) name=None
+  value %49: Data(Str) name=None
+  value %50: Data(Str) name=None
+  value %51: Data(Array(Str)) name=None
+  value %52: Data(Func(FuncType { params: [], ret: Str })) name=None
+  value %53: Data(Nullable(Array(I32))) name=None
+  value %54: Data(Map(Str, Array(I32))) name=None
+  value %55: Data(Str) name=None
+  value %56: Data(Nullable(Array(I32))) name=None
+  value %57: Data(Bool) name=None
+  value %58: Data(Array(I32)) name=None
+  value %59: Data(Nullable(Array(I32))) name=None
   value %60: Data(Array(I32)) name=None
-  value %61: Data(Nullable(Array(I32))) name=None
-  value %62: Data(Array(I32)) name=None
-  value %63: Data(Array(I32)) name=None
-  value %64: Data(I32) name=None
+  value %61: Data(Array(I32)) name=None
+  value %62: Data(I32) name=None
   b0 Some("entry"):
     StoreGlobal(GlobalId(0))(Integer(0):I32) @ a613-nested-initializers.ts:7:5
     %0: Data(Map(Str, Array(I32))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [], return_type: Some(Data(Map(Str, Array(I32)))) })() count=Uncounted traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 11, col: 31 } }] @ a613-nested-initializers.ts:11:31
@@ -121341,92 +121315,86 @@ fn f13 "<module initializer>" kind=ModuleInitializer exported=false generator=fa
     %2: Data(Nullable(Str)) = Coerce(Null:Null) @ a613-nested-initializers.ts:12:20
     %3: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 20 } }] @ a613-nested-initializers.ts:12:20
     %4: Data(Bool) = Binary(Ne)(%3, Null:Null) @ a613-nested-initializers.ts:12:20
-    -> ConditionalBranch { condition: Value(ValueId(4)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
-  b1 Some("cond.then"):
+    -> ConditionalBranch { condition: Value(ValueId(4)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(3)), Value(ValueId(2))], ownership: [false, false, false] } }
+  b1 Some("logic.rhs"):
     %8: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%3) @ a613-nested-initializers.ts:12:20
     %9: Data(Nullable(Class(ClassId(1)))) = LoadField(Class(FieldId(4)))(%8) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 20 } }] @ a613-nested-initializers.ts:12:26
     %10: Data(Bool) = Binary(Ne)(%9, Null:Null) @ a613-nested-initializers.ts:12:26
-    -> ConditionalBranch { condition: Value(ValueId(10)), then_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
-  b2 Some("cond.else"):
-    %30: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 34 } }] @ a613-nested-initializers.ts:12:34
-    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(30)), Value(ValueId(3)), Value(ValueId(2))], ownership: [false, false, false] })
-  b3(%5: Data(Nullable(Str)), %6: Data(Nullable(Class(ClassId(1)))), %7: Data(Nullable(Str))) Some("cond.merge"):
-    %31: Data(Bool) = Binary(Ne)(%5, Null:Null) @ a613-nested-initializers.ts:12:20
-    -> ConditionalBranch { condition: Value(ValueId(31)), then_target: BlockTarget { block: BlockId(10), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(11), arguments: [], ownership: [] } }
-  b4 Some("cond.then"):
-    %14: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%3) @ a613-nested-initializers.ts:12:20
+    -> Branch(BlockTarget { block: BlockId(2), arguments: [Value(ValueId(10)), Value(ValueId(3)), Value(ValueId(2))], ownership: [false, false, false] })
+  b2(%5: Data(Bool), %6: Data(Nullable(Class(ClassId(1)))), %7: Data(Nullable(Str))) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(5)), then_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Constant(Constant { ty: Bool, kind: Boolean(false) }), Value(ValueId(6)), Value(ValueId(7))], ownership: [false, false, false] } }
+  b3 Some("logic.rhs"):
+    %14: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%6) @ a613-nested-initializers.ts:12:20
     %15: Data(Nullable(Class(ClassId(1)))) = LoadField(Class(FieldId(4)))(%14) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 20 } }] @ a613-nested-initializers.ts:12:26
     %16: Data(Class(ClassId(1))) = NarrowNonNull(SharedRead)(%15) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 26 } }] @ a613-nested-initializers.ts:12:26
     %17: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%16) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 26 } }] @ a613-nested-initializers.ts:12:29
     %18: Data(Bool) = Binary(Ne)(%17, Null:Null) @ a613-nested-initializers.ts:12:29
-    -> ConditionalBranch { condition: Value(ValueId(18)), then_target: BlockTarget { block: BlockId(7), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(8), arguments: [], ownership: [] } }
-  b5 Some("cond.else"):
-    %29: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 34 } }] @ a613-nested-initializers.ts:12:34
-    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(29)), Value(ValueId(3)), Value(ValueId(2))], ownership: [false, false, false] })
-  b6(%11: Data(Nullable(Str)), %12: Data(Nullable(Class(ClassId(1)))), %13: Data(Nullable(Str))) Some("cond.merge"):
-    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(11)), Value(ValueId(12)), Value(ValueId(13))], ownership: [false, false, false] })
-  b7 Some("cond.then"):
-    %22: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%3) @ a613-nested-initializers.ts:12:20
+    -> Branch(BlockTarget { block: BlockId(4), arguments: [Value(ValueId(18)), Value(ValueId(6)), Value(ValueId(7))], ownership: [false, false, false] })
+  b4(%11: Data(Bool), %12: Data(Nullable(Class(ClassId(1)))), %13: Data(Nullable(Str))) Some("logic.merge"):
+    -> ConditionalBranch { condition: Value(ValueId(11)), then_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] } }
+  b5 Some("cond.then"):
+    %22: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%12) @ a613-nested-initializers.ts:12:20
     %23: Data(Nullable(Class(ClassId(1)))) = LoadField(Class(FieldId(4)))(%22) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 20 } }] @ a613-nested-initializers.ts:12:26
     %24: Data(Class(ClassId(1))) = NarrowNonNull(SharedRead)(%23) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 26 } }] @ a613-nested-initializers.ts:12:26
     %25: Data(Nullable(Str)) = LoadField(Class(FieldId(3)))(%24) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 26 } }] @ a613-nested-initializers.ts:12:29
     %26: Data(Str) = NarrowNonNull(SharedRead)(%25) traps=[Trap { kind: SharedNullNarrowing, pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 29 } }] @ a613-nested-initializers.ts:12:29
     %27: Data(Nullable(Str)) = Coerce(%26) @ a613-nested-initializers.ts:12:29
-    -> Branch(BlockTarget { block: BlockId(9), arguments: [Value(ValueId(27)), Value(ValueId(3)), Value(ValueId(2))], ownership: [false, false, false] })
-  b8 Some("cond.else"):
+    -> Branch(BlockTarget { block: BlockId(7), arguments: [Value(ValueId(27)), Value(ValueId(12)), Value(ValueId(13))], ownership: [false, false, false] })
+  b6 Some("cond.else"):
     %28: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 34 } }] @ a613-nested-initializers.ts:12:34
-    -> Branch(BlockTarget { block: BlockId(9), arguments: [Value(ValueId(28)), Value(ValueId(3)), Value(ValueId(2))], ownership: [false, false, false] })
-  b9(%19: Data(Nullable(Str)), %20: Data(Nullable(Class(ClassId(1)))), %21: Data(Nullable(Str))) Some("cond.merge"):
-    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(19)), Value(ValueId(20)), Value(ValueId(21))], ownership: [false, false, false] })
-  b10 Some("cond.then"):
-    %35: Data(Str) = NarrowNonNull(Local)(%5) @ a613-nested-initializers.ts:12:20
-    -> Branch(BlockTarget { block: BlockId(12), arguments: [Value(ValueId(35)), Value(ValueId(6)), Value(ValueId(5))], ownership: [false, false, false] })
-  b11 Some("cond.else"):
-    %36: Data(Str) = StringLiteral("deep")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 43 } }] @ a613-nested-initializers.ts:12:43
-    -> Branch(BlockTarget { block: BlockId(12), arguments: [Value(ValueId(36)), Value(ValueId(6)), Value(ValueId(5))], ownership: [false, false, false] })
-  b12(%32: Data(Str), %33: Data(Nullable(Class(ClassId(1)))), %34: Data(Nullable(Str))) Some("cond.merge"):
-    StoreGlobal(GlobalId(2))(%32) @ a613-nested-initializers.ts:12:7
-    %37: Data(Nullable(Str)) = Coerce(Null:Null) @ a613-nested-initializers.ts:13:23
-    %38: Data(Nullable(Str)) = Coerce(Null:Null) @ a613-nested-initializers.ts:13:38
-    %39: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 23 } }] @ a613-nested-initializers.ts:13:23
-    %40: Data(Bool) = Binary(Ne)(%39, Null:Null) @ a613-nested-initializers.ts:13:23
-    -> ConditionalBranch { condition: Value(ValueId(40)), then_target: BlockTarget { block: BlockId(13), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(14), arguments: [], ownership: [] } }
-  b13 Some("cond.then"):
-    %44: Data(Str) = NarrowNonNull(Local)(%39) @ a613-nested-initializers.ts:13:23
-    -> Branch(BlockTarget { block: BlockId(15), arguments: [Value(ValueId(44)), Value(ValueId(39)), Value(ValueId(38))], ownership: [false, false, false] })
-  b14 Some("cond.else"):
-    %45: Data(Str) = StringLiteral("e0")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 32 } }] @ a613-nested-initializers.ts:13:32
-    -> Branch(BlockTarget { block: BlockId(15), arguments: [Value(ValueId(45)), Value(ValueId(39)), Value(ValueId(38))], ownership: [false, false, false] })
-  b15(%41: Data(Str), %42: Data(Nullable(Str)), %43: Data(Nullable(Str))) Some("cond.merge"):
-    %46: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 38 } }] @ a613-nested-initializers.ts:13:38
-    %47: Data(Bool) = Binary(Ne)(%46, Null:Null) @ a613-nested-initializers.ts:13:38
-    -> ConditionalBranch { condition: Value(ValueId(47)), then_target: BlockTarget { block: BlockId(16), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(17), arguments: [], ownership: [] } }
-  b16 Some("cond.then"):
-    %51: Data(Str) = NarrowNonNull(Local)(%46) @ a613-nested-initializers.ts:13:38
-    -> Branch(BlockTarget { block: BlockId(18), arguments: [Value(ValueId(51)), Value(ValueId(42)), Value(ValueId(46))], ownership: [false, false, false] })
-  b17 Some("cond.else"):
-    %52: Data(Str) = StringLiteral("e1")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 47 } }] @ a613-nested-initializers.ts:13:47
-    -> Branch(BlockTarget { block: BlockId(18), arguments: [Value(ValueId(52)), Value(ValueId(42)), Value(ValueId(46))], ownership: [false, false, false] })
-  b18(%48: Data(Str), %49: Data(Nullable(Str)), %50: Data(Nullable(Str))) Some("cond.merge"):
-    %53: Data(Array(Str)) = ArrayLiteral(%41, %48) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 22 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 23 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 38 } }] @ a613-nested-initializers.ts:13:22
-    StoreGlobal(GlobalId(3))(%53) @ a613-nested-initializers.ts:13:7
-    %54: Data(Func(FuncType { params: [], ret: Str })) = MakeClosure(FunctionId(14))() @ a613-nested-initializers.ts:14:26
-    StoreGlobal(GlobalId(4))(%54) @ a613-nested-initializers.ts:14:7
-    %55: Data(Nullable(Array(I32))) = Coerce(Null:Null) @ a613-nested-initializers.ts:15:18
-    %56: Data(Map(Str, Array(I32))) = LoadGlobal(GlobalId(1))() @ a613-nested-initializers.ts:15:18
-    %57: Data(Str) = StringLiteral("k")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 24 } }] @ a613-nested-initializers.ts:15:24
-    %58: Data(Nullable(Array(I32))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Array(I32))), Data(Str)], return_type: Some(Data(Nullable(Array(I32)))) })(%56, %57) count=Uncounted invalidates=[ValueId(53)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 18 } }] @ a613-nested-initializers.ts:15:18
-    %59: Data(Bool) = Binary(Ne)(%58, Null:Null) @ a613-nested-initializers.ts:15:18
-    -> ConditionalBranch { condition: Value(ValueId(59)), then_target: BlockTarget { block: BlockId(19), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(20), arguments: [], ownership: [] } }
-  b19 Some("cond.then"):
-    %62: Data(Array(I32)) = NarrowNonNull(Local)(%58) @ a613-nested-initializers.ts:15:18
-    -> Branch(BlockTarget { block: BlockId(21), arguments: [Value(ValueId(62)), Value(ValueId(58))], ownership: [false, false] })
-  b20 Some("cond.else"):
-    %63: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32, Integer(3):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 32 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 33 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 36 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 39 } }] @ a613-nested-initializers.ts:15:32
-    -> Branch(BlockTarget { block: BlockId(21), arguments: [Value(ValueId(63)), Value(ValueId(58))], ownership: [false, false] })
-  b21(%60: Data(Array(I32)), %61: Data(Nullable(Array(I32)))) Some("cond.merge"):
-    %64: Data(I32) = Length(%60) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 18 } }] @ a613-nested-initializers.ts:15:43
-    StoreGlobal(GlobalId(5))(%64) @ a613-nested-initializers.ts:15:7
+    -> Branch(BlockTarget { block: BlockId(7), arguments: [Value(ValueId(28)), Value(ValueId(12)), Value(ValueId(13))], ownership: [false, false, false] })
+  b7(%19: Data(Nullable(Str)), %20: Data(Nullable(Class(ClassId(1)))), %21: Data(Nullable(Str))) Some("cond.merge"):
+    %29: Data(Bool) = Binary(Ne)(%19, Null:Null) @ a613-nested-initializers.ts:12:20
+    -> ConditionalBranch { condition: Value(ValueId(29)), then_target: BlockTarget { block: BlockId(8), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(9), arguments: [], ownership: [] } }
+  b8 Some("cond.then"):
+    %33: Data(Str) = NarrowNonNull(Local)(%19) @ a613-nested-initializers.ts:12:20
+    -> Branch(BlockTarget { block: BlockId(10), arguments: [Value(ValueId(33)), Value(ValueId(20)), Value(ValueId(19))], ownership: [false, false, false] })
+  b9 Some("cond.else"):
+    %34: Data(Str) = StringLiteral("deep")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 12, col: 43 } }] @ a613-nested-initializers.ts:12:43
+    -> Branch(BlockTarget { block: BlockId(10), arguments: [Value(ValueId(34)), Value(ValueId(20)), Value(ValueId(19))], ownership: [false, false, false] })
+  b10(%30: Data(Str), %31: Data(Nullable(Class(ClassId(1)))), %32: Data(Nullable(Str))) Some("cond.merge"):
+    StoreGlobal(GlobalId(2))(%30) @ a613-nested-initializers.ts:12:7
+    %35: Data(Nullable(Str)) = Coerce(Null:Null) @ a613-nested-initializers.ts:13:23
+    %36: Data(Nullable(Str)) = Coerce(Null:Null) @ a613-nested-initializers.ts:13:38
+    %37: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 23 } }] @ a613-nested-initializers.ts:13:23
+    %38: Data(Bool) = Binary(Ne)(%37, Null:Null) @ a613-nested-initializers.ts:13:23
+    -> ConditionalBranch { condition: Value(ValueId(38)), then_target: BlockTarget { block: BlockId(11), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(12), arguments: [], ownership: [] } }
+  b11 Some("cond.then"):
+    %42: Data(Str) = NarrowNonNull(Local)(%37) @ a613-nested-initializers.ts:13:23
+    -> Branch(BlockTarget { block: BlockId(13), arguments: [Value(ValueId(42)), Value(ValueId(37)), Value(ValueId(36))], ownership: [false, false, false] })
+  b12 Some("cond.else"):
+    %43: Data(Str) = StringLiteral("e0")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 32 } }] @ a613-nested-initializers.ts:13:32
+    -> Branch(BlockTarget { block: BlockId(13), arguments: [Value(ValueId(43)), Value(ValueId(37)), Value(ValueId(36))], ownership: [false, false, false] })
+  b13(%39: Data(Str), %40: Data(Nullable(Str)), %41: Data(Nullable(Str))) Some("cond.merge"):
+    %44: Data(Nullable(Str)) = Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: Some(Data(Nullable(Str))) })() traps=[Trap { kind: Call, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 38 } }] @ a613-nested-initializers.ts:13:38
+    %45: Data(Bool) = Binary(Ne)(%44, Null:Null) @ a613-nested-initializers.ts:13:38
+    -> ConditionalBranch { condition: Value(ValueId(45)), then_target: BlockTarget { block: BlockId(14), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(15), arguments: [], ownership: [] } }
+  b14 Some("cond.then"):
+    %49: Data(Str) = NarrowNonNull(Local)(%44) @ a613-nested-initializers.ts:13:38
+    -> Branch(BlockTarget { block: BlockId(16), arguments: [Value(ValueId(49)), Value(ValueId(40)), Value(ValueId(44))], ownership: [false, false, false] })
+  b15 Some("cond.else"):
+    %50: Data(Str) = StringLiteral("e1")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 47 } }] @ a613-nested-initializers.ts:13:47
+    -> Branch(BlockTarget { block: BlockId(16), arguments: [Value(ValueId(50)), Value(ValueId(40)), Value(ValueId(44))], ownership: [false, false, false] })
+  b16(%46: Data(Str), %47: Data(Nullable(Str)), %48: Data(Nullable(Str))) Some("cond.merge"):
+    %51: Data(Array(Str)) = ArrayLiteral(%39, %46) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 22 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 23 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 13, col: 38 } }] @ a613-nested-initializers.ts:13:22
+    StoreGlobal(GlobalId(3))(%51) @ a613-nested-initializers.ts:13:7
+    %52: Data(Func(FuncType { params: [], ret: Str })) = MakeClosure(FunctionId(14))() @ a613-nested-initializers.ts:14:26
+    StoreGlobal(GlobalId(4))(%52) @ a613-nested-initializers.ts:14:7
+    %53: Data(Nullable(Array(I32))) = Coerce(Null:Null) @ a613-nested-initializers.ts:15:18
+    %54: Data(Map(Str, Array(I32))) = LoadGlobal(GlobalId(1))() @ a613-nested-initializers.ts:15:18
+    %55: Data(Str) = StringLiteral("k")() traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 24 } }] @ a613-nested-initializers.ts:15:24
+    %56: Data(Nullable(Array(I32))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Array(I32))), Data(Str)], return_type: Some(Data(Nullable(Array(I32)))) })(%54, %55) count=Uncounted invalidates=[ValueId(51)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 18 } }] @ a613-nested-initializers.ts:15:18
+    %57: Data(Bool) = Binary(Ne)(%56, Null:Null) @ a613-nested-initializers.ts:15:18
+    -> ConditionalBranch { condition: Value(ValueId(57)), then_target: BlockTarget { block: BlockId(17), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(18), arguments: [], ownership: [] } }
+  b17 Some("cond.then"):
+    %60: Data(Array(I32)) = NarrowNonNull(Local)(%56) @ a613-nested-initializers.ts:15:18
+    -> Branch(BlockTarget { block: BlockId(19), arguments: [Value(ValueId(60)), Value(ValueId(56))], ownership: [false, false] })
+  b18 Some("cond.else"):
+    %61: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32, Integer(3):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 32 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 33 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 36 } }, Trap { kind: Allocation, pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 39 } }] @ a613-nested-initializers.ts:15:32
+    -> Branch(BlockTarget { block: BlockId(19), arguments: [Value(ValueId(61)), Value(ValueId(56))], ownership: [false, false] })
+  b19(%58: Data(Array(I32)), %59: Data(Nullable(Array(I32)))) Some("cond.merge"):
+    %62: Data(I32) = Length(%58) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a613-nested-initializers.ts", line: 15, col: 18 } }] @ a613-nested-initializers.ts:15:43
+    StoreGlobal(GlobalId(5))(%62) @ a613-nested-initializers.ts:15:7
     -> Return { value: None, pos: Pos { file: "a613-nested-initializers.ts", line: 7, col: 5 } }
 fn f14 "<lambda a613-nested-initializers.ts:14:26>" kind=Lambda exported=false generator=false async=false -> Str entry=b0 @ a613-nested-initializers.ts:14:26
   value %0: Data(Nullable(Str)) name=None

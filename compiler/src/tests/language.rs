@@ -983,6 +983,7 @@ fn absence_capable_member_read_in_absent_arm_is_rejected() {
     .expect_err("the absent arm must not permit a member read");
     assert_eq!(diagnostics[0].code, RuleCode::S100);
     assert!(diagnostics[0].message.contains("present arm"));
+    assert!(diagnostics[0].message.contains("or a fallback with `??`"));
 }
 
 #[test]
@@ -1002,6 +1003,7 @@ fn absence_capable_member_reassignment_invalidates_narrowing() {
     .expect_err("field reassignment must kill the presence fact");
     assert_eq!(diagnostics[0].code, RuleCode::S100);
     assert!(diagnostics[0].message.contains("present arm"));
+    assert!(diagnostics[0].message.contains("or a fallback with `??`"));
 }
 
 #[test]
@@ -1286,5 +1288,25 @@ fn string_as_a_global_value_or_constructor_is_rejected() {
     ] {
         let err = check_one(src).unwrap_err();
         assert!(!err.is_empty(), "{src} was accepted");
+    }
+}
+
+/// §442 rule 7. Cost: three checker calls, with no execution tier.
+#[test]
+fn nullish_fallback_has_one_hir_owner() {
+    for (decl, expr) in [
+        ("@Descriptor class C { s!: string; }", "q?.s"),
+        ("@Descriptor class C { rs?: A; }", "q?.rs"),
+        (
+            "@Descriptor class D { rs?: A; } @Descriptor class C { k!: D | null; }",
+            "q?.k?.rs",
+        ),
+    ] {
+        let source = format!(
+            "type A = \"x\" | \"y\"; {decl} function f(q: C | null): string {{ return {expr} ?? marker(\"fallback-marker\"); }} function marker(s: string): string {{ return s; }}"
+        );
+        let module = check_one(&source).expect("clean check");
+        let body = format!("{:?}", module.functions[0].body);
+        assert_eq!(body.matches("fallback-marker").count(), 1, "{expr}");
     }
 }

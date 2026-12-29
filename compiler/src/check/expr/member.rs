@@ -176,8 +176,13 @@ impl<'p> Checker<'p> {
                 .get(&key)
                 .is_some_and(|fact| fact.narrows_type())
         });
-        if self.is_absence_capable_member_expr(&expr) && !allow_absence_test && !narrowed {
-            self.reject_subset(RejectionSite::DescriptorAbsentMemberRead, "an absence-capable descriptor member requires the present arm of `!= undefined` / `!== undefined` or the inverse arm of `== undefined` / `=== undefined`", expr.pos.clone());
+        if self.is_absence_capable_member_expr(&expr)
+            && !allow_absence_test
+            && !narrowed
+            && self.staying.descriptor_permits.get(&expr.pos)
+                != Some(&crate::check::descriptor_read::Permit::Fallback)
+        {
+            self.reject_subset(RejectionSite::DescriptorAbsentMemberRead, "an absence-capable descriptor member requires the present arm of `!= undefined` / `!== undefined` or the inverse arm of `== undefined` / `=== undefined`, or a fallback with `??`", expr.pos.clone());
             expr.ty = Type::Error;
         }
         expr

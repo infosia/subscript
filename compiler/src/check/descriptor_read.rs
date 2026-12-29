@@ -10,6 +10,7 @@ use oxc_span::{GetSpan, Span};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Permit {
     Value,
+    Fallback,
     Test,
 }
 
@@ -55,7 +56,7 @@ impl Checker<'_> {
         }
         self.staying.descriptor_reads.insert(value.pos.clone());
         let permitted = match self.staying.descriptor_permits.get(&value.pos) {
-            Some(Permit::Value) => true,
+            Some(Permit::Value | Permit::Fallback) => true,
             Some(Permit::Test) => self.apparent_type(&value.ty) == Type::Bool,
             None => false,
         };
@@ -272,5 +273,95 @@ mod tests {
             r#"x?: A = "x";"#,
             r#"switch (d.x) { case "x": break; case "y": break; }"#
         ));
+    }
+}
+
+#[cfg(test)]
+mod absent_tests {
+    use crate::{check_program, SourceFile};
+
+    /// §442 rule 5. Cost: twenty small checker invocations, with no code generation.
+    #[test]
+    fn unguarded_consumers_require_presence() {
+        for body in [
+            "print(d.x);",
+            "const s = `${d.x}`;",
+            "const s = \"\" + d.x;",
+            "const same = d.x === \"x\";",
+            "switch (d.x) { case \"x\": break; case \"y\": break; }",
+            "const other: D = { x: d.x };",
+            "take(d.x);",
+            "text(d.x);",
+            "const other: S = { s: d.x };",
+            "const x = q?.x;",
+        ] {
+            let prefix = "type A = \"x\" | \"y\"; @Descriptor class D { x?: A; } function take(x: A): void {} function text(x: string): void {} @Descriptor class S { s!: string; } function f(q: D | null): void { const d: D = {};";
+            let source = format!("{prefix} {body} }} export function main(): void {{}}");
+            let errors = check_program(&[SourceFile::new("absent.ts", &source)]).unwrap_err();
+            let code = if body.contains("q?.") {
+                crate::diag::RuleCode::S012
+            } else {
+                crate::diag::RuleCode::S100
+            };
+            assert!(
+                errors.iter().any(|error| error.code == code),
+                "{body}: {errors:?}"
+            );
+            let control = if body.contains("q?.") {
+                source.replace("const x = q?.x;", "const x = q?.x ?? \"y\";")
+            } else {
+                source.replace(body, &format!("if (d.x !== undefined) {{ {body} }}"))
+            };
+            assert!(
+                check_program(&[SourceFile::new("present.ts", &control)]).is_ok(),
+                "{control}"
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod fallback_tests {
+    use crate::{check_program, SourceFile};
+
+    /// §442 rule 3. Cost: ten checker invocations, with no code generation.
+    #[test]
+    fn fallback_uses_the_nullish_join() {
+        for operand in ["d.x", "q?.x"] {
+            for fallback in ["null", "\"z\"", "a", "s"] {
+                let source = format!("type A = \"x\" | \"y\"; @Descriptor class D {{ x?: A; }} function f(q: D | null, a: A | null, s: string): void {{ const d: D = {{}}; const x = {operand} ?? {fallback}; }} export function main(): void {{}}");
+                assert!(
+                    check_program(&[SourceFile::new("fallback.ts", &source)]).is_ok(),
+                    "{source}"
+                );
+            }
+            let source = format!("type A = \"x\" | \"y\"; @Descriptor class D {{ x?: A; }} function f(q: D | null): void {{ const d: D = {{}}; const x: A = {operand} ?? \"z\"; }} export function main(): void {{}}");
+            let errors = check_program(&[SourceFile::new("fallback.ts", &source)]).unwrap_err();
+            assert!(
+                errors.iter().any(|e| e.code == crate::diag::RuleCode::S100
+                    && e.message == "type mismatch: the initializer expects `A`, got `string`"),
+                "{errors:?}"
+            );
+        }
+    }
+    /// §442 rule 5. Cost: three checker invocations, with no code generation.
+    #[test]
+    fn chain_reads_the_presence_fact() {
+        let source = "type A = \"x\" | \"y\"; @Descriptor class D { x?: A; } function f(q: D | null): void { if (q !== null && q.x !== undefined) { print(q?.x.toUpperCase() ?? \"none\"); } } export function main(): void {}";
+        assert!(check_program(&[SourceFile::new("chain.ts", source)]).is_ok());
+        let errors = check_program(&[SourceFile::new(
+            "chain.ts",
+            &source.replace(" && q.x !== undefined", ""),
+        )])
+        .unwrap_err();
+        assert!(errors.iter().any(|e| e.code == crate::diag::RuleCode::S100
+            && e.message.contains("fallback before the next link")));
+        let corrected = source
+            .replace(
+                "q?.x.toUpperCase() ?? \"none\"",
+                "(q?.x ?? \"none\").toUpperCase()",
+            )
+            .replace(" && q.x !== undefined", "");
+        assert!(check_program(&[SourceFile::new("chain.ts", &corrected)]).is_ok());
     }
 }

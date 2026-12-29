@@ -25,11 +25,6 @@ implementation commit of that section.
     `unknown local` (§440.5 item 1). Rare. The same group at
     the top level runs.
 
-98. A descriptor literal that omits an absence-capable alias
-    member (`rs?: A` with no initializer) stops the process in
-    `JSON.stringify(c)` and in `q?.rs ?? "y"` (review of §441;
-    the dev tier ends on a signal, the ship tier with exit 1).
-    With the member present, each runs.
 100. A method that changes `this`, called on a value-class
     result that no place holds (`mk().bump()`,
     `(q ?? d).bump()`), changes a copy with no diagnostic. A
@@ -133,6 +128,12 @@ implementation commit of that section.
       `Enum | null`, and `find` on `A[]` stay as they are; they
       are not open items.
 
+102. An assignment in the right operand of `&&` does not count
+    for the true path: `let s: string; if (q !== null && f(s = "z")) { print(s); }`
+    has S100 "read before assignment"; `tsc` accepts (review
+    of §442). Since §442 the same holds for a `let` that one
+    link of an optional chain assigns and a later link reads.
+
 95. In a function, a lambda default with no annotation that
     calls a lambda declared before it has a false S100:
     `const M = (x: string): string => x; const L = (a: string, b = M(a)): string => a + b;`
@@ -159,7 +160,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §441 did not run on that host. The Windows
+    `525f516d`: §407 to §442 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -312,6 +313,7 @@ tier alone ranks below groups 2 to 5a.
 - A `Prefix` in an initializer: §439.6 items 1, 4, 5.
 - The owner index of a lambda default: §440.5 item 4.
 - A defaulted optional descriptor member: §441.6 items 1 to 7.
+- An absent descriptor member: §442.5 items 2 to 4.
 - `n ?? "k" ?? "m"` with a nullable `n` is accepted; `tsc` has
   TS2881 (item 101; review of §441).
 - A `null`-typed value and its reader: §431.4 items 1 to 6.

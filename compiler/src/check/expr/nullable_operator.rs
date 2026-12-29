@@ -241,6 +241,22 @@ impl<'p> Checker<'p> {
                     }
 
                     current = self.check_optional_member(current, member, fx);
+                    let present = path_key(&current).is_some_and(|key| {
+                        fx.narrowed
+                            .get(&key)
+                            .is_some_and(|fact| fact.narrows_type())
+                    });
+                    if index + 1 < steps.len()
+                        && self.is_absence_capable_member_expr(&current)
+                        && !present
+                    {
+                        self.reject_subset(
+                            RejectionSite::DescriptorAbsentMemberRead,
+                            "an absence-capable descriptor member needs a fallback before the next link; use `(q?.rs ?? \"none\").toUpperCase()`",
+                            current.pos.clone(),
+                        );
+                        current.ty = Type::Error;
+                    }
                     index += 1;
                     ends_in_call = false;
                 }
@@ -333,7 +349,10 @@ impl<'p> Checker<'p> {
         // §232 rule 1: the left operand of `??` keeps the context.
         let left_ctx = self.operand_context(&binary.left, ctx);
         let left_ast = unparen_expr(&binary.left);
-        self.permit_descriptor(&binary.left, crate::check::descriptor_read::Permit::Value);
+        self.permit_descriptor(
+            &binary.left,
+            crate::check::descriptor_read::Permit::Fallback,
+        );
         if let ast::Expression::ChainExpression(chain) = left_ast {
             self.optional_chain_context = left_ctx;
             let plan = self.check_optional_plan(chain, fx);
@@ -353,6 +372,15 @@ impl<'p> Checker<'p> {
         }
         if self.apparent_type(&(left.ty)) == Type::Error {
             return self.err_expr(pos);
+        }
+        // §442 rules 3 and 4: absence selects the fallback before a value read.
+        if self.is_absence_capable_member_expr(&left) {
+            let plan = OptionalPlan {
+                tests: Vec::new(),
+                value: left,
+                ends_in_call: false,
+            };
+            return self.finish_nullish_plan(plan, &binary.right, fx, pos);
         }
         if self.defaulted_descriptor_read(&left)
             && !matches!(self.apparent_type(&left.ty), Type::Nullable(_, _))
@@ -469,6 +497,59 @@ impl<'p> Checker<'p> {
     ) -> hir::Expr {
         if self.apparent_type(&(plan.value.ty)) == Type::Error {
             return self.err_expr(pos);
+        }
+        if self.is_absence_capable_member_expr(&plan.value) {
+            let ty = plan.value.ty.clone();
+            let id = self.next_compound_local_id;
+            self.next_compound_local_id += 1;
+            let name = format!("[[compound#{id}.present]]");
+            let local = hir::Expr {
+                pending_work: None,
+                kind: ExprKind::Local(name.clone(), ty.clone(), false),
+                ty: ty.clone(),
+                pos: pos.clone(),
+            };
+            fx.push_synthetic_prefix(hir::Stmt::Let {
+                name,
+                ty: ty.clone(),
+                mutable: true,
+                dispose: false,
+                init: hir::Expr {
+                    pending_work: None,
+                    kind: ExprKind::Zero,
+                    ty: ty.clone(),
+                    pos: pos.clone(),
+                },
+                pos: pos.clone(),
+            });
+            let assigned = hir::Expr {
+                pending_work: None,
+                kind: ExprKind::Assign {
+                    update: None,
+                    op: None,
+                    target: Box::new(local.clone()),
+                    value: Box::new(plan.value),
+                },
+                ty,
+                pos: pos.clone(),
+            };
+            plan.tests.push(hir::Expr {
+                pending_work: None,
+                kind: ExprKind::AbsenceTest {
+                    value: Box::new(assigned),
+                    negated: true,
+                },
+                ty: Type::Bool,
+                pos: pos.clone(),
+            });
+            plan.value = local;
+            let skipped = Self::flow_edge_leaving_scopes(fx, fx.scopes.len());
+            let ty = plan.value.ty.clone();
+            let mut fallback = self.check_expr(right_ast, Some(&ty), fx);
+            Self::join_skipped_operand(fx, skipped);
+            let result =
+                self.nullish_result_type(&mut plan.value, &mut fallback, fx, "the right operand");
+            return self.render_nullish_cond(plan.tests, plan.value, fallback, result, pos);
         }
         let skipped = self.nullish_skipped_edge(&plan.value, fx);
         let value_ty = plan.value.ty.clone();
@@ -660,15 +741,30 @@ impl<'p> Checker<'p> {
         ty: Type,
         pos: Pos,
     ) -> hir::Expr {
-        tests.into_iter().rev().fold(value, |then, cond| hir::Expr {
+        // §442 rule 7: short-circuit tests share one fallback expression.
+        let mut tests = tests.into_iter();
+        let Some(first) = tests.next() else {
+            return value;
+        };
+        let cond = tests.fold(first, |left, right| hir::Expr {
+            pending_work: None,
+            kind: ExprKind::Binary {
+                op: BinOp::And,
+                left: Box::new(left),
+                right: Box::new(right),
+            },
+            ty: Type::Bool,
+            pos: pos.clone(),
+        });
+        hir::Expr {
             pending_work: None,
             kind: ExprKind::Cond {
                 cond: Box::new(cond),
-                then: Box::new(then),
-                els: Box::new(fallback.clone()),
+                then: Box::new(value),
+                els: Box::new(fallback),
             },
-            ty: ty.clone(),
-            pos: pos.clone(),
-        })
+            ty,
+            pos,
+        }
     }
 }

@@ -362,8 +362,9 @@ closed-set exhaustiveness checked (`compiler.md` §41; accept adds
 *Revised 2026-08-02 (R16):* inside a `@Descriptor` class, `name?: A`
 with no initializer (A a Q32 alias) declares an absence-capable
 member — absent is distinct from every value, spellable only by
-omission, read only through `!== undefined` or `!= undefined` presence
-narrowing (and the inverse `===`/`==`, `compiler.md` §144);
+omission, read through `!== undefined` or `!= undefined` presence
+narrowing (and the inverse `===`/`==`, `compiler.md` §144) or with
+a `??` fallback (`compiler.md` §442);
 that comparison is one of the legal appearances of the `undefined`
 token. The others are a result `T | undefined` (`compiler.md` §195)
 and a result `void` (`compiler.md` §250). C7 stands everywhere else. `compiler.md` §43; accept adds
@@ -378,6 +379,9 @@ gives `T | undefined` only to a function result (`compiler.md` §195),
 so the chain fails with S012. A non-nullable left
 operand of `??`, or a non-nullable tested receiver, fails with S100
 (`tsc` accepts; narrowing). Accept: `a177`. Reject: `r177`, `r178`.
+*Revised 2026-12-30 (`compiler.md` §441, §442):* a defaulted
+optional member and an absence-capable member of a descriptor
+class are legal left operands of `??`.
 
 *Revised 2026-10-26 (`compiler.md` §195):* `T | undefined` is legal
 as the result type of a function declaration or a class method, for

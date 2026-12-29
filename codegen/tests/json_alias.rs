@@ -82,3 +82,46 @@ fn alias_helper_counts_stay_equal_for_repeated_calls() {
         assert_eq!(count(1), count(20));
     }
 }
+
+/// §442 rule 2. Cost: one checker and interpreter invocation for two mismatches.
+#[test]
+fn absent_member_keeps_explicit_mismatches() {
+    let source = r#"type A = "x" | "y"; @Descriptor class D { a?: A; }
+export function main(): void {
+ for (const s of ['{"a":"z"}', '{"a":null}']) {
+  try { JSON.parse<D>(s); } catch(e) { if(e instanceof Error) { print(e.message); } }
+ }
+}"#;
+    let hir = check_program(&[SourceFile::new("mismatch.ts", source)]).unwrap();
+    let lir = subscript_codegen::lir::lower_module(&hir).unwrap();
+    assert_eq!(subscript_codegen::interpreter::interpret(&lir).unwrap(), b"JSON.parse: document does not match D at $.a: expected A, found string\nJSON.parse: document does not match D at $.a: expected A, found null\n");
+}
+
+/// §442 rules 3 and 4. Cost: one program in three tiers, with four receiver evaluations per tier.
+#[test]
+fn fallback_reads_each_receiver_once() {
+    let source = r#"type A = "x" | "y"; @Descriptor class D { a?: A; }
+let count: i32 = 0;
+function get(present: boolean): D { count += 1; if (present) { return { a: "x" }; } return {}; }
+function nullable(present: boolean): D | null { return get(present); }
+export function main(): void {
+ print(get(false).a ?? "y"); print(get(true).a ?? "y");
+ print(nullable(false)?.a ?? "y"); print(nullable(true)?.a ?? "y");
+ print(`${count}`);
+}"#;
+    let hir = check_program(&[SourceFile::new("receiver.ts", source)]).unwrap();
+    let lir = subscript_codegen::lir::lower_module(&hir).unwrap();
+    assert_eq!(
+        subscript_codegen::interpreter::interpret(&lir).unwrap(),
+        b"y\nx\ny\nx\n4\n"
+    );
+    let files = [SourceFile::new("receiver.ts", source)];
+    assert_eq!(
+        subscript_codegen::run_jit(&files).unwrap(),
+        b"y\nx\ny\nx\n4\n"
+    );
+    assert_eq!(
+        subscript_codegen::run_c_aot(&files).unwrap(),
+        b"y\nx\ny\nx\n4\n"
+    );
+}

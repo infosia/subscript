@@ -758,22 +758,45 @@ impl<'p> Checker<'p> {
                 pos,
             ))
         };
+        let fields = crate::check::initializer::field_inputs(&self.classes[id.0].fields);
+        let has_absence = json_fields(&fields).any(|field| field.is_absence_capable);
+        let emitted = json_local("emitted", Type::Bool, pos);
         let mut body = vec![raw(self, "{")];
-        for (index, field) in json_fields(&crate::check::initializer::field_inputs(
-            &self.classes[id.0].fields,
-        ))
-        .enumerate()
-        {
-            if index != 0 {
-                body.push(raw(self, ","));
+        if has_absence {
+            body.push(hir::Stmt::Let {
+                name: "emitted".into(),
+                ty: Type::Bool,
+                mutable: true,
+                dispose: false,
+                init: json_bool(false, pos),
+                pos: pos.clone(),
+            });
+        }
+        for (index, field) in json_fields(&fields).enumerate() {
+            let mut member_body = Vec::new();
+            if has_absence {
+                member_body.push(hir::Stmt::If {
+                    cond: emitted.clone(),
+                    then: vec![raw(self, ",")],
+                    els: None,
+                    pos: pos.clone(),
+                });
+                member_body.push(hir::Stmt::Expr(json_assign(
+                    emitted.clone(),
+                    json_bool(true, pos),
+                    Type::Bool,
+                    pos,
+                )));
+            } else if index != 0 {
+                member_body.push(raw(self, ","));
             }
-            body.push(hir::Stmt::Expr(self.json_call(
+            member_body.push(hir::Stmt::Expr(self.json_call(
                 JsonFn::Str,
                 vec![locals.builder(), json_string(&field.name, pos)],
                 Type::Void,
                 pos,
             )));
-            body.push(raw(self, ":"));
+            member_body.push(raw(self, ":"));
             let field_value = hir::Expr {
                 pending_work: None,
                 kind: ExprKind::Field {
@@ -783,12 +806,31 @@ impl<'p> Checker<'p> {
                 ty: self.field_type(id, field),
                 pos: pos.clone(),
             };
-            body.push(hir::Stmt::Expr(script_call(
+            let present = hir::Expr {
+                pending_work: None,
+                kind: ExprKind::AbsenceTest {
+                    value: Box::new(field_value.clone()),
+                    negated: true,
+                },
+                ty: Type::Bool,
+                pos: pos.clone(),
+            };
+            member_body.push(hir::Stmt::Expr(script_call(
                 names[json_type_index(types, &self.field_type(id, field))?].clone(),
                 vec![locals.builder(), field_value],
                 Type::Void,
                 pos,
             )));
+            if field.is_absence_capable {
+                body.push(hir::Stmt::If {
+                    cond: present,
+                    then: member_body,
+                    els: None,
+                    pos: pos.clone(),
+                });
+            } else {
+                body.extend(member_body);
+            }
         }
         body.push(raw(self, "}"));
         Ok(body)
@@ -1105,7 +1147,7 @@ impl<'p> Checker<'p> {
                             pos,
                         ))
                     };
-                    body.push(json_record_false_unless(
+                    let mut member_body = vec![json_record_false_unless(
                         json_binary(BinOp::Ne, local.clone(), json_u64(0, pos), Type::Bool, pos),
                         vec![
                             self.json_leaf_record(
@@ -1117,17 +1159,27 @@ impl<'p> Checker<'p> {
                             segment(),
                         ],
                         pos,
-                    ));
-                    body.push(json_record_false_unless(
+                    )];
+                    member_body.push(json_record_false_unless(
                         script_call(
                             validators[json_type_index(types, &resolved_field_ty)?].clone(),
-                            vec![locals.parser(), local],
+                            vec![locals.parser(), local.clone()],
                             Type::Bool,
                             pos,
                         ),
                         vec![segment()],
                         pos,
                     ));
+                    if field.is_absence_capable {
+                        body.push(hir::Stmt::If {
+                            cond: json_binary(BinOp::Ne, local, json_u64(0, pos), Type::Bool, pos),
+                            then: member_body,
+                            els: None,
+                            pos: pos.clone(),
+                        });
+                    } else {
+                        body.extend(member_body);
+                    }
                 }
                 body.push(return_value(json_bool(true, pos)));
                 Ok(body)
@@ -1375,12 +1427,42 @@ impl<'p> Checker<'p> {
                         Type::U64,
                         pos,
                     );
-                    let constructed = script_call(
+                    let mut constructed = script_call(
                         constructors[json_type_index(types, &self.field_type(*id, field))?].clone(),
-                        vec![locals.parser(), field_node],
+                        vec![locals.parser(), field_node.clone()],
                         self.field_type(*id, field),
                         pos,
                     );
+                    if field.is_absence_capable {
+                        let ty = self.field_type(*id, field);
+                        let sentinel = match self.apparent_type(&ty) {
+                            Type::StringAlias(id) => {
+                                self.string_aliases[id.0].absence_discriminant()
+                            }
+                            _ => -1,
+                        };
+                        constructed = hir::Expr {
+                            pending_work: None,
+                            kind: ExprKind::Cond {
+                                cond: Box::new(json_binary(
+                                    BinOp::Ne,
+                                    field_node,
+                                    json_u64(0, pos),
+                                    Type::Bool,
+                                    pos,
+                                )),
+                                then: Box::new(constructed),
+                                els: Box::new(hir::Expr {
+                                    pending_work: None,
+                                    kind: ExprKind::Int(sentinel),
+                                    ty: ty.clone(),
+                                    pos: pos.clone(),
+                                }),
+                            },
+                            ty,
+                            pos: pos.clone(),
+                        };
+                    }
                     body.push(hir::Stmt::Expr(json_assign(
                         json_field(
                             locals.value(Type::Class(*id)),

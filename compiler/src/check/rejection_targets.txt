@@ -383,7 +383,7 @@ DescriptorDefaultOptionalNumericOperand	c-corpus-r315-descriptor-arithmetic-read
 FieldInitializerUninitializedRead	a-s128	S100	§147 rule 2: `this.a` must read an earlier instance field with an initializer; the current field, later fields, fields without initializers, methods, and accessors are forbidden
 FieldInitializerDeclaredRead	c-corpus-r307-current-field	S100	§147 rule 2: `this.x` must read an earlier instance field with an initializer; the current field, later fields, fields without initializers, methods, and accessors are forbidden
 FieldInitializerSelfRead	a-s129	S100	§147 rule 2: `this.f` must read an earlier instance field with an initializer; the current field, later fields, fields without initializers, methods, and accessors are forbidden
-DescriptorAbsentMemberRead	a-s130	S100	an absence-capable descriptor member requires the present arm of `!= undefined` / `!== undefined` or the inverse arm of `== undefined` / `=== undefined`
+DescriptorAbsentMemberRead	a-s130	S100	an absence-capable descriptor member requires the present arm of `!= undefined` / `!== undefined` or the inverse arm of `== undefined` / `=== undefined`, or a fallback with `??`
 ArrayIndexNotInt	a-s132	S100	array indices are `i32`, got `i64`
 FixedArrayIndexNotInt	a-s133	S100	array indices are `i32`, got `i64`
 FixedArrayConstantIndexBounds	a-s134	S100	index 2 out of bounds for FixedArray length 1
