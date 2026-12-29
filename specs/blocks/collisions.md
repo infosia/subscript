@@ -343,6 +343,10 @@ there — `name?: T = expr` is legal: `?` requires the initializer, the
 initializer requires the `?`, omission in a constructing literal takes
 the default, and no `undefined` is observable — C7's parameter-default
 rule (`a11`) extended to members. Everywhere else `?` stays rejected.
+*Revised 2026-12-29 (`compiler.md` §441):* a read of such a member
+is accepted only in a position where `tsc` accepts
+`T | undefined`, and `o.name ?? e` is accepted with the value of
+the member.
 
 **Q32 exception (owner, 2026-07-31): closed string-literal unions as
 named aliases.** `type Name = "a" | "b";` declares a closed,
