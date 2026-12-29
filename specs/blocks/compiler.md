@@ -482,3 +482,4 @@ Every section, with its status:
 | §439 | An initializer holds a stored operand | active | [`s439-an-initializer-holds-a-stored-operand.md`](compiler/s439-an-initializer-holds-a-stored-operand.md) |
 | §440 | Two stops of the build in a lambda default | active | [`s440-two-stops-of-the-build-in-a-lambda-default.md`](compiler/s440-two-stops-of-the-build-in-a-lambda-default.md) |
 | §441 | A read of a defaulted optional descriptor member | active | [`s441-a-read-of-a-defaulted-optional-descriptor-member.md`](compiler/s441-a-read-of-a-defaulted-optional-descriptor-member.md) |
+| §442 | An absent descriptor member in JSON and in a fallback | active | [`s442-an-absent-descriptor-member-in-json-and-in-a-fallback.md`](compiler/s442-an-absent-descriptor-member-in-json-and-in-a-fallback.md) |
