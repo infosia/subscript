@@ -924,11 +924,18 @@ impl<'p> Checker<'p> {
         ty: &Type,
         fx: &mut FnCtx<'p>,
     ) -> hir::Expr {
-        let mut value = self
-            .finish_parameter_initializer(initializer, ty)
-            .unwrap_or_else(|| self.check_expr(source, Some(ty), fx));
-        self.require_expr_assignable(&mut value, ty, fx, "the default value");
-        value
+        // compiler.md §438 rule 1: every parameter default owns its prefix.
+        fx.with_synthetic_owner(
+            SyntheticOwnerKind::Initializer(self.pos(source.span())),
+            |fx| {
+                let mut value = self
+                    .finish_parameter_initializer(initializer, ty)
+                    .unwrap_or_else(|| self.check_expr(source, Some(ty), fx));
+                self.require_expr_assignable(&mut value, ty, fx, "the default value");
+                value
+            },
+        )
+        .0
     }
 
     /// Check a handle default in its body so its origins use that body's

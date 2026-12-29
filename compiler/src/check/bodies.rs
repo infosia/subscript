@@ -420,12 +420,10 @@ impl<'p> Checker<'p> {
             let Some(ps) = sig.params.get(i) else { break };
             let pos = self.pos(p.span);
             let mut initializer = ps.initializer.clone();
-            let default = p.initializer.as_ref().map(|a| {
-                fx.with_synthetic_owner(SyntheticOwnerKind::Initializer(self.pos(a.span())), |fx| {
-                    self.check_parameter_default(a, &mut initializer, ps.ty(), fx)
-                })
-                .0
-            });
+            let default = p
+                .initializer
+                .as_ref()
+                .map(|a| self.check_parameter_default(a, &mut initializer, ps.ty(), fx));
             if let Some(scope) = fx.scopes.last_mut() {
                 scope.parameter_names.insert(ps.name.clone());
             }
@@ -610,11 +608,7 @@ impl<'p> Checker<'p> {
                         let Some(ps) = sig.params.get(i) else { break };
                         let mut initializer = ps.initializer.clone();
                         let default = param.initializer.as_ref().map(|a| {
-                            fx.with_synthetic_owner(
-                                SyntheticOwnerKind::Initializer(self.pos(a.span())),
-                                |fx| self.check_parameter_default(a, &mut initializer, ps.ty(), fx),
-                            )
-                            .0
+                            self.check_parameter_default(a, &mut initializer, ps.ty(), &mut fx)
                         });
                         let param_pos = self.pos(param.span);
                         let origins = default.as_ref().map_or_else(Default::default, |value| {

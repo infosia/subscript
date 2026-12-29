@@ -65,3 +65,63 @@ time; the default runs at each call.
    or its output, apart from the new entries; the emitted C of
    each accept entry is byte-equal.
 5. `tools/gate.sh full`: exit 0.
+
+### 438.4 The form
+
+- `check_parameter_default` (`check/initializer.rs`) enters the
+  initializer owner itself. A function, a method, a
+  constructor, and a lambda call it; no caller sets the owner.
+- The kinds of stored operand: a receiver of `??`, `?.`,
+  `||=`, `&&=`, and `??=`; the receiver of a `push` with two
+  arguments or more; an argument of such a `push`. A `push`
+  with one argument, and `gk().n += 1`, store nothing and
+  run in each kind of default.
+- The two diagnostic entries (`divergence/established_tail.rs`)
+  show a field initializer and a parameter default in each
+  block. They serve the field, the module `const`, and the
+  parameter default.
+
+### 438.5 Open
+
+1. Defaults that an ordinary program writes are S100 in a
+   lambda, as in a function: `m.get("a") ?? "d"`,
+   `arr[0] ?? "o"`, `k?.q() ?? null` (backlog item 91).
+2. The unit test states the kinds of stored operand by hand;
+   a new variant of `SyntheticUse` does not make it fail.
+3. The example of the diagnostic shows `??` for `||=`, `&&=`,
+   and `??=` too. At the pin too.
+
+### 438.6 Phase Review
+
+Two rounds of the coding agent and one review, of round 1:
+CRITICAL 0, MAJOR 0, MINOR 4.
+
+- 97 programs of lambda defaults that need no stored receiver
+  (an earlier parameter, a captured local, `this`, a nested
+  lambda with `??` in its body, callbacks, async, generic
+  forms): each has the verdict and the output of the pin, and
+  the output of `node`.
+- 21 default expressions in 35 positions, 735 programs: no
+  internal error in the new build; one initializer S100 for
+  each site.
+- `check`, `run`, and the emitted C of 576 files of
+  `corpus/accept` and `examples/` equal the pin; of the 627
+  reject files, `r708` to `r713` differ.
+- MINOR 1: the two blocks of the diagnostic showed two
+  programs. MINOR 2: the six new rows changed the example of
+  the S100 rule in the generated reference. MINOR 3: no test
+  row for a lambda in an argument. Round 2 closed the three;
+  §438.5 item 2 is the other part of MINOR 3. MINOR 4: the
+  backlog item, deleted in this commit.
+
+No review read round 2: it changed two diagnostic entries, the
+order of six rows, six entry files, and one test.
+
+The coding agent ran the gate on the tree of round 1 with no
+request; the gate below is the planner's, on the tree of
+round 2.
+
+Gate: `gate full c491c4d7… dirty:15 debug 4818/0/10 release 4795/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0`. The Linux and Windows gates did not run.
+
+`r708` to `r712` stop the build at the pin; `r713` runs at the
+pin. The unit test costs 0.10 s (66 checker calls).

@@ -6,6 +6,12 @@ use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
     ("r694-s436-interface-unused.ts", RuleCode::S100, 8),
+    ("r708-lambda-default-mod-lambda-qq.ts", RuleCode::S100, 9),
+    ("r709-lambda-default-mod-lambda-opt.ts", RuleCode::S100, 9),
+    ("r710-lambda-default-mod-lambda-lor.ts", RuleCode::S100, 8),
+    ("r711-lambda-default-async-mod-lam.ts", RuleCode::S100, 9),
+    ("r712-lambda-default-loc-lam-capture.ts", RuleCode::S100, 8),
+    ("r713-lambda-default-local-lambda-qq.ts", RuleCode::S100, 9),
     ("r695-s436-interface-used.ts", RuleCode::S100, 8),
     ("r696-s436-interface-call.ts", RuleCode::S100, 8),
     ("r697-s436-function-type.ts", RuleCode::S100, 8),

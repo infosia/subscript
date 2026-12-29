@@ -999,3 +999,7 @@ fn nonvoid_return_syntax(expr: &ast::Expression) -> bool {
         _ => false,
     }
 }
+
+#[cfg(test)]
+#[path = "lambda_default_tests.rs"]
+mod default_tests;
