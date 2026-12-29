@@ -234,6 +234,14 @@ impl<'a> Analysis<'a> {
         }
     }
     fn expr(&mut self, e: &'a Expr, env: &Env) {
+        if let E::Prefix { statements, value } = &e.kind {
+            let mut inner = env.clone();
+            let parent = self.enter_block();
+            self.sequence(statements, &mut inner);
+            self.expr(value, &inner);
+            self.block = parent;
+            return;
+        }
         match &e.kind {
             E::Local(name, _, _) => {
                 if let Some(id) = env.get(name) {

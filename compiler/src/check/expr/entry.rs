@@ -105,7 +105,7 @@ impl<'p> Checker<'p> {
                 self.expr_async_origins(left, fx),
                 self.expr_async_origins(right, fx),
             ),
-            K::Seq { value, .. } => self.expr_async_origins(value, fx),
+            K::Prefix { value, .. } | K::Seq { value, .. } => self.expr_async_origins(value, fx),
             K::Call {
                 callee: hir::Callee::Arr(_),
                 args,

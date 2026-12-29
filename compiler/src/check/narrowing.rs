@@ -436,6 +436,28 @@ impl Analysis {
     }
 
     fn expression(&mut self, expression: &hir::Expr, classes: &[hir::ClassDef]) {
+        if let ExprKind::Prefix { statements, value } = &expression.kind {
+            let track = !self.const_scopes.is_empty();
+            if track {
+                self.const_scopes.push(
+                    statements
+                        .iter()
+                        .filter_map(|stmt| match stmt {
+                            hir::Stmt::Let { name, .. } => Some((name.clone(), false)),
+                            _ => None,
+                        })
+                        .collect(),
+                );
+            }
+            for statement in statements {
+                self.statement(statement, classes);
+            }
+            self.expression(value, classes);
+            if track {
+                self.const_scopes.pop();
+            }
+            return;
+        }
         if let ExprKind::Local(name, ..) = &expression.kind {
             if self
                 .const_scopes
@@ -1597,13 +1619,7 @@ mod tests {
     #[test]
     fn never_value_stores_keep_the_null_fact() {
         for non_null in [false, true] {
-            let mut fx = FnCtx::new(
-                Type::Void,
-                false,
-                None,
-                crate::check::Evaluation::AtOnce,
-                Default::default(),
-            );
+            let mut fx = FnCtx::new(Type::Void, false, None, crate::check::Evaluation::AtOnce);
             fx.narrowed.insert(NarrowingFact::null("cur", 7));
             if non_null {
                 fx.narrowed.insert(NarrowingFact {
@@ -1644,13 +1660,7 @@ mod tests {
     fn scope_exit_discards_only_facts_that_need_its_const_binding() {
         use crate::check::narrowing_fact::FactKind;
         for nested in [false, true] {
-            let mut fx = FnCtx::new(
-                Type::Void,
-                false,
-                None,
-                crate::check::Evaluation::AtOnce,
-                Default::default(),
-            );
+            let mut fx = FnCtx::new(Type::Void, false, None, crate::check::Evaluation::AtOnce);
             let mut scope = super::super::Scope::default();
             scope.const_keys.insert("i".into(), "inner-i".into());
             scope.vars.insert(

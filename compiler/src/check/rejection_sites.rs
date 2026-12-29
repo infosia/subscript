@@ -378,8 +378,6 @@ pub(crate) enum RejectionSite {
     ElementMethodMovesArray,
     MirrorAnonymousCallback,
     MirrorCallbackProvenanceMissing,
-    InitializerNonPlaceOptionalReceiver,
-    InitializerPushSyntheticLocal,
     GenericInstanceExpansionLimit,
     TopLevelNameClash,
     TopLevelOverloadImplementationMissing,

@@ -172,7 +172,7 @@ impl<'p> Checker<'p> {
     ) -> hir::Expr {
         let mut storage = target.clone();
         self.restore_nullable_storage(&mut storage);
-        let (mut first, mut again) = self.stabilize_logical_place(target, op, prefix, fx);
+        let (mut first, mut again) = self.stabilize_logical_place(target, prefix, fx);
         first.ty = storage.ty.clone();
         again.ty = storage.ty.clone();
         if self.apparent_type(&storage.ty) == Type::Error {
@@ -339,13 +339,12 @@ impl<'p> Checker<'p> {
     fn stabilize_logical_place(
         &mut self,
         target: hir::Expr,
-        op: LogicalAssign,
         prefix: &mut Option<&mut SyntheticPrefix>,
         fx: &mut FnCtx<'p>,
     ) -> (hir::Expr, hir::Expr) {
         match &target.kind {
             ExprKind::Field { .. } | ExprKind::Index { .. } => {
-                self.stabilize_projection(target, op, prefix, fx)
+                self.stabilize_projection(target, prefix, fx)
             }
             _ => (target.clone(), target),
         }
@@ -358,7 +357,6 @@ impl<'p> Checker<'p> {
     fn stabilize_projection(
         &mut self,
         projection: hir::Expr,
-        op: LogicalAssign,
         prefix: &mut Option<&mut SyntheticPrefix>,
         fx: &mut FnCtx<'p>,
     ) -> (hir::Expr, hir::Expr) {
@@ -366,7 +364,7 @@ impl<'p> Checker<'p> {
         let mut again = projection;
         match (&mut first.kind, &mut again.kind) {
             (ExprKind::Field { obj, .. }, ExprKind::Field { obj: later, .. }) => {
-                let (head, tail) = self.stabilize_receiver((**obj).clone(), op, prefix, fx);
+                let (head, tail) = self.stabilize_receiver((**obj).clone(), prefix, fx);
                 **obj = head;
                 **later = tail;
             }
@@ -378,11 +376,11 @@ impl<'p> Checker<'p> {
                     ..
                 },
             ) => {
-                let (head, tail) = self.stabilize_receiver((**obj).clone(), op, prefix, fx);
+                let (head, tail) = self.stabilize_receiver((**obj).clone(), prefix, fx);
                 **obj = head;
                 **later = tail;
                 let (head, tail) =
-                    self.stabilize_logical_operand((**index).clone(), "index", op, prefix, fx);
+                    self.stabilize_logical_operand((**index).clone(), "index", prefix, fx);
                 **index = head;
                 **later_index = tail;
             }
@@ -396,7 +394,6 @@ impl<'p> Checker<'p> {
     fn stabilize_receiver(
         &mut self,
         receiver: hir::Expr,
-        op: LogicalAssign,
         prefix: &mut Option<&mut SyntheticPrefix>,
         fx: &mut FnCtx<'p>,
     ) -> (hir::Expr, hir::Expr) {
@@ -408,9 +405,9 @@ impl<'p> Checker<'p> {
                 ExprKind::Field { .. } | ExprKind::Index { .. }
             )
         {
-            return self.stabilize_projection(receiver, op, prefix, fx);
+            return self.stabilize_projection(receiver, prefix, fx);
         }
-        self.stabilize_logical_operand(receiver, "receiver", op, prefix, fx)
+        self.stabilize_logical_operand(receiver, "receiver", prefix, fx)
     }
 
     /// Binds a non-place operand to a synthetic local. A statement binds it
@@ -420,7 +417,6 @@ impl<'p> Checker<'p> {
         &mut self,
         operand: hir::Expr,
         label: &str,
-        op: LogicalAssign,
         prefix: &mut Option<&mut SyntheticPrefix>,
         fx: &mut FnCtx<'p>,
     ) -> (hir::Expr, hir::Expr) {
@@ -431,23 +427,17 @@ impl<'p> Checker<'p> {
             let local = self.stabilize_compound_operand(operand, label, prefix);
             return (local.clone(), local);
         }
-        self.bind_synthetic_operand(
-            operand,
-            label,
-            crate::check::SyntheticUse::Operand(op.spelling()),
-            fx,
-        )
+        self.bind_synthetic_operand(operand, label, fx)
     }
 
     /// Binds `operand` to a synthetic local that the owner prefix declares.
     /// Returns the store, which runs at the first evaluation, and the later
-    /// read. The owner rejects the prefix in an initializer with no
-    /// statement list, and the text names `role` (§82.1 rule 3).
+    /// read. An initializer or case label holds the declarations in a Prefix
+    /// (compiler.md §439 rule 2).
     pub(super) fn bind_synthetic_operand(
         &mut self,
         operand: hir::Expr,
         label: &str,
-        role: crate::check::SyntheticUse,
         fx: &mut FnCtx<'p>,
     ) -> (hir::Expr, hir::Expr) {
         let id = self.next_compound_local_id;
@@ -468,22 +458,19 @@ impl<'p> Checker<'p> {
             },
             fx,
         );
-        fx.push_logical_synthetic_prefix(
-            hir::Stmt::Let {
-                name: name.clone(),
+        fx.push_synthetic_prefix(hir::Stmt::Let {
+            name: name.clone(),
+            ty: ty.clone(),
+            mutable: true,
+            dispose: false,
+            init: hir::Expr {
+                pending_work: None,
+                kind: ExprKind::Unassigned,
                 ty: ty.clone(),
-                mutable: true,
-                dispose: false,
-                init: hir::Expr {
-                    pending_work: None,
-                    kind: ExprKind::Unassigned,
-                    ty: ty.clone(),
-                    pos: pos.clone(),
-                },
                 pos: pos.clone(),
             },
-            role,
-        );
+            pos: pos.clone(),
+        });
         let local = hir::Expr {
             pending_work: None,
             kind: ExprKind::Local(name, ty.clone(), false),

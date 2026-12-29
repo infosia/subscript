@@ -1543,3 +1543,23 @@ fn a_global_array_cannot_change_its_element_type_across_a_reload() {
     session.call_main().expect("the program keeps running");
     assert_eq!(output(&mut session), "b 3\n");
 }
+
+// compiler.md §439 rule 3: a default changes while module state survives. Cost: 0.07 s.
+#[test]
+fn stored_operand_default_reload_keeps_module_state() {
+    let before = r#"
+function operand(): string | null { return null; }
+const initial: string = operand() ?? "initial";
+let state: string = initial;
+function value(v: string = operand() ?? "old"): string { return v; }
+export function main(): void { print(`${state}:${value()}`); state = "kept"; }
+"#;
+    let mut session = ReloadSession::new(&files(before)).expect("session");
+    session.call_main().expect("first call");
+    assert_eq!(output(&mut session), "initial:old\n");
+    session
+        .reload(&files(&before.replace("\"old\"", "\"new\"")))
+        .expect("default edit");
+    session.call_main().expect("next call");
+    assert_eq!(output(&mut session), "kept:new\n");
+}

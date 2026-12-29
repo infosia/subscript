@@ -177,6 +177,23 @@ pub(crate) fn expression(value: &mut Expr, visit: &mut dyn FnMut(&mut Type, Type
         }
         _ => {}
     }
+    // compiler.md §439 rule 4: call-site defaults contain statement bodies too.
+    if let ExprKind::Call { callee, .. } = &mut value.kind {
+        let defaults = match callee {
+            Callee::NamedLambda { defaults, .. } => Some(defaults),
+            Callee::LambdaSelf { defaults, .. } => defaults.as_mut(),
+            _ => None,
+        };
+        for parameter in defaults
+            .into_iter()
+            .flat_map(|defaults| &mut defaults.params)
+        {
+            visit(&mut parameter.ty, TypeSlot::Storage, &parameter.pos);
+            if let Some(default) = &mut parameter.default {
+                expression(default, visit);
+            }
+        }
+    }
     for child in value.children_mut() {
         match child {
             HirChildMut::Expr(child) => expression(child, visit),

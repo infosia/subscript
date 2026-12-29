@@ -1,10 +1,10 @@
-//! Parameter-default owners (compiler.md §438).
+//! Parameter-default owners (compiler.md §439 rule 2).
 //! Cost: 66 in-process checker calls; measured test time: 0.10 seconds.
 
 use crate::{check_program, SourceFile};
 
 #[test]
-fn parameter_defaults_share_initializer_rejections() {
+fn parameter_defaults_hold_prefix_declarations() {
     let prefix = r#"
 class K { s: string | null = null; b: boolean = false; n: i32 = 0; }
 function gns(): string | null { return null; }
@@ -16,8 +16,7 @@ function next(): i32 { return 1; }
 const N: string | null = null;
 function dflt(): string { return gns() ?? "d"; }
 "#;
-    // This table lists SyntheticUse variants and operator controls by hand.
-    // Operand carries an operator string, so the enum cannot enumerate the source expressions.
+    // This table lists stored operand kinds and operator controls by hand.
     let cases = [
         ("string", "gns() ?? \"d\"", true),
         ("string", "maybe()?.s ?? \"d\"", true),
@@ -31,7 +30,7 @@ function dflt(): string { return gns() ?? "d"; }
         ("string", "N ?? \"d\"", false),
         ("string", "dflt()", false),
     ];
-    for (ty, expr, rejects) in cases {
+    for (ty, expr, prefix_needed) in cases {
         let param = format!("v: {ty} = {expr}");
         let owners = [
             format!("function f({param}): {ty} {{ return v; }}"),
@@ -44,24 +43,35 @@ function dflt(): string { return gns() ?? "d"; }
                  function outer(value: {ty}): {ty} {{ return call(({param}): {ty} => v, value); }}"
             ),
         ];
-        let mut reference = None;
         for owner in owners {
-            let result = check_program(&[SourceFile::new("test.ts", format!("{prefix}{owner}"))]);
-            if rejects {
-                let diagnostics = result.expect_err(&owner);
-                let diagnostic = diagnostics
-                    .iter()
-                    .find(|d| d.message.contains("initializer"))
-                    .expect("initializer diagnostic");
-                assert_eq!(diagnostic.code.to_string(), "S100");
-                let identity = (diagnostic.code, diagnostic.message.clone());
-                if let Some(expected) = &reference {
-                    assert_eq!(&identity, expected, "{owner}");
-                }
-                reference = Some(identity);
-            } else {
-                result.expect(&owner);
+            let module = check_program(&[SourceFile::new("test.ts", format!("{prefix}{owner}"))])
+                .expect(&owner);
+            if prefix_needed {
+                assert!(has_prefix_declaration(&module), "{owner}");
             }
         }
     }
+}
+
+fn has_prefix_declaration(module: &crate::hir::Module) -> bool {
+    use crate::hir::{ExprKind, ExpressionOwner, HirChild, Stmt};
+    fn visit(child: HirChild<'_>) -> bool {
+        let children = match child {
+            HirChild::Expr(expr) => {
+                if matches!(&expr.kind, ExprKind::Prefix { statements, .. } if matches!(statements.first(), Some(Stmt::Let { .. })))
+                {
+                    return true;
+                }
+                expr.children()
+            }
+            HirChild::Stmt(stmt) => stmt.children(),
+        };
+        children.into_iter().any(visit)
+    }
+    module.expression_owners().any(|owner| match owner {
+        ExpressionOwner::Expr(expr) => visit(HirChild::Expr(expr)),
+        ExpressionOwner::Body { statements, .. } => {
+            statements.iter().any(|stmt| visit(HirChild::Stmt(stmt)))
+        }
+    })
 }

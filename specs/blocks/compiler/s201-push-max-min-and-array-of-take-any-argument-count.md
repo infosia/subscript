@@ -57,9 +57,9 @@ one-argument or two-argument form.
    An argument is free of order if it is a literal, an enum member,
    a function reference, or a lambda (C5 lets a lambda capture
    `const` locals only). In an initializer that has no statement
-   list, a `push` with two or more arguments fails if the form needs
-   a synthetic local. The text names the operand that needs it: the
-   receiver or an argument.
+   list, a `push` with two or more arguments that needs a synthetic
+   local holds it in a `Prefix` expression (§439 rule 2).
+   *(Changed 2026-12-29 by §439: such an initializer was S100.)*
 4a. **The sequence form.** The HIR carries an expression
    `Seq { effects, value }`: it runs each effect in order, then
    evaluates `value`, and its type is the type of `value`. Rule 1

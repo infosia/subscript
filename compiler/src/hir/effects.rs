@@ -215,6 +215,7 @@ impl Expr {
             | ExprKind::Template(_)
             | ExprKind::Lambda { .. }
             | ExprKind::Cond { .. }
+            | ExprKind::Prefix { .. }
             | ExprKind::Seq { .. } => false,
         }
     }
@@ -233,7 +234,9 @@ impl Expr {
                 HirChild::Expr(expression) => {
                     expression.subtree_runs_script(classes, helpers, visiting)
                 }
-                HirChild::Stmt(_) => false,
+                HirChild::Stmt(statement) => {
+                    statement.subtree_runs_script(classes, helpers, visiting)
+                }
             })
     }
 
@@ -274,7 +277,9 @@ impl Expr {
                 then.non_null_without_facts(classes, sources)
                     && els.non_null_without_facts(classes, sources)
             }
-            ExprKind::Seq { value, .. } => value.non_null_without_facts(classes, sources),
+            ExprKind::Prefix { value, .. } | ExprKind::Seq { value, .. } => {
+                value.non_null_without_facts(classes, sources)
+            }
             ExprKind::Assign {
                 op: None, value, ..
             } => value.non_null_without_facts(classes, sources),
@@ -304,7 +309,8 @@ impl Expr {
                 dependencies.extend(els.non_null_dependencies(classes, sources)?);
                 Some(dependencies)
             }
-            ExprKind::Seq { value, .. }
+            ExprKind::Prefix { value, .. }
+            | ExprKind::Seq { value, .. }
             | ExprKind::Assign {
                 op: None, value, ..
             } => value.non_null_dependencies(classes, sources),
@@ -508,6 +514,11 @@ impl Expr {
         store_types: StoreTypes<'_>,
         visiting: &mut HashSet<ClassId>,
     ) -> NarrowingEffects {
+        if let ExprKind::Prefix { statements, value } = &self.kind {
+            let mut effects = NarrowingEffects::body(statements, classes, helpers, store_types);
+            effects.merge(value.effects_with_visiting(classes, helpers, store_types, visiting));
+            return effects;
+        }
         let mut effects = self.own_effects(classes, helpers, store_types, visiting);
         if !matches!(self.kind, ExprKind::Lambda { .. }) {
             for child in self.children() {
@@ -522,6 +533,20 @@ impl Expr {
             }
         }
         effects
+    }
+}
+
+impl Stmt {
+    fn subtree_runs_script(
+        &self,
+        classes: &[ClassDef],
+        helpers: &HashSet<Symbol>,
+        visiting: &mut HashSet<ClassId>,
+    ) -> bool {
+        self.children().into_iter().any(|child| match child {
+            HirChild::Expr(expr) => expr.subtree_runs_script(classes, helpers, visiting),
+            HirChild::Stmt(stmt) => stmt.subtree_runs_script(classes, helpers, visiting),
+        })
     }
 }
 

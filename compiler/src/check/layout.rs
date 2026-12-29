@@ -712,7 +712,9 @@ impl<'a, 'p> Validator<'a, 'p> {
         for child in expr.children() {
             match child {
                 hir::HirChild::Expr(child) => self.validate_expr_frame(child, false, frame),
-                hir::HirChild::Stmt(_) => {}
+                hir::HirChild::Stmt(stmt) => {
+                    self.validate_stmts_frame(std::slice::from_ref(stmt), frame, false)
+                }
             }
         }
 

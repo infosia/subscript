@@ -115,9 +115,8 @@ impl<'p> Checker<'p> {
             }
         }
         let start = out.len();
-        let (_terminates, prefix) = fx.with_synthetic_owner(
-            super::SyntheticOwnerKind::Statement(self.pos(s.span())),
-            |fx| match s {
+        let (_terminates, prefix) =
+            fx.with_synthetic_owner(super::SyntheticOwnerKind::Statement, |fx| match s {
                 ast::Statement::VariableDeclaration(v)
                     if !matches!(
                         v.kind,
@@ -322,8 +321,7 @@ impl<'p> Checker<'p> {
                     );
                     false
                 }
-            },
-        );
+            });
         if finalizer {
             if let Some(frame) = fx.frames.last_mut() {
                 frame.null_exits.finalizer_depth -= 1;
@@ -446,10 +444,10 @@ impl<'p> Checker<'p> {
             }
             let mut init = if let Some(init_ast) = &d.init {
                 if declarations.len() > 1 {
-                    let (init, prefix) = fx.with_synthetic_owner(
-                        super::SyntheticOwnerKind::Declarator(self.pos(d.span)),
-                        |fx| self.check_expr(init_ast, ann.as_ref(), fx),
-                    );
+                    let (init, prefix) = fx
+                        .with_synthetic_owner(super::SyntheticOwnerKind::Declarator, |fx| {
+                            self.check_expr(init_ast, ann.as_ref(), fx)
+                        });
                     out.extend(prefix);
                     init
                 } else {
@@ -1522,19 +1520,16 @@ impl<'p> Checker<'p> {
         let mut cases = Vec::new();
         let mut check_label = |this: &mut Self, case: &ast::SwitchCase<'_>, fx: &mut FnCtx<'p>| {
             if let Some(t) = &case.test {
-                let (checked, _) = fx.with_synthetic_owner(
-                    super::SyntheticOwnerKind::SwitchCase(this.pos(t.span())),
-                    |fx| {
-                        this.check_switch_case_test(
-                            t,
-                            (&disc, subject_literal.as_ref(), prior_literal_test),
-                            alias_switch.as_ref(),
-                            &mut alias_members_seen,
-                            &mut alias_labels_valid,
-                            fx,
-                        )
-                    },
-                );
+                let checked = fx.with_synthetic_expression(|fx| {
+                    this.check_switch_case_test(
+                        t,
+                        (&disc, subject_literal.as_ref(), prior_literal_test),
+                        alias_switch.as_ref(),
+                        &mut alias_members_seen,
+                        &mut alias_labels_valid,
+                        fx,
+                    )
+                });
                 if this.apparent_type(&checked.ty) == Type::Null
                     && matches!(checked.kind, hir::ExprKind::Null)
                 {

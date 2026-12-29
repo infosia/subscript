@@ -361,7 +361,7 @@ const loop = (): void => { for (let i = 0; take(maybe()?.n ?? 0) > 0; i += take(
         matches!(body[0], hir::Stmt::Let { .. }),
         "the receiver must execute before its return: {body:?}"
     );
-    let diagnostics = check_program(&[SourceFile::entry(
+    let checked = check_program(&[SourceFile::entry(
         "main.ts",
         r#"
 class C { n = 1; } function maybe(): C | null { return new C(); }
@@ -369,9 +369,8 @@ function take(n: i32): i32 { return n; }
 const invalid = take(maybe()?.n ?? 0);
 "#,
     )])
-    .unwrap_err();
-    assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
-    assert!(diagnostics[0].message.contains("non-place receiver"));
+    .expect("initializer checks");
+    assert!(checked.globals.iter().any(|global| matches!(&global.init.kind, hir::ExprKind::Prefix { statements, .. } if matches!(statements.first(), Some(hir::Stmt::Let { .. })))));
 }
 
 #[test]

@@ -640,6 +640,7 @@ impl<'p> Checker<'p> {
                 ExprKind::Local(..)
                 | ExprKind::Global(_, _)
                 | ExprKind::This
+                | ExprKind::Prefix { .. }
                 | ExprKind::Seq { .. } => return,
                 _ => {
                     let result = self.type_name(&root.ty);

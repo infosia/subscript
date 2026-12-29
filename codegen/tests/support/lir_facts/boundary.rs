@@ -206,6 +206,7 @@ pub(super) fn compare_boundary_boxes(
             | hir::ExprKind::AsyncAll { .. }
             | hir::ExprKind::AsyncHandleTransfer { .. }
             | hir::ExprKind::Cond { .. }
+            | hir::ExprKind::Prefix { .. }
             | hir::ExprKind::Seq { .. } => {}
         }
     });
@@ -389,6 +390,7 @@ fn expression_owns_terminator_position(expr: &hir::Expr) -> bool {
         | K::AsyncAll { .. }
         | K::AsyncHandleTransfer { .. }
         | K::Cond { .. }
+        | K::Prefix { .. }
         | K::Seq { .. } => false,
     }
 }

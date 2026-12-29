@@ -817,83 +817,34 @@ pub(crate) struct FnCtx<'p> {
     pub async_operand_origins: Shared<HashMap<String, AsyncOrigins>>,
     /// Owner-scoped local declarations required by rewritten expressions.
     synthetic_owners: Shared<Vec<SyntheticPrefix>>,
-    synthetic_owner_kinds: Shared<Vec<SyntheticOwnerKind>>,
-    diagnostics: DiagnosticSink,
+    synthetic_owner_kinds: Shared<Vec<SyntheticOwner>>,
 }
 
 /// Shared order-preserving diagnostic destination for the checker and its body contexts.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct DiagnosticSink(Rc<RefCell<Vec<Diagnostic>>>);
 
-/// The source construct that owns a synthetic prefix and its diagnostic position.
+/// The source construct that owns a synthetic prefix.
 #[derive(Debug, Clone)]
 enum SyntheticOwnerKind {
-    Statement(Pos),
-    Declarator(Pos),
-    ForInit(Pos),
-    ForCond(Pos),
-    ForUpdate(Pos),
-    ArrowBody(Pos),
-    Initializer(Pos),
-    SwitchCase(Pos),
+    Statement,
+    Declarator,
+    ForInit,
+    ForCond,
+    ForUpdate,
+    ArrowBody,
 }
 
-impl SyntheticOwnerKind {
-    fn pos(&self) -> &Pos {
-        match self {
-            Self::Statement(pos)
-            | Self::Declarator(pos)
-            | Self::ForInit(pos)
-            | Self::ForCond(pos)
-            | Self::ForUpdate(pos)
-            | Self::ArrowBody(pos)
-            | Self::Initializer(pos)
-            | Self::SwitchCase(pos) => pos,
-        }
-    }
+#[derive(Debug, Clone)]
+enum SyntheticOwner {
+    Statements(SyntheticOwnerKind),
+    Expression,
 }
 
 /// Synthetic declarations awaiting placement in their owner's statement list.
 #[derive(Debug, Clone, Default)]
 #[must_use]
-struct SyntheticPrefix(Shared<Vec<hir::Stmt>>, Option<SyntheticUse>);
-
-/// The operand whose synthetic local an initializer cannot declare
-/// (§82.1 rule 3, §201.1 rule 4).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum SyntheticUse {
-    /// A non-place receiver or index of the named operator.
-    Operand(&'static str),
-    /// The receiver of a `push` with two or more arguments.
-    PushReceiver,
-    /// An argument of a `push` with two or more arguments.
-    PushArgument,
-}
-
-impl SyntheticUse {
-    /// The rejection site and text in an initializer with no statement list.
-    fn initializer_rejection(self) -> (RejectionSite, String) {
-        match self {
-            Self::Operand(operator) => (
-                RejectionSite::InitializerNonPlaceOptionalReceiver,
-                format!(
-                    "a non-place receiver or index of `{operator}` cannot be used in an initializer"
-                ),
-            ),
-            Self::PushReceiver => (
-                RejectionSite::InitializerPushSyntheticLocal,
-                "a non-place receiver or index of `push` cannot be used in an initializer"
-                    .to_owned(),
-            ),
-            Self::PushArgument => (
-                RejectionSite::InitializerPushSyntheticLocal,
-                "an argument of a `push` with two or more arguments needs a synthetic local, \
-                 which an initializer cannot declare"
-                    .to_owned(),
-            ),
-        }
-    }
-}
+struct SyntheticPrefix(Shared<Vec<hir::Stmt>>);
 
 impl SyntheticPrefix {
     fn is_empty(&self) -> bool {
@@ -915,36 +866,6 @@ impl IntoIterator for SyntheticPrefix {
 
     fn into_iter(self) -> Self::IntoIter {
         self.0.into_iter()
-    }
-}
-
-/// Explicit access to a body's expression for prefix rejection and its original diagnostic position.
-trait SyntheticOwnerResult {
-    fn expression_mut(&mut self) -> Option<&mut hir::Expr>;
-}
-
-impl SyntheticOwnerResult for hir::Expr {
-    fn expression_mut(&mut self) -> Option<&mut hir::Expr> {
-        Some(self)
-    }
-}
-
-impl SyntheticOwnerResult for bool {
-    fn expression_mut(&mut self) -> Option<&mut hir::Expr> {
-        None
-    }
-}
-
-impl SyntheticOwnerResult for Vec<hir::Stmt> {
-    fn expression_mut(&mut self) -> Option<&mut hir::Expr> {
-        None
-    }
-}
-
-#[cfg(test)]
-impl<T, E> SyntheticOwnerResult for Result<T, E> {
-    fn expression_mut(&mut self) -> Option<&mut hir::Expr> {
-        None
     }
 }
 
@@ -1222,17 +1143,10 @@ mod tests {
 
     #[test]
     fn synthetic_owner_returns_its_prefix_after_question_mark() {
-        use super::{DiagnosticSink, FnCtx, SyntheticOwnerKind};
+        use super::{FnCtx, SyntheticOwnerKind};
         use crate::{hir, types::Type, Pos};
 
-        let diagnostics = DiagnosticSink::default();
-        let mut fx = FnCtx::new(
-            Type::Void,
-            false,
-            None,
-            super::Evaluation::AtOnce,
-            diagnostics.clone(),
-        );
+        let mut fx = FnCtx::new(Type::Void, false, None, super::Evaluation::AtOnce);
         let pos = Pos::new("test.ts", 1, 1);
         let statement = hir::Stmt::Let {
             name: "[[early]]".into(),
@@ -1248,13 +1162,12 @@ mod tests {
             pos: pos.clone(),
         };
         let entry_depth = fx.synthetic_owners.len();
-        let (outer_result, outer_prefix) = fx.with_synthetic_owner(
-            SyntheticOwnerKind::Statement(pos.clone()),
-            |fx| -> Result<(), ()> {
+        let (outer_result, outer_prefix) =
+            fx.with_synthetic_owner(SyntheticOwnerKind::Statement, |fx| -> Result<(), ()> {
                 fx.push_synthetic_prefix(statement.clone());
                 let inner_depth = fx.synthetic_owners.len();
                 let (result, prefix) = fx.with_synthetic_owner(
-                    SyntheticOwnerKind::Statement(pos.clone()),
+                    SyntheticOwnerKind::Statement,
                     |fx| -> Result<(), ()> {
                         fx.push_synthetic_prefix(statement.clone());
                         Err(())?;
@@ -1266,12 +1179,22 @@ mod tests {
                 assert_eq!(fx.synthetic_owners.len(), inner_depth);
                 result?;
                 Ok(())
-            },
-        );
+            });
         assert_eq!(outer_result, Err(()));
-        assert_eq!(*outer_prefix.0, vec![statement]);
+        assert_eq!(*outer_prefix.0, vec![statement.clone()]);
+        let expression = fx.with_synthetic_expression(|fx| {
+            fx.push_synthetic_prefix(statement.clone());
+            hir::Expr {
+                pending_work: None,
+                kind: hir::ExprKind::Bool(true),
+                ty: Type::Bool,
+                pos: pos.clone(),
+            }
+        });
+        assert!(
+            matches!(expression.kind, hir::ExprKind::Prefix { statements, .. } if statements == vec![statement])
+        );
         assert_eq!(fx.synthetic_owners.len(), entry_depth);
-        assert!(diagnostics.is_empty());
     }
 
     #[test]

@@ -46,8 +46,9 @@ at the pin: `if (x === null) { x = v; }` and
    it.
 5. The expression is legal in statement position and in value
    position. In an initializer that has no statement list, a non-place
-   receiver or index fails as §82.1 rule 3 states, and the text names
-   the operator that the program wrote. An accessor or an index
+   receiver or index binds in a `Prefix` expression (§439 rule 2).
+   *(Changed 2026-12-29 by §439: such an initializer was S100.)*
+   An accessor or an index
    signature place is legal in statement position only, as §82.1
    rule 5 has it for a compound assignment: in value position it fails
    with the existing "cannot be used as a value" text.

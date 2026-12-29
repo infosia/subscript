@@ -169,20 +169,11 @@ fn unknown_call_and_constructor_names_use_s016() {
 }
 
 #[test]
-fn non_place_nullish_receiver_in_a_field_initializer_fails() {
+fn non_place_nullish_receiver_in_a_field_initializer_has_a_prefix() {
     let source = "class Box {}\nfunction maybe(): Box | null { return null; }\nconst fallback: Box = new Box();\nclass Holder { x: Box = maybe() ?? fallback; }\n";
     let files = [SourceFile::new("test.ts", source)];
-    let result = check_program(&files).expect_err("the field initializer must fail");
-    assert_eq!(result.len(), 1, "diagnostics: {result:?}");
-    assert_eq!(result[0].code, RuleCode::S100);
-    assert_eq!(
-        result[0].message,
-        "a non-place receiver of `??` or `?.` cannot be used in an initializer"
-    );
-    assert!(
-        render_diagnostics(&files, &result).contains("= TypeScript accepts:"),
-        "the rejection must render its divergence block"
-    );
+    let module = check_program(&files).expect("initializer checks");
+    assert!(module.classes.iter().flat_map(|class| &class.fields).filter_map(|field| field.init.as_ref()).any(|init| matches!(&init.kind, hir::ExprKind::Prefix { statements, .. } if matches!(statements.first(), Some(hir::Stmt::Let { .. })))));
 }
 
 #[test]

@@ -227,6 +227,21 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
 }
 
 fn default_locals(value: &hir::Expr, out: &mut Vec<(String, Type)>) {
+    if let hir::ExprKind::Prefix { statements, value } = &value.kind {
+        let mut bound = Vec::new();
+        for statement in statements {
+            let mut free = Vec::new();
+            default_statement_locals(statement, &mut free);
+            out.extend(free.into_iter().filter(|(name, _)| !bound.contains(name)));
+            if let hir::Stmt::Let { name, .. } = statement {
+                bound.push(name.clone());
+            }
+        }
+        let mut free = Vec::new();
+        default_locals(value, &mut free);
+        out.extend(free.into_iter().filter(|(name, _)| !bound.contains(name)));
+        return;
+    }
     if let hir::ExprKind::Lambda { captures, .. } = &value.kind {
         out.extend(
             captures
@@ -243,6 +258,15 @@ fn default_locals(value: &hir::Expr, out: &mut Vec<(String, Type)>) {
     for child in value.children() {
         if let hir::HirChild::Expr(child) = child {
             default_locals(child, out);
+        }
+    }
+}
+
+fn default_statement_locals(statement: &hir::Stmt, out: &mut Vec<(String, Type)>) {
+    for child in statement.children() {
+        match child {
+            hir::HirChild::Expr(expr) => default_locals(expr, out),
+            hir::HirChild::Stmt(stmt) => default_statement_locals(stmt, out),
         }
     }
 }

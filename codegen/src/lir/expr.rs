@@ -683,6 +683,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             }
             K::AsyncHandleTransfer { value, .. } => self.lower_expr(value)?,
             K::Cond { cond, then, els } => Some(self.lower_cond(cond, then, els, expr)?),
+            K::Prefix { statements, value } => {
+                self.lower_statements(statements)?;
+                self.lower_expr(value)?
+            }
             K::Seq { effects, value } => {
                 for effect in effects {
                     self.lower_discarded_expr(effect)?;

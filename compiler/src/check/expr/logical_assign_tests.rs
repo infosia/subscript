@@ -241,24 +241,14 @@ fn boolean_logical_assignment_has_the_type_of_the_place() {
 }
 
 #[test]
-fn initializer_rejection_names_the_logical_operator() {
-    let source = "class H { flags: boolean[] = [false]; }\nconst G: H = new H();\nfunction getH(): H { return G; }\nconst z: boolean = (getH().flags[0] ||= true);\nexport function main(): void {}\n";
-    let result = check_program(&[SourceFile::new("test.ts", format!("{BOX}{source}"))])
-        .expect_err("a non-place receiver in an initializer must fail");
-    assert!(
-        result.iter().any(|diagnostic| diagnostic.message
-            == "a non-place receiver or index of `||=` cannot be used in an initializer"),
-        "{result:?}"
-    );
-    // Control: `??` keeps its own text.
-    let nullish = "const y: Box = maybe() ?? make();\nexport function main(): void {}\n";
-    let result = check_program(&[SourceFile::new("test.ts", format!("{BOX}{nullish}"))])
-        .expect_err("a non-place `??` receiver in an initializer must fail");
-    assert!(
-        result.iter().any(|diagnostic| diagnostic.message
-            == "a non-place receiver of `??` or `?.` cannot be used in an initializer"),
-        "{result:?}"
-    );
+fn initializers_hold_logical_prefixes() {
+    for source in [
+        "class H { flags: boolean[] = [false]; } const G: H = new H(); function getH(): H { return G; } const z: boolean = (getH().flags[0] ||= true);",
+        "const y: Box = maybe() ?? make();",
+    ] {
+        let module = check_program(&[SourceFile::new("test.ts", format!("{BOX}{source}"))]).expect("initializer checks");
+        assert!(module.globals.iter().any(|global| matches!(&global.init.kind, hir::ExprKind::Prefix { statements, .. } if matches!(statements.first(), Some(hir::Stmt::Let { .. })))));
+    }
 }
 
 /// Checks `source` and returns the module and the types of the synthetic

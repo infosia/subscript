@@ -67,7 +67,6 @@ GenericUserAlias	c-fixed-one-alias,generic-source-alias,s312-GenericListAlias.ts
 IdentityAssertion	IdentityAssertion,a-s234
 IndexSignatureGetterMismatch	class-index-signature-count,class-index-signature-index-type,class-index-signature-non-reference,class-index-signature-static,index-signature-getter-mismatch
 IndexedMemberChecked	s163-IndexedMemberChecked,s163-switch-receiver-checked
-InitializerPushSyntheticLocal	c-push-initializer-argument,c-push-initializer-receiver
 IntegerToEnumAssignment	erased-assignment-0,s312-IntegerToEnumAssignment.ts
 InterfaceCallSignature	c-nullable-function-class,s311-InterfaceCallSignature.ts
 InterfaceMemberForm	InterfaceMemberForm,source-interface-declaration

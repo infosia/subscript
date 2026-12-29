@@ -310,6 +310,7 @@ impl<'a> Graph<'a> {
             | ExprKind::AsyncAll { .. }
             | ExprKind::AsyncHandleTransfer { .. }
             | ExprKind::Cond { .. }
+            | ExprKind::Prefix { .. }
             | ExprKind::Seq { .. } => {}
         }
         self.children(body, expression.children());

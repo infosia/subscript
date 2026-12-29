@@ -337,8 +337,6 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::MirrorParameterProvenanceMismatch,
     RejectionSite::MirrorAnonymousCallback,
     RejectionSite::MirrorCallbackProvenanceMissing,
-    RejectionSite::InitializerNonPlaceOptionalReceiver,
-    RejectionSite::InitializerPushSyntheticLocal,
     RejectionSite::GenericInstanceExpansionLimit,
     RejectionSite::TopLevelNameClash,
     RejectionSite::TopLevelOverloadImplementationMissing,

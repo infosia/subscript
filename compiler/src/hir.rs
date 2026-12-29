@@ -1317,6 +1317,13 @@ pub enum ExprKind {
         /// Value when false.
         els: Box<Expr>,
     },
+    /// Runs statements, then returns the value (compiler.md §439 rule 1).
+    Prefix {
+        /// Statements that precede the value.
+        statements: Vec<Stmt>,
+        /// The result.
+        value: Box<Expr>,
+    },
     /// Runs `effects` in order, then `value`, which gives the type (compiler.md §201.1 rule 4a).
     Seq {
         /// Effects, in evaluation order; each result is discarded.

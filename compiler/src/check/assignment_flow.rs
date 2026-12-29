@@ -56,6 +56,22 @@ impl Flow<'_, '_> {
             };
             self.reads.push((pos.clone(), state.held));
         }
+        if let hir::ExprKind::Prefix { statements, value } = &expression.kind {
+            let entry = *state;
+            let paths = self.body(statements, entry);
+            let mut normal = Vec::new();
+            for path in paths {
+                if let Exit::Next(mut next) = path {
+                    self.expression(value, &mut next);
+                    normal.push(next);
+                }
+            }
+            if !normal.is_empty() {
+                state.held = normal.iter().all(|next| next.held);
+            }
+            state.active = entry.active;
+            return;
+        }
         match &expression.kind {
             hir::ExprKind::Assign {
                 target,
@@ -492,8 +508,11 @@ impl<'a> LocalStatements<'a> {
                 _ => {}
             }
             for child in value.children() {
-                if let hir::HirChild::Expr(child) = child {
-                    expression(child, names);
+                match child {
+                    hir::HirChild::Expr(child) => expression(child, names),
+                    hir::HirChild::Stmt(child) => {
+                        statement(child, names);
+                    }
                 }
             }
         }
@@ -727,8 +746,9 @@ pub(super) fn local_diagnostics(checker: &Checker<'_>) -> Vec<(String, Pos, bool
             defaults(checker, params, out);
         } else {
             for child in expression.children() {
-                if let hir::HirChild::Expr(child) = child {
-                    lambdas(checker, child, out);
+                match child {
+                    hir::HirChild::Expr(child) => lambdas(checker, child, out),
+                    hir::HirChild::Stmt(child) => nested(checker, std::slice::from_ref(child), out),
                 }
             }
         }

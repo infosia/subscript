@@ -411,20 +411,6 @@ pub(super) const NULLISHASSIGNMENT: DivergenceEntry = DivergenceEntry {
                 collision: "C7",
             };
 
-pub(super) const NONPLACENULLISHINITIALIZER: DivergenceEntry = DivergenceEntry {
-                ts: "class Box {}\nfunction maybe(): Box | null { return null; }\nclass Holder { value: Box = maybe() ?? new Box(); }\nfunction use(v: Box = maybe() ?? new Box()): Box { return v; }",
-                subscript: "class Box {}\nfunction maybe(): Box | null { return null; }\nfunction dflt(): Box { return maybe() ?? new Box(); }\nclass Holder { value: Box = dflt(); }\nfunction use(v: Box = dflt()): Box { return v; }",
-                why: "A non-place receiver needs a synthetic local, and an initializer has no statement list that can declare it.",
-                collision: "C7",
-            };
-
-pub(super) const PUSHINITIALIZERSYNTHETICLOCAL: DivergenceEntry = DivergenceEntry {
-    ts: "const store: i32[] = [];\nfunction next(): i32 { return 1; }\nclass Holder { size: i32 = store.push(next(), 2); }\nfunction use(v: i32 = store.push(next(), 2)): i32 { return v; }",
-    subscript: "const store: i32[] = [];\nfunction next(): i32 { return 1; }\nfunction dflt(): i32 { return store.push(next(), 2); }\nclass Holder { size: i32 = dflt(); }\nfunction use(v: i32 = dflt()): i32 { return v; }",
-    why: "An argument that is not free of order needs a synthetic local, and an initializer has no statement list that can declare it.",
-    collision: "compiler.md §201.1",
-};
-
 pub(super) const OPTIONALCHAINUNBOUND: DivergenceEntry = DivergenceEntry {
                 ts: "class Box { value: i32 = 1; }\nconst x: Box | null = new Box();\nprint(`${x?.value}`);",
                 subscript: "class Box { value: i32 = 1; }\nconst x: Box | null = new Box();\nprint(`${x?.value ?? 0}`);",

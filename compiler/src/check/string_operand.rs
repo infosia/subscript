@@ -493,6 +493,7 @@ pub(super) fn label_ends_switch_fact(value: &hir::Expr) -> bool {
             | K::Length(_)
             | K::Index { .. }
             | K::Cond { .. }
+            | K::Prefix { .. }
             | K::Seq { .. }
             | K::Template(_)
     ) {

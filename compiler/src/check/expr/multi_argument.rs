@@ -4,7 +4,7 @@
 use oxc_ast::ast;
 
 use crate::check::rejection::RejectionSite;
-use crate::check::{Checker, FnCtx, ParamSig, SyntheticUse};
+use crate::check::{Checker, FnCtx, ParamSig};
 use crate::diag::Pos;
 use crate::hir::{self, Callee, ExprKind, MathFn};
 use crate::types::Type;
@@ -94,30 +94,19 @@ impl<'p> Checker<'p> {
     ) -> hir::Expr {
         let mut effects = Vec::new();
         let ordered = !args.iter().all(is_order_free);
-        let role = if super::is_place_expr(&recv) {
-            ordered.then_some(SyntheticUse::PushArgument)
+        let recv = if ordered || !super::is_place_expr(&recv) {
+            let (store, read) = self.bind_synthetic_operand(recv, "receiver", fx);
+            effects.push(store);
+            read
         } else {
-            Some(SyntheticUse::PushReceiver)
-        };
-        let recv = match role {
-            Some(role) => {
-                let (store, read) = self.bind_synthetic_operand(recv, "receiver", role, fx);
-                effects.push(store);
-                read
-            }
-            None => recv,
+            recv
         };
         let mut values = Vec::with_capacity(args.len());
         for argument in args {
             if is_order_free(&argument) {
                 values.push(argument);
             } else {
-                let (store, read) = self.bind_synthetic_operand(
-                    argument,
-                    "argument",
-                    SyntheticUse::PushArgument,
-                    fx,
-                );
+                let (store, read) = self.bind_synthetic_operand(argument, "argument", fx);
                 effects.push(store);
                 values.push(read);
             }

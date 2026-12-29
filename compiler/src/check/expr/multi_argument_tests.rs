@@ -223,24 +223,16 @@ fn push_without_arguments_is_the_length() {
 }
 
 #[test]
-fn push_in_an_initializer_needs_a_statement_list() {
-    let errors = diagnostics(
-        "const store: i32[] = [];\nfunction f(n: i32 = arr(store).push(g(1), 2)): i32 { return n; }\nexport function main(): void { f(); }",
-    );
-    assert!(errors.iter().any(|error| error.message
-        == "a non-place receiver or index of `push` cannot be used in an initializer"));
-    // Rule 4: when only an argument needs a local, the text names the argument.
-    let errors = diagnostics(
-        "const store: i32[] = [];\nfunction f(n: i32 = store.push(g(1), 2)): i32 { return n; }\nexport function main(): void { f(); }",
-    );
-    assert!(errors.iter().any(|error| error.message
-        == "an argument of a `push` with two or more arguments needs a synthetic local, \
-            which an initializer cannot declare"));
-    // Control: literal arguments on a global receiver need no synthetic local.
-    let source = format!(
-        "{PRELUDE}const store: i32[] = [];\nfunction f(n: i32 = store.push(1, 2)): i32 {{ return n; }}\nexport function main(): void {{ f(); }}"
-    );
-    assert!(check_program(&[SourceFile::new("multi.ts", source)]).is_ok());
+fn push_initializer_holds_declarations() {
+    for receiver in ["arr(store)", "store"] {
+        let source = format!("{PRELUDE}const store: i32[] = []; function f(n: i32 = {receiver}.push(g(1), 2)): i32 {{ return n; }}");
+        let module =
+            check_program(&[SourceFile::new("multi.ts", source)]).expect("initializer checks");
+        let function = module.functions.iter().find(|f| f.name == "f").expect("f");
+        assert!(
+            matches!(&function.params[0].default.as_ref().expect("default").kind, hir::ExprKind::Prefix { statements, .. } if matches!(statements.first(), Some(hir::Stmt::Let { .. })))
+        );
+    }
 }
 
 #[test]

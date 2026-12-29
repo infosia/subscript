@@ -6,7 +6,6 @@ impl<'p> FnCtx<'p> {
         is_generator: bool,
         this_ty: Option<Type>,
         evaluation: Evaluation,
-        diagnostics: DiagnosticSink,
     ) -> Self {
         FnCtx {
             lambda_initializer: None,
@@ -81,66 +80,47 @@ impl<'p> FnCtx<'p> {
             async_operand_origins: Default::default(),
             synthetic_owners: Vec::new().into(),
             synthetic_owner_kinds: Vec::new().into(),
-            diagnostics,
         }
     }
 
-    /// Runs one owner and returns its body result and prefix, including after an early return.
-    ///
-    /// Place `Statement` before its statement and `Declarator` before its own `Let`.
-    /// Place `ForInit` before the loop, `ForCond` at the loop-body head, and `ForUpdate` in the step.
-    /// Place `ArrowBody` at the body head. `Initializer` and `SwitchCase` reject prefixes and return an empty prefix.
-    #[must_use = "use the body result and place the returned prefix in its owner's statement list"]
-    pub(super) fn with_synthetic_owner<R: SyntheticOwnerResult>(
+    /// Returns statements for their owner (compiler.md §439 rule 2).
+    pub(super) fn with_synthetic_owner<R>(
         &mut self,
         kind: SyntheticOwnerKind,
         body: impl FnOnce(&mut Self) -> R,
     ) -> (R, SyntheticPrefix) {
         self.synthetic_owners.push(SyntheticPrefix::default());
-        self.synthetic_owner_kinds.push(kind.clone());
-        let mut result = body(self);
-        let pos = result
-            .expression_mut()
-            .map(|expression| expression.pos.clone())
-            .unwrap_or_else(|| kind.pos().clone());
-        let rejects_prefix = matches!(
-            kind,
-            SyntheticOwnerKind::Initializer(_) | SyntheticOwnerKind::SwitchCase(_)
-        );
-        let mut prefix = self.synthetic_owners.pop().unwrap_or_default();
+        self.synthetic_owner_kinds
+            .push(SyntheticOwner::Statements(kind));
+        let result = body(self);
+        let prefix = self.synthetic_owners.pop().unwrap_or_default();
         self.synthetic_owner_kinds.pop();
-        if rejects_prefix && !prefix.is_empty() {
-            let (site, message) = match prefix.1 {
-                Some(operand) => operand.initializer_rejection(),
-                None => (
-                    RejectionSite::InitializerNonPlaceOptionalReceiver,
-                    "a non-place receiver of `??` or `?.` cannot be used in an initializer"
-                        .to_owned(),
-                ),
-            };
-            let diagnostic = diagnostic(site, message, pos.clone());
-            self.diagnostics.push(diagnostic);
-            prefix = SyntheticPrefix::default();
-            if let Some(expression) = result.expression_mut() {
-                expression.kind = hir::ExprKind::Null;
-                expression.ty = Type::Error;
-            }
-        }
         (result, prefix)
     }
 
-    /// Pushes a prefix statement that the operand `operand` needs.
-    pub(super) fn push_logical_synthetic_prefix(
+    /// Contains the declarations in the expression (compiler.md §439 rule 2).
+    #[must_use]
+    pub(super) fn with_synthetic_expression(
         &mut self,
-        statement: hir::Stmt,
-        operand: SyntheticUse,
-    ) {
-        let owner = self
-            .synthetic_owners
-            .last_mut()
-            .expect("a synthetic prefix must have an owner");
-        owner.1.get_or_insert(operand);
-        owner.push(statement);
+        body: impl FnOnce(&mut Self) -> hir::Expr,
+    ) -> hir::Expr {
+        self.synthetic_owners.push(SyntheticPrefix::default());
+        self.synthetic_owner_kinds.push(SyntheticOwner::Expression);
+        let mut result = body(self);
+        let prefix = self.synthetic_owners.pop().unwrap_or_default();
+        self.synthetic_owner_kinds.pop();
+        if !prefix.is_empty() {
+            result = hir::Expr {
+                pending_work: None,
+                ty: result.ty.clone(),
+                pos: result.pos.clone(),
+                kind: hir::ExprKind::Prefix {
+                    statements: prefix.into_statements(),
+                    value: Box::new(result),
+                },
+            };
+        }
+        result
     }
 
     pub(super) fn push_synthetic_prefix(&mut self, statement: hir::Stmt) {

@@ -17,7 +17,23 @@ implementation commit of that section.
 
 ## 1. Wrong output, a stopped process, or a failed build on accepted code
 
+92. A lambda in a module `const` with an inferred result, whose
+    parameter default has no annotation and calls a function,
+    stops the build: `const L = (a: string, b = wrap(a)) => a + b;`
+    (§439.6 item 2). An annotation on `b` or on the result runs.
+93. A local lambda whose default calls another local lambda
+    that has a default with a capture stops the build (§439.6
+    item 3). Less common than item 92.
+
 ## 1a. Programs that the checker accepts and `tsc` rejects
+
+94. A read of a defaulted optional member of a `@Descriptor`
+    class where the type of the member is needed
+    (`v?: string = "d"`; `use(a.v)`, `const k: i32 = a.n`) is
+    accepted and runs; `tsc` gives TS2345 or TS2322, because the
+    member has the type `string | undefined` there (§439.6 item
+    6; the Q33 exception of `collisions.md` C7). An owner
+    decision made the form.
 
 78. A `switch` on `A | null` with a `case null`, each member, and
     one more run-time string label ends the flow; `tsc` gives
@@ -109,16 +125,6 @@ implementation commit of that section.
       `Enum | null`, and `find` on `A[]` stay as they are; they
       are not open items.
 
-91. `??`, `?.`, and a compound assignment on a receiver that
-    is not a place are S100 in an initializer: a parameter
-    default, a field initializer, and a module `const`
-    initializer (`const G: string = gns() ?? "d";`). `tsc`
-    accepts each. The checker has no statement before the
-    initializer for the stored receiver (§82.1 rule 3, §438.2).
-    Measured: one HIR expression that holds a prefix and a
-    value runs 130 of 132 forms in the three tiers
-    (`specs/tracking/m91-initializer-prefix.md`).
-
 89. A string-literal alias beside a `string`, forms that
     `tsc` accepts and that are S100 (§437.5 items 2 to 4, 8):
     an alias with `string | undefined` in a conditional and in
@@ -139,7 +145,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §438 did not run on that host. The Windows
+    `525f516d`: §407 to §439 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -289,7 +295,7 @@ tier alone ranks below groups 2 to 5a.
 - The nested positions of a nullable alias: §433.5 items 2 to 5.
 - The ordered form of a spread: §434.4 items 1 to 6.
 - An alias as a string: §437.5 items 1, 5 to 7, 9, 10.
-- A lambda parameter default: §438.5 items 2 and 3.
+- A `Prefix` in an initializer: §439.6 items 1, 4, 5.
 - A `null`-typed value and its reader: §431.4 items 1 to 6.
 - A constructor parameter default: §430.5 items 1 and 2.
 - An optional alias parameter: §429.4 items 1 and 2.

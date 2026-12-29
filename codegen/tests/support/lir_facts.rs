@@ -1084,6 +1084,7 @@ fn expected_call_operands(hir: &hir::Module, expr: &hir::Expr) -> Result<Option<
         | hir::ExprKind::AsyncAll { .. }
         | hir::ExprKind::AsyncHandleTransfer { .. }
         | hir::ExprKind::Cond { .. }
+        | hir::ExprKind::Prefix { .. }
         | hir::ExprKind::Seq { .. } => None,
     })
 }

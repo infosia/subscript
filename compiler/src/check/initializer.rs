@@ -198,12 +198,9 @@ impl<'p> Checker<'p> {
         let function_value = std::mem::replace(&mut self.function_value_decision, direct_value);
         let diagnostics = self.diags.len();
         let pending = self.deferred_expressions.take();
-        let value = fx
-            .with_synthetic_owner(
-                SyntheticOwnerKind::Initializer(self.pos(source.expression.span())),
-                |fx| self.check_expr_with_result_dependency(&source.expression, fx),
-            )
-            .0;
+        let value = fx.with_synthetic_expression(|fx| {
+            self.check_expr_with_result_dependency(&source.expression, fx)
+        });
         let ty = self.inferred_initializer_type(&value, self.pos(source.expression.span()));
         let ty = if self.diags.len() == diagnostics {
             ty
@@ -258,13 +255,7 @@ impl<'p> Checker<'p> {
         }
         let mut source = sig.initializer;
         let ty = if let Some(source) = &mut source {
-            let mut fx = FnCtx::new(
-                Type::Void,
-                false,
-                None,
-                Evaluation::AtOnce,
-                self.diags.clone(),
-            );
+            let mut fx = FnCtx::new(Type::Void, false, None, Evaluation::AtOnce);
             if let Some(entry) = &entry {
                 fx.narrowed = entry.narrowed.clone();
                 fx.ended_shared_narrowing = entry.ended_shared_narrowing.clone();
@@ -282,13 +273,7 @@ impl<'p> Checker<'p> {
                 self.inferred_function_required(
                     &source.expression,
                     value,
-                    &FnCtx::new(
-                        Type::Void,
-                        false,
-                        None,
-                        Evaluation::AtOnce,
-                        self.diags.clone(),
-                    ),
+                    &FnCtx::new(Type::Void, false, None, Evaluation::AtOnce),
                 )
             })
         });
@@ -330,7 +315,6 @@ impl<'p> Checker<'p> {
                 false,
                 Some(Type::Class(id)),
                 Evaluation::Deferred,
-                self.diags.clone(),
             );
             fx.lexical_class = Some(id);
             if self.classes[id.0].is_descriptor {
@@ -380,7 +364,7 @@ impl<'p> Checker<'p> {
         }
         let mut context = fx.clone();
         let mut frame = context.frames.last().cloned().unwrap_or_else(|| {
-            FnCtx::new(Type::Void, false, None, evaluation, self.diags.clone())
+            FnCtx::new(Type::Void, false, None, evaluation)
                 .frames
                 .remove(0)
         });
@@ -571,13 +555,7 @@ impl<'p> Checker<'p> {
         {
             return;
         }
-        let mut fx = FnCtx::new(
-            Type::Void,
-            false,
-            None,
-            Evaluation::Deferred,
-            self.diags.clone(),
-        );
+        let mut fx = FnCtx::new(Type::Void, false, None, Evaluation::Deferred);
         self.enter_local_function_class(name, &mut fx);
         self.decide_parameters_in(
             &mut sig.params,
@@ -782,7 +760,6 @@ impl<'p> Checker<'p> {
             false,
             Some(Type::Class(id)),
             Evaluation::Deferred,
-            self.diags.clone(),
         );
         fx.lexical_class = Some(id);
         self.decide_parameters_in(&mut params, &mut fx, Some(&ParameterOwner::Constructor(id)));
@@ -810,7 +787,6 @@ impl<'p> Checker<'p> {
             false,
             (!is_static).then_some(Type::Class(id)),
             Evaluation::Deferred,
-            self.diags.clone(),
         );
         fx.lexical_class = Some(id);
         if is_static {
@@ -924,18 +900,14 @@ impl<'p> Checker<'p> {
         ty: &Type,
         fx: &mut FnCtx<'p>,
     ) -> hir::Expr {
-        // compiler.md §438 rule 1: every parameter default owns its prefix.
-        fx.with_synthetic_owner(
-            SyntheticOwnerKind::Initializer(self.pos(source.span())),
-            |fx| {
-                let mut value = self
-                    .finish_parameter_initializer(initializer, ty)
-                    .unwrap_or_else(|| self.check_expr(source, Some(ty), fx));
-                self.require_expr_assignable(&mut value, ty, fx, "the default value");
-                value
-            },
-        )
-        .0
+        // compiler.md §439 rule 2: every parameter default contains its prefix.
+        fx.with_synthetic_expression(|fx| {
+            let mut value = self
+                .finish_parameter_initializer(initializer, ty)
+                .unwrap_or_else(|| self.check_expr(source, Some(ty), fx));
+            self.require_expr_assignable(&mut value, ty, fx, "the default value");
+            value
+        })
     }
 
     /// Check a handle default in its body so its origins use that body's
@@ -1056,27 +1028,37 @@ impl<'p> Checker<'p> {
                         .synthetic_owner_kinds
                         .last()
                         .cloned()
-                        .unwrap_or_else(|| SyntheticOwnerKind::Initializer(value.pos.clone()));
-                    let (completed, prefix) =
-                        deferred.frame.with_synthetic_owner(owner.clone(), |fx| {
-                            let args = self.check_args_with_arguments(
-                                site, &params, &source, fx, &value.pos, &what, checked, false,
-                            );
-                            let mut completed = value.clone();
-                            match &mut completed.kind {
-                                hir::ExprKind::Call { args: target, .. }
-                                | hir::ExprKind::New { args: target, .. }
-                                | hir::ExprKind::AsyncCall { args: target, .. }
-                                | hir::ExprKind::AsyncHandleCreate { args: target, .. } => {
-                                    *target = args
-                                }
-                                _ => {}
+                        .unwrap_or(SyntheticOwner::Expression);
+                    let complete = |fx: &mut FnCtx<'p>| {
+                        let args = self.check_args_with_arguments(
+                            site, &params, &source, fx, &value.pos, &what, checked, false,
+                        );
+                        let mut completed = value.clone();
+                        match &mut completed.kind {
+                            hir::ExprKind::Call { args: target, .. }
+                            | hir::ExprKind::New { args: target, .. }
+                            | hir::ExprKind::AsyncCall { args: target, .. }
+                            | hir::ExprKind::AsyncHandleCreate { args: target, .. } => {
+                                *target = args
                             }
-                            completed
-                        });
+                            _ => {}
+                        }
+                        completed
+                    };
+                    let (completed, prefix) = match &owner {
+                        SyntheticOwner::Statements(kind) => {
+                            deferred.frame.with_synthetic_owner(kind.clone(), complete)
+                        }
+                        SyntheticOwner::Expression => (
+                            deferred.frame.with_synthetic_expression(complete),
+                            SyntheticPrefix::default(),
+                        ),
+                    };
                     *value = completed;
                     if !prefix.is_empty() {
-                        prefixes.push((owner, prefix.into_statements()));
+                        if let SyntheticOwner::Statements(owner) = owner {
+                            prefixes.push((owner, prefix.into_statements()));
+                        }
                     }
                 }
             }

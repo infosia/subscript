@@ -520,10 +520,11 @@ defect of the form, so this section states the form.)*
    `while` form the update rewrite already uses, so it runs on every
    iteration before the test. A `for` update drains into the step. An
    arrow body drains at the head of the body. An initializer that has
-   no statement list rejects (§82.1 rule 3). A `switch` case test
-   rejects the same way, with the same block: the tests run in order
-   until one matches, so no list before the `switch` can hold the
-   local without a change of evaluation order. *(Added 2026-09-02
+   no statement list, and a `switch` case test, hold the local in a
+   `Prefix` expression (§439 rule 2): the tests run in order until
+   one matches, so no list before the `switch` can hold the local
+   without a change of evaluation order. *(Changed 2026-12-29 by
+   §439: the two were S100.)* *(Added 2026-09-02
    after review round 3: the boundary check reported the shape.)*
 3. **The boundary check is total.** *(Superseded 2026-09-05 by §87.1
    rule 3: in the scoped form the drain is the boundary, and the

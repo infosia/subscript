@@ -87,13 +87,7 @@ impl Checker<'_> {
         if facts.is_empty() || first >= self.globals.len() {
             return;
         }
-        let mut fx = FnCtx::new(
-            Type::Void,
-            false,
-            None,
-            super::Evaluation::AtOnce,
-            self.diags.clone(),
-        );
+        let mut fx = FnCtx::new(Type::Void, false, None, super::Evaluation::AtOnce);
         facts.enter(&mut fx);
         for global in &self.globals[first..] {
             self.apply_narrowing_effects(

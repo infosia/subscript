@@ -51,6 +51,7 @@ impl Expr {
             | K::AsyncAll { .. }
             | K::AsyncHandleTransfer { .. }
             | K::Cond { .. }
+            | K::Prefix { .. }
             | K::Seq { .. } => false,
         }
     }
@@ -100,6 +101,7 @@ impl Expr {
             | K::AsyncAll { .. }
             | K::AsyncHandleTransfer { .. }
             | K::Cond { .. }
+            | K::Prefix { .. }
             | K::Seq { .. } => &self.ty,
         }
     }

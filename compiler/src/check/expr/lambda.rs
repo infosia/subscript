@@ -632,138 +632,138 @@ impl<'p> Checker<'p> {
                 ));
             }
         }
-        let body_pos = self.pos(a.body.span());
-        let (body, prefix) = fx.with_synthetic_owner(
-            crate::check::SyntheticOwnerKind::ArrowBody(body_pos),
-            |fx| match &a.body {
-                body if body.as_expression().is_some() => {
-                    let Some(e) = body.as_expression() else {
-                        return Vec::new();
-                    };
-                    // compiler.md §236 rule 3: an unannotated body whose
-                    // leaves mix a handle and a value takes the value type
-                    // of its handle leaf, and splits as a return does.
-                    if a.r#async && ret.is_none() {
-                        if let Some(value) = self.mixed_body_result(e, fx) {
-                            if let Some(frame) = fx.frames.last_mut() {
-                                frame.ret = value.clone();
+        let (body, prefix) =
+            fx.with_synthetic_owner(crate::check::SyntheticOwnerKind::ArrowBody, |fx| {
+                match &a.body {
+                    body if body.as_expression().is_some() => {
+                        let Some(e) = body.as_expression() else {
+                            return Vec::new();
+                        };
+                        // compiler.md §236 rule 3: an unannotated body whose
+                        // leaves mix a handle and a value takes the value type
+                        // of its handle leaf, and splits as a return does.
+                        if a.r#async && ret.is_none() {
+                            if let Some(value) = self.mixed_body_result(e, fx) {
+                                if let Some(frame) = fx.frames.last_mut() {
+                                    frame.ret = value.clone();
+                                }
+                                ret = Some(value);
                             }
-                            ret = Some(value);
                         }
-                    }
-                    // compiler.md §237 rules 2 and 4: a body of a `void`
-                    // result is a `return` of the body.
-                    let void_result = ret
-                        .as_ref()
-                        .is_some_and(|ty| self.apparent_type(ty) == Type::Void);
-                    if (a.r#async && ret.is_some()) || void_result {
-                        let mut out = Vec::new();
-                        self.check_return(
-                            &ast::ReturnStatement::new(
-                                e.span(),
-                                Some(e.clone_in(self.prog.allocator)),
-                                &oxc_ast::builder::AstBuilder::new(self.prog.allocator),
-                            ),
-                            fx,
-                            &mut out,
-                        );
+                        // compiler.md §237 rules 2 and 4: a body of a `void`
+                        // result is a `return` of the body.
+                        let void_result = ret
+                            .as_ref()
+                            .is_some_and(|ty| self.apparent_type(ty) == Type::Void);
+                        if (a.r#async && ret.is_some()) || void_result {
+                            let mut out = Vec::new();
+                            self.check_return(
+                                &ast::ReturnStatement::new(
+                                    e.span(),
+                                    Some(e.clone_in(self.prog.allocator)),
+                                    &oxc_ast::builder::AstBuilder::new(self.prog.allocator),
+                                ),
+                                fx,
+                                &mut out,
+                            );
+                            // compiler.md §397 rule 1: the expression ends at this exit.
+                            fx.collect_null_exit();
+                            return out;
+                        }
+                        let diagnostics = self.diags.len();
+                        // compiler.md §383 rule 1: the whole body is a return operand.
+                        self.mark_typed_use(e, crate::check::staying::TypedUse::Return);
+                        let mut checked = match &ret {
+                            Some(ret) => self.check_expr_as(e, Some(ret), result_kind, fx),
+                            None => {
+                                let saved_operand =
+                                    std::mem::replace(&mut self.inferring_result_operand, true);
+                                let checked = self.check_expr_keeping_void(e, result_hint, fx);
+                                self.inferring_result_operand = saved_operand;
+                                checked
+                            }
+                        };
+                        self.clear_typed_use(e);
+                        // compiler.md §238 rule 1: a body of type `void` gives
+                        // the result `void`.
+                        if ret.is_none() && self.apparent_type(&checked.ty) == Type::Void {
+                            ret = Some(Type::Void);
+                            if let Some(frame) = fx.frames.last_mut() {
+                                frame.ret = Type::Void;
+                            }
+                            return self.void_leaf_statements(checked);
+                        }
+                        if let Some(ret) = &ret {
+                            self.require_expr_assignable(
+                                &mut checked,
+                                &ret.clone(),
+                                fx,
+                                "the lambda body",
+                            );
+                        } else {
+                            ret = Some(checked.ty.clone());
+                            if a.r#async {
+                                let expected = match self.apparent_type(&checked.ty) {
+                                    Type::AsyncHandle(inner) => *inner,
+                                    _ => checked.ty.clone(),
+                                };
+                                ret = Some(expected.clone());
+                                // compiler.md §236 rule 1: a handle body adopts
+                                // the handle.
+                                let mut out = Vec::new();
+                                let body_pos = checked.pos.clone();
+                                match self.adopt_returned_handle(
+                                    checked, &expected, fx, &body_pos, &mut out,
+                                ) {
+                                    None => return out,
+                                    Some(value) => checked = value,
+                                }
+                                self.require_return_assignable(&mut checked, &expected, fx);
+                            }
+                        }
+                        // A rejected body reads its handles, so it gives no
+                        // second diagnostic.
+                        if self.transfers_async_origins(&checked.ty)
+                            || self.diags.len() != diagnostics
+                        {
+                            let origins = self.expr_async_origins(&checked, fx);
+                            fx.handle_return_async_origins(&origins);
+                        }
                         // compiler.md §397 rule 1: the expression ends at this exit.
                         fx.collect_null_exit();
-                        return out;
+                        let value_pos = checked.pos.clone();
+                        vec![hir::Stmt::Return {
+                            value: Some(checked),
+                            pos: value_pos,
+                        }]
                     }
-                    let diagnostics = self.diags.len();
-                    // compiler.md §383 rule 1: the whole body is a return operand.
-                    self.mark_typed_use(e, crate::check::staying::TypedUse::Return);
-                    let mut checked = match &ret {
-                        Some(ret) => self.check_expr_as(e, Some(ret), result_kind, fx),
-                        None => {
-                            let saved_operand =
-                                std::mem::replace(&mut self.inferring_result_operand, true);
-                            let checked = self.check_expr_keeping_void(e, result_hint, fx);
-                            self.inferring_result_operand = saved_operand;
-                            checked
+                    ast::ArrowFunctionBody::FunctionBody(block) => {
+                        self.reserve_block_declarations(&block.statements, fx);
+                        let mut out = Vec::new();
+                        for s in &block.statements {
+                            self.check_stmt(s, fx, &mut out);
                         }
-                    };
-                    self.clear_typed_use(e);
-                    // compiler.md §238 rule 1: a body of type `void` gives
-                    // the result `void`.
-                    if ret.is_none() && self.apparent_type(&checked.ty) == Type::Void {
-                        ret = Some(Type::Void);
-                        if let Some(frame) = fx.frames.last_mut() {
-                            frame.ret = Type::Void;
-                        }
-                        return self.void_leaf_statements(checked);
-                    }
-                    if let Some(ret) = &ret {
-                        self.require_expr_assignable(
-                            &mut checked,
-                            &ret.clone(),
-                            fx,
-                            "the lambda body",
-                        );
-                    } else {
-                        ret = Some(checked.ty.clone());
-                        if a.r#async {
-                            let expected = match self.apparent_type(&checked.ty) {
-                                Type::AsyncHandle(inner) => *inner,
-                                _ => checked.ty.clone(),
-                            };
-                            ret = Some(expected.clone());
-                            // compiler.md §236 rule 1: a handle body adopts
-                            // the handle.
-                            let mut out = Vec::new();
-                            let body_pos = checked.pos.clone();
-                            match self
-                                .adopt_returned_handle(checked, &expected, fx, &body_pos, &mut out)
+                        if let Some(ret) = &ret {
+                            self.end_tail_enum_switches(ret, &mut out);
+                            if !matches!(&self.apparent_type(ret), Type::Void | Type::Error)
+                                && crate::check::fallthrough::sequence_can_fall_through(&out)
                             {
-                                None => return out,
-                                Some(value) => checked = value,
+                                self.reject_subset(
+                                    if self.ts_return_coverage(&out) {
+                                        RejectionSite::LambdaReturnCoverage
+                                    } else {
+                                        RejectionSite::LambdaReturnPathMissing
+                                    },
+                                    "not all paths return a value",
+                                    pos.clone(),
+                                );
                             }
-                            self.require_return_assignable(&mut checked, &expected, fx);
                         }
+                        out
                     }
-                    // A rejected body reads its handles, so it gives no
-                    // second diagnostic.
-                    if self.transfers_async_origins(&checked.ty) || self.diags.len() != diagnostics
-                    {
-                        let origins = self.expr_async_origins(&checked, fx);
-                        fx.handle_return_async_origins(&origins);
-                    }
-                    // compiler.md §397 rule 1: the expression ends at this exit.
-                    fx.collect_null_exit();
-                    let value_pos = checked.pos.clone();
-                    vec![hir::Stmt::Return {
-                        value: Some(checked),
-                        pos: value_pos,
-                    }]
+                    _ => Vec::new(),
                 }
-                ast::ArrowFunctionBody::FunctionBody(block) => {
-                    self.reserve_block_declarations(&block.statements, fx);
-                    let mut out = Vec::new();
-                    for s in &block.statements {
-                        self.check_stmt(s, fx, &mut out);
-                    }
-                    if let Some(ret) = &ret {
-                        self.end_tail_enum_switches(ret, &mut out);
-                        if !matches!(&self.apparent_type(ret), Type::Void | Type::Error)
-                            && crate::check::fallthrough::sequence_can_fall_through(&out)
-                        {
-                            self.reject_subset(
-                                if self.ts_return_coverage(&out) {
-                                    RejectionSite::LambdaReturnCoverage
-                                } else {
-                                    RejectionSite::LambdaReturnPathMissing
-                                },
-                                "not all paths return a value",
-                                pos.clone(),
-                            );
-                        }
-                    }
-                    out
-                }
-                _ => Vec::new(),
-            },
-        );
+            });
         let mut statements = entry;
         statements.extend(prefix.into_statements());
         statements.extend(body);

@@ -14,10 +14,20 @@ impl Checker<'_> {
                 }
             }
             self.finish_initializer_body(body);
+        } else if let hir::ExprKind::Prefix { statements, value } = &mut value.kind {
+            self.finish_initializer_body(statements);
+            prefixes.extend(self.finish_expression(value));
         } else {
             for child in value.children_mut() {
-                if let hir::HirChildMut::Expr(expression) = child {
-                    prefixes.extend(self.finish_expression(expression));
+                match child {
+                    hir::HirChildMut::Expr(expression) => {
+                        prefixes.extend(self.finish_expression(expression))
+                    }
+                    hir::HirChildMut::Stmt(statement) => prefixes.extend(
+                        self.finish_initializer_statement(statement)
+                            .into_iter()
+                            .map(|statement| (SyntheticOwnerKind::Statement, vec![statement])),
+                    ),
                 }
             }
         }
@@ -141,8 +151,8 @@ impl Checker<'_> {
             if let hir::HirChildMut::Expr(expression) = child {
                 for (owner, prefix) in self.finish_expression(expression) {
                     match owner {
-                        SyntheticOwnerKind::ForCond(_) if is_for => condition.extend(prefix),
-                        SyntheticOwnerKind::ForUpdate(_) if is_for => update.extend(prefix),
+                        SyntheticOwnerKind::ForCond if is_for => condition.extend(prefix),
+                        SyntheticOwnerKind::ForUpdate if is_for => update.extend(prefix),
                         _ => before.extend(prefix),
                     }
                 }

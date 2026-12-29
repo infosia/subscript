@@ -1,0 +1,36 @@
+function:1
+f:2
+f
+y
+constructor:3
+c
+given
+method:4
+m
+given
+static:5
+s
+given
+generator:6
+created:6
+step
+g
+step
+given
+async:7
+called:7
+a
+given
+generic:8
+t
+given
+module lambda:9
+l
+given
+local lambda:10
+local
+given
+async lambda:11
+al
+given
+total:11

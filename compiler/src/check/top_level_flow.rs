@@ -111,13 +111,7 @@ impl<'p> Checker<'p> {
                 }
                 item if !item.is_module_declaration() => {
                     let s = item;
-                    let mut fx = FnCtx::new(
-                        Type::Void,
-                        false,
-                        None,
-                        Evaluation::AtOnce,
-                        self.diags.clone(),
-                    );
+                    let mut fx = FnCtx::new(Type::Void, false, None, Evaluation::AtOnce);
                     facts.enter(&mut fx);
                     let mut out = Vec::new();
                     self.check_stmt(s, &mut fx, &mut out);
@@ -168,13 +162,7 @@ impl<'p> Checker<'p> {
                         continue;
                     };
                     let name = self.declaration_symbol(self.cur_file, binding.name.as_ref());
-                    let mut entry = FnCtx::new(
-                        Type::Void,
-                        false,
-                        None,
-                        Evaluation::AtOnce,
-                        self.diags.clone(),
-                    );
+                    let mut entry = FnCtx::new(Type::Void, false, None, Evaluation::AtOnce);
                     facts.enter(&mut entry);
                     facts.leave(&entry);
                     self.decide_global_with_entry(&name, self.pos(binding.span), Some(entry));
@@ -182,35 +170,23 @@ impl<'p> Checker<'p> {
                         continue;
                     };
                     let pos = self.pos(binding.span);
-                    let mut fx = FnCtx::new(
-                        Type::Void,
-                        false,
-                        None,
-                        Evaluation::AtOnce,
-                        self.diags.clone(),
-                    );
+                    let mut fx = FnCtx::new(Type::Void, false, None, Evaluation::AtOnce);
                     facts.enter(&mut fx);
                     let cached = self.finish_initializer(&mut sig.initializer);
                     let init = if let Some(value) = cached {
                         value
                     } else {
                         match &d.init {
-                            Some(init) => {
-                                fx.with_synthetic_owner(
-                                    SyntheticOwnerKind::Initializer(self.pos(init.span())),
-                                    |fx| {
-                                        let mut e = self.check_expr(init, Some(sig.ty()), fx);
-                                        self.require_expr_assignable(
-                                            &mut e,
-                                            sig.ty(),
-                                            fx,
-                                            "the initializer",
-                                        );
-                                        e
-                                    },
-                                )
-                                .0
-                            }
+                            Some(init) => fx.with_synthetic_expression(|fx| {
+                                let mut e = self.check_expr(init, Some(sig.ty()), fx);
+                                self.require_expr_assignable(
+                                    &mut e,
+                                    sig.ty(),
+                                    fx,
+                                    "the initializer",
+                                );
+                                e
+                            }),
                             None => {
                                 self.reject_subset(
                                     RejectionSite::ModuleInitializerMissing,
@@ -329,13 +305,7 @@ impl<'p> Checker<'p> {
                 continue;
             };
             let pos = self.pos(key.span);
-            let mut fx = FnCtx::new(
-                Type::Void,
-                false,
-                None,
-                Evaluation::AtOnce,
-                self.diags.clone(),
-            );
+            let mut fx = FnCtx::new(Type::Void, false, None, Evaluation::AtOnce);
             fx.lexical_class = Some(id);
             fx.frames[0].missing_this_site = Some(RejectionSite::ThisStaticField);
             let cached = self.finish_initializer(&mut signature.initializer);
@@ -343,23 +313,16 @@ impl<'p> Checker<'p> {
                 value
             } else {
                 match &prop.value {
-                    Some(value) => {
-                        fx.with_synthetic_owner(
-                            SyntheticOwnerKind::Initializer(self.pos(value.span())),
-                            |fx| {
-                                let mut expression =
-                                    self.check_expr(value, Some(signature.ty()), fx);
-                                self.require_expr_assignable(
-                                    &mut expression,
-                                    signature.ty(),
-                                    fx,
-                                    "the static field initializer",
-                                );
-                                expression
-                            },
-                        )
-                        .0
-                    }
+                    Some(value) => fx.with_synthetic_expression(|fx| {
+                        let mut expression = self.check_expr(value, Some(signature.ty()), fx);
+                        self.require_expr_assignable(
+                            &mut expression,
+                            signature.ty(),
+                            fx,
+                            "the static field initializer",
+                        );
+                        expression
+                    }),
                     None => {
                         self.reject_subset(
                             RejectionSite::StaticFieldInitializerMissing,

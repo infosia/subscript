@@ -180,6 +180,13 @@ impl AddressTaken<'_> {
 
     fn expr(&mut self, expr: &hir::Expr) {
         use hir::ExprKind as K;
+        if let hir::ExprKind::Prefix { statements, value } = &expr.kind {
+            self.scopes.push(HashMap::new());
+            self.statements(statements);
+            self.expr(value);
+            self.scopes.pop();
+            return;
+        }
         match &expr.kind {
             K::Assign { target, value, .. } => {
                 match target.kind {

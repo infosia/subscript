@@ -47,9 +47,10 @@ impl Expr {
             | K::ArraySpreadLit(_)
             | K::Template(_)
             | K::Cond { .. }
+            | K::Prefix { .. }
             | K::Seq { .. } => self.children().into_iter().any(|child| match child {
                 HirChild::Expr(expr) => expr.can_write_spread_source(),
-                HirChild::Stmt(_) => false,
+                HirChild::Stmt(statement) => statement.can_write_spread_source(),
             }),
             K::Assign { .. }
             | K::Call { .. }
@@ -64,6 +65,15 @@ impl Expr {
             | K::AsyncHandleAwait(_)
             | K::AsyncHandleTransfer { .. } => true,
         }
+    }
+}
+
+impl super::Stmt {
+    fn can_write_spread_source(&self) -> bool {
+        self.children().into_iter().any(|child| match child {
+            HirChild::Expr(expr) => expr.can_write_spread_source(),
+            HirChild::Stmt(stmt) => stmt.can_write_spread_source(),
+        })
     }
 }
 
@@ -269,6 +279,13 @@ mod tests {
                     false,
                 ),
                 (
+                    K::Prefix {
+                        statements: vec![],
+                        value: leaf(),
+                    },
+                    false,
+                ),
+                (
                     K::Seq {
                         effects: vec![],
                         value: leaf(),
@@ -309,6 +326,7 @@ mod tests {
                         | K::ArraySpreadLit(_)
                         | K::Template(_)
                         | K::Cond { .. }
+                        | K::Prefix { .. }
                         | K::Seq { .. }
                 );
                 let expected = expected || (depends && call_child);

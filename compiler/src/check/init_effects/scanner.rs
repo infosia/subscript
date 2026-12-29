@@ -233,6 +233,7 @@ impl<'a> ModuleEffectScanner<'a> {
             | K::TaskGroup { .. }
             | K::AsyncAll { .. }
             | K::Cond { .. }
+            | K::Prefix { .. }
             | K::Seq { .. }
             | K::Zero
             | K::Unassigned => self.effects.indirect.push(values),
@@ -886,6 +887,15 @@ impl<'a> ModuleEffectScanner<'a> {
             }
             K::BoxValue(inner) | K::Cast(inner) => {
                 self.expr_use(inner, escapes);
+                return;
+            }
+            K::Prefix { statements, value } => {
+                let locals = self.locals.clone();
+                for statement in statements {
+                    self.stmt(statement);
+                }
+                self.expr_use(value, escapes);
+                self.locals = locals;
                 return;
             }
             K::Seq { effects, value } => {

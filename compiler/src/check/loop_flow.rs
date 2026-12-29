@@ -5,7 +5,6 @@ use crate::check::rejection::RejectionSite;
 use crate::hir::{self, ExprKind};
 use crate::types::Type;
 use oxc_ast::ast;
-use oxc_span::GetSpan;
 use std::collections::HashSet;
 
 impl<'p> Checker<'p> {
@@ -506,14 +505,12 @@ impl<'p> Checker<'p> {
         fx.scopes.push(Default::default());
         let init = match &f.init {
             Some(ast::ForStatementInit::VariableDeclaration(v)) => {
-                let (init_out, prefix) = fx.with_synthetic_owner(
-                    super::SyntheticOwnerKind::ForInit(self.pos(v.span)),
-                    |fx| {
+                let (init_out, prefix) =
+                    fx.with_synthetic_owner(super::SyntheticOwnerKind::ForInit, |fx| {
                         let mut init_out = Vec::new();
                         self.check_let(v, fx, &mut init_out);
                         init_out
-                    },
-                );
+                    });
                 let mut statements = prefix.into_statements();
                 statements.extend(init_out);
                 let mut init_out = statements;
@@ -522,10 +519,10 @@ impl<'p> Checker<'p> {
                 init
             }
             Some(e) => {
-                let (checked, prefix) = fx.with_synthetic_owner(
-                    super::SyntheticOwnerKind::ForInit(self.pos(e.span())),
-                    |fx| self.check_expr(e.to_expression(), None, fx),
-                );
+                let (checked, prefix) = fx
+                    .with_synthetic_owner(super::SyntheticOwnerKind::ForInit, |fx| {
+                        self.check_expr(e.to_expression(), None, fx)
+                    });
                 out.extend(prefix);
                 Some(Box::new(hir::Stmt::Expr(checked)))
             }
@@ -561,14 +558,12 @@ impl<'p> Checker<'p> {
 
         let (cond, cond_prefix) = match &f.test {
             Some(test) => {
-                let (checked, prefix) = fx.with_synthetic_owner(
-                    super::SyntheticOwnerKind::ForCond(self.pos(test.span())),
-                    |fx| {
+                let (checked, prefix) =
+                    fx.with_synthetic_owner(super::SyntheticOwnerKind::ForCond, |fx| {
                         let checked = self.check_truth_expr(test, fx);
                         self.require_bool(&checked);
                         checked
-                    },
-                );
+                    });
                 (Some(checked), prefix)
             }
             None => (None, super::SyntheticPrefix::default()),
@@ -614,10 +609,10 @@ impl<'p> Checker<'p> {
         let has_back_edge = !update_edges.is_empty();
         Self::join_flow_edges(fx, update_edges);
         let step_statements = f.update.as_ref().map(|update| {
-            let (statements, prefix) = fx.with_synthetic_owner(
-                super::SyntheticOwnerKind::ForUpdate(self.pos(update.span())),
-                |fx| self.check_expr_stmt(update, fx),
-            );
+            let (statements, prefix) = fx
+                .with_synthetic_owner(super::SyntheticOwnerKind::ForUpdate, |fx| {
+                    self.check_expr_stmt(update, fx)
+                });
             let mut step = prefix.into_statements();
             step.extend(statements);
             step

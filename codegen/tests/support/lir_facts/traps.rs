@@ -324,6 +324,7 @@ pub(super) fn collect_trap_expression(
             | hir::ExprKind::AsyncAll { .. }
             | hir::ExprKind::AsyncHandleTransfer { .. }
             | hir::ExprKind::Cond { .. }
+            | hir::ExprKind::Prefix { .. }
             | hir::ExprKind::Seq { .. } => {}
         }
     }

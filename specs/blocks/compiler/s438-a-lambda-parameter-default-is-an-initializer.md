@@ -86,6 +86,9 @@ needs a stored receiver runs, in a lambda and in a function.)*
 
 ### 438.5 Open
 
+*(§439 closed the three items: the defaults run, and the
+diagnostic and `SyntheticUse` are deleted.)*
+
 1. Defaults that an ordinary program writes are S100 in a
    lambda, as in a function: `m.get("a") ?? "d"`,
    `arr[0] ?? "o"`, `k?.q() ?? null` (backlog item 91).

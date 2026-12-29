@@ -315,8 +315,11 @@ impl WarningChecker<'_> {
             return;
         }
         for child in expr.children() {
-            if let hir::HirChild::Expr(child) = child {
-                self.scan_w003_expr(child, loop_depth, fresh);
+            match child {
+                hir::HirChild::Expr(child) => self.scan_w003_expr(child, loop_depth, fresh),
+                hir::HirChild::Stmt(child) => {
+                    self.analyze_w003_stmts(std::slice::from_ref(child), loop_depth, fresh)
+                }
             }
         }
     }
@@ -571,8 +574,9 @@ impl WarningChecker<'_> {
             _ => {}
         }
         for child in expr.children() {
-            if let hir::HirChild::Expr(child) = child {
-                self.warn_w002_expr_uses(child, freed);
+            match child {
+                hir::HirChild::Expr(child) => self.warn_w002_expr_uses(child, freed),
+                hir::HirChild::Stmt(child) => self.warn_w002_direct_uses(child, freed),
             }
         }
     }
@@ -645,8 +649,11 @@ impl WarningChecker<'_> {
             return;
         }
         for child in expr.children() {
-            if let hir::HirChild::Expr(child) = child {
-                self.analyze_lambdas_in_expr(child);
+            match child {
+                hir::HirChild::Expr(child) => self.analyze_lambdas_in_expr(child),
+                hir::HirChild::Stmt(child) => {
+                    self.analyze_lambdas_in_stmts(std::slice::from_ref(child))
+                }
             }
         }
     }
@@ -1282,10 +1289,9 @@ fn scan_w004_expr(expr: &Expr, bindings: &mut [CopyBinding]) {
     }
 
     for child in expr.children() {
-        // Lambda is the only expression kind with statement children, and it
-        // returns above after recording its captures.
-        if let hir::HirChild::Expr(child) = child {
-            scan_w004_expr(child, bindings);
+        match child {
+            hir::HirChild::Expr(child) => scan_w004_expr(child, bindings),
+            hir::HirChild::Stmt(child) => scan_w004_stmts(std::slice::from_ref(child), bindings),
         }
     }
 }

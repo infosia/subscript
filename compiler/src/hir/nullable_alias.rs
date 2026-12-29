@@ -143,7 +143,7 @@ pub(crate) fn null_needs_reader(value: &Expr, reader: &Type) -> bool {
         ExprKind::Assign { target, value, .. } => {
             differs(&target.ty) || null_needs_reader(value, reader)
         }
-        ExprKind::Seq { .. } => true,
+        ExprKind::Prefix { .. } | ExprKind::Seq { .. } => true,
         ExprKind::Cast(inner) => differs(&value.ty) || null_needs_reader(inner, reader),
         ExprKind::Cond { then, els, .. } => {
             null_needs_reader(then, reader) || null_needs_reader(els, reader)
@@ -163,6 +163,7 @@ fn type_null(value: &mut Expr, place: &Type) {
         ExprKind::Null if nullable_alias(place).is_some() => value.ty = place.clone(),
         ExprKind::Assign { op: None, .. }
         | ExprKind::Cond { .. }
+        | ExprKind::Prefix { .. }
         | ExprKind::Seq { .. }
         | ExprKind::Cast(_)
         | ExprKind::Local(..)

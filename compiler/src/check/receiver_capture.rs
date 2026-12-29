@@ -18,7 +18,9 @@ pub(super) fn carries_receiver(expression: &hir::Expr, locals: &HashMap<String, 
         hir::ExprKind::Cond { then, els, .. } => {
             carries_receiver(then, locals) || carries_receiver(els, locals)
         }
-        hir::ExprKind::Seq { value, .. } => carries_receiver(value, locals),
+        hir::ExprKind::Prefix { value, .. } | hir::ExprKind::Seq { value, .. } => {
+            carries_receiver(value, locals)
+        }
         _ => false,
     }
 }
@@ -208,6 +210,19 @@ fn walk(
             }
         },
         hir::HirChild::Expr(expression) => {
+            if let hir::ExprKind::Prefix { statements, value } = &expression.kind {
+                let mut inner = locals.clone();
+                for statement in statements {
+                    walk(hir::HirChild::Stmt(statement), &mut inner, out, exceptional);
+                }
+                walk(hir::HirChild::Expr(value), &mut inner, out, exceptional);
+                for (name, fact) in locals.iter_mut() {
+                    if !statements.iter().any(|stmt| matches!(stmt, hir::Stmt::Let { name: binding, .. } if binding == name)) {
+                        *fact = inner.get(name).copied().unwrap_or(false);
+                    }
+                }
+                return;
+            }
             if matches!(expression.kind, hir::ExprKind::Lambda { .. }) {
                 return;
             }

@@ -260,7 +260,14 @@ impl FunctionBuilder<'_, '_> {
         }
         expr.children().into_iter().any(|child| match child {
             hir::HirChild::Expr(child) => self.can_change_or_raise(child, false),
-            hir::HirChild::Stmt(_) => false,
+            hir::HirChild::Stmt(statement) => self.statement_can_change_or_raise(statement),
+        })
+    }
+
+    fn statement_can_change_or_raise(&self, statement: &hir::Stmt) -> bool {
+        statement.children().into_iter().any(|child| match child {
+            hir::HirChild::Expr(expr) => self.can_change_or_raise(expr, false),
+            hir::HirChild::Stmt(stmt) => self.statement_can_change_or_raise(stmt),
         })
     }
 

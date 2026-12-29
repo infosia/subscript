@@ -281,7 +281,9 @@ impl Walk<'_> {
                 self.flow(then, &value.ty);
                 self.flow(els, &value.ty);
             }
-            ExprKind::Seq { value: result, .. } => self.flow(result, &value.ty),
+            ExprKind::Prefix { value: result, .. } | ExprKind::Seq { value: result, .. } => {
+                self.flow(result, &value.ty)
+            }
         }
     }
 

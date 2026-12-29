@@ -70,13 +70,7 @@ impl<'p> Checker<'p> {
             let Some(field_ty) = field_ty else {
                 continue;
             };
-            let mut fx = FnCtx::new(
-                Type::Void,
-                false,
-                None,
-                Evaluation::Deferred,
-                self.diags.clone(),
-            );
+            let mut fx = FnCtx::new(Type::Void, false, None, Evaluation::Deferred);
             fx.lexical_class = Some(id);
             fx.descriptor_default = Some(Type::Class(id));
             let mut initializer = self.class_sigs[id.0]
@@ -87,20 +81,16 @@ impl<'p> Checker<'p> {
             let checked = if let Some(value) = cached {
                 value
             } else {
-                fx.with_synthetic_owner(
-                    SyntheticOwnerKind::Initializer(self.pos(value.span())),
-                    |fx| {
-                        let mut checked = self.check_expr(value, Some(&field_ty), fx);
-                        self.require_expr_assignable(
-                            &mut checked,
-                            &field_ty,
-                            fx,
-                            "the descriptor member default",
-                        );
-                        checked
-                    },
-                )
-                .0
+                fx.with_synthetic_expression(|fx| {
+                    let mut checked = self.check_expr(value, Some(&field_ty), fx);
+                    self.require_expr_assignable(
+                        &mut checked,
+                        &field_ty,
+                        fx,
+                        "the descriptor member default",
+                    );
+                    checked
+                })
             };
             if let Some(field) = self.classes[id.0]
                 .fields
@@ -190,7 +180,6 @@ impl<'p> Checker<'p> {
             sig.is_generator,
             this_ty,
             Evaluation::Deferred,
-            self.diags.clone(),
         );
         fx.lexical_class = lexical_class;
         if lexical_class.is_none() {
@@ -534,13 +523,7 @@ impl<'p> Checker<'p> {
                         let mut fx = self
                             .initializer_context
                             .get_or_insert_with(|| {
-                                FnCtx::new(
-                                    Type::Void,
-                                    false,
-                                    None,
-                                    Evaluation::Deferred,
-                                    self.diags.clone(),
-                                )
+                                FnCtx::new(Type::Void, false, None, Evaluation::Deferred)
                             })
                             .clone();
                         fx.lexical_class = Some(id);
@@ -550,20 +533,16 @@ impl<'p> Checker<'p> {
                             definite_uninitialized: definite_uninitialized.clone().into(),
                             write: false,
                         });
-                        fx.with_synthetic_owner(
-                            SyntheticOwnerKind::Initializer(self.pos(value.span())),
-                            |fx| {
-                                let mut e = self.check_expr(value, Some(&field_ty), fx);
-                                self.require_expr_assignable(
-                                    &mut e,
-                                    &field_ty,
-                                    fx,
-                                    "the field initializer",
-                                );
-                                e
-                            },
-                        )
-                        .0
+                        fx.with_synthetic_expression(|fx| {
+                            let mut e = self.check_expr(value, Some(&field_ty), fx);
+                            self.require_expr_assignable(
+                                &mut e,
+                                &field_ty,
+                                fx,
+                                "the field initializer",
+                            );
+                            e
+                        })
                     };
                     if let Some(field) = self.classes[id.0]
                         .fields
@@ -595,7 +574,6 @@ impl<'p> Checker<'p> {
                         false,
                         Some(this_ty.clone()),
                         Evaluation::Deferred,
-                        self.diags.clone(),
                     );
                     fx.lexical_class = Some(id);
                     fx.constructor_body = true;

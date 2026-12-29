@@ -17,7 +17,9 @@ impl ExprKind {
             Self::Cond { then, els, .. } => {
                 then.kind.produces_fresh_async_owner() && els.kind.produces_fresh_async_owner()
             }
-            Self::Seq { value, .. } => value.kind.produces_fresh_async_owner(),
+            Self::Prefix { value, .. } | Self::Seq { value, .. } => {
+                value.kind.produces_fresh_async_owner()
+            }
             _ => false,
         }
     }
@@ -146,6 +148,11 @@ impl Expr {
                 HirChild::Expr(then),
                 HirChild::Expr(els),
             ],
+            K::Prefix { statements, value } => statements
+                .iter()
+                .map(HirChild::Stmt)
+                .chain(std::iter::once(HirChild::Expr(value)))
+                .collect(),
             K::Seq { effects, value } => effects
                 .iter()
                 .chain(std::iter::once(&**value))
@@ -250,6 +257,11 @@ impl Expr {
                 HirChildMut::Expr(then),
                 HirChildMut::Expr(els),
             ],
+            K::Prefix { statements, value } => statements
+                .iter_mut()
+                .map(HirChildMut::Stmt)
+                .chain(std::iter::once(HirChildMut::Expr(value)))
+                .collect(),
             K::Seq { effects, value } => effects
                 .iter_mut()
                 .chain(std::iter::once(&mut **value))

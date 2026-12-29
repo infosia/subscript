@@ -204,6 +204,13 @@ impl Analyzer {
     }
 
     fn expr(&mut self, expr: &mut hir::Expr) {
+        if let K::Prefix { statements, value } = &mut expr.kind {
+            let saved = self.ranges.clone();
+            self.stmts(statements);
+            self.expr(value);
+            self.ranges = saved;
+            return;
+        }
         if matches!(expr.kind, K::Lambda { .. }) {
             let mut analyzer = Analyzer::default();
             for child in expr.children_mut() {

@@ -148,6 +148,7 @@ impl Expr {
             | K::AsyncAll { .. }
             | K::AsyncHandleTransfer { .. }
             | K::Cond { .. }
+            | K::Prefix { .. }
             | K::Seq { .. } => None,
         };
         let narrowed = self.is_shared_location(&module.module().classes)
@@ -614,6 +615,7 @@ impl Expr {
             | K::AsyncSuspend
             | K::AsyncHandleTransfer { .. }
             | K::Cond { .. }
+            | K::Prefix { .. }
             | K::Seq { .. } => Vec::new(),
         };
         if narrowed {

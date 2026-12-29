@@ -86,6 +86,9 @@ its consumer needs (principle 8).
   statement list; §82 rule 11, its last sentence.
 - §438 rules 1 and 2. §438 rule 3 holds. The reject entries
   `r708` to `r713` go; their programs run.
+- §199 rule 5, §201 rule 4, and the paragraph of §82 on the
+  place of a prefix: each sentence on an initializer or a case
+  test that rejects.
 
 ### 439.3 Not in this section
 
@@ -143,3 +146,103 @@ its consumer needs (principle 8).
 9. The check time of `corpus/` and `examples/` is reported
    against the pin.
 10. `tools/gate.sh full`: exit 0.
+
+### 439.5 The form
+
+- `FnCtx::with_synthetic_expression` (`check/function_context.rs`)
+  is the one entry for an initializer and a case label. Its body
+  gives an expression, and it gives the expression, in a `Prefix`
+  if the prefix is not empty. It gives no prefix back.
+  `with_synthetic_owner` takes the other owner kinds only; its
+  kind type cannot name an initializer or a case label. Eight
+  call sites use the expression entry.
+- A lambda default that a call site copies: the pass that
+  prepares the types of a body (`hir/spelling.rs`) reads the
+  copy. Before, `m.get("a") ?? "d"` in a lambda default stopped
+  the build (`Nullable(Str, Undefined)` against `Nullable(Str)`).
+- The scopes: `ModuleEffectScanner`, the capture pass, the
+  narrowing pass, `receiver_capture`, `trap_sites`, and the LIR
+  passes `default_locals` and `address_taken` read a `Prefix` as
+  a block.
+- `SyntheticUse`, the two rejection sites, their witness rows,
+  and the two divergence entries are deleted.
+- Accept: `a611` to `a614`. Each is S100 at the pin (31, 5, 9,
+  and 11 errors). The reject entries `r708` to `r713` are
+  deleted.
+
+### 439.6 Open
+
+1. Acceptance item 7 is not complete. The coding agent read 48
+   of about 140 functions that have a wildcard arm on the
+   expression kind or that walk by hand; the review read the
+   walkers of 21 files. Neither found a defect. No check at the
+   build reports a walker that does not reach the statements of
+   a `Prefix`.
+2. `const L = (a: string, b = wrap(a)) => a + b;` at the top
+   level stops the build (a default with no annotation that
+   calls a function, in a lambda with an inferred result). At
+   the pin too. A stored operand in the default was S100 at the
+   pin and reaches the same stop now (backlog item 92).
+3. A local lambda whose default calls another local lambda that
+   has a default with a capture stops the build. At the pin
+   too; the same change of reach (backlog item 93).
+4. No test reads the scope of a `Prefix` in `trap_sites` and in
+   `receiver_capture`; the review read the code and ran
+   programs.
+5. `with_synthetic_owner` gives a prefix that a caller can drop
+   with `.0`; no call site does.
+6. A read of a defaulted optional member of a `@Descriptor`
+   class as its type (`use(a.v)` for `v?: string = "d"`) is
+   accepted; `tsc` gives TS2345. At the pin too, with no stored
+   operand (backlog item 94).
+
+### 439.7 Phase Review
+
+Four rounds of the coding agent and one review, of round 2:
+CRITICAL 0, MAJOR 0, MINOR 6 from this section. The first try
+of round 1 stopped at the owner API, as the handoff asked: the
+generic owner function took a result with no expression, and
+the type did not forbid an initializer with such a result. The
+second try split the function.
+
+- The matrix of round 1: 208 programs, 11 expressions in 17
+  kinds of initializer. 206 run with one output in the three
+  tiers, 2 have the rejection of another rule, none stops the
+  build. `node` differs for the 12 descriptor programs only.
+- The review: 204 programs; 127 that the new build accepts ran
+  in the dev tier, the ship tier, and `node`. Closures, `await`
+  and generators around a construction and a `switch`, nested
+  prefixes, string-literal aliases, value classes, `using`,
+  JSON, one worker, W002 and W004, and the trap positions gave
+  the output of `node` or of the local form. 22 programs of
+  rule 5 keep their rejection. Items 2 and 3 of §439.6 are the
+  two stops that it found; each has a control with no stored
+  operand that stops at the pin.
+- `check` of 1,496 files of `corpus/` and `examples/`: the
+  output equals the pin apart from `a611` to `a614`. The
+  emitted C of 484 accept files is byte-equal; 80 files do not
+  emit alone in either build.
+- The check time of those files: 5.66 s at the pin and 5.74 s
+  (median of three).
+- MINOR 1: one comment stated the deleted rule. MINOR 2: code
+  with no reader (`SyntheticUse`, an unused parameter, two
+  owner kinds that no code told apart). MINOR 3: §199, §201,
+  and §82 held three sentences on the rejection; the contract
+  did not name them. MINOR 4: a test repeated two rows of
+  another. MINOR 5: no test of a warning through a `Prefix`
+  and of a descriptor member. Round 3 closed 1, 2, 4, and 5;
+  this commit closes 3. MINOR 6 is §439.6 items 4 and 5.
+- A test of round 2 ran the four entries in the three tiers
+  again (1.85 s); the corpus harness does that. The planner
+  deleted it before the gate.
+
+No review read round 3: it deleted code with no reader and
+added two tests. `check` of 1,490 files gives equal output
+before and after round 3.
+
+The review did not run the interpreter and the hot reload;
+the corpus harness and the reload test of acceptance item 6
+(0.07 s) cover them. The unit tests of acceptance item 5 cost
+0.03 s.
+
+Gate: `gate full b0f9fa56ed4751a089d9b467a551c9c94c7c7060 dirty:77 debug 4821/0/10 release 4798/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit 0`. The Linux and Windows gates did not run.

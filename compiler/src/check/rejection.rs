@@ -726,14 +726,6 @@ rejection_classes! {
         RuleCode::S100,
         Diverges(Divergence::MirrorCallbackProvenanceMissing),
     ),
-    Self::InitializerNonPlaceOptionalReceiver => (
-        RuleCode::S100,
-        Diverges(Divergence::NonPlaceNullishInitializer),
-    ),
-    Self::InitializerPushSyntheticLocal => (
-        RuleCode::S100,
-        Diverges(Divergence::PushInitializerSyntheticLocal),
-    ),
     Self::GenericInstanceExpansionLimit => {
         (RuleCode::S100, Diverges(Divergence::GrowingInstanceChain))
     }

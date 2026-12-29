@@ -1,6 +1,4 @@
-use subscript_compiler::{
-    check_program, divergence::Divergence, hir, Diagnostic, RuleCode, SourceFile,
-};
+use subscript_compiler::{check_program, hir, SourceFile};
 
 const SUPPORT: &str = "class Box {\n\
                       \x20 v: i32;\n\
@@ -9,39 +7,6 @@ const SUPPORT: &str = "class Box {\n\
                       function maybe(keep: boolean): Box | null {\n\
                       \x20 return keep ? new Box(1) : null;\n\
                       }\n";
-
-fn diagnostics(source: &str) -> Vec<Diagnostic> {
-    check_program(&[SourceFile::new("test.ts", source)]).expect_err("the program must fail")
-}
-
-#[test]
-fn a_non_place_switch_case_test_matches_the_initializer_rejection() {
-    let initializer = diagnostics(&format!(
-        "{SUPPORT}class Holder {{\n\
-         \x20 value: i32 = (maybe(false) ?? new Box(1)).v;\n\
-         }}\n"
-    ));
-    let switch_case = diagnostics(&format!(
-        "{SUPPORT}export function main(): void {{\n\
-         \x20 const fb: Box = new Box(1);\n\
-         \x20 switch (0) {{\n\
-         \x20   case (maybe(false) ?? fb).v: break;\n\
-         \x20   default: break;\n\
-         \x20 }}\n\
-         }}\n"
-    ));
-
-    assert_eq!(initializer.len(), 1, "diagnostics: {initializer:?}");
-    assert_eq!(switch_case.len(), 1, "diagnostics: {switch_case:?}");
-    assert_eq!(switch_case[0].code, RuleCode::S100);
-    assert_eq!(switch_case[0].code, initializer[0].code);
-    assert_eq!(switch_case[0].message, initializer[0].message);
-    assert_eq!(
-        switch_case[0].divergence,
-        Some(Divergence::NonPlaceNullishInitializer)
-    );
-    assert_eq!(switch_case[0].divergence, initializer[0].divergence);
-}
 
 #[test]
 fn switch_case_tests_without_a_prefix_check_clean() {
@@ -134,11 +99,11 @@ fn synthetic_local_count(node: hir::HirChild<'_>) -> usize {
 }
 
 #[test]
-fn owner_receiver_matrix_matches_hand_written_hir_and_diagnostics() {
+fn owner_receiver_matrix_matches_hand_written_hir() {
     #[derive(Clone, Copy, Debug)]
     enum Expected {
         Hir { count: usize, index: usize },
-        Diagnostic { code: RuleCode, line: u32, col: u32 },
+        Prefix,
     }
 
     // Each row states the contract independently of the owner's implementation.
@@ -203,42 +168,10 @@ fn owner_receiver_matrix_matches_hand_written_hir_and_diagnostics() {
             "maybe()?.v ?? 0",
             Expected::Hir { count: 1, index: 0 },
         ),
-        (
-            "Initializer",
-            "(maybe() ?? fb).v",
-            Expected::Diagnostic {
-                code: RuleCode::S100,
-                line: 5,
-                col: 32,
-            },
-        ),
-        (
-            "Initializer",
-            "maybe()?.v ?? 0",
-            Expected::Diagnostic {
-                code: RuleCode::S100,
-                line: 5,
-                col: 16,
-            },
-        ),
-        (
-            "SwitchCase",
-            "(maybe() ?? fb).v",
-            Expected::Diagnostic {
-                code: RuleCode::S100,
-                line: 5,
-                col: 37,
-            },
-        ),
-        (
-            "SwitchCase",
-            "maybe()?.v ?? 0",
-            Expected::Diagnostic {
-                code: RuleCode::S100,
-                line: 5,
-                col: 21,
-            },
-        ),
+        ("Initializer", "(maybe() ?? fb).v", Expected::Prefix),
+        ("Initializer", "maybe()?.v ?? 0", Expected::Prefix),
+        ("SwitchCase", "(maybe() ?? fb).v", Expected::Prefix),
+        ("SwitchCase", "maybe()?.v ?? 0", Expected::Prefix),
     ];
     const MATRIX_SUPPORT: &str = "class Box { v: i32; constructor(v: i32) { this.v = v; } }\n\
         function maybe(): Box | null { return null; }\n\
@@ -269,29 +202,9 @@ fn owner_receiver_matrix_matches_hand_written_hir_and_diagnostics() {
         let source = format!("{MATRIX_SUPPORT}{pick}{head}\n  {site}\n}}\n");
         let result = check_program(&[SourceFile::new("matrix.ts", source)]);
         match expected {
-            Expected::Diagnostic { code, line, col } => {
-                let diagnostics = result.expect_err("this owner cannot place a prefix");
-                assert_eq!(diagnostics.len(), 1, "{kind} / {receiver}: {diagnostics:?}");
-                let diagnostic = &diagnostics[0];
-                assert_eq!(diagnostic.code, code, "{kind} / {receiver}");
-                assert_eq!(diagnostic.pos.file, "matrix.ts");
-                assert_eq!(
-                    (diagnostic.pos.line, diagnostic.pos.col),
-                    (line, col),
-                    "{kind} / {receiver}"
-                );
-                assert_eq!(
-                    diagnostic.message,
-                    "a non-place receiver of `??` or `?.` cannot be used in an initializer"
-                );
-                assert_eq!(
-                    diagnostic.divergence,
-                    Some(Divergence::NonPlaceNullishInitializer)
-                );
-                println!(
-                    "{kind} / {receiver}: expected {code:?} {line}:{col}; measured {:?} {}:{}",
-                    diagnostic.code, diagnostic.pos.line, diagnostic.pos.col
-                );
+            Expected::Prefix => {
+                let module = result.expect("expression owner checks");
+                assert!(has_prefix_declaration(&module));
             }
             Expected::Hir { count, index } => {
                 let module = result
@@ -414,5 +327,130 @@ fn owner_receiver_matrix_matches_hand_written_hir_and_diagnostics() {
                 println!("{kind} / {receiver}: expected count={count}, index={index}; measured count={measured_count}, indices={indices:?}");
             }
         }
+    }
+}
+
+fn has_prefix_declaration(module: &subscript_compiler::hir::Module) -> bool {
+    use subscript_compiler::hir::{ExprKind, ExpressionOwner, HirChild, Stmt};
+    fn visit(child: HirChild<'_>) -> bool {
+        let children = match child {
+            HirChild::Expr(expr) => {
+                if matches!(&expr.kind, ExprKind::Prefix { statements, .. } if matches!(statements.first(), Some(Stmt::Let { .. })))
+                {
+                    return true;
+                }
+                expr.children()
+            }
+            HirChild::Stmt(stmt) => stmt.children(),
+        };
+        children.into_iter().any(visit)
+    }
+    module.expression_owners().any(|owner| match owner {
+        ExpressionOwner::Expr(expr) => visit(HirChild::Expr(expr)),
+        ExpressionOwner::Body { statements, .. } => {
+            statements.iter().any(|stmt| visit(HirChild::Stmt(stmt)))
+        }
+    })
+}
+
+// compiler.md §439 rule 5: eight checker calls compare stored and place operands. Cost: 0.03 s.
+#[test]
+fn prefix_keeps_initializer_read_rejections() {
+    for stored in [false, true] {
+        let operand = if stored { "read()" } else { "later" };
+        for early in [false, true] {
+            let binding = "const later: string | null = null;";
+            let init = format!("const first: string = {operand} ?? \"d\";");
+            let source = format!(
+                "function read(): string | null {{ return later; }} {} {init} {}",
+                if early { binding } else { "" },
+                if early { "" } else { binding }
+            );
+            let result = check_program(&[SourceFile::new("test.ts", source)]);
+            assert_eq!(result.is_ok(), early, "{result:?}");
+            if let Err(diagnostics) = result {
+                assert!(diagnostics
+                    .iter()
+                    .any(|diagnostic| diagnostic.message.contains("later")));
+            }
+        }
+        let operand = if stored { "read()" } else { "absent" };
+        for early in [false, true] {
+            let field = "later: string | null = null;";
+            let source = format!("const absent: string | null = null; function read(): string | null {{ return null; }} class C {{ {} first: string | null = {operand} ?? this.later; {} }}",
+                if early { field } else { "" }, if early { "" } else { field });
+            let result = check_program(&[SourceFile::new("test.ts", source)]);
+            assert_eq!(result.is_ok(), early, "{result:?}");
+            if let Err(diagnostics) = result {
+                assert!(diagnostics
+                    .iter()
+                    .any(|diagnostic| diagnostic.message.contains("later")));
+            }
+        }
+    }
+}
+
+// Four checker and warning scans; mean process cost over ten runs: 0.025 s.
+#[test]
+fn warnings_reach_stored_initializer_operands() {
+    use subscript_compiler::{check_warnings, WarnCode};
+    for release in [false, true] {
+        let operand = format!(
+            "run((): string | null => {{ const token: Token = new Token(); {} const value: i32 = token.value; return null; }})",
+            if release { "Context.free(token);" } else { "" }
+        );
+        let support = "class Token { value: i32 = 1; } function run(f: () => string | null): string | null { return f(); }";
+        let mut codes = Vec::new();
+        for module_scope in [false, true] {
+            let init = format!("const result: string = {operand} ?? \"d\";");
+            let source = if module_scope {
+                format!("{support} {init}")
+            } else {
+                format!("{support} export function main(): void {{ {init} }}")
+            };
+            let module = check_program(&[SourceFile::new("test.ts", source)])
+                .expect("warning program checks");
+            if module_scope {
+                assert!(has_prefix_declaration(&module));
+            }
+            let warnings = check_warnings(&module);
+            assert_eq!(warnings.len(), usize::from(release), "{warnings:?}");
+            assert!(warnings
+                .iter()
+                .all(|warning| warning.code == WarnCode::W002));
+            codes.push(
+                warnings
+                    .into_iter()
+                    .map(|warning| warning.code)
+                    .collect::<Vec<_>>(),
+            );
+        }
+        assert_eq!(codes[0], codes[1]);
+    }
+}
+
+// Two checker and warning scans; mean process cost over ten runs: 0.015 s.
+#[test]
+fn descriptor_default_holds_stored_operand() {
+    for stored in [false, true] {
+        let operand = if stored { "read()" } else { "absent" };
+        let source = format!("const absent: string | null = null; function read(): string | null {{ return null; }} @Descriptor class Options {{ value?: string = {operand} ?? \"d\"; }}");
+        let module = check_program(&[SourceFile::new("test.ts", source)])
+            .expect("descriptor default checks");
+        assert!(subscript_compiler::check_warnings(&module).is_empty());
+        let field = &module
+            .classes
+            .iter()
+            .find(|class| class.name == "Options")
+            .expect("descriptor exists")
+            .fields[0];
+        assert_eq!(
+            matches!(
+                &field.init.as_ref().expect("default exists").kind,
+                hir::ExprKind::Prefix { .. }
+            ),
+            stored
+        );
+        assert_eq!(has_prefix_declaration(&module), stored);
     }
 }

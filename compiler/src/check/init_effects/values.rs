@@ -94,7 +94,10 @@ impl ModuleEffectScanner<'_> {
                 left,
                 right,
             } => self.values(left).union(self.values(right)),
-            K::BoxValue(value) | K::Cast(value) | K::Seq { value, .. } => self.values(value),
+            K::BoxValue(value)
+            | K::Cast(value)
+            | K::Prefix { value, .. }
+            | K::Seq { value, .. } => self.values(value),
             K::Call { callee, .. } => {
                 if let Some(unit) = self.direct_callee(callee).filter(|unit| {
                     self.generators
