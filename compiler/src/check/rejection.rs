@@ -1197,6 +1197,7 @@ rejection_classes! {
     Self::FieldInitializerSelfRead => {
         (RuleCode::S100, Diverges(Divergence::ThisInFieldInitializer))
     }
+    Self::DescriptorDefaultedMemberRead => (RuleCode::S100, TscRejects),
     Self::DescriptorAbsentMemberRead => (
         RuleCode::S100,
         Diverges(Divergence::OptionalDescriptorMember),

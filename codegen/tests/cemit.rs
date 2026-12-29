@@ -1369,8 +1369,8 @@ fn descriptor_nested_defaults_are_fresh_per_construction() {
          export function main(): void {\n\
            const first: Parent = {};\n\
            const second: Parent = {};\n\
-           first.child.value = 9;\n\
-           print(`${first.child.value},${second.child.value},${first.child === second.child}`);\n\
+           (first.child ?? {}).value = 9;\n\
+           print(`${(first.child ?? {}).value},${(second.child ?? {}).value},${first.child === second.child}`);\n\
          }\n",
         "9,1,false\n",
     );

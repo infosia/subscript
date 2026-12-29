@@ -54,6 +54,7 @@ mod constraint_call;
 mod container_argument;
 mod declarations;
 mod deferred_body;
+mod descriptor_read;
 pub(crate) mod exception;
 mod exports;
 mod expr;

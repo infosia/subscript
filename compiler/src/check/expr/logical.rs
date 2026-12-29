@@ -13,6 +13,14 @@ impl<'p> Checker<'p> {
         if b.operator == ast::LogicalOperator::Coalesce {
             return self.check_nullish(b, ctx, fx, pos);
         }
+        let tested = self.staying.descriptor_permits.get(&self.pos(b.span))
+            == Some(&crate::check::descriptor_read::Permit::Test);
+        if tested {
+            self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Test);
+            self.permit_descriptor(&b.right, crate::check::descriptor_read::Permit::Test);
+        } else if b.operator == ast::LogicalOperator::Or {
+            self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Value);
+        }
         // §232 rules 1 and 4: each operand of `||` and the right
         // operand of `&&` keep the context.
         let left_ctx = (b.operator == ast::LogicalOperator::Or)

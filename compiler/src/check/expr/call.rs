@@ -778,8 +778,25 @@ impl<'p> Checker<'p> {
                         super::unparen_expr(&c.callee),
                         ast::Expression::Identifier(_)
                     );
-                    let defaults = (c.arguments.len() < ft.params.len() && named_call)
+                    let known_defaults = named_call
                         .then(|| checker.named_lambda_defaults(&callee, fx))
+                        .flatten();
+                    if let Some(defaults) = &known_defaults {
+                        for (argument, parameter) in c
+                            .arguments
+                            .iter()
+                            .zip(Self::lambda_default_signature(defaults))
+                        {
+                            if parameter.has_default && !argument.is_spread() {
+                                checker.permit_descriptor(
+                                    crate::check::argument_expression(argument),
+                                    crate::check::descriptor_read::Permit::Value,
+                                );
+                            }
+                        }
+                    }
+                    let defaults = (c.arguments.len() < ft.params.len())
+                        .then_some(known_defaults)
                         .flatten();
                     let params: Vec<ParamSig> = defaults
                         .as_ref()
@@ -1352,6 +1369,9 @@ impl<'p> Checker<'p> {
                     crate::check::argument_expression(arg),
                     crate::check::staying::TypedUse::Argument,
                 );
+            }
+            if params.get(i).is_some_and(|p| p.has_default) {
+                self.permit_descriptor(argument, crate::check::descriptor_read::Permit::Value);
             }
             let mut checked = prechecked.unwrap_or_else(|| {
                 self.check_expr(

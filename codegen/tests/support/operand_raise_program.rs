@@ -19,8 +19,8 @@ function initX(): i32 {{ if (fire) {{ return boom(); }} return 1; }}
 @Descriptor
 class D {{ x?: i32 = initX(); }}
 function* gen(): Generator<i32> {{ yield 1; }}
-function gx(g: Generator<i32>, d: D = {{}}): i32 {{ return d.x; }}
-function gy(g: Generator<i32>, d: D): i32 {{ return d.x; }}
+function gx(g: Generator<i32>, d: D = {{}}): i32 {{ return d.x ?? 0; }}
+function gy(g: Generator<i32>, d: D): i32 {{ return d.x ?? 0; }}
 export function main(): void {{
     print(`${{gx(gen())}}`);
     fire = true;

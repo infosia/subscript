@@ -1412,6 +1412,9 @@ impl<'p> Checker<'p> {
         out: &mut Vec<hir::Stmt>,
     ) {
         let pos = self.pos(sw.span);
+        if sw.cases.iter().any(|case| case.test.is_none()) {
+            self.permit_descriptor(&sw.discriminant, super::descriptor_read::Permit::Value);
+        }
         let mut disc = self.check_expr(&sw.discriminant, None, fx);
         let subject_literal = self.checked_literal_operand(&sw.discriminant, &disc, fx);
         let prior_literal_test = self.literal_test_precedes(&disc, sw.span.start, false, fx);
@@ -1703,7 +1706,7 @@ mod tests {
         cond: &hir::Expr,
         apparent: impl Fn(&Type) -> Type,
     ) -> (Vec<String>, Vec<String>) {
-        let (yes, no) = super::super::narrowing::leaf_paths(cond, apparent, &[]);
+        let (yes, no) = super::super::narrowing::leaf_paths(cond, apparent, &[], |_| false);
         (
             yes.into_iter().map(|fact| fact.key).collect(),
             no.into_iter().map(|fact| fact.key).collect(),

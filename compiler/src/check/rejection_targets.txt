@@ -1656,3 +1656,4 @@ NullableSwitchLabel	s428-label.ts	S100	case label has nullable type `string | nu
 DefaultInterfaceMethodParameter	s436-interface-default	S100	an interface method cannot declare a default for parameter `x`; remove the default and put it on the class method
 DefaultFunctionTypeParameter	s436-function-type-default	S100	a function type cannot declare a default for parameter `x`; remove the default and put it on the function body
 DefaultConstructorSignatureParameter	s436-constructor-signature-default	S100	a constructor signature cannot declare a default for parameter `a`; remove the default and put it on the constructor body
+DescriptorDefaultedMemberRead	s441-defaulted-read	S100	member `x` of `D`: tsc reads `i32 | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression

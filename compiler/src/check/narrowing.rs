@@ -67,8 +67,12 @@ impl Checker<'_> {
                     return (Vec::new(), Vec::new());
                 }
             }
-            let (mut yes, mut no) =
-                leaf_paths(cond, |ty| self.apparent_type(ty), self.narrowing_classes());
+            let (mut yes, mut no) = leaf_paths(
+                cond,
+                |ty| self.apparent_type(ty),
+                self.narrowing_classes(),
+                |value| self.defaulted_descriptor_read(value),
+            );
             if let hir::ExprKind::Binary { left, right, .. } = &cond.kind {
                 // The read of the left operand comes before the right operand
                 // runs, so a kill there ends the fact (compiler.md §219.1 rule 4).
@@ -127,6 +131,7 @@ impl Checker<'_> {
                 expression,
                 |ty| self.apparent_type(ty),
                 self.narrowing_classes(),
+                |value| self.defaulted_descriptor_read(value),
             );
             for fact in yes.iter().chain(&no) {
                 fx.end_loop_note_at_test(&fact.key);

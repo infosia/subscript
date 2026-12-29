@@ -25,15 +25,23 @@ implementation commit of that section.
     `unknown local` (§440.5 item 1). Rare. The same group at
     the top level runs.
 
+98. A descriptor literal that omits an absence-capable alias
+    member (`rs?: A` with no initializer) stops the process in
+    `JSON.stringify(c)` and in `q?.rs ?? "y"` (review of §441;
+    the dev tier ends on a signal, the ship tier with exit 1).
+    With the member present, each runs.
+100. A method that changes `this`, called on a value-class
+    result that no place holds (`mk().bump()`,
+    `(q ?? d).bump()`), changes a copy with no diagnostic. A
+    store in the same position is S100 (§441 rule 3b).
+
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
-94. A read of a defaulted optional member of a `@Descriptor`
-    class where the type of the member is needed
-    (`v?: string = "d"`; `use(a.v)`, `const k: i32 = a.n`) is
-    accepted and runs; `tsc` gives TS2345 or TS2322, because the
-    member has the type `string | undefined` there (§439.6 item
-    6; the Q33 exception of `collisions.md` C7). An owner
-    decision made the form.
+99. After `if (p === "x")` on a string-literal alias, a second
+    test `p === "y"`, `[p].push("y")`, and a `switch` with
+    `case "y"` are accepted; `tsc` gives TS2367, TS2345, TS2678
+    (review of §441). The same for a `boolean`, an `i32`, and a
+    `string`. Each program runs.
 
 78. A `switch` on `A | null` with a `case null`, each member, and
     one more run-time string label ends the flow; `tsc` gives
@@ -151,7 +159,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §440 did not run on that host. The Windows
+    `525f516d`: §407 to §441 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -303,6 +311,9 @@ tier alone ranks below groups 2 to 5a.
 - An alias as a string: §437.5 items 1, 5 to 7, 9, 10.
 - A `Prefix` in an initializer: §439.6 items 1, 4, 5.
 - The owner index of a lambda default: §440.5 item 4.
+- A defaulted optional descriptor member: §441.6 items 1 to 7.
+- `n ?? "k" ?? "m"` with a nullable `n` is accepted; `tsc` has
+  TS2881 (item 101; review of §441).
 - A `null`-typed value and its reader: §431.4 items 1 to 6.
 - A constructor parameter default: §430.5 items 1 and 2.
 - An optional alias parameter: §429.4 items 1 and 2.

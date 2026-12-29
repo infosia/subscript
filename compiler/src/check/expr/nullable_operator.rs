@@ -333,6 +333,7 @@ impl<'p> Checker<'p> {
         // §232 rule 1: the left operand of `??` keeps the context.
         let left_ctx = self.operand_context(&binary.left, ctx);
         let left_ast = unparen_expr(&binary.left);
+        self.permit_descriptor(&binary.left, crate::check::descriptor_read::Permit::Value);
         if let ast::Expression::ChainExpression(chain) = left_ast {
             self.optional_chain_context = left_ctx;
             let plan = self.check_optional_plan(chain, fx);
@@ -352,6 +353,23 @@ impl<'p> Checker<'p> {
         }
         if self.apparent_type(&(left.ty)) == Type::Error {
             return self.err_expr(pos);
+        }
+        if self.defaulted_descriptor_read(&left)
+            && !matches!(self.apparent_type(&left.ty), Type::Nullable(_, _))
+        {
+            let skipped = self.nullish_skipped_edge(&left, fx);
+            let mut right = self.check_expr(&binary.right, Some(&left.ty), fx);
+            self.require_expr_assignable(&mut right, &left.ty, fx, "the right operand of `??`");
+            Self::join_skipped_operand(fx, skipped);
+            return hir::Expr {
+                pending_work: None,
+                ty: left.ty.clone(),
+                pos,
+                kind: ExprKind::Seq {
+                    effects: Vec::new(),
+                    value: Box::new(left),
+                },
+            };
         }
         if self.involves_type_parameter(&left.ty) {
             // §319: only an empty array or a call with missing candidates

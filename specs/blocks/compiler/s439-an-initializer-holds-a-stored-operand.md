@@ -172,7 +172,7 @@ its consumer needs (principle 8).
 
 ### 439.6 Open
 
-*(§440 closed items 2 and 3.)*
+*(§440 closed items 2 and 3. §441 closed item 6.)*
 
 1. Acceptance item 7 is not complete. The coding agent read 48
    of about 140 functions that have a wildcard arm on the

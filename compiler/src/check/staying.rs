@@ -37,6 +37,10 @@ pub(crate) struct StayingLambdas {
     /// The kind of use of each marked operand, by the span of the operand
     /// (compiler.md §378 rules 8 and 9).
     typed_uses: Vec<(Span, TypedUse)>,
+    /// Checked defaulted member reads (§441.1a).
+    pub(super) descriptor_reads: HashSet<crate::diag::Pos>,
+    /// Each descriptor operand permit, by position (§441.1a).
+    pub(super) descriptor_permits: HashMap<crate::diag::Pos, super::descriptor_read::Permit>,
 }
 
 impl StayingLambdas {

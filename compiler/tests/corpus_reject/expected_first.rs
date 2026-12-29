@@ -5,6 +5,28 @@
 use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
+    ("r731-descriptor-alias-equality.ts", RuleCode::S011, 13),
+    ("r727-descriptor-read-binding.ts", RuleCode::S100, 8),
+    ("r728-descriptor-read-chain.ts", RuleCode::S100, 8),
+    ("r729-descriptor-read-addition.ts", RuleCode::S100, 8),
+    ("r730-descriptor-read-equality.ts", RuleCode::S011, 10),
+    ("r714-descriptor-read-argument.ts", RuleCode::S100, 15),
+    ("r715-descriptor-read-typed-binding.ts", RuleCode::S100, 15),
+    ("r716-descriptor-read-assignment.ts", RuleCode::S100, 15),
+    (
+        "r717-descriptor-read-inferred-binding.ts",
+        RuleCode::S100,
+        15,
+    ),
+    ("r718-descriptor-read-return.ts", RuleCode::S100, 14),
+    ("r719-descriptor-read-array.ts", RuleCode::S100, 15),
+    ("r720-descriptor-read-arithmetic.ts", RuleCode::S100, 15),
+    ("r721-descriptor-read-compound.ts", RuleCode::S100, 15),
+    ("r722-descriptor-read-index.ts", RuleCode::S100, 15),
+    ("r723-descriptor-read-receiver.ts", RuleCode::S100, 15),
+    ("r724-descriptor-read-iteration.ts", RuleCode::S100, 15),
+    ("r726-descriptor-switch-no-default.ts", RuleCode::S100, 10),
+    ("r725-descriptor-read-null-test.ts", RuleCode::S100, 15),
     ("r694-s436-interface-unused.ts", RuleCode::S100, 8),
     ("r695-s436-interface-used.ts", RuleCode::S100, 8),
     ("r696-s436-interface-call.ts", RuleCode::S100, 8),

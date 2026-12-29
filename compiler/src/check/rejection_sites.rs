@@ -624,6 +624,7 @@ pub(crate) enum RejectionSite {
     FieldInitializerUninitializedRead,
     FieldInitializerSelfRead,
     DescriptorAbsentMemberRead,
+    DescriptorDefaultedMemberRead,
     ArrayIndexNotInt,
     FixedArrayIndexNotInt,
     FixedArrayConstantIndexBounds,

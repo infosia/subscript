@@ -328,6 +328,9 @@ impl<'p> Checker<'p> {
                 .map(|(_, value, _)| *value);
             let mut checked = match explicit {
                 Some(DescriptorProp::Expr(value)) => Some({
+                    if field.is_defaulted || field.is_absence_capable {
+                        self.permit_descriptor(value, crate::check::descriptor_read::Permit::Value);
+                    }
                     let field_ty = self.field_type(class_id, field);
                     self.check_expr_as(value, Some(&field_ty), kind, fx)
                 }),

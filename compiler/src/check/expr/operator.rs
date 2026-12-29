@@ -322,10 +322,16 @@ impl<'p> Checker<'p> {
     ) -> hir::Expr {
         use ast::BinaryOperator as B;
         self.void_leaf_place.take();
+        if b.operator == B::Addition {
+            self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Value);
+            self.permit_descriptor(&b.right, crate::check::descriptor_read::Permit::Value);
+        }
         if matches!(
             b.operator,
             B::Equality | B::Inequality | B::StrictEquality | B::StrictInequality
         ) {
+            self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Value);
+            self.permit_descriptor(&b.right, crate::check::descriptor_read::Permit::Value);
             if let Some(presence) = self.check_absence_presence_comparison(b, fx, pos.clone()) {
                 return presence;
             }
@@ -406,6 +412,20 @@ impl<'p> Checker<'p> {
                     let right = self.check_expr(&b.right, c.as_ref(), fx);
                     (left, right)
                 };
+                if b.operator == B::Addition
+                    && !(self.apparent_type(&left.ty) == Type::Str
+                        && self.apparent_type(&right.ty) == Type::Str
+                        && !(self.defaulted_descriptor_read(&left)
+                            && self.defaulted_descriptor_read(&right)))
+                {
+                    for (operand, value) in [(&b.left, &left), (&b.right, &right)] {
+                        let span = Self::descriptor_operand_span(operand);
+                        self.staying.descriptor_permits.remove(&self.pos(span));
+                        if unparen_expr(operand).as_member_expression().is_some() {
+                            self.decide_descriptor_read(value);
+                        }
+                    }
+                }
                 if equality {
                     self.clear_typed_use(&b.left);
                     self.clear_typed_use(&b.right);

@@ -224,20 +224,19 @@ export function main(): void {
 
 Unions are limited to nullable handles, including value-class boxes; nullable values must be narrowed before member access.
 
-Pinned corpus: [`corpus/reject/r520-loop-nullable-continue.ts`](../corpus/reject/r520-loop-nullable-continue.ts), line 14.
+Pinned corpus: [`corpus/reject/r731-descriptor-alias-equality.ts`](../corpus/reject/r731-descriptor-alias-equality.ts), line 13.
 
 Header guidance:
 
 ```text
-// tsc: rejects TS18047
-// expected-error: S011 at line 14, e can be null at the loop head
+// expected-error: S011
+// tsc: rejects TS18048
 ```
 
 ```ts
-  if (e === null) { return; }
-  for (let i = 0; i < 3; i++) {
-    print(`${e.x}`); e = new A(); if (i === 1) { e = mk(); continue; }
-  }
+  const m: Map<string, string> = new Map<string, string>(); m.set("mode", "dark");
+  const got = m.get("mode");
+  if (got !== o.mode) { print("changed"); } else { print(got.toUpperCase()); }
 }
 ```
 
@@ -366,20 +365,20 @@ export function main(): void { const e = new Error("x"); print(`${e.stack}`); pr
 
 Constructs outside the decided language surface are rejected.
 
-Pinned corpus: [`corpus/reject/r694-s436-interface-unused.ts`](../corpus/reject/r694-s436-interface-unused.ts), line 8.
+Pinned corpus: [`corpus/reject/r727-descriptor-read-binding.ts`](../corpus/reject/r727-descriptor-read-binding.ts), line 8.
 
 Header guidance:
 
 ```text
-// tsc: rejects TS2371
-// pin: accepts
-// expected-error: S100 at line 8
+// expected-error: S100
+// tsc: rejects TS18048
 ```
 
 ```ts
-// pin: accepts
-// expected-error: S100 at line 8
-interface I { m(x:i32=3):i32; } export function main():void{}
+// tsc: rejects TS18048
+@Descriptor class Opt { w?: i32 = 640; h?: i32 = 480; }
+function area({ w, h }: Opt): i32 { return w * h; }
+export function main(): void { print(`${area({})}`); }
 ```
 
 ## Listed diagnostic examples (§182)

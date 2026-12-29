@@ -99,6 +99,7 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: Pos,
     ) -> hir::Expr {
+        self.permit_descriptor(&u.argument, crate::check::descriptor_read::Permit::Test);
         let operand = self.check_expr(&u.argument, None, fx);
         self.finish_logical_not(operand, pos)
     }

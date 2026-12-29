@@ -656,6 +656,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::DescriptorDefaultThisArithmetic => WitnessEntry::General { files: &["a-s127"], variant: Some(Divergence::ThisInFieldInitializer), reason: "" },
         RejectionSite::FieldInitializerUninitializedRead => WitnessEntry::General { files: &["a-s128"], variant: Some(Divergence::ThisInFieldInitializer), reason: "" },
         RejectionSite::FieldInitializerSelfRead => WitnessEntry::General { files: &["a-s129"], variant: Some(Divergence::ThisInFieldInitializer), reason: "" },
+        RejectionSite::DescriptorDefaultedMemberRead => WitnessEntry::General { files: &["s441-defaulted-read"], variant: None, reason: "" },
         RejectionSite::DescriptorAbsentMemberRead => WitnessEntry::General { files: &["a-s130"], variant: Some(Divergence::OptionalDescriptorMember), reason: "" },
         RejectionSite::ArrayIndexNotInt => WitnessEntry::General { files: &["a-s132"], variant: Some(Divergence::ArrayIndexNotIntForm), reason: "" },
         RejectionSite::FixedArrayIndexNotInt => WitnessEntry::General { files: &["a-s133"], variant: Some(Divergence::FixedArrayIndexNotIntForm), reason: "" },

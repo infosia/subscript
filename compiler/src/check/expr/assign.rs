@@ -600,6 +600,11 @@ impl<'p> Checker<'p> {
         }
         let previous_arithmetic = std::mem::replace(&mut fx.arithmetic_write, arithmetic);
         let place = self.check_assign_target_inner(target, fx, pos);
+        if arithmetic {
+            if let Place::Field(value) = &place {
+                self.decide_descriptor_read(value);
+            }
+        }
         if let Place::Field(path) | Place::Index(path) = &place {
             self.reject_write_through_value_temporary(path);
         }
@@ -640,8 +645,7 @@ impl<'p> Checker<'p> {
                 ExprKind::Local(..)
                 | ExprKind::Global(_, _)
                 | ExprKind::This
-                | ExprKind::Prefix { .. }
-                | ExprKind::Seq { .. } => return,
+                | ExprKind::Prefix { .. } => return,
                 _ => {
                     let result = self.type_name(&root.ty);
                     self.reject_subset(

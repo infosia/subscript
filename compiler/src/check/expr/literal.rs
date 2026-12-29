@@ -396,6 +396,7 @@ impl<'p> Checker<'p> {
                 parts.push(TplPart::Text(text));
             }
             if let Some(e) = tpl.expressions.get(i) {
+                self.permit_descriptor(e, crate::check::descriptor_read::Permit::Value);
                 let mut checked = self.check_expr(e, None, fx);
                 if matches!(self.apparent_type(&checked.ty), Type::Array(_)) {
                     checked = self.template_array_join(checked, e.span(), fx);

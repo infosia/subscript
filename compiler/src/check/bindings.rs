@@ -235,7 +235,15 @@ impl<'p> Checker<'p> {
                     self.check_index(source.clone(), index, pos.clone(), fx)
                 }
                 pattern::BindingSource::Field(field) => {
-                    self.member_on(source.clone(), field, pos.clone(), None, fx)
+                    let value = self.member_on(source.clone(), field, pos.clone(), None, fx);
+                    if self.is_absence_capable_member_expr(&value) {
+                        self.reject_subset(
+                            super::rejection::RejectionSite::DescriptorAbsentMemberRead,
+                            "an absence-capable descriptor member requires a presence test",
+                            pos.clone(),
+                        );
+                    }
+                    value
                 }
             };
             let name = binding.binding.name.to_string();

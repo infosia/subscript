@@ -582,6 +582,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::FieldInitializerUninitializedRead,
     RejectionSite::FieldInitializerSelfRead,
     RejectionSite::DescriptorAbsentMemberRead,
+    RejectionSite::DescriptorDefaultedMemberRead,
     RejectionSite::ArrayIndexNotInt,
     RejectionSite::FixedArrayIndexNotInt,
     RejectionSite::FixedArrayConstantIndexBounds,

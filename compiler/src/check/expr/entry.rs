@@ -18,6 +18,7 @@ impl<'p> Checker<'p> {
         expression: &ast::Expression,
         fx: &mut FnCtx<'p>,
     ) -> hir::Expr {
+        self.permit_descriptor(expression, crate::check::descriptor_read::Permit::Test);
         let saved_operand = std::mem::replace(&mut self.inferring_result_operand, false);
         let checked = match super::unparen_expr(expression) {
             expression if expression.as_member_expression().is_some() => {

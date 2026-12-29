@@ -10689,3 +10689,8 @@ class C { v: i32; constructor(a: i32 = 3); constructor(a: i32) { this.v = a; } }
 export function main(): void {}
 END FILE
 END PROGRAM
+PROGRAM	s441-defaulted-read	TS2322		0
+FILE	E	main.ts
+@Descriptor class D { x?: i32 = 1; } export function main(): void { const d: D = {}; const x: i32 = d.x; }
+END FILE
+END PROGRAM

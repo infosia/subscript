@@ -183,7 +183,7 @@ impl<'p> Checker<'p> {
         expr
     }
 
-    pub(super) fn is_absence_capable_member_expr(&self, expr: &hir::Expr) -> bool {
+    pub(in crate::check) fn is_absence_capable_member_expr(&self, expr: &hir::Expr) -> bool {
         let ExprKind::Field { obj, name } = &expr.kind else {
             return false;
         };
@@ -327,6 +327,22 @@ impl<'p> Checker<'p> {
         truth_test: bool,
         fx: &FnCtx<'p>,
     ) -> hir::Expr {
+        let value = self.member_on_raw(obj, name, prop_pos, (write, truth_test), fx);
+        if write.is_none() {
+            self.decide_descriptor_read(&value);
+        }
+        value
+    }
+
+    fn member_on_raw(
+        &mut self,
+        obj: hir::Expr,
+        name: &str,
+        prop_pos: Pos,
+        access: (Option<bool>, bool),
+        fx: &FnCtx<'p>,
+    ) -> hir::Expr {
+        let (write, truth_test) = access;
         if self.apparent_type(&obj.ty) == Type::TaskGroup {
             self.reject_subset(
                 if matches!(name, "add" | "join") {

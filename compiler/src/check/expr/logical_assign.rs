@@ -110,6 +110,9 @@ impl<'p> Checker<'p> {
             _ => PlaceSource::Unsupported,
         };
         let place = self.check_assign_target(source, false, fx, &pos);
+        if let Place::Field(value) = &place {
+            self.decide_descriptor_read(value);
+        }
         // compiler.md §406 rule 4: a logical assignment reads its target.
         // The read diagnostic is the only one of the expression.
         if let Place::Local(local) = &place {

@@ -9,6 +9,7 @@ pub(in crate::check) fn leaf_paths(
     cond: &hir::Expr,
     apparent_type: impl Fn(&Type) -> Type,
     classes: &[hir::ClassDef],
+    defaulted_read: impl Fn(&hir::Expr) -> bool,
 ) -> (Vec<NarrowingFact>, Vec<NarrowingFact>) {
     fn const_bindings(value: &hir::Expr) -> Vec<(String, String)> {
         let mut bindings = Vec::new();
@@ -128,10 +129,17 @@ pub(in crate::check) fn leaf_paths(
                 }
                 // §219.1 rule 4: equality with a value that has no absence
                 // shows that the other operand is present.
-                let present = |value: &hir::Expr| has_no_absence(&value.ty, &apparent_type);
-                let tested = if present(right) {
+                let present = |value: &hir::Expr, other: &hir::Expr| {
+                    has_no_absence(&value.ty, &apparent_type)
+                        && (!defaulted_read(value)
+                            || matches!(
+                                apparent_type(&other.ty),
+                                Type::Nullable(_, crate::types::Absence::Null)
+                            ))
+                };
+                let tested = if present(right, left) {
                     nullable_fact(left)
-                } else if present(left) {
+                } else if present(left, right) {
                     nullable_fact(right)
                 } else {
                     None

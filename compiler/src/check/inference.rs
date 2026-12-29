@@ -817,6 +817,15 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: &Pos,
     ) -> Option<Inferred> {
+        // §441.1a: inference reads arguments before the instantiated call.
+        for (argument, defaulted) in args.iter().zip(&target.defaults) {
+            if *defaulted && !argument.is_spread() {
+                self.permit_descriptor(
+                    argument_expression(argument),
+                    super::descriptor_read::Permit::Value,
+                );
+            }
+        }
         let parameters = target.type_params;
         let annotations = &target.annotations;
         let mut candidates = vec![Vec::new(); parameters.len()];
