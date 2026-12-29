@@ -484,3 +484,4 @@ Every section, with its status:
 | §441 | A read of a defaulted optional descriptor member | active | [`s441-a-read-of-a-defaulted-optional-descriptor-member.md`](compiler/s441-a-read-of-a-defaulted-optional-descriptor-member.md) |
 | §442 | An absent descriptor member in JSON and in a fallback | active | [`s442-an-absent-descriptor-member-in-json-and-in-a-fallback.md`](compiler/s442-an-absent-descriptor-member-in-json-and-in-a-fallback.md) |
 | §443 | A lambda default with no annotation reads an earlier local | active | [`s443-a-lambda-default-with-no-annotation-reads-an-earlier-local.md`](compiler/s443-a-lambda-default-with-no-annotation-reads-an-earlier-local.md) |
+| §444 | A method that writes `this` is rejected on a value that no place holds | active | [`s444-a-method-that-writes-this-is-rejected-on-a-value-that-no-place-holds.md`](compiler/s444-a-method-that-writes-this-is-rejected-on-a-value-that-no-place-holds.md) |
