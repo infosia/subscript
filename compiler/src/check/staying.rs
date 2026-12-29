@@ -25,7 +25,7 @@ pub(crate) struct StayingLambdas {
     /// Captures that depend on direct argument lambdas (compiler.md §387 rule 11).
     called_assumed: Vec<(HashSet<Span>, RejectionSite, String, crate::diag::Pos)>,
     /// Each sync lambda in a staying position.
-    lambdas: HashSet<hir::LambdaId>,
+    pub(super) lambdas: super::transaction::Set<hir::LambdaId>,
     /// The span of each sync lambda in a staying position.
     spans: HashSet<Span>,
     /// Each capture by value that read a lambda as a staying lambda from
@@ -33,7 +33,7 @@ pub(crate) struct StayingLambdas {
     assumed: Vec<AssumedStaying>,
     /// Each lambda that a rejected capture of a binding with an
     /// assignment crosses (compiler.md §374 rule 15).
-    rejected: HashSet<hir::LambdaId>,
+    pub(super) rejected: super::transaction::Set<hir::LambdaId>,
     /// The kind of use of each marked operand, by the span of the operand
     /// (compiler.md §378 rules 8 and 9).
     typed_uses: Vec<(Span, TypedUse)>,

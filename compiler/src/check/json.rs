@@ -40,7 +40,7 @@ impl<'p> Checker<'p> {
     }
 
     /// True when `obj` denotes the unshadowed ambient `JSON` namespace.
-    pub(crate) fn is_json_namespace(&self, obj: &ast::Expression, fx: &FnCtx) -> bool {
+    pub(crate) fn is_json_namespace(&self, obj: &ast::Expression, fx: &FnCtx<'p>) -> bool {
         self.ambient_namespace(obj, fx) == Some("JSON")
     }
 

@@ -27,7 +27,7 @@ fn export(name: &str) -> Option<StrFn> {
         .find(|f| !f.is_method() && f.name() == name)
 }
 
-fn param(ty: Type, has_default: bool) -> ParamSig<'static> {
+fn param<'p>(ty: Type, has_default: bool) -> ParamSig<'p> {
     ParamSig {
         annotated: false,
         name: String::new(),

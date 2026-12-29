@@ -232,8 +232,8 @@ impl<'p> Checker<'p> {
     }
 }
 
-impl Scan<'_, '_> {
-    fn checker(&self) -> &Checker<'_> {
+impl<'p> Scan<'_, 'p> {
+    fn checker(&self) -> &Checker<'p> {
         self.classes.checker
     }
 

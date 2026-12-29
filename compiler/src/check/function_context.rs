@@ -34,7 +34,7 @@ impl<'p> FnCtx<'p> {
                 deferred: evaluation == Evaluation::Deferred,
                 lambda_id: None,
                 start: 0,
-                captures: Vec::new().into(),
+                captures: Default::default(),
                 this_ty: this_ty.clone(),
                 missing_this_site: None,
                 static_this_class: None,

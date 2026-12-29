@@ -39,7 +39,7 @@ impl<'p> Checker<'p> {
     pub(super) fn literal_operand(
         &self,
         source: &ast::Expression,
-        fx: &FnCtx,
+        fx: &FnCtx<'p>,
     ) -> Option<LiteralOperand> {
         self.literal_source(source, Some(fx), self.cur_file, None, &mut HashSet::new())
     }

@@ -670,6 +670,7 @@ pub(crate) enum RejectionSite {
     UnassignedFieldTypeWithoutInitializer,
     FieldTypeWithoutInitializer,
     ParameterPropertyTypeAnnotation,
+    LambdaDefaultParameterBeforeDeclaration,
     LambdaReturnCoverage,
     LambdaReturnPathMissing,
     RegexLiteralUnicodeSetsFlag,

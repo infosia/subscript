@@ -410,7 +410,8 @@ pub(crate) struct Scope<'p> {
     /// Bindings with the inferred null type (compiler.md §398 rule 1).
     pub inferred_null: HashMap<String, (String, narrowing_fact::NullSource)>,
     pub result_sources: HashMap<String, Option<Vec<(oxc_span::Span, bool)>>>,
-    pub lambda_groups: HashMap<oxc_span::Span, Vec<lambda_group::Member<'p>>>,
+    pub lambda_groups: HashMap<oxc_span::Span, usize>,
+    pub lambda_runs: Vec<lambda_group::Group<'p>>,
     pub group_members: HashMap<String, lambda_group::Member<'p>>,
     pub named_lambdas: Shared<HashMap<String, CheckedLambdaDefaults>>,
     /// Defaults retained by inferred const aliases (compiler.md §320 rules 1–3).
@@ -750,7 +751,7 @@ pub(crate) struct Frame {
     pub lambda_id: Option<hir::LambdaId>,
     /// The start offset of a lambda (compiler.md §376 rule 6).
     pub start: u32,
-    pub captures: Shared<Vec<hir::Capture>>,
+    pub captures: Rc<RefCell<Vec<hir::Capture>>>,
     pub this_ty: Option<Type>,
     pub missing_this_site: Option<RejectionSite>,
     pub static_this_class: Option<ClassId>,
@@ -1423,3 +1424,6 @@ pub(super) struct CheckedLambdaDefaults {
     id: hir::LambdaId,
     params: Vec<hir::Param>,
 }
+
+#[cfg(test)]
+mod lambda_decision_tests;

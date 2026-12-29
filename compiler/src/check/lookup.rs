@@ -261,7 +261,11 @@ impl<'p> Checker<'p> {
                 }
             }
             if owns_name && for_read && scope.pending.contains(name) {
-                let message = format!("`{name}` is read before its declaration in {scope_name}");
+                let message = if scope.parameter_names.contains(name) {
+                    format!("parameter `{name}` is read before its declaration")
+                } else {
+                    format!("`{name}` is read before its declaration in {scope_name}")
+                };
                 let shadows_program_item = matches!(
                     self.peek_scope_item(name),
                     Some(ScopeItem::Class(_) | ScopeItem::GenericClass(_) | ScopeItem::Func(_))
@@ -473,8 +477,13 @@ impl<'p> Checker<'p> {
                     break;
                 }
                 if frame.is_lambda {
-                    if !frame.captures.iter().any(|capture| capture.name == name) {
-                        frame.captures.push(hir::Capture {
+                    if !frame
+                        .captures
+                        .borrow()
+                        .iter()
+                        .any(|capture| capture.name == name)
+                    {
+                        frame.captures.borrow_mut().push(hir::Capture {
                             name: name.to_string(),
                             ty: local.ty.clone(),
                             by_reference: !by_value,

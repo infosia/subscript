@@ -673,14 +673,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 Ok((
                     l::CallTargetKind::LambdaSelf(target),
                     environment,
-                    if let Some(defaults) = callee.lambda_defaults() {
-                        self.lambda_default_params(defaults.id, &expr.pos)?
-                    } else {
-                        &self.function.params
-                    }
-                    .iter()
-                    .map(CallParam::from)
-                    .collect(),
+                    self.lambda_default_params(*id, &expr.pos)?
+                        .iter()
+                        .map(CallParam::from)
+                        .collect(),
                     None,
                 ))
             }

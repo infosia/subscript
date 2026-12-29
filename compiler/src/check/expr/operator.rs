@@ -721,10 +721,7 @@ impl<'p> Checker<'p> {
         let same_parameter = left.ty == right.ty && parameter;
         let related_parameter = self.generic_overlap(&left.ty, &right.ty);
         let operand_error = matches!(lt, Type::Error) || matches!(rt, Type::Error);
-        let suppress_error = match use_kind {
-            BinUse::Expression => operand_error,
-            BinUse::CompoundAssignment => matches!(lt, Type::Error),
-        };
+        let suppress_error = operand_error;
         let mixed_numeric = numeric(&lt) && numeric(&rt) && lt != rt;
         let arithmetic = matches!(
             op,

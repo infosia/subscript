@@ -356,6 +356,11 @@ impl<T> IntoIterator for Vector<T> {
 
 /// A set journals its inserted and removed keys.
 pub(crate) struct Set<K>(Map<K, ()>);
+impl<K: std::fmt::Debug> std::fmt::Debug for Set<K> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.values.fmt(f)
+    }
+}
 impl<K> Default for Set<K> {
     fn default() -> Self {
         Self(Map::default())

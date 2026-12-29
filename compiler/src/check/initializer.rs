@@ -46,7 +46,6 @@ pub(crate) struct Initializer<'p> {
     class: Option<ClassId>,
     checked: Option<hir::Expr>,
     field_context: Option<field_initializer::FieldInitializer>,
-    captures: Vec<hir::Capture>,
     pending: Vec<DeferredExpression<'p>>,
 }
 
@@ -64,6 +63,7 @@ pub(crate) enum DeferredWork<'p> {
     Lambda {
         source: Rc<ast::ArrowFunctionExpression<'p>>,
         inferred_void: bool,
+        record: Box<lambda_group::LambdaFrame<'p>>,
         params: Vec<ParamSig<'p>>,
         result: Type,
         /// The lambda is the callee of a call (compiler.md §241 rule 2).
@@ -138,7 +138,6 @@ impl<'p> Checker<'p> {
             class,
             checked: None,
             field_context: None,
-            captures: Vec::new(),
             pending: Vec::new(),
         }
     }
@@ -209,11 +208,6 @@ impl<'p> Checker<'p> {
         };
         source.checked = Some(value);
         source.pending = self.deferred_expressions.replace(pending);
-        source.captures = fx
-            .frames
-            .last()
-            .map(|frame| frame.captures.to_vec())
-            .unwrap_or_default();
         self.initializer_root = initializer_root;
         self.function_value_decision = function_value;
         self.deciding_type = deciding;
@@ -348,37 +342,43 @@ impl<'p> Checker<'p> {
     }
 
     /// Decides the parameter types of a lambda in a frame of the lambda.
-    /// `evaluation` is the evaluation of the lambda body, so a default of a
-    /// lambda that is called at once runs at once (compiler.md §241 rule 2).
+    /// compiler.md §443.1a: the body receives the frame of the parameter decision.
     pub(crate) fn decide_lambda_parameters(
         &mut self,
         params: &mut [ParamSig<'p>],
-        evaluation: Evaluation,
-        fx: &FnCtx<'p>,
-    ) {
-        if params
-            .iter()
-            .all(|param| !matches!(param.state, TypeState::Undecided | TypeState::InProgress))
-        {
-            return;
+        mut record: lambda_group::LambdaFrame<'p>,
+        patterns: &ast::FormalParameters,
+        pos: Pos,
+        reaction_parameter: bool,
+        fx: &mut FnCtx<'p>,
+    ) -> lambda_group::LambdaFrame<'p> {
+        if record.defaults.is_some() {
+            return record;
         }
-        let mut context = fx.clone();
-        let mut frame = context.frames.last().cloned().unwrap_or_else(|| {
-            FnCtx::new(Type::Void, false, None, evaluation)
-                .frames
-                .remove(0)
-        });
-        frame.deferred = evaluation == Evaluation::Deferred;
-        frame.is_lambda = true;
-        frame.lambda_id = None;
-        frame.this_ty = None;
-        frame.captures = Default::default();
-        context.frames.push(frame);
-        context.scopes.push(Scope {
-            fn_boundary: true,
-            ..Default::default()
-        });
-        self.decide_parameters_in(params, &mut context, None);
+        record.origin_start = fx.async_origins.len();
+        let called = !record.frame.deferred;
+        let saved = self.enter_lambda(record.frame.clone(), record.parameters, called, fx);
+        let defaults =
+            self.check_lambda_parameter_defaults(params, patterns, &pos, fx, reaction_parameter);
+        record.suspended = Some(Box::new(self.take_lambda_flow(fx)));
+        let origins = fx.async_origins.split_off(record.origin_start);
+        let groups = fx
+            .group_origins
+            .iter()
+            .copied()
+            .filter(|id| *id as usize >= record.origin_start)
+            .collect();
+        fx.group_origins
+            .retain(|id| (*id as usize) < record.origin_start);
+        record.origins = Some((origins, groups));
+        record.shadowed = fx.shadowed_narrowing_scopes.remove(&(fx.scopes.len() - 1));
+        record.parameters = fx.scopes.pop().unwrap_or_default();
+        record.frame = fx.frames.pop().unwrap_or_else(|| record.frame.clone());
+        self.exit_lambda(saved, fx);
+        record.defaults = Some(defaults);
+        #[cfg(test)]
+        super::lambda_decision_tests::record(self);
+        record
     }
 
     fn owner_parameter(
@@ -866,14 +866,6 @@ impl<'p> Checker<'p> {
         source
     }
 
-    pub(crate) fn initializer_captures<'s>(
-        source: &'s Option<Initializer<'p>>,
-    ) -> &'s [hir::Capture] {
-        source
-            .as_ref()
-            .map_or(&[], |source| source.captures.as_slice())
-    }
-
     pub(crate) fn finish_initializer(
         &mut self,
         source: &mut Option<Initializer<'p>>,
@@ -904,7 +896,13 @@ impl<'p> Checker<'p> {
         fx.with_synthetic_expression(|fx| {
             let mut value = self
                 .finish_parameter_initializer(initializer, ty)
-                .unwrap_or_else(|| self.check_expr(source, Some(ty), fx));
+                .unwrap_or_else(|| {
+                    self.check_expr(
+                        source,
+                        (self.apparent_type(ty) != Type::Error).then_some(ty),
+                        fx,
+                    )
+                });
             self.require_expr_assignable(&mut value, ty, fx, "the default value");
             value
         })
@@ -955,11 +953,12 @@ impl<'p> Checker<'p> {
                     called_at_once,
                     inferred_void,
                     reaction_parameter,
+                    record,
                 } => {
                     self.lambda_called_at_once = called_at_once;
                     *value = self.check_lambda_body(
                         &source,
-                        params,
+                        (params, *record),
                         (
                             Some(result),
                             crate::check::expr::ContextKind::Contextual,
@@ -1074,7 +1073,7 @@ impl<'p> Checker<'p> {
             for frame in &deferred.frame.frames {
                 if let Some(id) = frame.lambda_id {
                     let captures = self.deferred_captures.entry(id).or_default();
-                    for capture in &frame.captures {
+                    for capture in frame.captures.borrow().iter() {
                         if !captures.iter().any(|c| c.name == capture.name) {
                             captures.push(capture.clone());
                         }

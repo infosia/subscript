@@ -9,6 +9,8 @@ use std::collections::HashSet;
 
 impl<'p> Checker<'p> {
     fn begin_loop_transaction(&mut self) {
+        self.staying.lambdas.begin();
+        self.staying.rejected.begin();
         self.class_ids.begin();
         self.fn_sigs.begin();
         self.flow_generator_started.begin();
@@ -39,6 +41,8 @@ impl<'p> Checker<'p> {
     }
 
     fn commit_loop_transaction(&mut self) {
+        self.staying.lambdas.commit();
+        self.staying.rejected.commit();
         self.class_ids.commit();
         self.fn_sigs.commit();
         self.flow_generator_started.commit();
@@ -69,6 +73,8 @@ impl<'p> Checker<'p> {
     }
 
     fn rollback_loop_transaction(&mut self) {
+        self.staying.lambdas.rollback();
+        self.staying.rejected.rollback();
         self.class_ids.rollback();
         self.fn_sigs.rollback();
         self.flow_generator_started.rollback();

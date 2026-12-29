@@ -696,6 +696,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::AsyncArrowCapture => WitnessEntry::General { files: &["s167-capture"], variant: Some(Divergence::AsyncArrowCapture), reason: "" },
         RejectionSite::AsyncArrowFunction => WitnessEntry::General { files: &["r-s167-generic"], variant: Some(Divergence::AsyncFunctionShape), reason: "" },
         RejectionSite::LambdaReturnPathMissing => WitnessEntry::General { files: &["lambda-missing-return"], variant: None, reason: "" },
+        RejectionSite::LambdaDefaultParameterBeforeDeclaration => WitnessEntry::General { files: &["lambda-default-parameter-order.ts", "lambda-default-later-parameter.ts"], variant: None, reason: "" },
         RejectionSite::LambdaReturnCoverage => WitnessEntry::General { files: &["a-s106"], variant: Some(Divergence::LambdaReturnFlowCoverage), reason: "" },
         RejectionSite::RegexLiteralUnicodeSetsFlag => WitnessEntry::General { files: &["a-s107"], variant: None, reason: "" },
         RejectionSite::BigIntLiteral => WitnessEntry::General { files: &["a-s109"], variant: Some(Divergence::BigIntLiteral), reason: "" },

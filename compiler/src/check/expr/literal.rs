@@ -624,6 +624,19 @@ impl<'p> Checker<'p> {
     ) -> hir::Expr {
         let name = id.name.to_string();
         let pos = self.pos(id.span);
+        // compiler.md §443.1a: parameter defaults follow declaration order.
+        if fx.parameter_default
+            && fx.scopes.last().is_some_and(|scope| {
+                scope.parameter_names.contains(&name) && scope.pending.contains(&name)
+            })
+        {
+            self.reject_subset(
+                RejectionSite::LambdaDefaultParameterBeforeDeclaration,
+                format!("parameter `{name}` is read before its declaration"),
+                pos.clone(),
+            );
+            return self.err_expr(pos);
+        }
         // §306: a completed local result can join a cycle when its caller is checked.
         if !self.result_dependencies.rejected.is_empty()
             && self

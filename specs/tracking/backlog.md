@@ -25,6 +25,18 @@ implementation commit of that section.
     `unknown local` (§440.5 item 1). Rare. The same group at
     the top level runs.
 
+104. A group member whose parameter or body local has the
+    name of an outer local that another member of the group
+    captures stops the build with "duplicate local":
+    `const n = 3; const show = (): i32 => twice(n); const twice = (n: i32): i32 => n * 2;`
+    (review 5 of §443; the pin stops too, with another text).
+    With `twice` first it runs. §443.5 item 1 is the same
+    cause through a default.
+106. A body `const k` that hides an outer `k` that a default
+    of the same lambda captures stops the build
+    (`(x: i32, y: i32 = k): i32 => { const k = 50; … }`), in
+    both forms and at the pin. `tsc` accepts.
+
 100. A method that changes `this`, called on a value-class
     result that no place holds (`mk().bump()`,
     `(q ?? d).bump()`), changes a copy with no diagnostic. A
@@ -134,11 +146,11 @@ implementation commit of that section.
     of §442). Since §442 the same holds for a `let` that one
     link of an optional chain assigns and a later link reads.
 
-95. In a function, a lambda default with no annotation that
-    calls a lambda declared before it has a false S100:
-    `const M = (x: string): string => x; const L = (a: string, b = M(a)): string => a + b;`
-    gives "`M` is read before its declaration" (§440.5 item 2).
-    `b: string = M(a)` runs. `tsc` accepts.
+105. At the module top level, a `const` lambda with a default
+    inside a block callback has a false S100:
+    `const total = [4, 5].reduce((a, n) => { const twice = (x: i32, k: i32 = 2): i32 => x * k; return a + twice(n); }, 1);`
+    gives "`twice` expects 0 argument(s)". In a function it
+    runs (review 5 of §443; the pin has it too).
 
 89. A string-literal alias beside a `string`, forms that
     `tsc` accepts and that are S100 (§437.5 items 2 to 4, 8):
@@ -153,6 +165,18 @@ implementation commit of that section.
     `l: X | null` with `X extends A`; and `p = null; const t:
     C | null = p;` (`tsc` narrows `p` to `null`). Rare.
 
+103. The early step of a lambda default does not isolate the
+    expression state of the reader (§443.5 item 2), and the
+    test and comment items of §443.5 items 5 and 6. Do them
+    in the next round that changes `check/expr/lambda.rs`.
+107. `function q(a: i32, c = num(b), b: i32 = 2)` passes the
+    check and a call stops the build with "unknown local";
+    `tsc` gives TS2373. A function default with no annotation
+    that is a lambda reading a parameter has a false S009.
+    A method default `b = new Box<T>(this.t)` in a generic
+    class is S100; the annotated form runs. `(a = (): string => b, b: string = "x")`
+    is S100; `tsc` accepts (reviews 4 and 5 of §443). Rare.
+
 ## 3. Gate and test infrastructure
 
 20. Platform runs not recorded: §298.4 item 1 (`cl`), §280.4 item 3
@@ -160,7 +184,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §442 did not run on that host. The Windows
+    `525f516d`: §407 to §443 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

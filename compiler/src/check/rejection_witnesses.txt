@@ -1666,3 +1666,11 @@ case label has nullable type `string | null`; test the label value with `!== nul
 function f(v: string | null, l: string | null): void { switch(v) { case l: break; default: break; } }
 export function main(): void {}
 ===
+lambda-default-parameter-order.ts	lambda default parameter order	TS2372	S100		§443
+parameter `b` is read before its declaration
+export function main(): void { const L = (a: string, b: string = b): string => a + b; }
+===
+lambda-default-later-parameter.ts	lambda default later parameter	TS2373	S100		§443
+parameter `b` is read before its declaration
+export function main(): void { const L = (a: string = b, b: string = "x"): string => a + b; }
+===

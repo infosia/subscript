@@ -1,5 +1,6 @@
 //! Block-owned lambda group identities and signatures (compiler.md §293).
 use super::*;
+use oxc_allocator::CloneIn;
 
 /// An earlier name is checked as an ordinary const capture until forward links are known.
 #[derive(Clone)]
@@ -11,8 +12,47 @@ pub(crate) struct EarlierRead<'p> {
     pub rejection_site: RejectionSite,
 }
 
+#[derive(Debug, Clone, Default)]
+pub(crate) struct LambdaFlow {
+    pub narrowed: NarrowingFacts,
+    pub finally_ended_narrowing: FinallyEndedFacts,
+    pub ended_shared_narrowing: NarrowingFacts,
+    pub loop_break_facts: Shared<LoopBreakFacts>,
+    pub loop_ended_narrowing: Shared<Vec<loop_narrowing_note::EndedLoopFacts>>,
+    pub switch_break_facts: Shared<SwitchBreakFacts>,
+    pub loop_depth: u32,
+    pub switch_depth: u32,
+    pub adoptions: Vec<async_return::Adoption>,
+    pub flow_reachable: bool,
+}
+
+/// The frame and parameter scope that the lambda decision and body share (§443.1a).
+#[derive(Debug, Clone)]
+pub(crate) struct LambdaFrame<'p> {
+    pub id: hir::LambdaId,
+    pub frame: Frame,
+    pub parameters: Scope<'p>,
+    pub defaults: Option<Vec<hir::Param>>,
+    pub origin_start: usize,
+    // compiler.md §443.1a: the defaults and body share origin identities.
+    // Only the lambda suffix leaves the context.
+    pub origins: Option<(Vec<AsyncOrigin>, HashSet<u32>)>,
+    pub suspended: Option<Box<LambdaFlow>>,
+    pub shadowed: bool,
+}
+
+/// The block owns each run and its entry flow (§443.1a).
+#[derive(Debug, Clone)]
+pub(crate) struct Group<'p> {
+    pub members: Vec<Member<'p>>,
+    pub flow: Option<Box<LambdaFlow>>,
+    pub needs_flow: bool,
+    pub origin_start: usize,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct Member<'p> {
+    pub source: Rc<ast::ArrowFunctionExpression<'p>>,
     pub name: String,
     pub span: oxc_span::Span,
     pub id: hir::LambdaId,
@@ -21,6 +61,7 @@ pub(crate) struct Member<'p> {
     pub params: Vec<ParamSig<'p>>,
     pub is_async: bool,
     pub ready: bool,
+    pub record: LambdaFrame<'p>,
 }
 
 impl<'p> Checker<'p> {
@@ -115,6 +156,7 @@ impl<'p> Checker<'p> {
                     callback_typedef: None,
                 });
                 members.push(Member {
+                    source: Rc::new(arrow.clone_in(self.prog.allocator)),
                     name: binding.name.to_string(),
                     span: arrow.span,
                     id,
@@ -123,11 +165,25 @@ impl<'p> Checker<'p> {
                     params,
                     is_async: arrow.r#async,
                     ready: false,
+                    record: self.lambda_frame(arrow, id, false, fx),
                 });
             }
             if let Some(scope) = fx.scopes.last_mut() {
-                for member in &members {
-                    scope.lambda_groups.insert(member.span, members.clone());
+                let spans: Vec<_> = members.iter().map(|member| member.span).collect();
+                let index = scope.lambda_runs.len();
+                let needs_flow = members.iter().any(|m| {
+                    m.params
+                        .iter()
+                        .any(|p| matches!(p.state, TypeState::Undecided | TypeState::InProgress))
+                });
+                scope.lambda_runs.push(Group {
+                    needs_flow,
+                    members,
+                    flow: None,
+                    origin_start: 0,
+                });
+                for span in spans {
+                    scope.lambda_groups.insert(span, index);
                 }
             }
         }
@@ -136,28 +192,85 @@ impl<'p> Checker<'p> {
     pub(super) fn prepare_lambda_group(
         &mut self,
         span: oxc_span::Span,
+        early: bool,
         fx: &mut FnCtx<'p>,
     ) -> Option<Member<'p>> {
         let scope = fx
             .scopes
             .iter()
             .rposition(|scope| scope.lambda_groups.contains_key(&span))?;
-        let mut members = fx.scopes[scope].lambda_groups[&span].clone();
-        if members.iter().any(|m| !m.ready) {
-            for member in &mut members {
-                self.decide_lambda_parameters(&mut member.params, Evaluation::Deferred, fx);
-                if let Some(signature) = &mut member.signature {
-                    signature.params = member.params.iter().map(|p| p.ty().clone()).collect();
-                }
-                member.ready = true;
-            }
-            for member in &members {
-                fx.scopes[scope]
-                    .lambda_groups
-                    .insert(member.span, members.clone());
-            }
+        let group = fx.scopes[scope].lambda_groups[&span];
+        if fx.scopes[scope].lambda_runs[group].flow.is_none()
+            && fx.scopes[scope].lambda_runs[group].needs_flow
+        {
+            fx.scopes[scope].lambda_runs[group].origin_start = fx.async_origins.len();
+            let flow = self.lambda_flow(fx);
+            fx.scopes[scope].lambda_runs[group].flow = Some(Box::new(flow));
         }
-        members.into_iter().find(|member| member.span == span)
+        let index = fx.scopes[scope].lambda_runs[group]
+            .members
+            .iter()
+            .position(|member| member.span == span)?;
+        let mut member = fx.scopes[scope].lambda_runs[group].members[index].clone();
+        if !member.ready
+            && member
+                .params
+                .iter()
+                .all(|p| !matches!(p.state, TypeState::Undecided | TypeState::InProgress))
+        {
+            member.ready = true;
+            fx.scopes[scope].lambda_runs[group].members[index] = member.clone();
+        }
+        if !member.ready && early {
+            // compiler.md §443.1a: each member publishes its active decision.
+            member.ready = true;
+            fx.scopes[scope].lambda_runs[group].members[index].ready = true;
+            let reader_flow = self.lambda_flow(fx);
+            let group_flow = fx.scopes[scope].lambda_runs[group].flow.as_deref().cloned();
+            if let Some(flow) = group_flow {
+                self.exit_lambda(flow, fx);
+            }
+            let removed = fx.scopes[scope + 1..]
+                .iter()
+                .filter(|s| s.fn_boundary)
+                .count();
+            let reader_shadowed = fx.shadowed_narrowing_scopes.split_off(&(scope + 1));
+            let mut scopes = fx.scopes.split_off(scope + 1);
+            let count = fx.frames.len().saturating_sub(removed);
+            let mut frames = fx.frames.split_off(count);
+            let origin_start = fx.scopes[scope].lambda_runs[group].origin_start;
+            let mut reader_origins = fx.async_origins.split_off(origin_start);
+            let reader_groups: HashSet<_> = fx
+                .group_origins
+                .iter()
+                .copied()
+                .filter(|id| *id as usize >= origin_start)
+                .collect();
+            fx.group_origins.retain(|id| (*id as usize) < origin_start);
+            member.record = self.decide_lambda_parameters(
+                &mut member.params,
+                member.record.clone(),
+                &member.source.params,
+                self.pos(member.span),
+                false,
+                fx,
+            );
+            fx.async_origins.append(&mut reader_origins);
+            fx.group_origins.extend(reader_groups);
+            self.exit_lambda(reader_flow, fx);
+            fx.frames.append(&mut frames);
+            fx.scopes.append(&mut scopes);
+            fx.shadowed_narrowing_scopes.extend(reader_shadowed);
+            if let Some(signature) = &mut member.signature {
+                signature.params = member
+                    .params
+                    .iter()
+                    .map(|param| param.ty().clone())
+                    .collect();
+            }
+            fx.scopes[scope].lambda_runs[group].members[index] = member.clone();
+        }
+        Some(member)
     }
 
     pub(super) fn lambda_group_member(
@@ -165,10 +278,13 @@ impl<'p> Checker<'p> {
         span: oxc_span::Span,
         fx: &FnCtx<'p>,
     ) -> Option<Member<'p>> {
-        fx.scopes
+        let scope = fx
+            .scopes
             .iter()
             .rev()
-            .find_map(|scope| scope.lambda_groups.get(&span))?
+            .find(|scope| scope.lambda_groups.contains_key(&span))?;
+        scope.lambda_runs[*scope.lambda_groups.get(&span)?]
+            .members
             .iter()
             .find(|member| member.span == span)
             .cloned()
@@ -177,15 +293,58 @@ impl<'p> Checker<'p> {
     fn group_read(
         &mut self,
         name: &str,
-        fx: &FnCtx<'p>,
+        fx: &mut FnCtx<'p>,
         pos: &Pos,
     ) -> Option<Result<Member<'p>, ()>> {
+        let candidate = fx
+            .scopes
+            .iter()
+            .rev()
+            .find_map(|scope| {
+                if scope.owns(name) {
+                    return Some(None);
+                }
+                scope
+                    .group_members
+                    .get(name)
+                    .map(|member| Some(member.clone()))
+            })
+            .flatten();
+        let candidate =
+            candidate.map(|member| self.lambda_group_member(member.span, fx).unwrap_or(member));
+        if candidate.as_ref().is_some_and(|member| {
+            member.ready
+                && member.params.iter().any(|param| {
+                    matches!(param.state, TypeState::Undecided | TypeState::InProgress)
+                })
+        }) {
+            self.cycle(pos.clone());
+            return Some(Err(()));
+        }
+        if let Some(member) = candidate.filter(|member| !member.ready) {
+            if let Some(decided) = self.prepare_lambda_group(member.span, true, fx) {
+                for scope in fx.scopes.iter_mut() {
+                    for stored in scope
+                        .group_members
+                        .values_mut()
+                        .filter(|stored| stored.id == decided.id)
+                    {
+                        *stored = decided.clone();
+                    }
+                }
+            }
+        }
+
         let mut crossed = false;
         for scope in fx.scopes.iter().rev() {
             if scope.owns(name) {
                 return None;
             }
-            if let Some(member) = scope.group_members.get(name) {
+            if let Some(stored) = scope.group_members.get(name) {
+                let current = self
+                    .lambda_group_member(stored.span, fx)
+                    .unwrap_or_else(|| stored.clone());
+                let member = &current;
                 let owner = fx
                     .frames
                     .iter()
@@ -237,7 +396,7 @@ impl<'p> Checker<'p> {
     pub(super) fn check_group_value(
         &mut self,
         name: &str,
-        fx: &FnCtx<'p>,
+        fx: &mut FnCtx<'p>,
         pos: &Pos,
     ) -> Option<hir::Expr> {
         let member = match self.group_read(name, fx, pos)? {

@@ -75,3 +75,50 @@ fn has_prefix_declaration(module: &crate::hir::Module) -> bool {
         }
     })
 }
+
+#[test]
+fn lambda_defaults_reject_unavailable_parameters() {
+    // compiler.md §443.1a: the parameter scope owns each default read.
+    // Cost: four checker calls.
+    for annotation in ["", ": string"] {
+        for parameters in [
+            format!("a: string, b{annotation} = b"),
+            format!("a{annotation} = b, b: string = \"x\""),
+        ] {
+            let source = format!("export function main(): void {{ const b = \"outer\"; const L = ({parameters}): string => a + b; }}");
+            let errors = check_program(&[SourceFile::entry("order.ts", source)]).unwrap_err();
+            assert_eq!(errors.len(), 1, "{errors:?}");
+            assert_eq!(
+                errors[0].message,
+                "parameter `b` is read before its declaration"
+            );
+        }
+    }
+}
+
+#[test]
+fn forward_async_defaults_keep_origins() {
+    // compiler.md §443.1a: the body continues from the checked defaults.
+    // Cost: twelve checker calls.
+    for annotation in ["", ": Promise<i32>"] {
+        for reader in [
+            "async (): Promise<i32> => await L(1)",
+            "(): Promise<i32> => L(1)",
+        ] {
+            for body in ["a + await b", "a + await b + await b", "a"] {
+                let source = format!("async function s(n: i32): Promise<i32> {{ return n + 1; }} export async function main(): Promise<void> {{ const A = {reader}; const L = async (a: i32, b{annotation} = s(a)): Promise<i32> => {body}; print(`${{await A()}}`); }}");
+                let result = check_program(&[SourceFile::entry("async.ts", source)]);
+                if body == "a" {
+                    let errors = result.unwrap_err();
+                    assert_eq!(errors.len(), 1, "{errors:?}");
+                    assert_eq!(
+                        errors[0].message,
+                        "an async handle is dropped without any await of its completion"
+                    );
+                } else {
+                    result.unwrap();
+                }
+            }
+        }
+    }
+}

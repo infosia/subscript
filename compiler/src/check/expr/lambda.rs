@@ -138,7 +138,7 @@ impl<'p> Checker<'p> {
             let saved_group_parameters = checker.task_group_parameters;
             checker.task_group_parameters =
                 !a.r#async && !fx.frames.iter().any(|frame| frame.is_generator);
-            let prepared_member = checker.prepare_lambda_group(a.span, fx);
+            let prepared_member = checker.prepare_lambda_group(a.span, false, fx);
             let mut params = Vec::new();
             for (i, pat) in a.params.items.iter().enumerate() {
                 // An un-annotated lambda parameter takes its type from the
@@ -286,7 +286,25 @@ impl<'p> Checker<'p> {
                 });
             }
             checker.generic_callback_context = false;
-            checker.decide_lambda_parameters(&mut params, evaluation_of(called_at_once), fx);
+            let record = if let Some(member) = &prepared_member {
+                member.record.clone()
+            } else {
+                let id = hir::LambdaId(checker.next_lambda_id);
+                checker.next_lambda_id += 1;
+                checker.lambda_frame(a, id, called_at_once, fx)
+            };
+            let record = if checker.deciding_type && decided_from_syntax {
+                checker.decide_lambda_parameters(
+                    &mut params,
+                    record,
+                    &a.params,
+                    pos.clone(),
+                    reaction_parameter,
+                    fx,
+                )
+            } else {
+                record
+            };
             if checker.deciding_type
                 && decided_from_syntax
                 && ret.as_ref().is_some_and(|t| *t != Type::Error)
@@ -301,14 +319,14 @@ impl<'p> Checker<'p> {
                         source: std::rc::Rc::new(a.clone_in(checker.prog.allocator)),
                         inferred_void: void_block,
                         params,
+                        record: Box::new(record.clone()),
                         result: result.clone(),
                         called_at_once,
                         reaction_parameter,
                     },
                     fx,
                 );
-                let id = hir::LambdaId(checker.next_lambda_id);
-                checker.next_lambda_id += 1;
+                let id = record.id;
                 checker.next_lambda_ordinal += 1;
                 return hir::Expr {
                     pending_work: None,
@@ -352,7 +370,7 @@ impl<'p> Checker<'p> {
             }
             let value = checker.check_lambda_body(
                 a,
-                params,
+                (params, record),
                 (ret, result_kind, void_block, reaction_parameter),
                 result_hint.as_ref(),
                 fx,
@@ -365,9 +383,187 @@ impl<'p> Checker<'p> {
         value
     }
 
+    pub(in crate::check) fn lambda_frame(
+        &mut self,
+        a: &ast::ArrowFunctionExpression,
+        id: hir::LambdaId,
+        called_at_once: bool,
+        fx: &FnCtx<'p>,
+    ) -> crate::check::lambda_group::LambdaFrame<'p> {
+        self.note_staying_lambda(a, called_at_once, id);
+        let frame = Frame {
+            null_exits: crate::check::null_exits::NullExits::new(
+                called_at_once && !a.r#async,
+                fx.scopes.len(),
+            ),
+            ret: Type::Error,
+            result_kind: ContextKind::Contextual,
+            is_generator: false,
+            is_async: a.r#async,
+            yield_ty: None,
+            yield_annotated: false,
+            is_lambda: true,
+            contextual_void: false,
+            inferred_void: None,
+            rejects_return_operand: false,
+            void_split: None,
+            deferred: evaluation_of(called_at_once) == crate::check::Evaluation::Deferred,
+            lambda_id: Some(id),
+            start: a.span.start,
+            captures: Default::default(),
+            this_ty: None,
+            missing_this_site: fx.frames.last().and_then(|frame| frame.missing_this_site),
+            static_this_class: fx.frames.last().and_then(|frame| frame.static_this_class),
+            super_call_available: false,
+        };
+        crate::check::lambda_group::LambdaFrame {
+            id,
+            frame,
+            defaults: None,
+            origin_start: fx.async_origins.len(),
+            origins: None,
+            suspended: None,
+            shadowed: false,
+            parameters: Scope {
+                fn_boundary: true,
+                ..Default::default()
+            },
+        }
+    }
+
+    /// Sets the body entry state for defaults and the body (§443.1a).
+    pub(in crate::check) fn enter_lambda(
+        &self,
+        record: Frame,
+        parameters: Scope<'p>,
+        called_at_once: bool,
+        fx: &mut FnCtx<'p>,
+    ) -> crate::check::lambda_group::LambdaFlow {
+        let is_async = record.is_async;
+        let saved = crate::check::lambda_group::LambdaFlow {
+            narrowed: fx.narrowed.clone(),
+            finally_ended_narrowing: std::mem::take(&mut fx.finally_ended_narrowing),
+            ended_shared_narrowing: std::mem::take(&mut fx.ended_shared_narrowing),
+            loop_break_facts: std::mem::take(&mut fx.loop_break_facts),
+            loop_ended_narrowing: std::mem::take(&mut fx.loop_ended_narrowing),
+            switch_break_facts: std::mem::take(&mut fx.switch_break_facts),
+            loop_depth: fx.loop_depth,
+            switch_depth: fx.switch_depth,
+            adoptions: std::mem::take(&mut fx.adoptions),
+            flow_reachable: fx.flow_reachable,
+        };
+        fx.frames.push(record);
+        fx.scopes.push(parameters);
+        let saved_narrowed = std::mem::take(&mut fx.narrowed);
+        // compiler.md §376 rules 9 and 10: a binding keeps its facts if it
+        // has no write, or if it is stable at the lambda and `tsc` keeps
+        // the fact.
+        let keeps_fact = |fx: &FnCtx<'p>, key: &str| {
+            crate::check::write_position::captured_binding(fx, key)
+                .is_some_and(|(local, start)| local.keeps_fact_at(start))
+        };
+        fx.narrowed = saved_narrowed
+            .iter()
+            .filter(|fact| {
+                // compiler.md §322 rule 1: only a non-async immediate callee keeps the static field fact.
+                let immutable_global = !fact.shared && fact.starts_with("[[global]]");
+                // compiler.md §384 rules 1 to 3: a stable local keeps its
+                // null fact; an immediate callee keeps each null fact.
+                let in_flow = called_at_once && !is_async;
+                fact.null_place()
+                    .is_some_and(|place| in_flow || place.is_local() && keeps_fact(fx, place.path))
+                    || fact.narrows_type()
+                        && (in_flow && immutable_global
+                            || !fact.contains('.')
+                                && (immutable_global || keeps_fact(fx, &fact.key)))
+            })
+            .cloned()
+            .collect();
+        // compiler.md §374 rule 15: where `tsc` keeps the fact of a binding
+        // that the lambda body does not keep, a member read of that binding
+        // in the body has the shared site.
+        for fact in saved_narrowed
+            .iter()
+            .filter(|fact| fact.narrows_type() && !fact.contains('.'))
+        {
+            let kept_by_tsc = crate::check::write_position::captured_binding(fx, &fact.key)
+                .is_some_and(|(local, start)| {
+                    !local.assignment.sites().is_empty()
+                        && !local.keeps_fact_at(start)
+                        && crate::check::write_position::tsc_keeps_fact(&local.assignment, start)
+                });
+            if kept_by_tsc {
+                fx.ended_shared_narrowing.insert_fact(fact.clone());
+            }
+        }
+        fx.loop_break_facts = Default::default();
+        fx.loop_ended_narrowing = Default::default();
+        fx.switch_break_facts = Default::default();
+        fx.loop_depth = 0;
+        fx.adoptions = Default::default();
+        fx.switch_depth = 0;
+        fx.flow_reachable = true;
+        saved
+    }
+
+    /// Save the flow facts without the reader scopes (§443.1a).
+    pub(in crate::check) fn lambda_flow(
+        &self,
+        fx: &FnCtx<'p>,
+    ) -> crate::check::lambda_group::LambdaFlow {
+        crate::check::lambda_group::LambdaFlow {
+            narrowed: fx.narrowed.clone(),
+            finally_ended_narrowing: fx.finally_ended_narrowing.clone(),
+            ended_shared_narrowing: fx.ended_shared_narrowing.clone(),
+            loop_break_facts: fx.loop_break_facts.clone(),
+            loop_ended_narrowing: fx.loop_ended_narrowing.clone(),
+            switch_break_facts: fx.switch_break_facts.clone(),
+            loop_depth: fx.loop_depth,
+            switch_depth: fx.switch_depth,
+            adoptions: fx.adoptions.clone(),
+            flow_reachable: fx.flow_reachable,
+        }
+    }
+
+    /// Move the suspended flow into its record (§443.1a).
+    pub(in crate::check) fn take_lambda_flow(
+        &self,
+        fx: &mut FnCtx<'p>,
+    ) -> crate::check::lambda_group::LambdaFlow {
+        crate::check::lambda_group::LambdaFlow {
+            narrowed: std::mem::take(&mut fx.narrowed),
+            finally_ended_narrowing: std::mem::take(&mut fx.finally_ended_narrowing),
+            ended_shared_narrowing: std::mem::take(&mut fx.ended_shared_narrowing),
+            loop_break_facts: std::mem::take(&mut fx.loop_break_facts),
+            loop_ended_narrowing: std::mem::take(&mut fx.loop_ended_narrowing),
+            switch_break_facts: std::mem::take(&mut fx.switch_break_facts),
+            loop_depth: fx.loop_depth,
+            switch_depth: fx.switch_depth,
+            adoptions: std::mem::take(&mut fx.adoptions),
+            flow_reachable: fx.flow_reachable,
+        }
+    }
+
+    pub(in crate::check) fn exit_lambda(
+        &self,
+        saved: crate::check::lambda_group::LambdaFlow,
+        fx: &mut FnCtx<'p>,
+    ) {
+        fx.narrowed = saved.narrowed;
+        fx.finally_ended_narrowing = saved.finally_ended_narrowing;
+        fx.ended_shared_narrowing = saved.ended_shared_narrowing;
+        fx.loop_break_facts = saved.loop_break_facts;
+        fx.loop_ended_narrowing = saved.loop_ended_narrowing;
+        fx.switch_break_facts = saved.switch_break_facts;
+        fx.loop_depth = saved.loop_depth;
+        fx.switch_depth = saved.switch_depth;
+        fx.adoptions = saved.adoptions;
+        fx.flow_reachable = saved.flow_reachable;
+    }
+
     pub(in crate::check) fn check_lambda_parameter_defaults(
         &mut self,
-        params: &[ParamSig<'p>],
+        params: &mut [ParamSig<'p>],
         patterns: &ast::FormalParameters,
         pos: &Pos,
         fx: &mut FnCtx<'p>,
@@ -375,23 +571,42 @@ impl<'p> Checker<'p> {
     ) -> Vec<hir::Param> {
         let saved_default = std::mem::replace(&mut fx.parameter_default, true);
         let mut hir_params = Vec::new();
-        for (p, (param_span, source)) in params.iter().zip(
+        if let Some(scope) = fx.scopes.last_mut() {
+            for param in params.iter() {
+                scope.pending.insert(param.name.clone());
+                scope.parameter_names.insert(param.name.clone());
+            }
+        }
+        for (p, (param_span, source)) in params.iter_mut().zip(
             patterns
                 .items
                 .iter()
                 .map(|p| (p.pattern.span(), p.initializer.as_ref()))
                 .chain(patterns.rest.iter().map(|rest| (rest.span, None))),
         ) {
-            if let Some(frame) = fx.frames.last_mut() {
-                for capture in Self::initializer_captures(&p.initializer) {
-                    if !frame.captures.iter().any(|c| c.name == capture.name) {
-                        frame.captures.push(capture.clone());
-                    }
+            let default = source.map(|source| {
+                if matches!(
+                    p.state,
+                    crate::check::initializer::TypeState::Undecided
+                        | crate::check::initializer::TypeState::InProgress
+                ) {
+                    let diagnostics = self.diags.len();
+                    let deciding = std::mem::replace(&mut self.deciding_type, false);
+                    let value =
+                        fx.with_synthetic_expression(|fx| self.check_expr(source, None, fx));
+                    self.deciding_type = deciding;
+                    p.state = crate::check::initializer::TypeState::decided(
+                        if self.diags.len() == diagnostics {
+                            value.ty.clone()
+                        } else {
+                            Type::Error
+                        },
+                    );
+                    value
+                } else {
+                    self.check_parameter_default(source, &mut None, p.ty(), fx)
                 }
-            }
-            let mut initializer = p.initializer.clone();
-            let default = source
-                .map(|source| self.check_parameter_default(source, &mut initializer, p.ty(), fx));
+            });
             let param_pos = self.pos(param_span);
             let origins = default
                 .as_ref()
@@ -403,22 +618,20 @@ impl<'p> Checker<'p> {
                 ));
             }
             if let Some(scope) = fx.scopes.last_mut() {
+                scope.pending.remove(&p.name);
                 scope.parameter_names.insert(p.name.clone());
             }
-            self.declare_local(
-                &p.name,
-                Local {
-                    annotated: p.annotated,
-                    ty: p.ty().clone(),
-                    mutable: true,
-                    async_origins,
-                    caught: false,
-                    function_value_required: None,
-                    assignment: Default::default(),
-                },
-                param_pos,
-                fx,
-            );
+            let local = Local {
+                annotated: p.annotated,
+                ty: p.ty().clone(),
+                mutable: true,
+                async_origins,
+                caught: false,
+                function_value_required: None,
+                assignment: Default::default(),
+            };
+            self.declare_local(&p.name, local, param_pos, fx);
+
             hir_params.push(hir::Param {
                 optional: false,
                 escape_kind: crate::hir::EscapeKind::None,
@@ -437,7 +650,10 @@ impl<'p> Checker<'p> {
     pub(in crate::check) fn check_lambda_body(
         &mut self,
         a: &ast::ArrowFunctionExpression,
-        params: Vec<ParamSig<'p>>,
+        (mut params, record): (
+            Vec<ParamSig<'p>>,
+            crate::check::lambda_group::LambdaFrame<'p>,
+        ),
         (mut ret, result_kind, inferred_void, reaction_parameter): (
             Option<Type>,
             ContextKind,
@@ -448,6 +664,25 @@ impl<'p> Checker<'p> {
         fx: &mut FnCtx<'p>,
         pos: Pos,
     ) -> hir::Expr {
+        let crate::check::lambda_group::LambdaFrame {
+            id,
+            frame: mut record,
+            parameters,
+            defaults,
+            origin_start,
+            origins,
+            suspended,
+            shadowed,
+        } = record;
+        if let Some((mut origins, groups)) = origins {
+            fx.async_origins.append(&mut origins);
+            fx.group_origins.extend(groups);
+        }
+        let origin_start = if defaults.is_some() {
+            origin_start
+        } else {
+            fx.async_origins.len()
+        };
         let saved_array_depth = std::mem::replace(&mut self.array_literal_depth, 0);
         let saved_operand = std::mem::replace(&mut self.inferring_result_operand, false);
         let inferring_result = inferred_void || ret.is_none();
@@ -497,110 +732,68 @@ impl<'p> Checker<'p> {
                     )
                 })
             });
-        let origin_start = fx.async_origins.len();
         self.next_lambda_ordinal += 1;
         let member = self.lambda_group_member(a.span, fx);
-        let id = if let Some(member) = &member {
-            member.id
-        } else {
-            let id = hir::LambdaId(self.next_lambda_id);
-            self.next_lambda_id += 1;
-            id
-        };
         self.note_worker_arrow_lambda(a.span, id);
         let called_at_once = std::mem::take(&mut self.lambda_called_at_once);
-        self.note_staying_lambda(a, called_at_once, id);
-        let frame = Frame {
-            null_exits: crate::check::null_exits::NullExits::new(
-                called_at_once && !a.r#async,
-                fx.scopes.len(),
-            ),
-            ret: ret.clone().unwrap_or(Type::Error),
-            result_kind,
-            is_generator: false,
-            is_async: a.r#async,
-            yield_ty: None,
-            yield_annotated: false,
-            is_lambda: true,
-            contextual_void: !a.r#async && a.return_type.is_none() && ret == Some(Type::Void),
-            inferred_void: inferred_void.then(|| (pos.clone(), false)),
-            rejects_return_operand: false,
-            void_split: None,
-            deferred: evaluation_of(called_at_once) == crate::check::Evaluation::Deferred,
-            lambda_id: Some(id),
-            start: a.span.start,
-            captures: Vec::new().into(),
-            this_ty: None,
-            missing_this_site: fx.frames.last().and_then(|frame| frame.missing_this_site),
-            static_this_class: fx.frames.last().and_then(|frame| frame.static_this_class),
-            super_call_available: false,
+        record.ret = ret.clone().unwrap_or(Type::Error);
+        record.result_kind = result_kind;
+        record.contextual_void = !a.r#async && a.return_type.is_none() && ret == Some(Type::Void);
+        record.inferred_void = inferred_void.then(|| (pos.clone(), false));
+        let mut saved = if let Some(flow) = suspended {
+            let saved = self.take_lambda_flow(fx);
+            self.exit_lambda(*flow, fx);
+            fx.frames.push(record);
+            fx.scopes.push(parameters);
+            if shadowed {
+                fx.shadowed_narrowing_scopes.insert(fx.scopes.len() - 1);
+            }
+            saved
+        } else {
+            self.enter_lambda(record, parameters, called_at_once, fx)
         };
-        fx.frames.push(frame);
-        fx.scopes.push(Scope {
-            fn_boundary: true,
-            ..Default::default()
+        let hir_params = defaults.unwrap_or_else(|| {
+            self.check_lambda_parameter_defaults(
+                &mut params,
+                &a.params,
+                &pos,
+                fx,
+                reaction_parameter,
+            )
         });
-        let saved_narrowed = std::mem::take(&mut fx.narrowed);
-        // compiler.md §376 rules 9 and 10: a binding keeps its facts if it
-        // has no write, or if it is stable at the lambda and `tsc` keeps
-        // the fact.
-        let keeps_fact = |fx: &FnCtx<'p>, key: &str| {
-            crate::check::write_position::captured_binding(fx, key)
-                .is_some_and(|(local, start)| local.keeps_fact_at(start))
-        };
-        fx.narrowed = saved_narrowed
-            .iter()
-            .filter(|fact| {
-                // compiler.md §322 rule 1: only a non-async immediate callee keeps the static field fact.
-                let immutable_global = !fact.shared && fact.starts_with("[[global]]");
-                // compiler.md §384 rules 1 to 3: a stable local keeps its
-                // null fact; an immediate callee keeps each null fact.
-                let in_flow = called_at_once && !a.r#async;
-                fact.null_place()
-                    .is_some_and(|place| in_flow || place.is_local() && keeps_fact(fx, place.path))
-                    || fact.narrows_type()
-                        && (in_flow && immutable_global
-                            || !fact.contains('.')
-                                && (immutable_global || keeps_fact(fx, &fact.key)))
-            })
-            .cloned()
-            .collect();
-        let saved_finally = std::mem::take(&mut fx.finally_ended_narrowing);
-        let saved_notes = std::mem::take(&mut fx.ended_shared_narrowing);
-        // compiler.md §374 rule 15: where `tsc` keeps the fact of a binding
-        // that the lambda body does not keep, a member read of that binding
-        // in the body has the shared site.
-        for fact in saved_narrowed
-            .iter()
-            .filter(|fact| fact.narrows_type() && !fact.contains('.'))
+        // compiler.md §443.1a: publish the parameter decision before the body.
+        if let Some(scope) = fx
+            .scopes
+            .iter_mut()
+            .rev()
+            .find(|s| s.lambda_groups.contains_key(&a.span))
         {
-            let kept_by_tsc = crate::check::write_position::captured_binding(fx, &fact.key)
-                .is_some_and(|(local, start)| {
-                    !local.assignment.sites().is_empty()
-                        && !local.keeps_fact_at(start)
-                        && crate::check::write_position::tsc_keeps_fact(&local.assignment, start)
-                });
-            if kept_by_tsc {
-                fx.ended_shared_narrowing.insert_fact(fact.clone());
+            let run = scope.lambda_groups[&a.span];
+            if let Some(member) = scope.lambda_runs[run]
+                .members
+                .iter_mut()
+                .find(|m| m.span == a.span)
+            {
+                member.ready = true;
+                member.params = params.clone();
+                if let Some(signature) = &mut member.signature {
+                    signature.params = params.iter().map(|p| p.ty().clone()).collect();
+                }
             }
         }
-        let saved_loops = std::mem::take(&mut fx.loop_break_facts);
-        let saved_loop_notes = std::mem::take(&mut fx.loop_ended_narrowing);
-        let saved_switches = std::mem::take(&mut fx.switch_break_facts);
-        let saved_depth = std::mem::replace(&mut fx.loop_depth, 0);
-        let saved_adoptions = std::mem::take(&mut fx.adoptions);
-        let saved_switch_depth = std::mem::replace(&mut fx.switch_depth, 0);
-        let saved_reachable = std::mem::replace(&mut fx.flow_reachable, true);
-        let hir_params =
-            self.check_lambda_parameter_defaults(&params, &a.params, &pos, fx, reaction_parameter);
+        #[cfg(test)]
+        crate::check::lambda_decision_tests::record(self);
         // §293 rule 7: parameter defaults are outside the member body.
         if let Some(member) = &member {
             let members = fx
                 .scopes
                 .iter()
                 .rev()
-                .find_map(|s| s.lambda_groups.get(&member.span))
-                .cloned()
+                .find_map(|s| {
+                    s.lambda_groups
+                        .get(&member.span)
+                        .map(|index| s.lambda_runs[*index].members.clone())
+                })
                 .unwrap_or_default();
             if let Some(scope) = fx.scopes.last_mut() {
                 scope.group_members = members.into_iter().map(|m| (m.name.clone(), m)).collect();
@@ -618,7 +811,8 @@ impl<'p> Checker<'p> {
             )
             .collect::<Vec<_>>();
         let entry = self.bind_parameter_patterns(parameter_patterns, a.params.rest.as_deref(), fx);
-        if let Some((name, named, signature)) = self_call {
+        if let Some((name, named, mut signature)) = self_call {
+            signature.params = params.iter().map(|p| p.ty().clone()).collect();
             if let Some(scope) = fx.scopes.last_mut() {
                 scope.self_call = Some((
                     name,
@@ -773,24 +967,16 @@ impl<'p> Checker<'p> {
         } else {
             body
         };
-        let adoptions = std::mem::replace(&mut fx.adoptions, saved_adoptions);
+        let adoptions = std::mem::replace(&mut fx.adoptions, std::mem::take(&mut saved.adoptions));
         let body = self.adoption_epilogue(body, adoptions, &pos);
         if crate::check::fallthrough::sequence_can_fall_through(&body) {
             fx.collect_null_exit();
         }
         let made_null_facts = fx.frames.last().and_then(|frame| frame.null_exits.facts());
-        fx.narrowed = saved_narrowed;
+        self.exit_lambda(saved, fx);
         if called_at_once {
             self.end_null_facts_after_called_lambda(&body, fx);
         }
-        fx.finally_ended_narrowing = saved_finally;
-        fx.ended_shared_narrowing = saved_notes;
-        fx.loop_break_facts = saved_loops;
-        fx.loop_ended_narrowing = saved_loop_notes;
-        fx.switch_break_facts = saved_switches;
-        fx.loop_depth = saved_depth;
-        fx.switch_depth = saved_switch_depth;
-        fx.flow_reachable = saved_reachable;
         fx.scopes.pop();
         fx.shadowed_narrowing_scopes.remove(&fx.scopes.len());
         let frame = fx.frames.pop();
@@ -814,8 +1000,9 @@ impl<'p> Checker<'p> {
             ret = Some(Type::Error);
         }
         self.inferring_result_operand = saved_operand;
-        let mut captures: Vec<hir::Capture> =
-            frame.map(|f| f.captures.into_inner()).unwrap_or_default();
+        let mut captures: Vec<hir::Capture> = frame
+            .map(|f| f.captures.borrow().clone())
+            .unwrap_or_default();
         // compiler.md §377 rule 7: the record states that the lambda holds
         // a write site of the binding. The scopes are those at the lambda,
         // so the name resolves to the captured binding.
@@ -889,7 +1076,11 @@ impl<'p> Checker<'p> {
             ret.clone()
         };
         // compiler.md §290 rule 3: a rejected result gives the lambda type Error.
-        let ty = if self.apparent_type(&ret) == Type::Error {
+        let ty = if self.apparent_type(&ret) == Type::Error
+            || params
+                .iter()
+                .any(|p| self.apparent_type(p.ty()) == Type::Error)
+        {
             Type::Error
         } else {
             Type::func(params.iter().map(|p| p.ty().clone()).collect(), result)

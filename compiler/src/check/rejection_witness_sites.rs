@@ -620,6 +620,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::AsyncArrowFunction,
     RejectionSite::AsyncArrowCapture,
     RejectionSite::AsyncArrowResultAnnotation,
+    RejectionSite::LambdaDefaultParameterBeforeDeclaration,
     RejectionSite::LambdaReturnCoverage,
     RejectionSite::LambdaReturnPathMissing,
     RejectionSite::RegexLiteralUnicodeSetsFlag,
