@@ -480,3 +480,4 @@ Every section, with its status:
 | §437 | An alias is a string in each value position | active | [`s437-an-alias-is-a-string-in-each-value-position.md`](compiler/s437-an-alias-is-a-string-in-each-value-position.md) |
 | §438 | A lambda parameter default is an initializer | active; rules 1 and 2 superseded by §439 | [`s438-a-lambda-parameter-default-is-an-initializer.md`](compiler/s438-a-lambda-parameter-default-is-an-initializer.md) |
 | §439 | An initializer holds a stored operand | active | [`s439-an-initializer-holds-a-stored-operand.md`](compiler/s439-an-initializer-holds-a-stored-operand.md) |
+| §440 | Two stops of the build in a lambda default | active | [`s440-two-stops-of-the-build-in-a-lambda-default.md`](compiler/s440-two-stops-of-the-build-in-a-lambda-default.md) |
