@@ -262,6 +262,10 @@ an array with no counted element (`compiler.md` §217), or a string
 each position where `string | null` is legal, and not in a field of a
 value class or at the C boundary (`compiler.md` §407, §433; `a550`,
 `a581`–`a597`, `r646`, `r647`, `r650`, `r651`, `r691`–`r693`).
+An alias value, and an `A | null` value, is a string where one
+is read; a type that holds an alias (`A[]`, `() => A`) is not a
+type that holds a string, because the conversion copies each
+element (`compiler.md` §437; `a604`–`a609`, `r705`–`r707`).
 A value class `V` has the form `V | null`: a box that holds a copy
 (`compiler.md` §409, §33.5; `a552`, `a553`, `a554`, `r652`–`r655`).
 General unions (`i32 | string`), a scalar with `null`, and each other use of

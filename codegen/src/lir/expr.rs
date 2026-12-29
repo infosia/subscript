@@ -287,6 +287,12 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 value,
                 update,
             } => Some(self.lower_assignment(*op, *update, target, value, expr, true)?),
+            K::Cast(value)
+                if expr.ty == Type::nullable(Type::Str)
+                    && matches!(value.ty, Type::StringAlias(_)) =>
+            {
+                Some(self.lower_nullable_alias_string(value, expr)?)
+            }
             K::Cast(value) if expr.ty == Type::Str && matches!(value.ty, Type::StringAlias(_)) => {
                 Some(self.lower_alias_string(value, expr)?)
             }
@@ -732,6 +738,93 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
     }
 
     // Section 259: one operation interns the selected alias member.
+    // §437 rule 3: one producer evaluation, then the absence or member text.
+    fn lower_nullable_alias_string(
+        &mut self,
+        expr: &hir::Expr,
+        whole: &hir::Expr,
+    ) -> Result<l::Operand, LowerError> {
+        let Type::StringAlias(alias) = expr.ty else {
+            return Err(self.error(&whole.pos, "nullable string conversion requires an alias"));
+        };
+        let absent = self
+            .lowering
+            .hir
+            .string_aliases
+            .get(alias.0)
+            .map(hir::StringAliasDef::absence_discriminant)
+            .ok_or_else(|| self.error(&whole.pos, "nullable string alias is missing"))?;
+        let value = self.require_expr(expr)?;
+        let condition = self
+            .emit(
+                l::InstructionKind::Binary(l::BinaryOp::Eq),
+                vec![
+                    value.clone(),
+                    l::Operand::Constant(l::Constant {
+                        ty: expr.ty.clone(),
+                        kind: l::ConstantKind::Integer(absent),
+                    }),
+                ],
+                Some(l::ValueType::Data(Type::Bool)),
+                false,
+                Vec::new(),
+                whole.pos.clone(),
+            )?
+            .ok_or_else(|| self.error(&whole.pos, "absence test produced no value"))?;
+        let null_block = self.new_block(Vec::new(), Some("alias.null".into()));
+        let member_block = self.new_block(Vec::new(), Some("alias.member".into()));
+        let merge = self.new_state_block(
+            vec![l::ValueType::Data(whole.ty.clone())],
+            Some("alias.string".into()),
+            &[],
+        );
+        self.terminate(
+            l::Terminator::ConditionalBranch {
+                condition,
+                then_target: target(null_block, Vec::new()),
+                else_target: target(member_block, Vec::new()),
+            },
+            &whole.pos,
+        )?;
+        self.current = Some(null_block);
+        let null = l::Operand::Constant(l::Constant {
+            ty: whole.ty.clone(),
+            kind: l::ConstantKind::Null,
+        });
+        let edge = self.block_target(merge, vec![null])?;
+        self.terminate(l::Terminator::Branch(edge), &whole.pos)?;
+        self.current = Some(member_block);
+        let traps = convert_traps(
+            &whole.trap_sites_with_lookup(&self.lowering.lookup, self.lowering.reload),
+        );
+        let text = self
+            .emit(
+                l::InstructionKind::AliasString(alias),
+                vec![value],
+                Some(l::ValueType::Data(Type::Str)),
+                false,
+                traps,
+                whole.pos.clone(),
+            )?
+            .ok_or_else(|| self.error(&whole.pos, "alias string produced no value"))?;
+        let text = self
+            .emit(
+                l::InstructionKind::Cast,
+                vec![text],
+                Some(l::ValueType::Data(whole.ty.clone())),
+                false,
+                Vec::new(),
+                whole.pos.clone(),
+            )?
+            .ok_or_else(|| self.error(&whole.pos, "nullable string produced no value"))?;
+        let edge = self.block_target(merge, vec![text])?;
+        self.terminate(l::Terminator::Branch(edge), &whole.pos)?;
+        self.enter_block(merge)?;
+        Ok(l::Operand::Value(
+            self.blocks[merge.0 as usize].parameters[0],
+        ))
+    }
+
     fn lower_alias_string(
         &mut self,
         expr: &hir::Expr,

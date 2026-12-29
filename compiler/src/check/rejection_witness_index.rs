@@ -110,7 +110,6 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::FileModuleArguments => WitnessEntry::General { files: &["s185-options", "s185-literal", "s185-bool-data", "s185-number-path"], variant: None, reason: "" },
         RejectionSite::FileModuleEncoding => WitnessEntry::General { files: &["s185-encoding", "s185-encoding-string"], variant: None, reason: "" },
         RejectionSite::FileModuleNumberArray => WitnessEntry::General { files: &["s185-i32-data", "s185-f64-data"], variant: Some(Divergence::FileModuleNumberArray), reason: "" },
-        RejectionSite::FileModuleStringAlias => WitnessEntry::General { files: &["s185-alias-data"], variant: Some(Divergence::FileModuleStringAlias), reason: "" },
         RejectionSite::FileModuleMember => WitnessEntry::General { files: &["s185-member"], variant: None, reason: "" },
         RejectionSite::FileModuleImportForm => WitnessEntry::General { files: &["s185-namespace", "s185-default", "s185-bare"], variant: Some(Divergence::FileModuleImportForm), reason: "" },
         RejectionSite::FileModuleFunctionValue => WitnessEntry::General { files: &["s185-function-value"], variant: Some(Divergence::FileModuleFunctionValue), reason: "" },
@@ -369,8 +368,7 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
         RejectionSite::ExportLocalMissing => WitnessEntry::General { files: &["export-local-missing"], variant: None, reason: "" },
         RejectionSite::ReexportMemberMissing => WitnessEntry::General { files: &["reexport-member-missing"], variant: None, reason: "" },
         RejectionSite::ErrorConstructorTypeArguments => WitnessEntry::General { files: &["error-constructor-type-arguments"], variant: None, reason: "" },
-        RejectionSite::ErrorMessageType => WitnessEntry::General { files: &["error-message-type"], variant: Some(Divergence::ErrorMessageType), reason: "" },
-        RejectionSite::ErrorMessageNonString => WitnessEntry::General { files: &["error-message-non-string"], variant: None, reason: "" },
+        RejectionSite::ErrorMessageType => WitnessEntry::General { files: &["error-message-type"], variant: None, reason: "" },
         RejectionSite::ErrorConstructorArguments => WitnessEntry::General { files: &["error-constructor-arguments"], variant: Some(Divergence::ErrorConstructorArguments), reason: "" },
         RejectionSite::ErrorCallWithoutNew => WitnessEntry::General { files: &["error-call-without-new"], variant: Some(Divergence::ErrorCallWithoutNew), reason: "" },
         RejectionSite::CatchBindingUnnarrowedUse => WitnessEntry::General { files: &["s173-catch-template", "catch-binding-unnarrowed-use"], variant: Some(Divergence::Exceptions), reason: "" },
@@ -1726,14 +1724,13 @@ pub(super) fn witness_entry(site: RejectionSite) -> WitnessEntry {
             files: &["s077.ts", "s077-old.ts", "s077-corpus-old.ts"],
             variant: Divergence::UserIterationProtocol,
         },
-        RejectionSite::ForOfSubject => WitnessEntry::Reachable {
+        RejectionSite::ForOfSubject => WitnessEntry::General {
             files: &[
                 "s078.ts",
-                "s078-accepted.ts",
                 "s078-r73-for-of-object-old.ts",
                 "s078-r74-for-of-number-old.ts",
             ],
-            variant: Divergence::IterationSubjectDomain,
+            variant: None, reason: "",
         },
         RejectionSite::RegexMatchType => WitnessEntry::Reachable {
             files: &["s079.ts", "s079-b.ts"],

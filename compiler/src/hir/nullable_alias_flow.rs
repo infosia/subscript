@@ -203,7 +203,9 @@ impl Walk<'_> {
             ExprKind::BoxValue(_) => {}
             ExprKind::Cast(inner) => {
                 // §43 and §259: the explicit alias-to-string conversion.
-                if value.ty != Type::Str || alias(&inner.ty).is_none() {
+                if (value.ty != Type::Str && value.ty != Type::nullable(Type::Str))
+                    || alias(&inner.ty).is_none()
+                {
                     self.flow(inner, &value.ty);
                 }
             }

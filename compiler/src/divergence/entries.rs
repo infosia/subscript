@@ -34,12 +34,6 @@ impl Divergence {
                 why: "The prelude declares every number type as number, but the bytes write takes the u8[] layout only.",
                 collision: "C25",
             },
-            Divergence::FileModuleStringAlias => DivergenceEntry {
-                ts: "import {writeFile} from \"node:fs/promises\"; type Text = \"a\" | \"b\"; export async function main(): Promise<void> { const text: Text = \"a\"; await writeFile(\"text.txt\", text); }",
-                subscript: "import {writeFile} from \"node:fs/promises\"; type Text = \"a\" | \"b\"; export async function main(): Promise<void> { const text: Text = \"a\"; const data: string = text; await writeFile(\"text.txt\", data); }",
-                why: "The text-data form requires a string value. Convert the alias at a string place first.",
-                collision: "C25",
-            },
             Divergence::FileModuleImportForm => DivergenceEntry {
                 ts: "import * as Files from \"node:fs/promises\"; export async function main(): Promise<void> { await Files.readFile(\"text.txt\", \"utf8\"); }",
                 subscript: "import {readFile} from \"node:fs/promises\"; export async function main(): Promise<void> { await readFile(\"text.txt\", \"utf8\"); }",
@@ -499,7 +493,6 @@ impl Divergence {
             Divergence::AsyncGeneratorFunction => established::ASYNCGENERATORFUNCTION,
             Divergence::AsyncReturnAnnotationMissing => established::ASYNCRETURNANNOTATIONMISSING,
             Divergence::OptionalParameter => established::OPTIONALPARAMETER,
-            Divergence::ErrorMessageType => established::ERRORMESSAGETYPE,
             Divergence::ErrorConstructorArguments => established::ERRORCONSTRUCTORARGUMENTS,
             Divergence::ErrorCallWithoutNew => established::ERRORCALLWITHOUTNEW,
             Divergence::ValueTypeArgumentCount => established::VALUETYPEARGUMENTCOUNT,
@@ -604,7 +597,6 @@ impl Divergence {
             Divergence::ProvenanceEmptyPointerParameter => established_tail::PROVENANCEEMPTYPOINTERPARAMETER,
             Divergence::ProvenanceDuplicatePointerParameter => established_tail::PROVENANCEDUPLICATEPOINTERPARAMETER,
 
-            Divergence::IterationSubjectDomain => established_tail::ITERATIONSUBJECTDOMAIN,
             Divergence::FixedArrayMethods => established_tail::FIXEDARRAYMETHODS,
             Divergence::CompilerOwnedValue => established_tail::COMPILEROWNEDVALUE,
             Divergence::NamespaceObjectMember => established_tail::NAMESPACEOBJECTMEMBER,

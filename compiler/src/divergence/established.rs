@@ -484,13 +484,6 @@ pub(super) const OPTIONALPARAMETER: DivergenceEntry = DivergenceEntry {
     collision: "C7",
 };
 
-pub(super) const ERRORMESSAGETYPE: DivergenceEntry = DivergenceEntry {
-                ts: "type Message=\"a\"|\"b\";\nexport function main(): void { const message:Message=\"a\";const e=new Error(message); }",
-                subscript: "type Message = \"a\" | \"b\";\nexport function main(): void { const message: Message = \"a\"; const e = new Error(`${message}`); }",
-                why: "An Error message must be a string; a nominal literal alias needs explicit formatting.",
-                collision: "compiler.md §115.1",
-            };
-
 pub(super) const ERRORCONSTRUCTORARGUMENTS: DivergenceEntry = DivergenceEntry {
                 ts: "export function main(): void { const e=new Error(\"x\",{cause:1}); }",
                 subscript: "export function main(): void { const e = new Error(\"x\"); }",

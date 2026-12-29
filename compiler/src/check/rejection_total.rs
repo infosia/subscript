@@ -233,7 +233,6 @@ fn fragment_sites_checker_failures(
         enabled_modules: if matches!(
             variant,
             Divergence::FileModuleNumberArray
-                | Divergence::FileModuleStringAlias
                 | Divergence::FileModuleImportForm
                 | Divergence::FileModuleFunctionValue
         ) {

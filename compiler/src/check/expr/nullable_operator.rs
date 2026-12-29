@@ -419,7 +419,7 @@ impl<'p> Checker<'p> {
         if never_line.is_none() {
             self.reject_never_null_join(&never_left, &right, fx);
         }
-        let result_ty = self.nullish_result_type(&inner, &mut right, fx, "the right operand");
+        let result_ty = self.nullish_result_type(&mut value, &mut right, fx, "the right operand");
         self.preserve_nullish_reference(&mut value, &declared, &result_ty);
         let result = self.render_nullish_cond(vec![test], value, right, result_ty, pos);
         // compiler.md §402 rule 1: a never left operand makes the result never.
@@ -462,31 +462,31 @@ impl<'p> Checker<'p> {
                 let mut right = self.check_expr(right_ast, Some(&inner), fx);
                 Self::join_skipped_operand(fx, skipped);
                 let result_ty =
-                    self.nullish_result_type(&inner, &mut right, fx, "the right operand");
+                    self.nullish_result_type(&mut value, &mut right, fx, "the right operand");
                 self.preserve_nullish_reference(&mut value, &value_ty, &result_ty);
                 self.render_nullish_cond(plan.tests, value, right, result_ty, pos)
             }
             value_ty => {
                 let mut right = self.check_expr(right_ast, Some(&value_ty), fx);
                 Self::join_skipped_operand(fx, skipped);
-                // §195.4 rule 1: the `null` literal gives `T | null`.
-                if self.apparent_type(&right.ty) == Type::Null && self.allows_nullable(&value_ty) {
-                    let result_ty = Type::nullable(value_ty);
-                    return self.render_nullish_cond(plan.tests, plan.value, right, result_ty, pos);
-                }
-                self.require_expr_assignable(&mut right, &value_ty, fx, "the right operand");
-                self.render_nullish_cond(plan.tests, plan.value, right, value_ty, pos)
+                let result_ty =
+                    self.nullish_result_type(&mut plan.value, &mut right, fx, "the right operand");
+                self.render_nullish_cond(plan.tests, plan.value, right, result_ty, pos)
             }
         }
     }
 
     fn nullish_result_type(
         &mut self,
-        inner: &Type,
+        left: &mut hir::Expr,
         right: &mut hir::Expr,
         fx: &FnCtx<'p>,
         what: &str,
     ) -> Type {
+        let inner = &left.ty.clone();
+        if let Some(join) = self.join_value_operands(left, right) {
+            return join;
+        }
         if right.ty == *inner {
             return inner.clone();
         }

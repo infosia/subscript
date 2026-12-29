@@ -668,10 +668,14 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         };
         let context = declared.clone().map(Type::array);
-        let source = self.check_expr(
+        let mut source = self.check_expr(
             crate::check::argument_expression(argument),
             context.as_ref(),
             fx,
+        );
+        self.convert_string_operand(
+            &mut source,
+            crate::check::string_operand::StringOperand::Place(&Type::Str),
         );
         let selected = match &self.apparent_type(&source.ty) {
             Type::Error => None,

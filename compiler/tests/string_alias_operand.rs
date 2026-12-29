@@ -105,10 +105,7 @@ fn unrelated_aliases_and_nonmembers_stay_rejected() {
         ("m.length = 2;", "`length` is outside the string surface (length, slice, `+` concatenation, `===`/`!==`, and the Q21 String methods)"),
         ("m.unknown();", "`unknown` is outside the string surface (length, slice, `+` concatenation, `===`/`!==`, and the Q21 String methods)"),
         ("m - s;", "operator not defined for `Mode` and `string`"),
-        (
-            "m == s;",
-            "operator `==` not defined for `Mode` and `string`",
-        ),
+
     ] {
         let source = format!("type Mode = \"a\" | \"bb\"; type Other = \"a\" | \"bb\"; function f(m: Mode, other: Other, s: string, ms: Mode[]): void {{ {body} }}");
         let errors = check_program(&[SourceFile::new("test.ts", source)]).unwrap_err();
@@ -146,6 +143,24 @@ fn string_relational_comparisons_keep_the_present_diagnostic() {
 #[test]
 fn literal_operands_keep_integer_comparisons_and_nonmember_diagnostics() {
     for alias in ["\"a\" | \"bb\"", "CEnum<{ a: -3; bb: 7; }>"] {
+        for literal in ["a", "typo"] {
+            for expression in [
+                format!("n1() == \"{literal}\""),
+                format!("a() == \"{literal}\""),
+                format!("\"{literal}\" == n1()"),
+                "k != n1()".to_owned(),
+            ] {
+                let source = format!("type Mode = {alias}; function a(): Mode {{ return \"a\"; }} function n1(): Mode | null {{ return \"bb\"; }} function f(): void {{ const k = \"{literal}\"; {expression}; }}");
+                let result = check_program(&[SourceFile::new("literal.ts", source)]);
+                if literal == "a" {
+                    result.unwrap_or_else(|errors| panic!("{expression}: {errors:?}"));
+                } else {
+                    let errors = result.unwrap_err();
+                    assert_eq!(errors.len(), 1, "{expression}: {errors:?}");
+                    assert_eq!(errors[0].code, RuleCode::S100, "{expression}");
+                }
+            }
+        }
         for literal in [
             "\"a\"",
             "`a`",

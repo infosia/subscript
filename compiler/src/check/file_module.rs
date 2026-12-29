@@ -39,7 +39,6 @@ impl<'p> Checker<'p> {
         );
         let site = match self.apparent_type(&path.ty) {
             Type::Str | Type::Error => None,
-            Type::StringAlias(_) => Some(RejectionSite::FileModuleStringAlias),
             _ => Some(RejectionSite::FileModuleArguments),
         };
         if let Some(site) = site {
@@ -55,8 +54,12 @@ impl<'p> Checker<'p> {
             )
             .then_some(&byte_array);
             let data = self.check_expr(argument_expression(&call.arguments[1]), expected, fx);
-            let data = self.apparent_expr(data);
-            let op = match &data.ty {
+            let mut data = self.apparent_expr(data);
+            self.convert_string_operand(
+                &mut data,
+                super::string_operand::StringOperand::Place(&Type::Str),
+            );
+            let op = match &self.apparent_type(&data.ty) {
                 Type::Str => Op::WriteText,
                 Type::Array(e) if self.apparent_type(e) == Type::U8 => Op::WriteBytes,
                 Type::Error => return self.err_expr(pos),
@@ -65,14 +68,6 @@ impl<'p> Checker<'p> {
                 Type::Array(e) if self.apparent_type(e).is_numeric() => {
                     self.file_error(
                         RejectionSite::FileModuleNumberArray,
-                        FORMS,
-                        data.pos.clone(),
-                    );
-                    return self.err_expr(pos);
-                }
-                Type::StringAlias(_) => {
-                    self.file_error(
-                        RejectionSite::FileModuleStringAlias,
                         FORMS,
                         data.pos.clone(),
                     );

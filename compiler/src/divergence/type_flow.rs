@@ -70,7 +70,7 @@ pub(super) const FUNCTION_VALUE_OPTIONAL_ARGUMENTS: DivergenceEntry = Divergence
 /// Q32 and compiler.md section 259 rule 5 keep the array layouts distinct.
 pub(super) const ALIAS_ARRAY_TO_STRING_ARRAY: DivergenceEntry = DivergenceEntry {
     ts: "type Mode = \"a\" | \"b\"; function f(ms: Mode[]): void { const xs: string[] = ms; }",
-    subscript: "type Mode = \"a\" | \"b\"; function f(ms: Mode[]): void { const xs = ms.map((m: Mode): string => `${m}`); }",
+    subscript: "type Mode = \"a\" | \"b\"; function f(ms: Mode[]): void { const xs = ms.map((m: Mode): string => m); }",
     why: "Alias arrays hold i32 discriminants. String arrays hold string handles. A conversion requires a new array and costs depend on its length.",
     collision: "collisions.md Q32",
 };

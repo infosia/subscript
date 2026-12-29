@@ -315,15 +315,16 @@ impl<'p> Checker<'p> {
                 pos: pos.clone(),
             },
             [argument] if !argument.is_spread() => {
-                let message = self.check_expr(argument_expression(argument), Some(&Type::Str), fx);
+                let mut message =
+                    self.check_expr(argument_expression(argument), Some(&Type::Str), fx);
+                self.convert_string_operand(
+                    &mut message,
+                    super::string_operand::StringOperand::Place(&Type::Str),
+                );
                 if !matches!(self.apparent_type(&message.ty), Type::Str | Type::Error) {
                     let found = self.type_name(&message.ty);
                     self.reject_subset(
-                        if matches!(self.apparent_type(&message.ty), Type::StringAlias(_)) {
-                            RejectionSite::ErrorMessageType
-                        } else {
-                            RejectionSite::ErrorMessageNonString
-                        },
+                        RejectionSite::ErrorMessageType,
                         format!("the `{name}` message must be a `string`, got `{found}`"),
                         message.pos.clone(),
                     );

@@ -30,13 +30,17 @@ impl<'p> Checker<'p> {
             return None;
         }
         // compiler.md §336 rule 1: the Set element gives the source its array context.
-        let source = checked.unwrap_or_else(|| {
+        let mut source = checked.unwrap_or_else(|| {
             self.check_expr(
                 crate::check::argument_expression(argument),
                 Some(&Type::array(key.clone())),
                 fx,
             )
         });
+        self.convert_string_operand(
+            &mut source,
+            crate::check::string_operand::StringOperand::Place(&Type::Str),
+        );
         let element = match &self.apparent_type(&source.ty) {
             Type::Error => return None,
             // A Map source yields pairs, which need a tuple type.

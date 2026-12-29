@@ -681,7 +681,11 @@ impl<'p> Checker<'p> {
                         .argument_strength(argument_expression(argument), fx)
                         .is_literal_form();
                     if !literal || contextual.is_none() {
-                        let source = self.check_expr(argument_expression(argument), None, fx);
+                        let mut source = self.check_expr(argument_expression(argument), None, fx);
+                        self.convert_string_operand(
+                            &mut source,
+                            crate::check::string_operand::StringOperand::Place(&Type::Str),
+                        );
                         let element = match self.apparent_type(&source.ty) {
                             Type::Error => return None,
                             Type::Map(..) | Type::Generator(_) => Type::Error,

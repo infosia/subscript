@@ -1805,3 +1805,40 @@ fn s423_free_restores_collection_headroom() {
     dev.call_export("control").unwrap();
     assert!(dev.collection_stats().automatic_collections > before);
 }
+
+/// §437 rule 3. Cost: two ship builds and 100,000 conversions per alias after one literal warmup.
+#[test]
+fn nullable_alias_ship_allocation_count() {
+    for alias in ["\"x\"|\"y\"", "CEnum<{x:3;y:7}>"] {
+        let source = format!("type A={alias}; function pick(b:boolean):A|null {{return b?null:\"y\";}} function text(v:A|null):string|null {{return v;}} export function step():void {{const a=text(pick(true)); const b=text(pick(false));}} export function main():void {{}}");
+        let files = sources(&source);
+        let emitted = crate::emit_c_without_main(&check_program(&files).unwrap()).unwrap();
+        let entry = host_entry(
+            r#"
+#include <stdio.h>
+int main(void) {
+    subscript_rt_context* ctx=subscript_rt_ctx_new();
+    subscript_rt_ctx_set_collection(ctx,0,0);
+    subscript_rt_ctx_enter_script(ctx);
+    subscript_init(ctx);
+    subscript_export_step(ctx);
+    uint64_t before=subscript_rt_ctx_live_allocations(ctx);
+    for(int i=0;i<50000;i++) subscript_export_step(ctx);
+    printf("%llu\n",(unsigned long long)(subscript_rt_ctx_live_allocations(ctx)-before));
+    subscript_rt_ctx_exit_script(ctx);
+    subscript_rt_ctx_release(ctx);
+    return 0;
+}
+"#,
+            &emitted.host_header,
+        )
+        .unwrap();
+        let run = run_c_aot_with_entry(&files, &entry);
+        assert!(
+            run.status.success(),
+            "{}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert_eq!(run.stdout, b"0\n", "{alias}");
+    }
+}

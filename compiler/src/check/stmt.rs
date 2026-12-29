@@ -1349,8 +1349,12 @@ impl<'p> Checker<'p> {
     /// is not a container view.
     fn for_of_subject_from(
         &mut self,
-        subject: hir::Expr,
+        mut subject: hir::Expr,
     ) -> (hir::Expr, Option<hir::ForOfKind>, Type, bool) {
+        self.convert_string_operand(
+            &mut subject,
+            super::string_operand::StringOperand::Place(&Type::Str),
+        );
         // compiler.md §104.1 rules 1, 2 and 4: the check reads the
         // resolved subject type, and it does not read how the bound
         // value is used.

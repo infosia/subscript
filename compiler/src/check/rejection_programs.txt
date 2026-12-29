@@ -23,11 +23,6 @@ FILE	E	main.ts
 import {writeFile} from "node:fs/promises"; export async function main(): Promise<void> { const data: f64[] = [1.5]; await writeFile("data.bin", data); }
 END FILE
 END PROGRAM
-PROGRAM	s185-alias-data			0	enable-module=node:fs/promises
-FILE	E	main.ts
-import {writeFile} from "node:fs/promises"; type Text = "x" | "y"; export async function main(): Promise<void> { const text: Text = "x"; await writeFile("text.txt", text); }
-END FILE
-END PROGRAM
 PROGRAM	s185-reexport			0	enable-module=node:fs/promises
 FILE	E	main.ts
 export {writeFile} from "node:fs/promises"; export function main(): void {}
@@ -2469,16 +2464,9 @@ FILE	E	target/s154/forms/error-constructor-type-arguments-witness-2/main.ts
 export function main(): void { const e=new Error<>("x"); }
 END FILE
 END PROGRAM
-PROGRAM	error-message-non-string	TS2769		0
-FILE	E	target/s154/forms/error-message-non-string/main.ts
-
-export function main(): void { const e=new Error(1); }
-END FILE
-END PROGRAM
-PROGRAM	error-message-type			0
+PROGRAM	error-message-type	TS2769		0
 FILE	E	target/s154/forms/error-message-type/main.ts
-type Message="a"|"b";
-export function main(): void { const message:Message="a";const e=new Error(message); }
+export function main(): void { const message:i32=1;const e=new Error(message); }
 END FILE
 END PROGRAM
 PROGRAM	error-constructor-arguments			0

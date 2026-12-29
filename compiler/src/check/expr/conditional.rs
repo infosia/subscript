@@ -70,9 +70,10 @@ impl<'p> Checker<'p> {
         );
     }
 
+    /// §437 rule 2: aliases and strings share the value join.
     // §146: equal types and legal nullable pairs have a symmetric join.
     // §195.1 rule 2: the `null` literal joins the `null` spelling only.
-    fn conditional_join(&self, left: &Type, right: &Type) -> Option<Type> {
+    pub(in crate::check) fn conditional_join(&self, left: &Type, right: &Type) -> Option<Type> {
         if matches!(left, Type::Error) || matches!(right, Type::Error) {
             return Some(Type::Error);
         }
@@ -80,6 +81,17 @@ impl<'p> Checker<'p> {
             return Some(left.clone());
         }
         for (value, other) in [(left, right), (right, left)] {
+            let base = |ty: &Type| match self.apparent_type(ty) {
+                Type::Nullable(inner, crate::types::Absence::Null) => self.apparent_type(&inner),
+                ty => ty,
+            };
+            if matches!(base(value), Type::StringAlias(_)) && base(other) == Type::Str {
+                return Some(if value.absence().is_some() || other.absence().is_some() {
+                    Type::nullable(Type::Str)
+                } else {
+                    Type::Str
+                });
+            }
             if let Type::Nullable(inner, spelling) = value {
                 if (other == inner.as_ref()
                     || (matches!(other, Type::Null) && *spelling == crate::types::Absence::Null))
@@ -305,14 +317,20 @@ impl<'p> Checker<'p> {
         } else if let Some(ty) = function_candidate {
             ty
         } else if let Some(context) = ctx {
+            let errors = self.diags.len();
             self.require_expr_assignable(&mut then, context, fx, "the then branch");
             self.require_expr_assignable(&mut els, context, fx, "the else branch");
-            self.conditional_join(&then.ty, &els.ty)
+            if self.diags.len() != errors
+                && self.apparent_type(context).absence() != Some(crate::types::Absence::Undefined)
+            {
+                return self.err_expr(pos);
+            }
+            self.join_value_operands(&mut then, &mut els)
                 .unwrap_or_else(|| context.clone())
         } else {
             // compiler.md §248 rule 2: function branches take the type that
             // the other branch fits.
-            let join = self.conditional_join(&then.ty, &els.ty).or_else(|| {
+            let join = self.join_value_operands(&mut then, &mut els).or_else(|| {
                 leaves
                     .is_none()
                     .then(|| self.place_function_list(&mut [&mut then, &mut els], fx))

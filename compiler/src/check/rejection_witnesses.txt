@@ -1471,10 +1471,6 @@ a069-accepted.ts	FORM_REJECTIONS/FixedArray<T, N> / non-callback T[] methods		S0
 `toString` is rejected: Q27 accepts the closure-taking callback family; the other checker-owned Array methods remain dynamic-array-only. (Q22/Q27)
 export function main(): void { const xs: FixedArray<i32, 3> = [1, 2, 3]; print(xs.toString()); }
 ===
-s078-accepted.ts	stmt.rs:1208 for_of_subject_from		S014		
-`for…of` accepts only T[], FixedArray<T, N>, Set, string, or Generator<T>; got `Dir`
-type Dir = "north" | "south"; export function main(): void { const d: Dir = "north"; for (const c of d) { print(c); } }
-===
 a069-member-accepted.ts	FORM_REJECTIONS/FixedArray<T, N> / non-callback T[] methods		S014		
 `toString` is rejected: Q27 accepts the closure-taking callback family; the other checker-owned Array methods remain dynamic-array-only. (Q22/Q27)
 export function main(): void { const xs: FixedArray<i32, 3> = [1, 2, 3]; const method = xs.toString; }

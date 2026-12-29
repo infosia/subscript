@@ -25,8 +25,6 @@ pub enum Divergence {
     FileModuleDisabled,
     /// File write data is a `u8[]` value, not an array of another number type.
     FileModuleNumberArray,
-    /// File text data requires a `string` value, not a string-literal union alias.
-    FileModuleStringAlias,
     /// The standard file module is imported with named specifiers only.
     FileModuleImportForm,
     /// A standard file function is called directly, not held as a value.
@@ -665,8 +663,6 @@ pub enum Divergence {
     AsyncReturnAnnotationMissing,
     /// An optional parameter implies undefined. Only a function declaration, a method, or a constructor can declare one, of a non-nullable type with no type parameter.
     OptionalParameter,
-    /// An Error message must be a string; a nominal literal alias needs explicit formatting.
-    ErrorMessageType,
     /// An Error constructor accepts an optional string message only; options and spread arguments are outside its surface.
     ErrorConstructorArguments,
     /// An Error-family object must use the new constructor spelling.
@@ -825,8 +821,6 @@ pub enum Divergence {
     /// One pointer parameter has one pointer-parameter record.
     ProvenanceDuplicatePointerParameter,
 
-    /// Iteration requires a declared container or string type; literal unions have no traversal representation.
-    IterationSubjectDomain,
     /// FixedArray supports the callback family; other compiler-owned array methods require a dynamic array receiver.
     FixedArrayMethods,
 
@@ -1081,7 +1075,6 @@ impl Divergence {
     pub const ALL: &'static [Divergence] = &[
         Divergence::FileModuleDisabled,
         Divergence::FileModuleNumberArray,
-        Divergence::FileModuleStringAlias,
         Divergence::FileModuleImportForm,
         Divergence::FileModuleFunctionValue,
         Divergence::TextModuleImportForm,
@@ -1384,7 +1377,6 @@ impl Divergence {
         Divergence::AsyncGeneratorFunction,
         Divergence::AsyncReturnAnnotationMissing,
         Divergence::OptionalParameter,
-        Divergence::ErrorMessageType,
         Divergence::ErrorConstructorArguments,
         Divergence::ErrorCallWithoutNew,
         Divergence::ValueTypeArgumentCount,
@@ -1469,7 +1461,6 @@ impl Divergence {
         Divergence::MirrorMemberTargetMissing,
         Divergence::ProvenanceEmptyPointerParameter,
         Divergence::ProvenanceDuplicatePointerParameter,
-        Divergence::IterationSubjectDomain,
         Divergence::FixedArrayMethods,
         Divergence::CompilerOwnedValue,
         Divergence::NamespaceObjectMember,

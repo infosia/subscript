@@ -156,7 +156,11 @@ impl Expr {
             K::BoxValue(_) => vec![allocation(&self.pos)],
             K::Str(_) => vec![allocation(&self.pos)],
             // Section 259: the conversion has the effect of a string literal.
-            K::Cast(inner) if self.ty == Type::Str && matches!(inner.ty, Type::StringAlias(_)) => {
+            K::Cast(inner)
+                if (self.ty == Type::Str || self.ty == Type::nullable(Type::Str))
+                    && (matches!(inner.ty, Type::StringAlias(_))
+                        || matches!(&inner.ty, Type::Nullable(ty, _) if matches!(ty.as_ref(), Type::StringAlias(_)))) =>
+            {
                 vec![allocation(&self.pos)]
             }
             K::Binary { op, left, .. } if *op == B::Add && left.ty == Type::Str => {

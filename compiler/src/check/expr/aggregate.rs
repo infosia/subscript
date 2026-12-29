@@ -438,7 +438,7 @@ impl<'p> Checker<'p> {
             let hint = inferred.as_ref().filter(|_| {
                 context_elem.is_some() || self.hint_reaches(expression, inferred_strength, fx)
             });
-            let expr = if function_list && !is_spread {
+            let mut expr = if function_list && !is_spread {
                 self.check_function_list_element(expression, inferred.as_ref(), fx)
             } else {
                 self.check_expr_as(
@@ -448,6 +448,12 @@ impl<'p> Checker<'p> {
                     fx,
                 )
             };
+            if is_spread {
+                self.convert_string_operand(
+                    &mut expr,
+                    crate::check::string_operand::StringOperand::Place(&Type::Str),
+                );
+            }
             let (spread, element_ty) = if is_spread {
                 let spread_pos = self.pos(slot.span());
                 let apparent = self.apparent_type(&expr.ty);

@@ -490,7 +490,8 @@ impl<'p> Checker<'p> {
                 }
             }
         }
-        let result_ty = if let Some(bin) = op {
+        let null_value = self.apparent_type(&value.ty) == Type::Null;
+        let mut result_ty = if let Some(bin) = op {
             let Some(binary_op) = assign_binary_op(bin) else {
                 return self.err_expr(pos);
             };
@@ -514,6 +515,9 @@ impl<'p> Checker<'p> {
         if op.is_none() {
             self.check_function_binding_assignment(&target, &a.right, &value, fx);
             self.require_expr_assignable(&mut value, &target_ty, fx, "the assignment");
+            if !null_value {
+                result_ty = value.ty.clone();
+            }
         } else {
             self.require_assignable(
                 &if op.is_some() {

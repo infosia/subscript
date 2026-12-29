@@ -147,7 +147,7 @@ fn rule_3_each_null_test_narrows_to_the_alias() {
 }
 
 /// Rule 4: equality with `A | null`, `A`, and a member literal. The
-/// control compares with `string` and with another alias.
+/// test also accepts `string` and rejects a distinct alias.
 #[test]
 fn rule_4_equality_admits_the_alias_and_its_members() {
     for right in ["y", "a", "\"b\""] {
@@ -157,11 +157,7 @@ fn rule_4_equality_admits_the_alias_and_its_members() {
             ));
         }
     }
-    rejects(
-        "function f(x: A | null, s: string): boolean { return x === s; }",
-        "S100",
-        "not defined",
-    );
+    accepts("function f(x: A | null, s: string): boolean { return x === s; }");
     rejects(
         "function f(x: A | null, y: B | null): boolean { return x === y; }",
         "S100",

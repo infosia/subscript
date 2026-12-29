@@ -40,6 +40,12 @@ implementation commit of that section.
     constructor(a: i32) {…}` checks, and `tsc` gives TS2394
     (§436.4). Rare.
 
+90. A comparison with a string literal that the value cannot
+    have is accepted, and `tsc` gives TS2367 or TS2678:
+    `const z = b ? "x" : "zz"; z === "typo"`, and the same for
+    a joined alias value (§437.2). The checker has no union of
+    literals for a `string`. A design item.
+
 ## 2. Forms that `tsc` accepts and subscript rejects (and the reverse)
 
 57. A read that `tsc` accepts is rejected where a place has the
@@ -114,13 +120,12 @@ implementation commit of that section.
       `Enum | null`, and `find` on `A[]` stay as they are; they
       are not open items.
 
-87. A string-literal alias where `tsc` reads a `string`: an
-    alias as a `for…of` subject, as a spread source, and as an
-    indexed value is S014 or S100, and `a < "y"` is S100
-    ("operator not defined"). Measured at `4baac696` (§435.2).
-    Also S100: `A | null` where a `string | null` is expected
-    (an argument, a result, an assignment, `push`, `Map.set`),
-    `new Error(a)`, and `b ? a : s` with `s: string` (§435.6).
+89. A string-literal alias beside a `string`, forms that
+    `tsc` accepts and that are S100 (§437.5 items 2 to 4, 8):
+    an alias with `string | undefined` in a conditional and in
+    `??`; `if (p === t) return p;` does not narrow `A | null`;
+    `v === s` for `v?: A`; `[s, sn()]` with no context type for
+    a `string` (the alias form is accepted).
 
 85. Three null forms of a string-literal alias that `tsc`
     accepts are S100 (§431.5): `c = q = b ? null : null` with a
@@ -135,7 +140,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §436 did not run on that host. The Windows
+    `525f516d`: §407 to §437 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -284,6 +289,7 @@ tier alone ranks below groups 2 to 5a.
 - JSON of a string-literal alias: §432.5 items 2 to 4.
 - The nested positions of a nullable alias: §433.5 items 2 to 5.
 - The ordered form of a spread: §434.4 items 1 to 6.
+- An alias as a string: §437.5 items 1, 5 to 7, 9, 10.
 - A `null`-typed value and its reader: §431.4 items 1 to 6.
 - A constructor parameter default: §430.5 items 1 and 2.
 - An optional alias parameter: §429.4 items 1 and 2.

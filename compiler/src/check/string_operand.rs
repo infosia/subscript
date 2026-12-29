@@ -22,7 +22,6 @@ pub(super) enum StringOperand<'a> {
         subject: &'a mut hir::Expr,
         literal: Option<&'a str>,
     },
-    ArrayElement(&'a hir::Expr),
 }
 
 impl<'p> Checker<'p> {
@@ -32,15 +31,16 @@ impl<'p> Checker<'p> {
         value: &mut hir::Expr,
         usage: StringOperand<'_>,
     ) -> bool {
-        let Type::StringAlias(alias) = self.apparent_type(&value.ty) else {
-            return false;
-        };
         // §299 rules 2 and 2a: literal operands take check_lit's existing
         // member decision. A non-member remains a string literal and keeps
         // the existing operator/case diagnostic instead of widening the alias.
         let literal_other = match usage {
             StringOperand::Binary {
-                op: BinaryOp::StrictEquality | BinaryOp::StrictInequality,
+                op:
+                    BinaryOp::Equality
+                    | BinaryOp::Inequality
+                    | BinaryOp::StrictEquality
+                    | BinaryOp::StrictInequality,
                 ref other,
                 literal: Some(text),
                 compound: false,
@@ -52,6 +52,10 @@ impl<'p> Checker<'p> {
             } => (self.apparent_type(&subject.ty) == Type::Str).then_some(text),
             _ => None,
         };
+        let literal_other = literal_other.filter(|_| {
+            matches!(self.apparent_type(&value.ty), Type::StringAlias(_))
+                || self.nullable_alias_context(&value.ty).is_some()
+        });
         if let Some(text) = literal_other {
             let case = matches!(usage, StringOperand::Case { .. });
             let other = match usage {
@@ -88,6 +92,42 @@ impl<'p> Checker<'p> {
             }
             return false;
         }
+        // §437 rules 3 and 4: nullable aliases retain their absence.
+        if self.nullable_alias_context(&value.ty).is_some()
+            && self.apparent_type(&value.ty).absence() == Some(crate::types::Absence::Null)
+        {
+            if let StringOperand::Binary { other, literal, .. } = &usage {
+                if literal.is_some() || matches!(other.kind, hir::ExprKind::Str(_)) {
+                    return false;
+                }
+            }
+            let nullable_string = |ty: &Type| {
+                matches!(self.apparent_type(ty),
+                Type::Nullable(ref inner, crate::types::Absence::Null) if self.apparent_type(inner) == Type::Str)
+            };
+            let converts = match &usage {
+                StringOperand::Place(target) => nullable_string(target),
+                StringOperand::Binary {
+                    op:
+                        BinaryOp::Equality
+                        | BinaryOp::Inequality
+                        | BinaryOp::StrictEquality
+                        | BinaryOp::StrictInequality,
+                    other,
+                    literal: None,
+                    compound: false,
+                    ..
+                } => self.apparent_type(&other.ty) == Type::Str || nullable_string(&other.ty),
+                _ => false,
+            };
+            if converts {
+                *value = cast_value(value.clone(), Type::nullable(Type::Str));
+            }
+            return converts;
+        }
+        let Type::StringAlias(alias) = self.apparent_type(&value.ty) else {
+            return false;
+        };
         let string = |ty: &Type| {
             let apparent = self.apparent_type(ty);
             apparent == Type::Str
@@ -110,7 +150,10 @@ impl<'p> Checker<'p> {
                 match op {
                     BinaryOp::Addition if compound => !left && other == Type::Str,
                     BinaryOp::Addition => other == Type::Str || other == Type::StringAlias(alias),
-                    BinaryOp::StrictEquality | BinaryOp::StrictInequality
+                    BinaryOp::Equality
+                    | BinaryOp::Inequality
+                    | BinaryOp::StrictEquality
+                    | BinaryOp::StrictInequality
                         if !compound && !literal =>
                     {
                         string(&other)
@@ -118,12 +161,23 @@ impl<'p> Checker<'p> {
                     _ => false,
                 }
             }
-            StringOperand::ArrayElement(other) => self.apparent_type(&other.ty) == Type::Str,
         };
         if converts {
             *value = cast_value(value.clone(), Type::Str);
         }
         converts
+    }
+
+    /// §437 rule 2: a value join converts both operands before it returns the type.
+    pub(super) fn join_value_operands(
+        &mut self,
+        left: &mut hir::Expr,
+        right: &mut hir::Expr,
+    ) -> Option<Type> {
+        let ty = self.conditional_join(&left.ty, &right.ty)?;
+        self.convert_string_operand(left, StringOperand::Place(&ty));
+        self.convert_string_operand(right, StringOperand::Place(&ty));
+        Some(ty)
     }
 
     /// §299 rules 1.6 and 4: any string widens a context-free alias list.
@@ -133,19 +187,20 @@ impl<'p> Checker<'p> {
         next: &mut hir::Expr,
         element: &Type,
     ) -> Option<Type> {
-        let apparent = self.apparent_type(element);
-        if let Type::StringAlias(_) = apparent {
-            let first = previous.first_mut()?;
-            if self.convert_string_operand(first, StringOperand::ArrayElement(next)) {
-                for value in previous {
-                    self.convert_string_operand(value, StringOperand::Place(&Type::Str));
-                }
-                return Some(Type::Str);
-            }
-        } else if apparent == Type::Str
-            && self.convert_string_operand(next, StringOperand::Place(&Type::Str))
+        let join = self.conditional_join(element, &next.ty)?;
+        let alias = |ty: &Type| {
+            matches!(self.apparent_type(ty), Type::StringAlias(_))
+                || self.nullable_alias_context(ty).is_some()
+        };
+        if (self.apparent_type(&join) == Type::Str
+            || self.apparent_type(&join) == Type::nullable(Type::Str))
+            && (alias(element) || alias(&next.ty))
         {
-            return Some(Type::Str);
+            for value in previous {
+                self.convert_string_operand(value, StringOperand::Place(&join));
+            }
+            self.convert_string_operand(next, StringOperand::Place(&join));
+            return Some(join);
         }
         None
     }

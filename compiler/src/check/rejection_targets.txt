@@ -172,8 +172,7 @@ ReexportMemberMissing	reexport-member-missing	S016	`missing` is not exported by 
 ReexportMemberMissing	reexport-member-missing-witness-2	S016	`missing_exports_370_augment` is not exported by `./other`
 ErrorConstructorTypeArguments	error-constructor-type-arguments	S100	`Error` is not generic
 ParserSyntaxError	error-constructor-type-arguments-witness-2	S100	parse error: Type argument list cannot be empty.
-ErrorMessageNonString	error-message-non-string	S100	the `Error` message must be a `string`, got `i32`
-ErrorMessageType	error-message-type	S100	the `Error` message must be a `string`, got `Message`
+ErrorMessageType	error-message-type	S100	the `Error` message must be a `string`, got `i32`
 ErrorConstructorArguments	error-constructor-arguments	S100	`new Error` takes one `string` message argument
 ErrorCallWithoutNew	error-call-without-new	S100	`Error` is constructed with `new Error(message)`; a call without `new` is rejected
 CatchBindingUnnarrowedUse	catch-binding-unnarrowed-use	S010	the catch binding `e` is used outside `instanceof` and `throw`; narrow it first with `e instanceof Error`
@@ -1506,7 +1505,6 @@ FileModuleArguments	s185-bool-data	S100	accepted forms: readFile(path: string, e
 FileModuleArguments	s185-number-path	S100	accepted forms: readFile(path: string, encoding: "utf8"): Promise<string>; readFile(path: string): Promise<u8[]>; writeFile(path: string, data: string): Promise<void>; writeFile(path: string, data: u8[]): Promise<void>
 FileModuleNumberArray	s185-i32-data	S100	accepted forms: readFile(path: string, encoding: "utf8"): Promise<string>; readFile(path: string): Promise<u8[]>; writeFile(path: string, data: string): Promise<void>; writeFile(path: string, data: u8[]): Promise<void>
 FileModuleNumberArray	s185-f64-data	S100	accepted forms: readFile(path: string, encoding: "utf8"): Promise<string>; readFile(path: string): Promise<u8[]>; writeFile(path: string, data: string): Promise<void>; writeFile(path: string, data: u8[]): Promise<void>
-FileModuleStringAlias	s185-alias-data	S100	accepted forms: readFile(path: string, encoding: "utf8"): Promise<string>; readFile(path: string): Promise<u8[]>; writeFile(path: string, data: string): Promise<void>; writeFile(path: string, data: u8[]): Promise<void>
 FileModuleReexport	s185-reexport	S100	accepted forms: readFile(path: string, encoding: "utf8"): Promise<string>; readFile(path: string): Promise<u8[]>; writeFile(path: string, data: string): Promise<void>; writeFile(path: string, data: u8[]): Promise<void>
 FileModuleFunctionValue	s185-function-value	S100	`readFile` from node:fs/promises can only be called; accepted forms: readFile(path: string, encoding: "utf8"): Promise<string>; readFile(path: string): Promise<u8[]>; writeFile(path: string, data: string): Promise<void>; writeFile(path: string, data: u8[]): Promise<void>
 PromiseCombinatorCall	s186-then-no-callback	S013	`.then(...)` requires a callback

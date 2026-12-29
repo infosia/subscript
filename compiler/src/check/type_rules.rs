@@ -1501,6 +1501,34 @@ impl<'p> Checker<'p> {
                 );
                 return;
             }
+            // §437.2: a function result needs an explicit value conversion.
+            if self
+                .function_of(&from.ty)
+                .zip(self.function_of(to))
+                .is_some_and(|(own, target)| {
+                    own.params == target.params
+                        && matches!(self.apparent_type(&own.ret), Type::StringAlias(_))
+                        && self.apparent_type(&target.ret) == Type::Str
+                })
+            {
+                let mut diagnostic = super::rejection::diagnostic(
+                    RejectionSite::ErasedAssignableTypeMismatch,
+                    format!(
+                        "type mismatch: {what} expects `{}`, got `{}`",
+                        self.type_name(to),
+                        self.type_name(&from.ty)
+                    ),
+                    from.pos.clone(),
+                );
+                diagnostic.example = Some(&crate::divergence::DivergenceEntry {
+                        ts: "type A = \"x\" | \"y\"; function f(): A { return \"x\"; } const g: () => string = f;",
+                        subscript: "type A = \"x\" | \"y\"; function f(): A { return \"x\"; } const g = (): string => f();",
+                        why: "Alias results carry discriminants. String results carry references. An explicit wrapper converts each result.",
+                        collision: "compiler.md §437.2",
+                    });
+                self.diags.push(diagnostic);
+                return;
+            }
             self.report_not_assignable(&from.ty, to, from.pos.clone(), what);
         }
     }

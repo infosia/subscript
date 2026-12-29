@@ -581,7 +581,7 @@ const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup {
         name: "conditional-type-identity",
         reason: "The conditional join compares declared concrete types and their absence spellings (§195.1 rule 2); check_cond routes all type parameters to generic_union (§143).",
-        sites: &[("expr/conditional.rs", "conditional_join", 0x777b9391a80804dc)],
+        sites: &[("expr/conditional.rs", "conditional_join", 0x2de3f763f045956c)],
     },
     AllowGroup {
         name: "absence-spelling-join",

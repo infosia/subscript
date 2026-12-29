@@ -342,7 +342,7 @@ macro_rules! rejection_classes {
                     Self::ForOfKeys => (RuleCode::S014, TscRejects),
                     Self::ForOfMap => (RuleCode::S014, Diverges(Divergence::BareMapSubject)),
                     Self::ForOfUserClass => (RuleCode::S014, Diverges(Divergence::UserIterationProtocol)),
-                    Self::ForOfSubject => (RuleCode::S014, Diverges(Divergence::IterationSubjectDomain)),
+                    Self::ForOfSubject => (RuleCode::S014, TscRejects),
                     Self::RegexMatchType => (RuleCode::S014, Diverges(Divergence::RegExpSubset)),
                     Self::MapSetTypeKey => (RuleCode::S014, Diverges(Divergence::MapKeyKind)),
                     Self::HalfFloatUpdate => (RuleCode::S014, Diverges(Divergence::StorageOnlyHalfFloat)),

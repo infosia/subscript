@@ -92,13 +92,6 @@ pub(super) const PROVENANCEDUPLICATECENUM: DivergenceEntry = DivergenceEntry {
                 collision: "compiler.md §23.3",
             };
 
-pub(super) const ITERATIONSUBJECTDOMAIN: DivergenceEntry = DivergenceEntry {
-                ts: "type Dir = \"north\" | \"south\"; const d: Dir = \"north\"; for (const c of d) { print(c); }",
-                subscript: "const d: string = \"north\"; for (const c of d) { print(c); }",
-                why: "Iteration requires a declared container or string type; literal unions have no traversal representation.",
-                collision: "stdlib.md §14.2",
-            };
-
 pub(super) const FIXEDARRAYMETHODS: DivergenceEntry = DivergenceEntry {
                 ts: "const xs: FixedArray<i32, 3> = [1, 2, 3]; print(xs.toString());",
                 subscript: "const xs: i32[] = [1, 2, 3]; print(xs.toString());",
