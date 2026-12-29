@@ -260,6 +260,8 @@ pub fn trap_expectation(id: &str) -> (TrapKind, u32, u32) {
         "t119-worker-receive-trap-site" => (TrapKind::WorkerTrapped, 18, 14),
         // compiler.md §350 rule 7: the position of the `Promise.race` call.
         "t120-promise-race-empty" => (TrapKind::PromiseRaceEmpty, 13, 24),
+        // compiler.md §440 rule 5: the default uses the owner index scope.
+        "t137-lambda-default-index-owner" => (TrapKind::IndexOutOfBounds, 14, 34),
         other => panic!("{other}: trap corpus entry has no exact expectation"),
     }
 }

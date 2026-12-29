@@ -625,7 +625,7 @@ impl<'p> Checker<'p> {
                     id,
                     signature,
                     a.r#async,
-                    named.then(|| hir::LambdaDefaults {
+                    named.then(|| crate::check::CheckedLambdaDefaults {
                         id,
                         params: hir_params.clone(),
                     }),

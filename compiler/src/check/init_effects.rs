@@ -30,6 +30,7 @@ struct ModuleEffects {
 }
 
 struct ModuleEffectScanner<'a> {
+    owners: Option<&'a HashMap<hir::LambdaId, &'a hir::Expr>>,
     classes: &'a [hir::ClassDef],
     methods: std::rc::Rc<HashSet<(ClassId, hir::Symbol)>>,
     generators: Option<&'a HashSet<ModuleFunction>>,
@@ -429,7 +430,45 @@ pub(super) fn module_initializer_diagnostics(
                 .collect(),
         );
     }
-    let scanner_template = ModuleEffectScanner::new(&checker.classes);
+    let mut owners = HashMap::new();
+    let indexed = (|| {
+        for value in checker.globals.iter().map(|g| &g.init).chain(
+            checker
+                .classes
+                .iter()
+                .flat_map(|c| c.fields.iter().filter_map(|f| f.init.as_ref())),
+        ) {
+            hir::lambda_index::index_lambda_owners(hir::HirChild::Expr(value), &mut owners)?;
+        }
+        for function in checker.functions.iter().chain(
+            checker
+                .classes
+                .iter()
+                .flat_map(|c| c.ctor.iter().chain(&c.methods)),
+        ) {
+            for p in &function.params {
+                if let Some(v) = &p.default {
+                    hir::lambda_index::index_lambda_owners(hir::HirChild::Expr(v), &mut owners)?;
+                }
+            }
+            for s in &function.body {
+                hir::lambda_index::index_lambda_owners(hir::HirChild::Stmt(s), &mut owners)?;
+            }
+        }
+        for s in &checker.top_level {
+            hir::lambda_index::index_lambda_owners(hir::HirChild::Stmt(s), &mut owners)?;
+        }
+        Ok::<(), &hir::Expr>(())
+    })();
+    if let Err(owner) = indexed {
+        return vec![diagnostic(
+            RejectionSite::InitializerMissingSummary,
+            "lambda identity has two owners",
+            owner.pos.clone(),
+        )];
+    }
+    let mut scanner_template = ModuleEffectScanner::new(&checker.classes);
+    scanner_template.owners = Some(&owners);
     for (unit, params) in sources {
         for (index, param) in params.iter().enumerate() {
             if let Some(value) = &param.default {

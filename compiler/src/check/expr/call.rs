@@ -824,7 +824,7 @@ impl<'p> Checker<'p> {
                             callee: if let Some(defaults) = defaults {
                                 Callee::NamedLambda {
                                     value: Box::new(callee),
-                                    defaults,
+                                    defaults: hir::LambdaDefaults { id: defaults.id },
                                 }
                             } else {
                                 Callee::Value(Box::new(callee))

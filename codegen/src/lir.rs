@@ -376,6 +376,8 @@ struct FunctionInput {
     position_source: hir::PositionSource,
     symbol: Option<hir::Symbol>,
     lambda_id: Option<hir::LambdaId>,
+    default_owner: Option<l::FunctionId>,
+    is_default: bool,
     /// The first capture is the environment object that owns the others
     /// (`compiler.md` §181 rule 2, §186 rule 4).
     owned_environment: bool,
@@ -399,6 +401,8 @@ impl From<hir::Function> for FunctionInput {
             position_source: function.position_source,
             symbol: Some(function.symbol),
             lambda_id: None,
+            default_owner: None,
+            is_default: false,
             owned_environment: false,
             name: function.name,
             exported: function.exported,
@@ -462,6 +466,7 @@ impl From<&hir::Param> for CallParam {
 
 struct Lowering<'a> {
     hir: &'a hir::Module,
+    lambda_owners: HashMap<hir::LambdaId, &'a hir::Expr>,
     lookup: hir::FunctionLookup<'a>,
     reload: bool,
     handle_classes: Vec<subscript_compiler::types::HandleClass>,

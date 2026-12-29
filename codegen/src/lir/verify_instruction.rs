@@ -1447,7 +1447,11 @@ fn static_closure_operand_matches(
             let mut valid = true;
             for caller in &module.functions {
                 for instruction in caller.blocks.iter().flat_map(|b| &b.instructions) {
-                    if instruction.kind == l::InstructionKind::MakeClosure(function.id) {
+                    if instruction.kind
+                        == l::InstructionKind::MakeClosure(
+                            function.default_owner.unwrap_or(function.id),
+                        )
+                    {
                         found = true;
                         valid &= instruction.operands.get(index).is_some_and(|operand| {
                             collect(module, caller, operand, target, visiting, saw_closure)

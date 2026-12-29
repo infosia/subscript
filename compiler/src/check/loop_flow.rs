@@ -17,6 +17,7 @@ impl<'p> Checker<'p> {
         self.global_sigs.begin();
         self.regex_literals.begin();
         self.deferred_captures.begin();
+        self.completed_expressions.begin();
         self.earlier_member_reads.begin();
         self.inferred_edges.begin();
         self.instance_arguments.begin();
@@ -46,6 +47,7 @@ impl<'p> Checker<'p> {
         self.global_sigs.commit();
         self.regex_literals.commit();
         self.deferred_captures.commit();
+        self.completed_expressions.commit();
         self.earlier_member_reads.commit();
         self.inferred_edges.commit();
         self.instance_arguments.commit();
@@ -75,6 +77,7 @@ impl<'p> Checker<'p> {
         self.global_sigs.rollback();
         self.regex_literals.rollback();
         self.deferred_captures.rollback();
+        self.completed_expressions.rollback();
         self.earlier_member_reads.rollback();
         self.inferred_edges.rollback();
         self.instance_arguments.rollback();

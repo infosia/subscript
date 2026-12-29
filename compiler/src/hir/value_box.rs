@@ -186,13 +186,6 @@ impl Walk<'_> {
                     && places.get(1).is_some_and(|place| matches!(place, Type::Nullable(inner, _) if inner.as_ref() == &args[1].ty))
                     && matches!(args[1].ty, Type::Class(id) if self.signatures.module.classes[id.0].is_value)
                 { *box_fill = true; } else { self.flows(args, &places); }
-                if let Some(defaults) = match callee {
-                    Callee::NamedLambda { defaults, .. } => Some(defaults),
-                    Callee::LambdaSelf { defaults, .. } => defaults.as_mut(),
-                    _ => None,
-                } {
-                    self.params(&mut defaults.params);
-                }
             }
             ExprKind::New { class, args } => {
                 let places = self.signatures.declared.constructor(class.0);

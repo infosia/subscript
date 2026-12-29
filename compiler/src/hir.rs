@@ -46,6 +46,7 @@ use crate::diag::Pos;
 use crate::types::{CallbackLifetime, ClassId, EnumId, HandleClass, HandleKind, IterKind, Type};
 
 mod function;
+pub(crate) mod lambda_index;
 mod parameter;
 pub use parameter::{EscapeKind, Param};
 
@@ -846,8 +847,6 @@ pub enum ArrFmtKind {
 pub struct LambdaDefaults {
     /// Identity used to share lowered default functions.
     pub id: LambdaId,
-    /// Checked parameter names, types, and default expressions.
-    pub params: Vec<Param>,
 }
 
 /// What a call dispatches to.

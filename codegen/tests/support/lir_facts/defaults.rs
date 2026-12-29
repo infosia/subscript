@@ -2,18 +2,17 @@
 //! Independent synthesized default facts from checked HIR (§291 rules 1 and 3).
 use super::*;
 
-fn lambda(hir: &hir::Module, id: hir::LambdaId) -> Option<&hir::Expr> {
-    let mut found = None;
-    walk_module_expressions(hir, &mut |expr| {
-        if matches!(expr.kind, hir::ExprKind::Lambda { id: found_id, .. } if found_id == id) {
-            found = Some(expr);
-        }
-    });
-    found
+type Owners<'a> = std::collections::HashMap<hir::LambdaId, &'a hir::Expr>;
+fn lambda<'a>(owners: &Owners<'a>, id: hir::LambdaId) -> Option<&'a hir::Expr> {
+    owners.get(&id).copied()
 }
 
 /// An async default boundary catches defaults at the caller.
-pub(super) fn async_inputs<'a>(hir: &hir::Module, expr: &'a hir::Expr) -> Option<&'a [hir::Expr]> {
+pub(super) fn async_inputs<'a>(
+    hir: &hir::Module,
+    owners: &Owners<'_>,
+    expr: &'a hir::Expr,
+) -> Option<&'a [hir::Expr]> {
     let (params, args) = match &expr.kind {
         hir::ExprKind::AsyncCall { callee, args }
         | hir::ExprKind::AsyncHandleCreate { callee, args, .. } => (
@@ -23,12 +22,12 @@ pub(super) fn async_inputs<'a>(hir: &hir::Module, expr: &'a hir::Expr) -> Option
         hir::ExprKind::Call { callee, args, .. } => {
             let defaults = callee.lambda_defaults()?;
             if !matches!(
-                lambda(hir, defaults.id)?.kind,
+                lambda(owners, defaults.id)?.kind,
                 hir::ExprKind::Lambda { is_async: true, .. }
             ) {
                 return None;
             }
-            (defaults.params.as_slice(), args)
+            (parameters(owners, defaults.id)?, args)
         }
         _ => return None,
     };
@@ -41,9 +40,10 @@ pub(super) fn async_inputs<'a>(hir: &hir::Module, expr: &'a hir::Expr) -> Option
 
 /// A failed-handle helper exists once per result type that needs a boundary.
 pub(super) fn failed_results(hir: &hir::Module) -> Vec<Type> {
+    let owners = hir.lambda_owners().expect("unique owners");
     let mut results = Vec::new();
     walk_placed_module_expressions(hir, &mut |expr| {
-        if async_inputs(hir, expr).is_some() {
+        if async_inputs(hir, &owners, expr).is_some() {
             let result = match &expr.kind {
                 hir::ExprKind::AsyncCall { .. } => &expr.ty,
                 _ => match &expr.ty {
@@ -60,25 +60,37 @@ pub(super) fn failed_results(hir: &hir::Module) -> Vec<Type> {
 }
 
 /// A captured default has its own lambda-ABI helper, once per owner and parameter.
-pub(super) fn captured_helpers(hir: &hir::Module) -> Vec<&Pos> {
+pub(super) fn captured_helpers<'a>(hir: &'a hir::Module) -> Vec<&'a Pos> {
+    let owners = hir.lambda_owners().expect("unique owners");
+    let owners = &owners;
     let mut helpers = BTreeMap::new();
-    walk_placed_module_expressions(hir, &mut |expr| {
+    let mut record = |expr: &'a hir::Expr| {
         let hir::ExprKind::Call { callee, args, .. } = &expr.kind else {
             return;
         };
         let Some(defaults) = callee.lambda_defaults() else {
             return;
         };
-        if !matches!(lambda(hir, defaults.id).map(|e| &e.kind), Some(hir::ExprKind::Lambda { captures, .. }) if !captures.is_empty())
+        if !matches!(lambda(owners, defaults.id).map(|e| &e.kind), Some(hir::ExprKind::Lambda { captures, .. }) if !captures.is_empty())
         {
             return;
         }
-        for (index, param) in defaults.params.iter().enumerate().skip(args.len()) {
+        for (index, param) in parameters(owners, defaults.id)
+            .unwrap_or_default()
+            .iter()
+            .enumerate()
+            .skip(args.len())
+        {
             if let Some(default) = &param.default {
                 helpers.insert((defaults.id.0, index), &default.pos);
             }
         }
-    });
+    };
+    walk_placed_module_expressions(hir, &mut record);
+    // compiler.md §440 rule 6: defaults can call another captured default.
+    for default in omitted_lambda_defaults(hir) {
+        walk_expr(hir, default, &mut record);
+    }
     helpers.into_values().collect()
 }
 
@@ -87,6 +99,8 @@ pub(super) fn captured_helpers(hir: &hir::Module) -> Vec<&Pos> {
 /// a lambda does not enter its defaults (compiler.md §288 rule 2), so a
 /// lambda written in such a default is reached here (§371 rule 5a).
 pub(crate) fn omitted_lambda_defaults(hir: &hir::Module) -> Vec<&hir::Expr> {
+    let owners = hir.lambda_owners().expect("unique owners");
+    let owners = &owners;
     let mut values = BTreeMap::new();
     let mut work = Vec::new();
     walk_module_expressions(hir, &mut |expr| work.push(expr));
@@ -97,7 +111,12 @@ pub(crate) fn omitted_lambda_defaults(hir: &hir::Module) -> Vec<&hir::Expr> {
         let Some(defaults) = callee.lambda_defaults() else {
             continue;
         };
-        for (index, param) in defaults.params.iter().enumerate().skip(args.len()) {
+        for (index, param) in parameters(owners, defaults.id)
+            .unwrap_or_default()
+            .iter()
+            .enumerate()
+            .skip(args.len())
+        {
             if let Some(default) = &param.default {
                 if values.insert((defaults.id.0, index), default).is_none() {
                     walk_expr(hir, default, &mut |inner| work.push(inner));
@@ -106,6 +125,13 @@ pub(crate) fn omitted_lambda_defaults(hir: &hir::Module) -> Vec<&hir::Expr> {
         }
     }
     values.into_values().collect()
+}
+
+fn parameters<'a>(owners: &Owners<'a>, id: hir::LambdaId) -> Option<&'a [hir::Param]> {
+    match &lambda(owners, id)?.kind {
+        hir::ExprKind::Lambda { params, .. } => Some(params),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

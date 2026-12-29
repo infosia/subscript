@@ -7,6 +7,9 @@
 //! declarations are registered as templates in pass A/B and
 //! monomorphized on first use (`identity<i32>`, `Box<f64>`).
 
+// compiler.md §440 rule 5: a completed check carries its owner prefixes.
+type CompletedExpression = (hir::Expr, Vec<(SyntheticOwnerKind, Vec<hir::Stmt>)>);
+
 use crate::check::rejection::{diagnostic, RejectionSite};
 mod assignment_flow;
 #[cfg(test)]
@@ -251,7 +254,7 @@ fn static_member_symbol(id: ClassId, class: &str, member: &str) -> String {
 pub(crate) struct GlobalSig<'p> {
     pub annotated: bool,
     pub named_lambda: bool,
-    pub lambda_defaults: Option<hir::LambdaDefaults>,
+    pub lambda_defaults: Option<CheckedLambdaDefaults>,
     pub function_value_required: Option<usize>,
     pub state: TypeState,
     pub initializer: Option<Initializer<'p>>,
@@ -401,14 +404,14 @@ pub(crate) struct Scope<'p> {
         hir::LambdaId,
         crate::types::FuncType,
         bool,
-        Option<hir::LambdaDefaults>,
+        Option<CheckedLambdaDefaults>,
     )>,
     /// Bindings with the inferred null type (compiler.md §398 rule 1).
     pub inferred_null: HashMap<String, (String, narrowing_fact::NullSource)>,
     pub result_sources: HashMap<String, Option<Vec<(oxc_span::Span, bool)>>>,
     pub lambda_groups: HashMap<oxc_span::Span, Vec<lambda_group::Member<'p>>>,
     pub group_members: HashMap<String, lambda_group::Member<'p>>,
-    pub named_lambdas: Shared<HashMap<String, hir::LambdaDefaults>>,
+    pub named_lambdas: Shared<HashMap<String, CheckedLambdaDefaults>>,
     /// Defaults retained by inferred const aliases (compiler.md §320 rules 1–3).
     pub adapter_defaults: Shared<HashMap<String, hir::Callee>>,
     pub vars: Shared<HashMap<String, Local>>,
@@ -953,6 +956,7 @@ pub(crate) struct Checker<'p> {
     conditional_array_operands: Vec<oxc_span::Span>,
     deferred_expressions: transaction::Vector<DeferredExpression<'p>>,
     deferred_captures: transaction::Map<hir::LambdaId, Vec<hir::Capture>>,
+    completed_expressions: transaction::Map<usize, CompletedExpression>,
     pending_function_bodies: transaction::Vector<deferred_body::PendingFunctionBody<'p>>,
     narrowing_analysis: Option<narrowing::Analysis>,
     narrowing_helper_symbols: HashSet<hir::Symbol>,
@@ -1411,3 +1415,10 @@ use syntax_parts::*;
 mod class_members;
 mod diagnostic_sink;
 mod function_context;
+
+// compiler.md §440 rule 5: checker facts never enter a HIR call.
+#[derive(Debug, Clone)]
+pub(super) struct CheckedLambdaDefaults {
+    id: hir::LambdaId,
+    params: Vec<hir::Param>,
+}

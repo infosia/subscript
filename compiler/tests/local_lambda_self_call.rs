@@ -88,7 +88,7 @@ fn omitted_calls_carry_checked_defaults_and_full_calls_keep_their_form() {
     else {
         panic!("expected lambda and two calls");
     };
-    let hir::ExprKind::Lambda { id, .. } = &init.kind else {
+    let hir::ExprKind::Lambda { id, params, .. } = &init.kind else {
         panic!("lambda")
     };
     let hir::ExprKind::Call {
@@ -100,9 +100,9 @@ fn omitted_calls_carry_checked_defaults_and_full_calls_keep_their_form() {
         panic!("named call")
     };
     assert_eq!(defaults.id, *id);
-    assert_eq!(defaults.params.len(), 2);
-    assert_eq!(defaults.params[1].name, "b");
-    assert!(defaults.params[1].default.is_some());
+    assert_eq!(params.len(), 2);
+    assert_eq!(params[1].name, "b");
+    assert!(params[1].default.is_some());
     assert_eq!(args.len(), 1);
     assert!(
         matches!(&passed.kind, hir::ExprKind::Call { callee: hir::Callee::Value(_), args , .. } if args.len() == 2)
@@ -140,5 +140,54 @@ fn a_capture_error_in_a_global_lambda_default_reports_once() {
         let errors = check(source).expect_err("a default lambda cannot capture an assigned parameter");
         assert_eq!(errors.len(), 1, "{source}: {errors:?}");
         assert_eq!(errors[0].code, RuleCode::S009, "{errors:?}");
+    }
+}
+
+// compiler.md §440 rule 5: the call identity resolves to the finished owner.
+// Cost: 0.01 s in debug, excluding process startup; two checker calls.
+#[test]
+fn omitted_call_resolves_to_a_finished_default_with_annotation_control() {
+    fn assert_finished(child: hir::HirChild<'_>) {
+        let children = match child {
+            hir::HirChild::Expr(expr) => {
+                assert_ne!(expr.ty, subscript_compiler::types::Type::Error);
+                expr.children()
+            }
+            hir::HirChild::Stmt(stmt) => stmt.children(),
+        };
+        for child in children {
+            assert_finished(child);
+        }
+    }
+    for annotation in ["", ": string"] {
+        let module = check(&format!(
+            "function wrap(s: string): string {{ return \"<\" + s + \">\"; }} const L = (a: string, b{annotation} = wrap(a)) => a + b; export function main(): void {{ L(\"q\"); }}"
+        )).expect("checks");
+        let owners = module.lambda_owners().expect("unique owners");
+        let main = module
+            .functions
+            .iter()
+            .find(|function| function.name == "main")
+            .expect("main");
+        let hir::Stmt::Expr(call) = &main.body[0] else {
+            panic!("call")
+        };
+        let hir::ExprKind::Call {
+            callee: hir::Callee::NamedLambda { defaults, .. },
+            args,
+            ..
+        } = &call.kind
+        else {
+            panic!("named lambda")
+        };
+        assert_eq!(args.len(), 1);
+        let owner = owners.get(&defaults.id).expect("owner");
+        let hir::ExprKind::Lambda { id, params, .. } = &owner.kind else {
+            panic!("lambda")
+        };
+        assert_eq!(*id, defaults.id);
+        assert_finished(hir::HirChild::Expr(
+            params[1].default.as_ref().expect("default"),
+        ));
     }
 }

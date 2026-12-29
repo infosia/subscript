@@ -45,6 +45,7 @@ struct OpaqueSnapshot<'p> {
     top_level: usize,
     deferred_expressions: Vec<DeferredExpression<'p>>,
     deferred_captures: HashMap<hir::LambdaId, Vec<hir::Capture>>,
+    completed_expressions: HashMap<usize, CompletedExpression>,
     pending_function_bodies: Vec<deferred_body::PendingFunctionBody<'p>>,
     pending_instance_bodies: Vec<(ClassId, Vec<instance_chain::InstanceRequest>)>,
 }
@@ -650,6 +651,7 @@ impl<'p> Checker<'p> {
             top_level: self.top_level.len(),
             deferred_expressions: self.deferred_expressions.snapshot(),
             deferred_captures: self.deferred_captures.snapshot(),
+            completed_expressions: self.completed_expressions.snapshot(),
             pending_function_bodies: self.pending_function_bodies.snapshot(),
             pending_instance_bodies: self.pending_instance_bodies.snapshot(),
         }
@@ -678,6 +680,7 @@ impl<'p> Checker<'p> {
         self.top_level.truncate(snapshot.top_level);
         self.deferred_expressions = snapshot.deferred_expressions.into();
         self.deferred_captures = snapshot.deferred_captures.into();
+        self.completed_expressions = snapshot.completed_expressions.into();
         self.pending_function_bodies = snapshot.pending_function_bodies.into();
         self.pending_instance_bodies = snapshot.pending_instance_bodies.into();
         let classes = snapshot.classes;

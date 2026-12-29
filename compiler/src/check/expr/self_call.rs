@@ -68,7 +68,7 @@ impl<'p> Checker<'p> {
                     id,
                     signature,
                     is_async,
-                    defaults,
+                    defaults: defaults.map(|d| hir::LambdaDefaults { id: d.id }),
                 },
                 args,
             },

@@ -276,10 +276,8 @@ impl<'p> Checker<'p> {
             None,
             false,
         );
-        let defaults = (call.arguments.len() < member.params.len()).then(|| hir::LambdaDefaults {
-            id: member.id,
-            params: Vec::new(),
-        });
+        let defaults = (call.arguments.len() < member.params.len())
+            .then_some(hir::LambdaDefaults { id: member.id });
         let value = hir::Expr {
             pending_work: None,
             ty: signature.ret.clone(),
@@ -339,18 +337,15 @@ fn normalizer(
 ) -> impl Fn(hir::HirChildMut<'_>) + use<> {
     let identities = linked_groups(&members);
     let mut groups: HashMap<hir::LambdaId, (Vec<hir::Capture>, bool)> = HashMap::new();
-    let mut defaults = HashMap::new();
     let mut ordered: Vec<_> = members.into_iter().collect();
     ordered.sort_by_key(|(id, _)| id.0);
     for (id, e) in ordered {
         if let hir::ExprKind::Lambda {
             captures,
             owns_environment,
-            params,
             ..
         } = &e.kind
         {
-            defaults.insert(id, params.clone());
             let Some(group) = identities.get(&id).copied().flatten() else {
                 continue;
             };
@@ -369,7 +364,6 @@ fn normalizer(
     fn patch(
         child: hir::HirChildMut<'_>,
         groups: &HashMap<hir::LambdaId, (Vec<hir::Capture>, bool)>,
-        defaults: &HashMap<hir::LambdaId, Vec<hir::Param>>,
         identities: &HashMap<hir::LambdaId, Option<hir::LambdaId>>,
     ) {
         let children = match child {
@@ -401,27 +395,15 @@ fn normalizer(
                         *owns_environment = *owned;
                     }
                 }
-                if let hir::ExprKind::Call {
-                    callee:
-                        hir::Callee::LambdaSelf {
-                            defaults: Some(d), ..
-                        },
-                    ..
-                } = &mut e.kind
-                {
-                    if let Some(params) = defaults.get(&d.id) {
-                        d.params = params.clone();
-                    }
-                }
                 e.children_mut()
             }
             hir::HirChildMut::Stmt(s) => s.children_mut(),
         };
         for child in children {
-            patch(child, groups, defaults, identities);
+            patch(child, groups, identities);
         }
     }
-    move |child| patch(child, &groups, &defaults, &identities)
+    move |child| patch(child, &groups, &identities)
 }
 
 /// Resolve candidate runs from checked name references before capture or ownership propagation (§293 rule 1).
@@ -616,107 +598,6 @@ pub(super) fn normalize(module: &mut hir::Module) {
                     patch(hir::HirChildMut::Stmt(s));
                 }
             }
-        }
-    }
-}
-
-impl<'p> Checker<'p> {
-    /// Complete forward-member defaults before initialization-effect analysis (§293, §291).
-    pub(super) fn finish_group_defaults(&mut self) {
-        fn gather(
-            child: hir::HirChild<'_>,
-            defaults: &mut HashMap<hir::LambdaId, Vec<hir::Param>>,
-        ) {
-            let children = match child {
-                hir::HirChild::Expr(e) => {
-                    if let hir::ExprKind::Lambda {
-                        id,
-                        group: Some(_),
-                        params,
-                        ..
-                    } = &e.kind
-                    {
-                        defaults.insert(*id, params.clone());
-                    }
-                    e.children()
-                }
-                hir::HirChild::Stmt(s) => s.children(),
-            };
-            for child in children {
-                gather(child, defaults);
-            }
-        }
-        fn patch(child: hir::HirChildMut<'_>, defaults: &HashMap<hir::LambdaId, Vec<hir::Param>>) {
-            let children = match child {
-                hir::HirChildMut::Expr(e) => {
-                    if let hir::ExprKind::Call {
-                        callee:
-                            hir::Callee::LambdaSelf {
-                                defaults: Some(d), ..
-                            },
-                        ..
-                    } = &mut e.kind
-                    {
-                        if let Some(params) = defaults.get(&d.id) {
-                            d.params = params.clone();
-                        }
-                    }
-                    e.children_mut()
-                }
-                hir::HirChildMut::Stmt(s) => s.children_mut(),
-            };
-            for child in children {
-                patch(child, defaults);
-            }
-        }
-        let mut defaults = HashMap::new();
-        for f in self.functions.iter().chain(
-            self.classes
-                .iter()
-                .flat_map(|c| c.ctor.iter().chain(&c.methods)),
-        ) {
-            for p in &f.params {
-                if let Some(e) = &p.default {
-                    gather(hir::HirChild::Expr(e), &mut defaults);
-                }
-            }
-            for s in &f.body {
-                gather(hir::HirChild::Stmt(s), &mut defaults);
-            }
-        }
-        for e in self.globals.iter().map(|g| &g.init).chain(
-            self.classes
-                .iter()
-                .flat_map(|c| c.fields.iter().filter_map(|f| f.init.as_ref())),
-        ) {
-            gather(hir::HirChild::Expr(e), &mut defaults);
-        }
-        for s in &self.top_level {
-            gather(hir::HirChild::Stmt(s), &mut defaults);
-        }
-        for f in self.functions.iter_mut().chain(
-            self.classes
-                .iter_mut()
-                .flat_map(|c| c.ctor.iter_mut().chain(&mut c.methods)),
-        ) {
-            for p in &mut f.params {
-                if let Some(e) = &mut p.default {
-                    patch(hir::HirChildMut::Expr(e), &defaults);
-                }
-            }
-            for s in &mut f.body {
-                patch(hir::HirChildMut::Stmt(s), &defaults);
-            }
-        }
-        for e in self.globals.iter_mut().map(|g| &mut g.init).chain(
-            self.classes
-                .iter_mut()
-                .flat_map(|c| c.fields.iter_mut().filter_map(|f| f.init.as_mut())),
-        ) {
-            patch(hir::HirChildMut::Expr(e), &defaults);
-        }
-        for s in &mut self.top_level {
-            patch(hir::HirChildMut::Stmt(s), &defaults);
         }
     }
 }

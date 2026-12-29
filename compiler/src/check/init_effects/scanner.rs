@@ -5,6 +5,7 @@ use super::*;
 impl<'a> ModuleEffectScanner<'a> {
     pub(super) fn new(classes: &'a [hir::ClassDef]) -> Self {
         Self {
+            owners: None,
             classes,
             methods: std::rc::Rc::new(
                 classes
@@ -40,6 +41,7 @@ impl<'a> ModuleEffectScanner<'a> {
 
     pub(super) fn fresh(&self) -> Self {
         Self {
+            owners: self.owners,
             classes: self.classes,
             methods: self.methods.clone(),
             generators: self.generators,
@@ -71,18 +73,22 @@ impl<'a> ModuleEffectScanner<'a> {
             },
             _ => self.lambda_name.clone(),
         };
-        for (index, parameter) in defaults.params.iter().enumerate().skip(supplied) {
-            let Some(default) = &parameter.default else {
+        let Some(hir::Expr {
+            kind: hir::ExprKind::Lambda { params, .. },
+            ..
+        }) = self
+            .owners
+            .and_then(|owners| owners.get(&defaults.id))
+            .copied()
+        else {
+            return;
+        };
+        for (index, parameter) in params.iter().enumerate().skip(supplied) {
+            let Some(_) = &parameter.default else {
                 continue;
             };
             let unit =
                 ModuleFunction::Default(Box::new(ModuleFunction::Lambda(defaults.id)), index);
-            let mut scanner = self.nested();
-            scanner.expr(default);
-            self.effects
-                .lambdas
-                .extend(std::mem::take(&mut scanner.effects.lambdas));
-            self.effects.lambdas.insert(unit.clone(), scanner.effects);
             self.record_call(unit, format!("{owner} (default of {})", parameter.name));
         }
     }
@@ -786,6 +792,21 @@ impl<'a> ModuleEffectScanner<'a> {
                 let unit = ModuleFunction::Lambda(*id);
                 let mut scanner = self.nested();
                 scanner.parameters(unit.clone(), params);
+                // compiler.md §440 rule 5: summarize each default at its owner.
+                for (index, parameter) in params.iter().enumerate() {
+                    if let Some(value) = &parameter.default {
+                        let mut default = scanner.nested();
+                        default.expr(value);
+                        self.effects
+                            .lambdas
+                            .extend(std::mem::take(&mut default.effects.lambdas));
+                        self.effects.lambdas.insert(
+                            ModuleFunction::Default(Box::new(unit.clone()), index),
+                            default.effects,
+                        );
+                    }
+                }
+
                 scanner.stmts(body);
                 self.effects
                     .lambdas

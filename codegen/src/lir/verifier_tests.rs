@@ -16,6 +16,8 @@ fn base_module() -> l::Module {
         position_source: hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
+        default_owner: None,
+        is_default: false,
         id: l::FunctionId(0),
         source_name: "verify".to_string(),
         kind: l::FunctionKind::Free,
@@ -130,6 +132,8 @@ fn wrong_declared_call_module(kind: l::CallTargetKind) -> l::Module {
         position_source: hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
+        default_owner: None,
+        is_default: false,
         id: l::FunctionId(0),
         source_name: "declared".to_string(),
         kind: l::FunctionKind::Free,
@@ -172,6 +176,8 @@ fn wrong_declared_call_module(kind: l::CallTargetKind) -> l::Module {
         position_source: hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
+        default_owner: None,
+        is_default: false,
         id: l::FunctionId(1),
         source_name: "caller".to_string(),
         kind: l::FunctionKind::Free,
@@ -353,6 +359,8 @@ pub(super) fn hand_built_call_module_with_count(
         position_source: hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
+        default_owner: None,
+        is_default: false,
         id: l::FunctionId(0),
         source_name: "hand-built-caller".to_string(),
         kind: l::FunctionKind::Free,
@@ -1066,4 +1074,53 @@ mod positions {
         call_positions::set_call_positions(&mut m);
         verify_module(&m).expect("lowering derives both call facts");
     }
+}
+
+#[test]
+fn default_capture_requires_an_owner() {
+    // compiler.md §440 rule 6: a helper capture requires an independent owner.
+    let mut module = base_module();
+    let function = &mut module.functions[0];
+    function.is_default = true;
+    function.parameters = vec![l::Parameter {
+        storage: Some(l::LocalId(0)),
+        value: l::ValueId(0),
+        source_name: "capture".into(),
+        kind: l::ParameterKind::Capture,
+        pos: pos(),
+    }];
+    let errors = verify_module(&module).expect_err("ownerless default capture");
+    assert!(errors.iter().any(|error| error
+        .message
+        .contains("default function reads a capture without an owner")));
+    let mut owner = module.functions[0].clone();
+    owner.id = l::FunctionId(1);
+    owner.is_default = false;
+    module.functions.push(owner);
+    module.functions[0].default_owner = Some(l::FunctionId(1));
+    let errors = verify_module(&module).err().unwrap_or_default();
+    assert!(!errors
+        .iter()
+        .any(|error| error.message.contains("default function")));
+    module.functions[1].values[0].ty = l::ValueType::Data(Type::I32);
+    let errors = verify_module(&module).expect_err("capture type differs");
+    assert!(errors.iter().any(|e| e
+        .message
+        .contains("default function capture parameters differ from its owner")));
+    module.functions[1].values[0].ty = module.functions[0].values[0].ty.clone();
+    for function in &mut module.functions {
+        let mut second = function.parameters[0].clone();
+        second.source_name = "second".into();
+        function.parameters.push(second);
+    }
+    module.functions[1].parameters.swap(0, 1);
+    let errors = verify_module(&module).expect_err("capture order differs");
+    assert!(errors.iter().any(|e| e
+        .message
+        .contains("default function capture parameters differ from its owner")));
+    module.functions[1].parameters.clear();
+    let errors = verify_module(&module).expect_err("owner captures differ");
+    assert!(errors.iter().any(|error| error
+        .message
+        .contains("default function capture parameters differ from its owner")));
 }

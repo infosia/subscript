@@ -653,8 +653,8 @@ const BUILDS: &[(&str, usize, &str)] = &[
     ),
     (
         "compiler/src/raise_sites.rs:FunctionLookup",
-        3,
-        "One table per raise fixed point, lambda facts, and initializer analysis.",
+        1,
+        "One table shared by the raise fixed point, lambda facts, and initializer analysis.",
     ),
     (
         "codegen/src/cemit/emitter.rs:MethodBodies",

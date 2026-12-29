@@ -212,9 +212,6 @@ impl Walk<'_> {
             ExprKind::Call { callee, args, .. } => {
                 let places = self.signatures.callee(callee, args);
                 self.flows(args, &places);
-                if let Some(defaults) = callee.lambda_defaults() {
-                    self.params(&defaults.params);
-                }
             }
             ExprKind::New { class, args } => {
                 // A class with no declared constructor has no alias parameter place here.
@@ -289,11 +286,6 @@ impl Walk<'_> {
 
     fn expression(&mut self, value: &Expr, ret: Option<&Type>) {
         if self.zeros_only {
-            if let ExprKind::Call { callee, .. } = &value.kind {
-                if let Some(defaults) = callee.lambda_defaults() {
-                    self.params(&defaults.params);
-                }
-            }
             if matches!(value.kind, ExprKind::Zero)
                 && matches!(&value.ty, Type::Nullable(inner, _) if matches!(inner.as_ref(), Type::StringAlias(_)))
             {

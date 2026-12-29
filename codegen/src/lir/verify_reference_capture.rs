@@ -152,6 +152,8 @@ mod tests {
                 source_name: "resume".into(),
                 kind: l::FunctionKind::Free,
                 lambda_group: None,
+                default_owner: None,
+                is_default: false,
                 exported: false,
                 is_generator: true,
                 is_async: false,

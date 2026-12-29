@@ -26,6 +26,23 @@ fn call_operand_order<'e>(
 }
 
 impl<'a, 'm> FunctionBuilder<'a, 'm> {
+    // compiler.md §440 rule 5: defaults use the owner's parameter facts.
+    fn lambda_default_params(
+        &self,
+        id: hir::LambdaId,
+        pos: &Pos,
+    ) -> Result<&[hir::Param], LowerError> {
+        match self
+            .lowering
+            .lambda_owners
+            .get(&id)
+            .map(|owner| &owner.kind)
+        {
+            Some(hir::ExprKind::Lambda { params, .. }) => Ok(params),
+            _ => Err(self.error(pos, "lambda default owner is missing")),
+        }
+    }
+
     pub(super) fn lower_call(
         &mut self,
         callee: &hir::Callee,
@@ -656,12 +673,14 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 Ok((
                     l::CallTargetKind::LambdaSelf(target),
                     environment,
-                    callee
-                        .lambda_defaults()
-                        .map_or(&self.function.params, |defaults| &defaults.params)
-                        .iter()
-                        .map(CallParam::from)
-                        .collect(),
+                    if let Some(defaults) = callee.lambda_defaults() {
+                        self.lambda_default_params(defaults.id, &expr.pos)?
+                    } else {
+                        &self.function.params
+                    }
+                    .iter()
+                    .map(CallParam::from)
+                    .collect(),
                     None,
                 ))
             }
@@ -671,7 +690,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                     return Err(self.error(&value.pos, "indirect callee is not function-typed"));
                 };
                 let params = if let Some(defaults) = callee.lambda_defaults() {
-                    defaults.params.iter().map(CallParam::from).collect()
+                    self.lambda_default_params(defaults.id, &expr.pos)?
+                        .iter()
+                        .map(CallParam::from)
+                        .collect()
                 } else {
                     signature
                         .params

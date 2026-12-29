@@ -317,6 +317,10 @@ pub struct Function {
     pub kind: FunctionKind,
     /// Shared local lambda environment identity (compiler.md §293).
     pub lambda_group: Option<FunctionId>,
+    /// Owner environment of a default helper (compiler.md §440 rule 6).
+    pub default_owner: Option<FunctionId>,
+    /// Whether this function evaluates a parameter default (compiler.md §440 rule 6).
+    pub is_default: bool,
     /// Whether this free function is host-exported.
     pub exported: bool,
     /// Whether this is a generator resume graph.

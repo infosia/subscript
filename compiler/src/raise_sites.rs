@@ -38,7 +38,11 @@ use crate::types::Type;
 #[non_exhaustive]
 pub struct FunctionLookup<'a> {
     module: &'a Module,
+    // compiler.md §440 rule 5: addresses stay valid until the facts are written.
+    function_facts: std::collections::HashMap<usize, (bool, Vec<bool>)>,
+    default_facts: std::collections::HashMap<crate::hir::LambdaId, Vec<bool>>,
     tables: std::borrow::Cow<'a, FunctionTables>,
+    lambda_owners: std::collections::HashMap<crate::hir::LambdaId, &'a Expr>,
 }
 
 /// List indices stay valid while the raise fixed point changes only facts.
@@ -85,6 +89,9 @@ impl<'a> FunctionLookup<'a> {
         }
         Self {
             module,
+            function_facts: Default::default(),
+            default_facts: Default::default(),
+            lambda_owners: module.lambda_owners().unwrap_or_default(),
             tables: std::borrow::Cow::Owned(FunctionTables {
                 handle_classes: module
                     .classes
@@ -146,104 +153,102 @@ impl<'a> FunctionLookup<'a> {
 /// Sets [`Function::can_raise`] on every function, constructor, and
 /// method of `module`, to the least fixed point of the rule.
 pub(crate) fn decide_can_raise(module: &mut Module) {
-    let tables = FunctionLookup::new(module).tables.into_owned();
+    let mut lookup = FunctionLookup::new(module);
     loop {
-        let lookup = FunctionLookup {
-            module,
-            tables: std::borrow::Cow::Borrowed(&tables),
-        };
-        let mut updates = Vec::new();
-        let mut scan = |owner, function: &Function| {
-            let body = !function.can_raise
-                && !is_boundary(function)
-                && lookup.function_body_can_raise(function);
-            let defaults: Vec<_> = function
-                .params
+        let mut changed = false;
+        let defaults: Vec<_> = lookup
+            .lambda_owners
+            .iter()
+            .map(|(id, owner)| {
+                let ExprKind::Lambda { params, .. } = &owner.kind else {
+                    unreachable!()
+                };
+                (
+                    *id,
+                    params
+                        .iter()
+                        .map(|p| {
+                            p.default
+                                .as_ref()
+                                .is_some_and(|e| lookup.expression_can_raise(e))
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            })
+            .collect();
+        for (id, facts) in defaults {
+            changed |= lookup.default_facts.get(&id) != Some(&facts);
+            lookup.default_facts.insert(id, facts);
+        }
+        for function in module.functions.iter().chain(
+            module
+                .classes
                 .iter()
-                .enumerate()
-                .filter(|(_, parameter)| !parameter.default_can_raise)
-                .filter(|(_, parameter)| {
-                    parameter
-                        .default
-                        .as_ref()
-                        .is_some_and(|default| lookup.expression_can_raise(default))
-                })
-                .map(|(index, _)| index)
-                .collect();
-            if body || !defaults.is_empty() {
-                updates.push((owner, body, defaults));
-            }
-        };
-        for (index, function) in module.functions.iter().enumerate() {
-            scan(Owner::Free(index), function);
+                .flat_map(|c| c.ctor.iter().chain(&c.methods)),
+        ) {
+            let facts = (
+                lookup.body_fact(function)
+                    || (!is_boundary(function) && lookup.function_body_can_raise(function)),
+                function
+                    .params
+                    .iter()
+                    .map(|p| {
+                        p.default
+                            .as_ref()
+                            .is_some_and(|e| lookup.expression_can_raise(e))
+                    })
+                    .collect::<Vec<_>>(),
+            );
+            let key = function as *const Function as usize;
+            changed |= lookup.function_facts.get(&key) != Some(&facts);
+            lookup.function_facts.insert(key, facts);
         }
-        for (class_index, class) in module.classes.iter().enumerate() {
-            if let Some(constructor) = &class.ctor {
-                scan(Owner::Constructor(class_index), constructor);
-            }
-            for (method_index, method) in class.methods.iter().enumerate() {
-                scan(Owner::Method(class_index, method_index), method);
-            }
+        if !changed {
+            break;
         }
-        if updates.is_empty() {
-            decide_lambdas_and_initializer(module);
-            return;
-        }
-        for (owner, body, defaults) in updates {
-            let function = match owner {
-                Owner::Free(index) => module.functions.get_mut(index),
-                Owner::Constructor(class) => module
-                    .classes
-                    .get_mut(class)
-                    .and_then(|class| class.ctor.as_mut()),
-                Owner::Method(class, method) => module
-                    .classes
-                    .get_mut(class)
-                    .and_then(|class| class.methods.get_mut(method)),
-            };
-            if let Some(function) = function {
-                function.can_raise |= body;
-                for index in defaults {
-                    function.params[index].default_can_raise = true;
+    }
+    let mut lambdas = Vec::new();
+    for owner in module.expression_owners() {
+        match owner {
+            ExpressionOwner::Expr(e) => lambda_facts(&lookup, e, &mut lambdas),
+            ExpressionOwner::Body { statements, .. } => {
+                for s in statements {
+                    lambda_facts_in_statement(&lookup, s, &mut lambdas);
                 }
             }
         }
     }
-}
-
-/// Sets the `can_raise` field of each lambda and
-/// [`Module::initializer_can_raise`] under the settled function facts. A
-/// lambda body is its own function (`compiler.md` §115.6 rule 3).
-fn decide_lambdas_and_initializer(module: &mut Module) {
-    let lookup = FunctionLookup::new(module);
-    let mut lambdas = Vec::new();
-    for owner in module.expression_owners() {
-        match owner {
-            ExpressionOwner::Expr(expression) => lambda_facts(&lookup, expression, &mut lambdas),
-            ExpressionOwner::Body { statements, .. } => {
-                for statement in statements {
-                    lambda_facts_in_statement(&lookup, statement, &mut lambdas);
-                }
+    let initializer = lookup.statements_can_raise(&module.top_level)
+        || module
+            .globals
+            .iter()
+            .any(|g| lookup.expression_can_raise(&g.init));
+    let facts = lookup.function_facts;
+    for function in module.functions.iter_mut().chain(
+        module
+            .classes
+            .iter_mut()
+            .flat_map(|c| c.ctor.iter_mut().chain(&mut c.methods)),
+    ) {
+        if let Some((body, defaults)) = facts.get(&(function as *const Function as usize)) {
+            function.can_raise = *body;
+            for (p, fact) in function.params.iter_mut().zip(defaults) {
+                p.default_can_raise = *fact;
             }
         }
     }
     let mut facts = lambdas.into_iter();
     for owner in module.expression_owners_mut() {
         match owner {
-            ExpressionOwnerMut::Expr(expression) => set_lambda_facts(expression, &mut facts),
+            ExpressionOwnerMut::Expr(e) => set_lambda_facts(e, &mut facts),
             ExpressionOwnerMut::Body(statements) => {
-                for statement in statements.iter_mut() {
-                    set_lambda_facts_in_statement(statement, &mut facts);
+                for s in statements {
+                    set_lambda_facts_in_statement(s, &mut facts);
                 }
             }
         }
     }
-    let lookup = FunctionLookup::new(module);
-    module.initializer_can_raise = lookup.statements_can_raise(&module.top_level)
-        || module
-            .globals
-            .iter()
-            .any(|global| lookup.expression_can_raise(&global.init));
+    module.initializer_can_raise = initializer;
 }
 
 /// The fact of each lambda below `expression`, in pre-order.
@@ -265,26 +270,6 @@ fn lambda_facts(
                 })
                 .collect(),
         ));
-    }
-    if let ExprKind::Call { callee, .. } = &expression.kind {
-        if let Some(defaults) = callee.lambda_defaults() {
-            facts.push((
-                false,
-                defaults
-                    .params
-                    .iter()
-                    .map(|parameter| {
-                        parameter
-                            .default
-                            .as_ref()
-                            .is_some_and(|default| module.expression_can_raise(default))
-                    })
-                    .collect(),
-            ));
-            for default in defaults.params.iter().filter_map(|p| p.default.as_ref()) {
-                lambda_facts(module, default, facts);
-            }
-        }
     }
     for child in expression.children() {
         match child {
@@ -319,27 +304,6 @@ fn set_lambda_facts(expression: &mut Expr, facts: &mut impl Iterator<Item = (boo
             parameter.default_can_raise = default;
         }
     }
-    if let ExprKind::Call { callee, .. } = &mut expression.kind {
-        let defaults = match callee {
-            Callee::NamedLambda { defaults, .. }
-            | Callee::LambdaSelf {
-                defaults: Some(defaults),
-                ..
-            } => Some(defaults),
-            _ => None,
-        };
-        if let Some(defaults) = defaults {
-            let (_, raises) = facts
-                .next()
-                .unwrap_or((true, vec![true; defaults.params.len()]));
-            for (parameter, raises) in defaults.params.iter_mut().zip(raises) {
-                parameter.default_can_raise = raises;
-                if let Some(default) = &mut parameter.default {
-                    set_lambda_facts(default, facts);
-                }
-            }
-        }
-    }
     for child in expression.children_mut() {
         match child {
             HirChildMut::Expr(child) => set_lambda_facts(child, facts),
@@ -364,13 +328,6 @@ fn set_lambda_facts_in_statement(
 /// body (`compiler.md` §115.4 item 3).
 fn is_boundary(function: &Function) -> bool {
     function.is_generator
-}
-
-#[derive(Clone, Copy)]
-enum Owner {
-    Free(usize),
-    Constructor(usize),
-    Method(usize, usize),
 }
 
 #[cfg(test)]
@@ -527,6 +484,27 @@ impl FunctionLookup<'_> {
         })
     }
 
+    fn body_fact(&self, function: &Function) -> bool {
+        self.function_facts
+            .get(&(function as *const Function as usize))
+            .map_or(function.can_raise, |f| f.0)
+    }
+
+    fn defaults_fact(&self, function: &Function, supplied: usize) -> bool {
+        self.function_facts
+            .get(&(function as *const Function as usize))
+            .map_or_else(
+                || {
+                    function
+                        .params
+                        .iter()
+                        .skip(supplied)
+                        .any(|p| p.default_can_raise)
+                },
+                |f| f.1.iter().skip(supplied).any(|fact| *fact),
+            )
+    }
+
     fn function_body_can_raise(&self, function: &Function) -> bool {
         self.statements_can_raise(&function.body)
     }
@@ -540,37 +518,30 @@ impl FunctionLookup<'_> {
             .filter_map(|field| field.init.as_ref())
             .any(|init| self.expression_can_raise(init))
             || class.ctor.as_ref().is_some_and(|constructor| {
-                constructor.can_raise
-                    || constructor
-                        .params
-                        .iter()
-                        .skip(supplied)
-                        .any(|parameter| parameter.default_can_raise)
+                self.body_fact(constructor) || self.defaults_fact(constructor, supplied)
             })
     }
 
     /// The caller evaluates the defaults of the absent arguments.
     fn call_defaults_can_raise(&self, callee: &Callee, supplied: usize) -> bool {
         if let Some(defaults) = callee.lambda_defaults() {
-            return defaults
-                .params
-                .iter()
-                .skip(supplied)
-                .filter_map(|p| p.default.as_ref())
-                .any(|default| self.expression_can_raise(default));
+            // compiler.md §440 rule 5: read the default at its owner.
+            return self.lambda_owners.get(&defaults.id).is_none_or(|owner| {
+                let ExprKind::Lambda { params, .. } = &owner.kind else {
+                    return true;
+                };
+                self.default_facts.get(&defaults.id).map_or_else(
+                    || params.iter().skip(supplied).any(|p| p.default_can_raise),
+                    |facts| facts.iter().skip(supplied).any(|fact| *fact),
+                )
+            });
         }
         let function = match callee {
             Callee::Func(name) => self.function(name),
             Callee::Method { recv, name } => self.method(&recv.ty, name),
             _ => None,
         };
-        function.is_some_and(|function| {
-            function
-                .params
-                .iter()
-                .skip(supplied)
-                .any(|parameter| parameter.default_can_raise)
-        })
+        function.is_some_and(|function| self.defaults_fact(function, supplied))
     }
 
     fn async_defaults_can_raise(&self, callee: &AsyncCallee, supplied: usize) -> bool {
@@ -578,13 +549,7 @@ impl FunctionLookup<'_> {
             AsyncCallee::Function(name) => self.function(name),
             AsyncCallee::Method { class, name, .. } => self.method(&Type::Class(*class), name),
         };
-        function.is_some_and(|function| {
-            function
-                .params
-                .iter()
-                .skip(supplied)
-                .any(|parameter| parameter.default_can_raise)
-        })
+        function.is_some_and(|function| self.defaults_fact(function, supplied))
     }
 }
 
@@ -594,10 +559,10 @@ pub(crate) fn async_callee_can_raise(module: &FunctionLookup<'_>, callee: &Async
     match callee {
         AsyncCallee::Function(name) => module
             .function(name)
-            .is_some_and(|function| function.can_raise),
+            .is_some_and(|function| module.body_fact(function)),
         AsyncCallee::Method { class, name, .. } => module
             .method(&Type::Class(*class), name)
-            .is_some_and(|method| method.can_raise),
+            .is_some_and(|method| module.body_fact(method)),
     }
 }
 
@@ -614,10 +579,10 @@ pub(crate) fn call_can_raise(module: &FunctionLookup<'_>, callee: &Callee, _args
     match callee {
         Callee::Func(name) => module
             .function(name)
-            .is_some_and(|function| function.can_raise && !function.is_async),
+            .is_some_and(|function| module.body_fact(function) && !function.is_async),
         Callee::Method { recv, name } => module
             .method(&recv.ty, name)
-            .is_some_and(|method| method.can_raise && !method.is_async),
+            .is_some_and(|method| module.body_fact(method) && !method.is_async),
         Callee::Value(_) | Callee::NamedLambda { .. } => true,
         Callee::LambdaSelf { is_async, .. } => !is_async,
         Callee::Standard(_)
@@ -664,47 +629,69 @@ mod tests {
     }
 
     #[test]
-    fn missing_named_and_self_default_facts_use_conservative_raise_facts() {
-        let checked = module(
-            r#"
-export function main(): void {
-    const rec = (n: i32, s: string = "default"): string => {
+    fn named_and_self_default_facts_use_the_owner() {
+        for (default, raises) in [("\"default\"", false), ("fail()", true)] {
+            let checked = module(&format!(
+                r#"
+function fail(): string {{ throw new Error("fail"); }}
+export function main(): void {{
+    const rec = (n: i32, s: string = {default}): string => {{
         if (n > 0) return rec(n - 1);
         return s;
-    };
+    }};
     rec(1);
-}
-"#,
-        );
-        let main = function(&checked, "main");
-        let crate::hir::Stmt::Let { init, .. } = &main.body[0] else {
-            panic!("lambda")
-        };
-        let crate::hir::ExprKind::Lambda { body, .. } = &init.kind else {
-            panic!("lambda")
-        };
-        let crate::hir::Stmt::If { then, .. } = &body[0] else {
-            panic!("self-call branch")
-        };
-        let crate::hir::Stmt::Return {
-            value: Some(self_call),
-            ..
-        } = &then[0]
-        else {
-            panic!("self-call")
-        };
-        let crate::hir::Stmt::Expr(named_call) = &main.body[1] else {
-            panic!("named call")
-        };
-        for call in [self_call, named_call] {
-            let mut call = call.clone();
-            super::set_lambda_facts(&mut call, &mut std::iter::empty());
-            let crate::hir::ExprKind::Call { callee, .. } = &call.kind else {
-                panic!("call")
+}}
+"#
+            ));
+            let main = function(&checked, "main");
+            let crate::hir::Stmt::Let { init, .. } = &main.body[0] else {
+                panic!("lambda")
             };
-            let defaults = callee.lambda_defaults().expect("omitted defaults");
-            assert!(defaults.params.iter().all(|param| param.default_can_raise));
+            let crate::hir::ExprKind::Lambda { body, .. } = &init.kind else {
+                panic!("lambda")
+            };
+            let crate::hir::Stmt::If { then, .. } = &body[0] else {
+                panic!("self-call branch")
+            };
+            let crate::hir::Stmt::Return {
+                value: Some(self_call),
+                ..
+            } = &then[0]
+            else {
+                panic!("self-call")
+            };
+            let crate::hir::Stmt::Expr(named_call) = &main.body[1] else {
+                panic!("named call")
+            };
+            for call in [self_call, named_call] {
+                let crate::hir::ExprKind::Call { callee, .. } = &call.kind else {
+                    panic!("call")
+                };
+                let defaults = callee.lambda_defaults().expect("omitted defaults");
+                let owners = checked.lambda_owners().expect("unique owners");
+                let crate::hir::ExprKind::Lambda { params, .. } = &owners[&defaults.id].kind else {
+                    panic!("owner")
+                };
+                assert_eq!(params[1].default_can_raise, raises);
+                let lookup = super::FunctionLookup::new(&checked);
+                assert_eq!(lookup.call_defaults_can_raise(callee, 1), raises);
+            }
         }
+    }
+
+    #[test]
+    fn missing_default_owner_can_raise() {
+        let checked =
+            module("export function main(): void { const f = (n: i32 = 1): i32 => n; f(); }");
+        let crate::hir::Stmt::Expr(call) = &function(&checked, "main").body[1] else {
+            panic!("call")
+        };
+        let crate::hir::ExprKind::Call { callee, .. } = &call.kind else {
+            panic!("call")
+        };
+        let mut lookup = super::FunctionLookup::new(&checked);
+        lookup.lambda_owners.clear();
+        assert!(lookup.call_defaults_can_raise(callee, 0));
     }
 
     #[test]

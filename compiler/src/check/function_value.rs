@@ -103,12 +103,9 @@ impl<'p> Checker<'p> {
     ) -> Option<hir::Callee> {
         let callee = match &value.kind {
             ExprKind::FuncRef(symbol) => hir::Callee::Func(symbol.clone()),
-            ExprKind::Lambda { id, params, .. } => hir::Callee::NamedLambda {
+            ExprKind::Lambda { id, .. } => hir::Callee::NamedLambda {
                 value: Box::new(value.clone()),
-                defaults: hir::LambdaDefaults {
-                    id: *id,
-                    params: params.clone(),
-                },
+                defaults: hir::LambdaDefaults { id: *id },
             },
             ExprKind::Local(name, ..) => fx
                 .scopes
@@ -122,7 +119,7 @@ impl<'p> Checker<'p> {
                 if let Some(defaults) = self.named_global_lambda_defaults(symbol) {
                     hir::Callee::NamedLambda {
                         value: Box::new(value.clone()),
-                        defaults,
+                        defaults: hir::LambdaDefaults { id: defaults.id },
                     }
                 } else {
                     let source = self.global_adapter_source(symbol)?;
@@ -208,7 +205,7 @@ impl<'p> Checker<'p> {
         {
             scope.named_lambdas.insert(
                 name.to_string(),
-                hir::LambdaDefaults {
+                crate::check::CheckedLambdaDefaults {
                     id: *id,
                     params: params.clone(),
                 },
@@ -220,7 +217,7 @@ impl<'p> Checker<'p> {
         &mut self,
         value: &hir::Expr,
         fx: &FnCtx<'p>,
-    ) -> Option<hir::LambdaDefaults> {
+    ) -> Option<crate::check::CheckedLambdaDefaults> {
         match &value.kind {
             ExprKind::Local(name, ..) => fx
                 .scopes
@@ -234,7 +231,7 @@ impl<'p> Checker<'p> {
     }
 
     pub(in crate::check) fn lambda_default_signature(
-        defaults: &hir::LambdaDefaults,
+        defaults: &crate::check::CheckedLambdaDefaults,
     ) -> Vec<super::ParamSig<'p>> {
         defaults
             .params

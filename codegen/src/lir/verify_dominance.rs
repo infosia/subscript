@@ -495,6 +495,8 @@ mod tests {
                     position_source: hir::PositionSource::Own,
                     symbol: None,
                     lambda_group: None,
+                    default_owner: None,
+                    is_default: false,
                     id: l::FunctionId(0),
                     source_name: "branch_invalidation".to_string(),
                     kind: l::FunctionKind::Free,

@@ -114,6 +114,8 @@ fn module(element: Type, removal: bool, acquire: bool, release: bool) -> l::Modu
         position_source: subscript_compiler::hir::PositionSource::Own,
         symbol: None,
         lambda_group: None,
+        default_owner: None,
+        is_default: false,
         id: l::FunctionId(0),
         source_name: "violating_counted_operation".into(),
         kind: l::FunctionKind::Free,

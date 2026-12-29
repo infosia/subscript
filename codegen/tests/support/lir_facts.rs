@@ -514,6 +514,7 @@ fn declared_foreign<'a>(
 fn declared_callee_parameters<'a>(
     hir: &'a hir::Module,
     callee: &'a hir::Callee,
+    owners: &std::collections::HashMap<hir::LambdaId, &'a hir::Expr>,
     pos: &Pos,
 ) -> Result<Option<&'a [hir::Param]>, String> {
     Ok(match callee {
@@ -529,7 +530,13 @@ fn declared_callee_parameters<'a>(
         | hir::Callee::LambdaSelf {
             defaults: Some(defaults),
             ..
-        } => Some(&defaults.params),
+        } => owners
+            .get(&defaults.id)
+            .copied()
+            .and_then(|owner| match &owner.kind {
+                hir::ExprKind::Lambda { params, .. } => Some(params.as_slice()),
+                _ => None,
+            }),
         hir::Callee::Standard(_)
         | hir::Callee::Ambient(_)
         | hir::Callee::ContextBytes { .. }
@@ -873,8 +880,9 @@ fn compare_call_operands(hir: &hir::Module, lir: &l::Module, findings: &mut Vec<
         }
     }
 
-    walk_call_expressions(hir, &mut |expr| {
-        let expected = match expected_call_operands(hir, expr) {
+    let owners = hir.lambda_owners().expect("unique owners");
+    walk_call_expressions(hir, &owners, &mut |expr| {
+        let expected = match expected_call_operands(hir, &owners, expr) {
             Ok(Some(expected)) => expected,
             Ok(None) => return,
             Err(finding) => {
@@ -894,7 +902,11 @@ fn compare_call_operands(hir: &hir::Module, lir: &l::Module, findings: &mut Vec<
 }
 
 /// Defaults execute at omitted-argument call sites, not at declarations.
-fn walk_call_expressions<'a>(hir: &'a hir::Module, visit: &mut impl FnMut(&'a hir::Expr)) {
+fn walk_call_expressions<'a>(
+    hir: &'a hir::Module,
+    owners: &std::collections::HashMap<hir::LambdaId, &'a hir::Expr>,
+    visit: &mut impl FnMut(&'a hir::Expr),
+) {
     let defaults: std::collections::BTreeSet<_> = all_declared_functions(hir)
         .flat_map(|function| &function.params)
         .filter_map(|parameter| parameter.default.as_ref())
@@ -922,7 +934,7 @@ fn walk_call_expressions<'a>(hir: &'a hir::Module, visit: &mut impl FnMut(&'a hi
             visit(expression);
             let parameters = match &expression.kind {
                 hir::ExprKind::Call { callee, args, .. } => {
-                    declared_callee_parameters(hir, callee, &expression.pos)
+                    declared_callee_parameters(hir, callee, owners, &expression.pos)
                         .ok()
                         .flatten()
                         .map(|parameters| (parameters, args.len()))
@@ -961,7 +973,11 @@ fn suspend_position(terminator: &l::Terminator) -> Option<&Pos> {
     Some(pos)
 }
 
-fn expected_call_operands(hir: &hir::Module, expr: &hir::Expr) -> Result<Option<usize>, String> {
+fn expected_call_operands<'a>(
+    hir: &'a hir::Module,
+    owners: &std::collections::HashMap<hir::LambdaId, &'a hir::Expr>,
+    expr: &'a hir::Expr,
+) -> Result<Option<usize>, String> {
     let pos = &expr.pos;
     Ok(match &expr.kind {
         hir::ExprKind::Call { callee, args, .. } => match callee {
@@ -1019,7 +1035,9 @@ fn expected_call_operands(hir: &hir::Module, expr: &hir::Expr) -> Result<Option<
                         + count.ok_or_else(|| format!("{pos}: self-call lambda is absent"))?,
                 )
             }
-            hir::Callee::NamedLambda { defaults, .. } => Some(defaults.params.len() + 1),
+            hir::Callee::NamedLambda { .. } => {
+                declared_callee_parameters(hir, callee, owners, pos)?.map(|params| params.len() + 1)
+            }
             hir::Callee::Value(_) => Some(args.len() + 1),
             hir::Callee::Ambient(_)
             | hir::Callee::ContextBytes { .. }

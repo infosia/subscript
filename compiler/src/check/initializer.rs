@@ -928,12 +928,21 @@ impl<'p> Checker<'p> {
         &mut self,
         value: &mut hir::Expr,
     ) -> Vec<(SyntheticOwnerKind, Vec<hir::Stmt>)> {
+        // compiler.md §440 rule 5: copies share the result of each delayed check.
+        let pending = value.pending_work;
+        if let Some(done) = pending
+            .and_then(|id| self.completed_expressions.get(&id))
+            .cloned()
+        {
+            *value = done.0;
+            return done.1;
+        }
         let mut prefixes = self.finish_expression_children(value);
         if let Some(index) = value
             .pending_work
-            .take()
             .and_then(|id| self.deferred_expressions.iter().position(|d| d.id == id))
         {
+            value.pending_work = None;
             let mut deferred = self.deferred_expressions.remove(index);
             let file = std::mem::replace(&mut self.cur_file, deferred.file);
             let subst = std::mem::replace(&mut self.subst, deferred.subst);
@@ -1084,6 +1093,10 @@ impl<'p> Checker<'p> {
                 }
             }
         }
+        if let Some(id) = pending.filter(|_| value.pending_work.is_none()) {
+            self.completed_expressions
+                .insert(id, (value.clone(), prefixes.clone()));
+        }
         prefixes
     }
 }
@@ -1113,7 +1126,7 @@ impl<'p> Checker<'p> {
             .then(|| key.clone())
         });
         if let Some(signature) = key.and_then(|key| self.global_sigs.get_mut(&key)) {
-            signature.lambda_defaults = Some(hir::LambdaDefaults {
+            signature.lambda_defaults = Some(crate::check::CheckedLambdaDefaults {
                 id,
                 params: params.to_vec(),
             });
@@ -1124,7 +1137,7 @@ impl<'p> Checker<'p> {
     pub(super) fn named_global_lambda_defaults(
         &mut self,
         symbol: &hir::Symbol,
-    ) -> Option<hir::LambdaDefaults> {
+    ) -> Option<crate::check::CheckedLambdaDefaults> {
         let signature = self.global_sigs.get(symbol.full_text())?.clone();
         if !signature.named_lambda {
             return None;
@@ -1140,7 +1153,7 @@ impl<'p> Checker<'p> {
         let hir::ExprKind::Lambda { id, params, .. } = &value.kind else {
             return None;
         };
-        let defaults = hir::LambdaDefaults {
+        let defaults = crate::check::CheckedLambdaDefaults {
             id: *id,
             params: params.clone(),
         };

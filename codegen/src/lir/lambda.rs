@@ -74,6 +74,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             position_source: hir::PositionSource::Own,
             symbol: None,
             lambda_id: Some(*lambda_id),
+            default_owner: None,
+            is_default: false,
             owned_environment,
             name: format!(
                 "<lambda {}:{}:{}>",

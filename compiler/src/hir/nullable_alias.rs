@@ -282,35 +282,15 @@ fn null_constant(value: &mut Expr, aliases: &[StringAliasDef]) {
     value.kind = ExprKind::Int(discriminant);
 }
 
-/// Maps the copies that a named lambda call carries: the defaults and
-/// the signature of a self-call. No child list reaches them.
-fn call_site_copies(value: &mut Expr, aliases: &[StringAliasDef]) {
-    let ExprKind::Call { callee, .. } = &mut value.kind else {
-        return;
-    };
-    let defaults = match callee {
-        Callee::NamedLambda { defaults, .. } => Some(defaults),
-        Callee::LambdaSelf {
-            signature,
-            defaults,
-            ..
-        } => {
-            signature.params.iter_mut().for_each(erase);
-            erase(&mut signature.ret);
-            defaults.as_mut()
-        }
-        _ => None,
-    };
-    for parameter in defaults
-        .into_iter()
-        .flat_map(|defaults| &mut defaults.params)
+// compiler.md §440 rule 5: defaults use the owner walk.
+fn call_site_signature(value: &mut Expr) {
+    if let ExprKind::Call {
+        callee: Callee::LambdaSelf { signature, .. },
+        ..
+    } = &mut value.kind
     {
-        if let Some(default) = &mut parameter.default {
-            type_null(default, &parameter.ty);
-            expression(default, None, aliases);
-            super::spelling::for_each_expression_type(default, &mut |ty, _, _| erase(ty));
-        }
-        erase(&mut parameter.ty);
+        signature.params.iter_mut().for_each(erase);
+        erase(&mut signature.ret);
     }
 }
 
@@ -333,7 +313,7 @@ fn expression(value: &mut Expr, ret: Option<&Type>, aliases: &[StringAliasDef]) 
         }
     }
     type_nulls_in_node(value);
-    call_site_copies(value, aliases);
+    call_site_signature(value);
     unwrap_narrowing(value);
     null_constant(value, aliases);
     let lambda_ret = match &value.kind {

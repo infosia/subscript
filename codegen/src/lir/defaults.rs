@@ -103,6 +103,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 position_source: hir::PositionSource::Own,
                 symbol: None,
                 lambda_id: None,
+                default_owner: environment_function,
+                is_default: true,
                 owned_environment: environment.as_ref().is_some_and(|(_, owned, _)| *owned),
                 name: format!(
                     "<default {}:{}:{}>",

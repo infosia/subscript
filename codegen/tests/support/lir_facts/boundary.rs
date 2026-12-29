@@ -259,6 +259,7 @@ pub(super) fn compare_terminator_positions(
     lir: &l::Module,
     findings: &mut Vec<String>,
 ) {
+    let owners = hir.lambda_owners().expect("unique owners");
     let mut actual = BTreeMap::<(String, u32, u32), usize>::new();
     for function in &lir.functions {
         for block in &function.blocks {
@@ -290,7 +291,7 @@ pub(super) fn compare_terminator_positions(
             expected.push(expr.pos.clone());
         }
         if matches!(expr.kind, hir::ExprKind::AsyncCall { .. })
-            && defaults::async_inputs(hir, expr).is_some()
+            && defaults::async_inputs(hir, &owners, expr).is_some()
         {
             expected.push(expr.pos.clone());
         }

@@ -191,6 +191,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 position_source: hir::PositionSource::Own,
                 symbol: None,
                 lambda_id: None,
+                default_owner: None,
+                is_default: false,
                 owned_environment: false,
                 name: pos.file.clone(),
                 exported: false,

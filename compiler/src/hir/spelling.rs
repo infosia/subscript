@@ -144,14 +144,6 @@ fn stmt(statement: &mut Stmt, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) 
     }
 }
 
-/// Visits each type of one expression tree, as [`for_each_type`] does.
-pub(crate) fn for_each_expression_type(
-    value: &mut Expr,
-    visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos),
-) {
-    expression(value, visit);
-}
-
 /// Visits every type slot in an expression and its children.
 pub(crate) fn expression(value: &mut Expr, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
     visit(&mut value.ty, TypeSlot::Expression, &value.pos);
@@ -176,23 +168,6 @@ pub(crate) fn expression(value: &mut Expr, visit: &mut dyn FnMut(&mut Type, Type
             }
         }
         _ => {}
-    }
-    // compiler.md §439 rule 4: call-site defaults contain statement bodies too.
-    if let ExprKind::Call { callee, .. } = &mut value.kind {
-        let defaults = match callee {
-            Callee::NamedLambda { defaults, .. } => Some(defaults),
-            Callee::LambdaSelf { defaults, .. } => defaults.as_mut(),
-            _ => None,
-        };
-        for parameter in defaults
-            .into_iter()
-            .flat_map(|defaults| &mut defaults.params)
-        {
-            visit(&mut parameter.ty, TypeSlot::Storage, &parameter.pos);
-            if let Some(default) = &mut parameter.default {
-                expression(default, visit);
-            }
-        }
     }
     for child in value.children_mut() {
         match child {

@@ -192,6 +192,8 @@ impl FunctionBuilder<'_, '_> {
                         position_source: hir::PositionSource::Own,
                         symbol: None,
                         lambda_id: Some(*id),
+                        default_owner: None,
+                        is_default: false,
                         owned_environment: owned,
                         name: format!(
                             "<lambda {}:{}:{}>",

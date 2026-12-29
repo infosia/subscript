@@ -63,6 +63,7 @@ pub(super) fn compare_traps(hir: &hir::Module, lir: &l::Module, findings: &mut V
     }
     let mut walk = TrapWalk {
         lookup: hir::FunctionLookup::new(hir),
+        owners: hir.lambda_owners().expect("unique owners"),
         seen_defaults: std::collections::BTreeSet::new(),
         in_place: super::in_place::in_place_sites(hir),
     };
@@ -141,6 +142,7 @@ pub(super) fn compare_traps(hir: &hir::Module, lir: &l::Module, findings: &mut V
 /// The state of one trap walk over a module.
 pub(super) struct TrapWalk<'a> {
     lookup: hir::FunctionLookup<'a>,
+    owners: std::collections::HashMap<hir::LambdaId, &'a hir::Expr>,
     /// The default expressions that the walk visited.
     pub(super) seen_defaults: std::collections::BTreeSet<(Option<hir::LambdaId>, usize)>,
     /// The in-place `filter` calls of the module (§359 rule 13), derived once.
@@ -157,7 +159,7 @@ pub(super) fn collect_trap_expression(
     let mut nodes = Vec::new();
     walk_expr(hir, expression, &mut |node| nodes.push(node));
     for node in nodes {
-        if defaults::async_inputs(hir, node).is_some() {
+        if defaults::async_inputs(hir, &walk.owners, node).is_some() {
             if matches!(node.kind, hir::ExprKind::AsyncCall { .. }) {
                 *expected
                     .entry(trap_key(&node.pos, "DevReloadOnlyStaleCoroutine".into()))
@@ -249,7 +251,7 @@ pub(super) fn collect_trap_expression(
                 }
             }
             hir::ExprKind::Call { callee, args, .. } => {
-                match declared_callee_parameters(hir, callee, &node.pos) {
+                match declared_callee_parameters(hir, callee, &walk.owners, &node.pos) {
                     Ok(Some(parameters)) => collect_missing_parameter_defaults(
                         parameters,
                         (

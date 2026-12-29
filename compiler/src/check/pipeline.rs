@@ -294,6 +294,7 @@ fn run_with_effects(
         conditional_array_operands: Vec::new(),
         deferred_expressions: Default::default(),
         deferred_captures: Default::default(),
+        completed_expressions: Default::default(),
         pending_function_bodies: Default::default(),
         narrowing_analysis,
         narrowing_helper_symbols: HashSet::new(),
@@ -531,7 +532,6 @@ fn run_with_effects(
             .globals
             .retain(|index| !regex_indices.contains(index));
     }
-    ck.finish_group_defaults();
     let initializer_diags = module_initializer_diagnostics(&ck, initializer_files, &file_segments);
     ck.diags.extend(initializer_diags);
     ck.validate_layouts();

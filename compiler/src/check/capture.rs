@@ -735,7 +735,6 @@ fn analyze(module: &mut hir::Module, select_ownership: bool) -> Result<(), Vec<D
                 }
             }
         }
-        sync_default_copies(module);
         super::lambda_group::normalize(module);
         return analyze(module, false);
     }
@@ -861,92 +860,6 @@ fn destination(boundary: &str) -> hir::EscapeKind {
         hir::EscapeKind::CCallback
     } else {
         hir::EscapeKind::Managed
-    }
-}
-
-/// compiler.md §371 rule 5a: a call of a named lambda carries a copy of the
-/// declaration defaults, and its default helper lowers that copy. Each
-/// lambda of a copy takes the environment kind of the lambda with its id.
-fn sync_default_copies(module: &mut hir::Module) {
-    fn kinds(child: hir::HirChild<'_>, out: &mut HashMap<hir::LambdaId, bool>) {
-        let children = match child {
-            hir::HirChild::Expr(e) => {
-                if let E::Lambda {
-                    id,
-                    owns_environment,
-                    ..
-                } = &e.kind
-                {
-                    out.insert(*id, *owns_environment);
-                }
-                e.children()
-            }
-            hir::HirChild::Stmt(s) => s.children(),
-        };
-        for child in children {
-            kinds(child, out);
-        }
-    }
-    fn patch(child: hir::HirChildMut<'_>, kinds: &HashMap<hir::LambdaId, bool>) {
-        let children = match child {
-            hir::HirChildMut::Expr(e) => {
-                match &mut e.kind {
-                    E::Lambda {
-                        id,
-                        owns_environment,
-                        ..
-                    } => {
-                        if let Some(owned) = kinds.get(id) {
-                            *owns_environment = *owned;
-                        }
-                    }
-                    E::Call {
-                        callee:
-                            Callee::NamedLambda { defaults, .. }
-                            | Callee::LambdaSelf {
-                                defaults: Some(defaults),
-                                ..
-                            },
-                        ..
-                    } => {
-                        for default in defaults
-                            .params
-                            .iter_mut()
-                            .filter_map(|p| p.default.as_mut())
-                        {
-                            patch(hir::HirChildMut::Expr(default), kinds);
-                        }
-                    }
-                    _ => {}
-                }
-                e.children_mut()
-            }
-            hir::HirChildMut::Stmt(s) => s.children_mut(),
-        };
-        for child in children {
-            patch(child, kinds);
-        }
-    }
-    let mut owned = HashMap::new();
-    for owner in module.expression_owners() {
-        match owner {
-            hir::ExpressionOwner::Expr(e) => kinds(hir::HirChild::Expr(e), &mut owned),
-            hir::ExpressionOwner::Body { statements, .. } => {
-                for s in statements {
-                    kinds(hir::HirChild::Stmt(s), &mut owned);
-                }
-            }
-        }
-    }
-    for owner in module.expression_owners_mut() {
-        match owner {
-            hir::ExpressionOwnerMut::Expr(e) => patch(hir::HirChildMut::Expr(e), &owned),
-            hir::ExpressionOwnerMut::Body(body) => {
-                for s in body {
-                    patch(hir::HirChildMut::Stmt(s), &owned);
-                }
-            }
-        }
     }
 }
 

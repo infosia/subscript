@@ -303,6 +303,8 @@ fn counted_store_verifier_reports_a_missing_retain() {
             position_source: subscript_compiler::hir::PositionSource::Own,
             symbol: None,
             lambda_group: None,
+            default_owner: None,
+            is_default: false,
             id: lir::FunctionId(0),
             source_name: "violating_store".to_string(),
             kind: lir::FunctionKind::Free,

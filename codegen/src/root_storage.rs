@@ -956,6 +956,8 @@ mod tests {
             position_source: subscript_compiler::hir::PositionSource::Own,
             symbol: None,
             lambda_group: None,
+            default_owner: None,
+            is_default: false,
             id: l::FunctionId(0),
             source_name: "rootStorage".into(),
             kind: l::FunctionKind::Free,

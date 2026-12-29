@@ -14,6 +14,58 @@ pub(super) fn verify_function(
     function: &l::Function,
     errors: &mut Vec<VerifyError>,
 ) {
+    // compiler.md §440 rule 6: capture parameters require an owner environment.
+    if function.is_default
+        && function.default_owner.is_none()
+        && function.parameters.iter().any(|p| {
+            matches!(
+                p.kind,
+                l::ParameterKind::Capture | l::ParameterKind::OwnedEnvironment
+            )
+        })
+    {
+        errors.push(finding(
+            function,
+            "default function reads a capture without an owner",
+        ));
+    }
+    // compiler.md §440 rule 6: compare the helper captures with its owner.
+    if function.is_default {
+        if let Some(owner_id) = function.default_owner {
+            let owner = module
+                .functions
+                .get(owner_id.0 as usize)
+                .filter(|owner| owner.id == owner_id);
+            let captures = |value: &l::Function| {
+                value
+                    .parameters
+                    .iter()
+                    .filter(|parameter| {
+                        matches!(
+                            parameter.kind,
+                            l::ParameterKind::Capture | l::ParameterKind::OwnedEnvironment
+                        )
+                    })
+                    .map(|parameter| {
+                        (
+                            parameter.kind,
+                            parameter.source_name.clone(),
+                            value
+                                .values
+                                .get(parameter.value.0 as usize)
+                                .map(|value| value.ty.clone()),
+                        )
+                    })
+                    .collect::<Vec<_>>()
+            };
+            if owner.is_none_or(|owner| captures(function) != captures(owner)) {
+                errors.push(finding(
+                    function,
+                    "default function capture parameters differ from its owner",
+                ));
+            }
+        }
+    }
     verify_structure_and_types(module, methods, fields, operations, function, errors);
     verify_counted_stores(module, function, errors);
     super::verify_counted_operations::verify(module, function, errors);

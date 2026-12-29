@@ -236,6 +236,8 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             id: self.id,
             source_name: self.function.name,
             kind: self.kind,
+            default_owner: self.function.default_owner,
+            is_default: self.function.is_default,
             lambda_group: self.lowering.group_functions.get(&self.id).copied(),
             exported: self.function.exported,
             is_generator: self.function.is_generator,

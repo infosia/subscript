@@ -25,6 +25,7 @@ pub(super) fn compare_for_reload(
 ) {
     let mut walk = Walk {
         lookup: hir::FunctionLookup::new(hir),
+        lambda_owners: hir.lambda_owners().expect("unique lambda owners"),
         hir,
         reload,
         owners: 0,
@@ -64,6 +65,32 @@ pub(super) fn compare_for_reload(
     walk.owners = 0;
     walk.names = Vec::new();
     walk.sequence(&hir.top_level);
+    // compiler.md §440 rule 5: each lambda owner supplies its default bodies.
+    let lambda_owners = walk.lambda_owners.clone();
+    for owner in lambda_owners.values() {
+        let hir::ExprKind::Lambda {
+            params, captures, ..
+        } = &owner.kind
+        else {
+            unreachable!()
+        };
+        walk.hooks.clear();
+        walk.controls.clear();
+        // compiler.md §255 rule 4: lambda defaults have their own bodies.
+        for (index, param) in params.iter().enumerate() {
+            let Some(default) = &param.default else {
+                continue;
+            };
+            walk.owners = params[..index].iter().filter(|p| owned(&p.ty)).count();
+            walk.caught = 0;
+            walk.names = vec![params[..index]
+                .iter()
+                .map(|p| (p.name.clone(), false))
+                .chain(captures.iter().map(|c| (c.name.clone(), true)))
+                .collect()];
+            walk.expression(default);
+        }
+    }
     let mut sites = BTreeMap::<(String, u32, u32), Vec<usize>>::new();
     for (pos, required) in walk.sites {
         sites
@@ -218,6 +245,7 @@ struct Hooks {
 
 struct Walk<'a> {
     lookup: hir::FunctionLookup<'a>,
+    lambda_owners: std::collections::HashMap<hir::LambdaId, &'a hir::Expr>,
     hir: &'a hir::Module,
     reload: bool,
     owners: usize,
@@ -322,7 +350,11 @@ impl<'a> Walk<'a> {
             K::Call { callee, .. } if callee.lambda_defaults().is_some() => {
                 return callee
                     .lambda_defaults()
-                    .map(|defaults| defaults.params.as_slice());
+                    .and_then(|defaults| self.lambda_owners.get(&defaults.id).copied())
+                    .and_then(|owner| match &owner.kind {
+                        hir::ExprKind::Lambda { params, .. } => Some(params.as_slice()),
+                        _ => None,
+                    });
             }
             K::Call {
                 callee: hir::Callee::Foreign(name),
@@ -587,20 +619,6 @@ impl<'a> Walk<'a> {
                     .collect()],
             );
             self.sequence(body);
-            // compiler.md §255 rule 4: lambda defaults have their own bodies.
-            for (index, param) in params.iter().enumerate() {
-                let Some(default) = &param.default else {
-                    continue;
-                };
-                self.owners = params[..index].iter().filter(|p| owned(&p.ty)).count();
-                self.caught = 0;
-                self.names = vec![params[..index]
-                    .iter()
-                    .map(|p| (p.name.clone(), false))
-                    .chain(captures.iter().map(|c| (c.name.clone(), true)))
-                    .collect()];
-                self.expression(default);
-            }
             self.names = names;
             (self.owners, self.caught) = state;
             self.hooks = hooks;
@@ -1254,6 +1272,41 @@ export function main(): void {
         findings.iter().any(
             |f| f.contains("exception edge releases 0 owned handles; lexical scopes require 1")
         ),
+        "{findings:?}"
+    );
+}
+
+// Cost: one checker call, one lowering, and two fact comparisons; no native build.
+#[test]
+fn module_lambda_default_edges_come_from_the_owner() {
+    let hir = subscript_compiler::check_program(&[subscript_compiler::SourceFile::new(
+        "nested.ts",
+        include_str!("../../../corpus/accept/a617-nested-module-lambda-default.ts"),
+    )])
+    .expect("checks");
+    let mut lir = subscript_codegen::lir::lower_module(&hir).expect("lowers");
+    let mut findings = Vec::new();
+    compare(&hir, &lir, &mut findings);
+    assert!(findings.is_empty(), "{findings:?}");
+    let helper = lir
+        .functions
+        .iter_mut()
+        .find(|function| function.is_default && function.source_name == "<default nested.ts:8:27>")
+        .expect("module lambda default");
+    let instruction = helper
+        .blocks
+        .iter_mut()
+        .flat_map(|block| &mut block.instructions)
+        .find(|instruction| instruction.raise_edge().is_some())
+        .expect("default body edge");
+    instruction
+        .traps
+        .retain(|trap| !matches!(trap.kind, l::TrapKind::Raise(_)));
+    compare(&hir, &lir, &mut findings);
+    assert!(
+        findings
+            .iter()
+            .any(|finding| finding.contains("exception edges; lexical scopes require")),
         "{findings:?}"
     );
 }
