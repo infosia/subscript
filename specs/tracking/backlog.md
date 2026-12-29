@@ -115,6 +115,9 @@ implementation commit of that section.
     initializer (`const G: string = gns() ?? "d";`). `tsc`
     accepts each. The checker has no statement before the
     initializer for the stored receiver (§82.1 rule 3, §438.2).
+    Measured: one HIR expression that holds a prefix and a
+    value runs 130 of 132 forms in the three tiers
+    (`specs/tracking/m91-initializer-prefix.md`).
 
 89. A string-literal alias beside a `string`, forms that
     `tsc` accepts and that are S100 (§437.5 items 2 to 4, 8):
