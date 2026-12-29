@@ -120,6 +120,13 @@ implementation commit of that section.
       `Enum | null`, and `find` on `A[]` stay as they are; they
       are not open items.
 
+91. `??`, `?.`, and a compound assignment on a receiver that
+    is not a place are S100 in an initializer: a parameter
+    default, a field initializer, and a module `const`
+    initializer (`const G: string = gns() ?? "d";`). `tsc`
+    accepts each. The checker has no statement before the
+    initializer for the stored receiver (§82.1 rule 3, §438.2).
+
 89. A string-literal alias beside a `string`, forms that
     `tsc` accepts and that are S100 (§437.5 items 2 to 4, 8):
     an alias with `string | undefined` in a conditional and in
