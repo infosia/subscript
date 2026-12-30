@@ -486,3 +486,4 @@ Every section, with its status:
 | §443 | A lambda default with no annotation reads an earlier local | active | [`s443-a-lambda-default-with-no-annotation-reads-an-earlier-local.md`](compiler/s443-a-lambda-default-with-no-annotation-reads-an-earlier-local.md) |
 | §444 | A method that writes `this` is rejected on a value that no place holds | active | [`s444-a-method-that-writes-this-is-rejected-on-a-value-that-no-place-holds.md`](compiler/s444-a-method-that-writes-this-is-rejected-on-a-value-that-no-place-holds.md) |
 | §445 | A capture and a declaration of a lambda can have one name | active | [`s445-a-capture-and-a-declaration-of-a-lambda-can-have-one-name.md`](compiler/s445-a-capture-and-a-declaration-of-a-lambda-can-have-one-name.md) |
+| §446 | The early step of a lambda default is an independent body | active | [`s446-the-early-step-of-a-lambda-default-is-an-independent-body.md`](compiler/s446-the-early-step-of-a-lambda-default-is-an-independent-body.md) |
