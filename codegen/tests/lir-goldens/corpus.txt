@@ -122332,6 +122332,634 @@ fn f24 "<lambda a614-default-call-order.ts:20:12>" kind=Lambda exported=false ge
   value %0: Data(Str) name=Some("v")
   b0 Some("entry"):
     -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a614-default-call-order.ts", line: 20, col: 84 } }
+===== a632-capture-and-declaration-one-name =====
+module initializer=None
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "<group environment 13>" value=false descriptor=false boundary=false align=None @ a632-capture-and-declaration-one-name.ts:20:119
+  field d3 "n": I32 defaulted=false absence=false foreign=None @ a632-capture-and-declaration-one-name.ts:20:119
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseStringEquals"
+intrinsic Json.26 "ParseAliasValue"
+intrinsic Json.27 "ParseArrayLen"
+intrinsic Json.28 "ParseArrayGet"
+intrinsic Json.29 "ParseObjectGet"
+intrinsic Json.30 "ParseFailure"
+intrinsic Json.31 "ParseRecord"
+intrinsic Json.32 "ParseField"
+intrinsic Json.33 "ParseIndex"
+intrinsic Json.34 "ParseRelabel"
+intrinsic Json.35 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Regex.18 "Literal"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "row0" kind=Free exported=false generator=false async=false -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:6:10
+  can-raise
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %1: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(12))(Integer(3):I32) @ a632-capture-and-declaration-one-name.ts:6:51
+    %1: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(13))(Integer(3):I32) @ a632-capture-and-declaration-one-name.ts:6:86
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 6, col: 119 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 6, col: 119 } }] @ a632-capture-and-declaration-one-name.ts:6:119
+    %3: Data(Str) = Template([Operand { index: 0, format: I32 }])(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 6, col: 116 } }] @ a632-capture-and-declaration-one-name.ts:6:116
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%3) @ a632-capture-and-declaration-one-name.ts:6:110
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 6, col: 10 } }
+fn f2 "row1" kind=Free exported=false generator=false async=false -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:8:10
+  can-raise
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %1: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(14))(Integer(3):I32) @ a632-capture-and-declaration-one-name.ts:8:51
+    %1: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(15))(Integer(3):I32) @ a632-capture-and-declaration-one-name.ts:8:86
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 8, col: 144 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 8, col: 144 } }] @ a632-capture-and-declaration-one-name.ts:8:144
+    %3: Data(Str) = Template([Operand { index: 0, format: I32 }])(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 8, col: 141 } }] @ a632-capture-and-declaration-one-name.ts:8:141
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%3) @ a632-capture-and-declaration-one-name.ts:8:135
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 8, col: 10 } }
+fn f3 "row2" kind=Free exported=false generator=false async=false -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:10:10
+  can-raise
+  value %0: Data(Func(FuncType { params: [I32, I32], ret: I32 })) name=None
+  value %1: Data(I32) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Func(FuncType { params: [I32, I32], ret: I32 })) = MakeClosure(FunctionId(16))(Integer(7):I32) @ a632-capture-and-declaration-one-name.ts:10:48
+    %1: Data(I32) = Call(CallTarget { kind: ClosureDefault { helper: FunctionId(17), lambda: FunctionId(16) }, parameter_types: [Data(Func(FuncType { params: [I32, I32], ret: I32 })), Data(I32)], return_type: Some(Data(I32)) })(%0, Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 10, col: 66 } }] @ a632-capture-and-declaration-one-name.ts:10:66
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32, I32], ret: I32 })), Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%0, Integer(1):I32, %1) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 10, col: 123 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 10, col: 123 } }] @ a632-capture-and-declaration-one-name.ts:10:123
+    %3: Data(Str) = Template([Operand { index: 0, format: I32 }])(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 10, col: 120 } }] @ a632-capture-and-declaration-one-name.ts:10:120
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%3) @ a632-capture-and-declaration-one-name.ts:10:114
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 10, col: 10 } }
+fn f4 "row3" kind=Free exported=false generator=false async=false -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:12:10
+  can-raise
+  value %0: Data(Func(FuncType { params: [I32, I32], ret: I32 })) name=None
+  value %1: Data(I32) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Func(FuncType { params: [I32, I32], ret: I32 })) = MakeClosure(FunctionId(18))(Integer(7):I32) @ a632-capture-and-declaration-one-name.ts:12:48
+    %1: Data(I32) = Call(CallTarget { kind: ClosureDefault { helper: FunctionId(19), lambda: FunctionId(18) }, parameter_types: [Data(Func(FuncType { params: [I32, I32], ret: I32 })), Data(I32)], return_type: Some(Data(I32)) })(%0, Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 12, col: 61 } }] @ a632-capture-and-declaration-one-name.ts:12:61
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32, I32], ret: I32 })), Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%0, Integer(1):I32, %1) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 12, col: 118 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 12, col: 118 } }] @ a632-capture-and-declaration-one-name.ts:12:118
+    %3: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32, I32], ret: I32 })), Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%0, Integer(1):I32, Integer(2):I32) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 12, col: 126 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 12, col: 126 } }] @ a632-capture-and-declaration-one-name.ts:12:126
+    %4: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%2, %3) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 12, col: 115 } }] @ a632-capture-and-declaration-one-name.ts:12:115
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%4) @ a632-capture-and-declaration-one-name.ts:12:109
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 12, col: 10 } }
+fn f5 "row4" kind=Free exported=false generator=false async=false -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:14:10
+  can-raise
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %1: Data(Func(FuncType { params: [I32, I32], ret: I32 })) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(20))(Integer(7):I32) @ a632-capture-and-declaration-one-name.ts:14:48
+    %1: Data(Func(FuncType { params: [I32, I32], ret: I32 })) = MakeClosure(FunctionId(21))(Integer(7):I32) @ a632-capture-and-declaration-one-name.ts:14:107
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 152 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 152 } }] @ a632-capture-and-declaration-one-name.ts:14:152
+    %3: Data(Str) = Template([Operand { index: 0, format: I32 }])(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 149 } }] @ a632-capture-and-declaration-one-name.ts:14:149
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%3) @ a632-capture-and-declaration-one-name.ts:14:143
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 10 } }
+fn f6 "row5" kind=Free exported=false generator=false async=false -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:16:10
+  can-raise
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %1: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(23))(Integer(7):I32) @ a632-capture-and-declaration-one-name.ts:16:48
+    %1: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(24))(Integer(7):I32) @ a632-capture-and-declaration-one-name.ts:16:107
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 16, col: 140 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 16, col: 140 } }] @ a632-capture-and-declaration-one-name.ts:16:140
+    %3: Data(Str) = Template([Operand { index: 0, format: I32 }])(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 16, col: 137 } }] @ a632-capture-and-declaration-one-name.ts:16:137
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%3) @ a632-capture-and-declaration-one-name.ts:16:131
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 16, col: 10 } }
+fn f7 "row6" kind=Free exported=false generator=false async=false -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:18:10
+  can-raise
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %1: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %2: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(25))(Integer(3):I32, Integer(10):I32) @ a632-capture-and-declaration-one-name.ts:18:62
+    %1: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(26))(Integer(3):I32, Integer(10):I32) @ a632-capture-and-declaration-one-name.ts:18:93
+    %2: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(27))(Integer(3):I32, Integer(10):I32) @ a632-capture-and-declaration-one-name.ts:18:130
+    %3: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 163 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 163 } }] @ a632-capture-and-declaration-one-name.ts:18:163
+    %4: Data(Str) = Template([Operand { index: 0, format: I32 }])(%3) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 160 } }] @ a632-capture-and-declaration-one-name.ts:18:160
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%4) @ a632-capture-and-declaration-one-name.ts:18:154
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 10 } }
+fn f8 "w" kind=Free exported=false generator=false async=true -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:20:16
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 16 } }]
+  param %0 "n": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:20:18
+  value %0: Data(I32) name=Some("n")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 42 } }
+fn f9 "row7" kind=Free exported=false generator=false async=true -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:20:69
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 69 } }]
+  can-raise
+  value %0: Data(Class(ClassId(1))) name=None
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(Func(FuncType { params: [], ret: AsyncHandle(I32) })) name=None
+  value %3: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) name=None
+  value %4: Data(AsyncHandle(I32)) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(Str) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a632-capture-and-declaration-one-name.ts:20:69
+    %0: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 119 } }] @ a632-capture-and-declaration-one-name.ts:20:119
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) @ a632-capture-and-declaration-one-name.ts:20:119
+    StoreAddress(%1, Integer(3):I32) @ a632-capture-and-declaration-one-name.ts:20:119
+    %2: Data(Func(FuncType { params: [], ret: AsyncHandle(I32) })) = MakeClosure(FunctionId(28))(%0) @ a632-capture-and-declaration-one-name.ts:20:119
+    %3: Data(Func(FuncType { params: [I32], ret: AsyncHandle(I32) })) = MakeClosure(FunctionId(29))(%0) @ a632-capture-and-declaration-one-name.ts:20:175
+    %4: Data(AsyncHandle(I32)) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: AsyncHandle(I32) }))], return_type: Some(Data(AsyncHandle(I32))) })(%2) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 240 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 240 } }] @ a632-capture-and-declaration-one-name.ts:20:240
+    -> Suspend { kind: AsyncHandle { handle: ValueId(4), owned: true }, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 234 }, successor: BlockId(1), resume_value: Some(ValueId(5)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 234 } }, Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 234 } }] }
+  b1(%5: Data(I32)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 234 } }] @ a632-capture-and-declaration-one-name.ts:20:234
+    %6: Data(Str) = Template([Operand { index: 0, format: I32 }])(%5) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 231 } }] @ a632-capture-and-declaration-one-name.ts:20:231
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%6) @ a632-capture-and-declaration-one-name.ts:20:225
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 69 } }
+fn f10 "row8" kind=Free exported=false generator=false async=false -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:22:10
+  can-raise
+  value %0: Data(Func(FuncType { params: [], ret: I32 })) name=None
+  value %1: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(Str) name=None
+  b0 Some("entry"):
+    %0: Data(Func(FuncType { params: [], ret: I32 })) = MakeClosure(FunctionId(30))(Integer(3):I32) @ a632-capture-and-declaration-one-name.ts:22:51
+    %1: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(31))(Integer(3):I32) @ a632-capture-and-declaration-one-name.ts:22:102
+    %2: Data(I32) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: I32 }))], return_type: Some(Data(I32)) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 135 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 135 } }] @ a632-capture-and-declaration-one-name.ts:22:135
+    %3: Data(Str) = Template([Operand { index: 0, format: I32 }])(%2) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 132 } }] @ a632-capture-and-declaration-one-name.ts:22:132
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%3) @ a632-capture-and-declaration-one-name.ts:22:126
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 10 } }
+fn f11 "main" kind=Free exported=true generator=false async=true -> Void entry=b0 @ a632-capture-and-declaration-one-name.ts:24:23
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 23 } }]
+  can-raise
+  b0 Some("entry"):
+    CollectionPoll() @ a632-capture-and-declaration-one-name.ts:24:23
+    Call(CallTarget { kind: Function(FunctionId(1)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 47 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 47 } }] @ a632-capture-and-declaration-one-name.ts:24:47
+    Call(CallTarget { kind: Function(FunctionId(2)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 55 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 55 } }] @ a632-capture-and-declaration-one-name.ts:24:55
+    Call(CallTarget { kind: Function(FunctionId(3)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 63 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 63 } }] @ a632-capture-and-declaration-one-name.ts:24:63
+    Call(CallTarget { kind: Function(FunctionId(4)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 71 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 71 } }] @ a632-capture-and-declaration-one-name.ts:24:71
+    Call(CallTarget { kind: Function(FunctionId(5)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 79 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 79 } }] @ a632-capture-and-declaration-one-name.ts:24:79
+    Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 87 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 87 } }] @ a632-capture-and-declaration-one-name.ts:24:87
+    Call(CallTarget { kind: Function(FunctionId(7)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 95 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 95 } }] @ a632-capture-and-declaration-one-name.ts:24:95
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(9)), parameter_types: [], return_type: None }, operands: [] }, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 103 }, successor: BlockId(1), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 103 } }] }
+  b1 Some("async-call.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 103 } }] @ a632-capture-and-declaration-one-name.ts:24:103
+    Call(CallTarget { kind: Function(FunctionId(10)), parameter_types: [], return_type: None })() traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 117 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 117 } }] @ a632-capture-and-declaration-one-name.ts:24:117
+    -> Return { value: None, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 24, col: 23 } }
+fn f12 "<lambda a632-capture-and-declaration-one-name.ts:6:51>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:6:51
+  can-raise
+  param %0 "n": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:6:51
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(I32) = Call(CallTarget { kind: LambdaSelf(FunctionId(13)), parameter_types: [Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%0, %0) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 6, col: 62 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 6, col: 62 } }] @ a632-capture-and-declaration-one-name.ts:6:62
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 6, col: 62 } }
+fn f13 "<lambda a632-capture-and-declaration-one-name.ts:6:86>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:6:86
+  param %0 "n": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:6:86
+  param %1 "n": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:6:86
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(I32) name=Some("n")
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Binary(Mul)(%1, Integer(2):I32) @ a632-capture-and-declaration-one-name.ts:6:103
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 6, col: 103 } }
+fn f14 "<lambda a632-capture-and-declaration-one-name.ts:8:51>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:8:51
+  can-raise
+  param %0 "n": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:8:51
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(I32) = Call(CallTarget { kind: LambdaSelf(FunctionId(15)), parameter_types: [Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%0, %0) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 8, col: 62 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 8, col: 62 } }] @ a632-capture-and-declaration-one-name.ts:8:62
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 8, col: 62 } }
+fn f15 "<lambda a632-capture-and-declaration-one-name.ts:8:86>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:8:86
+  param %0 "n": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:8:86
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:8:86
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Binary(Mul)(%1, Integer(2):I32) @ a632-capture-and-declaration-one-name.ts:8:115
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 8, col: 122 } }
+fn f16 "<lambda a632-capture-and-declaration-one-name.ts:10:48>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:10:48
+  param %0 "k": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:10:48
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:10:48
+  param %2 "y": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:10:48
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=Some("y")
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %3: Data(I32) = Binary(Add)(%1, %2) @ a632-capture-and-declaration-one-name.ts:10:100
+    %4: Data(I32) = Binary(Add)(%3, Integer(50):I32) @ a632-capture-and-declaration-one-name.ts:10:100
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 10, col: 93 } }
+fn f17 "<default a632-capture-and-declaration-one-name.ts:10:66>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:10:66
+  param %0 "k": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:10:66
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:10:66
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(I32) name=Some("x")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 10, col: 66 } }
+fn f18 "<lambda a632-capture-and-declaration-one-name.ts:12:48>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:12:48
+  param %0 "k": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:12:48
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:12:48
+  param %2 "y": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:12:48
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=Some("y")
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %3: Data(I32) = Binary(Add)(%1, %2) @ a632-capture-and-declaration-one-name.ts:12:95
+    %4: Data(I32) = Binary(Add)(%3, Integer(50):I32) @ a632-capture-and-declaration-one-name.ts:12:95
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 12, col: 88 } }
+fn f19 "<default a632-capture-and-declaration-one-name.ts:12:61>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:12:61
+  param %0 "k": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:12:61
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:12:61
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(I32) name=Some("x")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 12, col: 61 } }
+fn f20 "<lambda a632-capture-and-declaration-one-name.ts:14:48>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:14:48
+  can-raise
+  param %0 "k": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:14:48
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(Func(FuncType { params: [I32, I32], ret: I32 })) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a632-capture-and-declaration-one-name.ts:14:48
+    %1: Data(Func(FuncType { params: [I32, I32], ret: I32 })) = MakeClosure(FunctionId(21))(%0) @ a632-capture-and-declaration-one-name.ts:14:84
+    %2: Data(I32) = Call(CallTarget { kind: ClosureDefault { helper: FunctionId(22), lambda: FunctionId(21) }, parameter_types: [Data(Func(FuncType { params: [I32, I32], ret: I32 })), Data(I32)], return_type: Some(Data(I32)) })(%1, Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 125 } }] @ a632-capture-and-declaration-one-name.ts:14:125
+    %3: Data(I32) = Call(CallTarget { kind: LambdaSelf(FunctionId(21)), parameter_types: [Data(I32), Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%0, Integer(1):I32, %2) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 84 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 84 } }] @ a632-capture-and-declaration-one-name.ts:14:84
+    %4: Data(I32) = Binary(Add)(%3, Integer(1000):I32) @ a632-capture-and-declaration-one-name.ts:14:84
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 77 } }
+fn f21 "<lambda a632-capture-and-declaration-one-name.ts:14:107>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:14:107
+  param %0 "k": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:14:107
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:14:107
+  param %2 "d": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:14:107
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=Some("d")
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %3: Data(I32) = Binary(Add)(%1, %2) @ a632-capture-and-declaration-one-name.ts:14:136
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 136 } }
+fn f22 "<default a632-capture-and-declaration-one-name.ts:14:125>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:14:125
+  param %0 "k": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:14:125
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:14:125
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(I32) name=Some("x")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 14, col: 125 } }
+fn f23 "<lambda a632-capture-and-declaration-one-name.ts:16:48>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:16:48
+  can-raise
+  param %0 "k": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:16:48
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(I32) name=None
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(I32) = Call(CallTarget { kind: LambdaSelf(FunctionId(24)), parameter_types: [Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%0, Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 16, col: 84 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 16, col: 84 } }] @ a632-capture-and-declaration-one-name.ts:16:84
+    %2: Data(I32) = Binary(Add)(%1, Integer(1000):I32) @ a632-capture-and-declaration-one-name.ts:16:84
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 16, col: 77 } }
+fn f24 "<lambda a632-capture-and-declaration-one-name.ts:16:107>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:16:107
+  param %0 "k": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:16:107
+  param %1 "x": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:16:107
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(I32) name=Some("x")
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Binary(Add)(%1, %0) @ a632-capture-and-declaration-one-name.ts:16:124
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 16, col: 124 } }
+fn f25 "<lambda a632-capture-and-declaration-one-name.ts:18:62>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:18:62
+  can-raise
+  param %0 "n": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:18:62
+  param %1 "m": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:18:62
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(I32) name=Some("m")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Call(CallTarget { kind: LambdaSelf(FunctionId(26)), parameter_types: [Data(I32), Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%0, %1, %0) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 73 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 73 } }] @ a632-capture-and-declaration-one-name.ts:18:73
+    %3: Data(I32) = Binary(Add)(%2, %1) @ a632-capture-and-declaration-one-name.ts:18:73
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 73 } }
+fn f26 "<lambda a632-capture-and-declaration-one-name.ts:18:93>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:18:93
+  can-raise
+  param %0 "n": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:18:93
+  param %1 "m": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:18:93
+  param %2 "m": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:18:93
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(I32) name=Some("m")
+  value %2: Data(I32) name=Some("m")
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %3: Data(I32) = Call(CallTarget { kind: LambdaSelf(FunctionId(27)), parameter_types: [Data(I32), Data(I32), Data(I32)], return_type: Some(Data(I32)) })(%0, %1, %2) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 110 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 110 } }] @ a632-capture-and-declaration-one-name.ts:18:110
+    %4: Data(I32) = Binary(Add)(%3, %0) @ a632-capture-and-declaration-one-name.ts:18:110
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 110 } }
+fn f27 "<lambda a632-capture-and-declaration-one-name.ts:18:130>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:18:130
+  param %0 "n": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:18:130
+  param %1 "m": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:18:130
+  param %2 "n": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:18:130
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(I32) name=Some("m")
+  value %2: Data(I32) name=Some("n")
+  value %3: Data(I32) name=None
+  b0 Some("entry"):
+    %3: Data(I32) = Binary(Mul)(%2, Integer(2):I32) @ a632-capture-and-declaration-one-name.ts:18:147
+    -> Return { value: Some(Value(ValueId(3))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 18, col: 147 } }
+fn f28 "<lambda a632-capture-and-declaration-one-name.ts:20:119>" kind=Lambda exported=false generator=false async=true -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:20:119
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 119 } }]
+  can-raise
+  param %0 "[[group environment]]": Data(Class(ClassId(1))) kind=OwnedEnvironment storage=None @ a632-capture-and-declaration-one-name.ts:20:119
+  value %0: Data(Class(ClassId(1))) name=Some("[[group environment]]")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(AsyncHandle(I32)) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a632-capture-and-declaration-one-name.ts:20:119
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) @ a632-capture-and-declaration-one-name.ts:20:119
+    %2: Data(I32) = LoadAddress(%1) @ a632-capture-and-declaration-one-name.ts:20:119
+    %3: Data(AsyncHandle(I32)) = Call(CallTarget { kind: LambdaSelf(FunctionId(29)), parameter_types: [Data(Class(ClassId(1))), Data(I32)], return_type: Some(Data(AsyncHandle(I32))) })(%0, %2) traps=[Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 151 } }] @ a632-capture-and-declaration-one-name.ts:20:151
+    -> Suspend { kind: AsyncHandle { handle: ValueId(3), owned: true }, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 145 }, successor: BlockId(1), resume_value: Some(ValueId(4)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 145 } }, Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 145 } }] }
+  b1(%4: Data(I32)) Some("async-handle.resume"):
+    AwaitRaise() count=Uncounted traps=[Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 145 } }] @ a632-capture-and-declaration-one-name.ts:20:145
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 145 } }
+fn f29 "<lambda a632-capture-and-declaration-one-name.ts:20:175>" kind=Lambda exported=false generator=false async=true -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:20:175
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 175 } }]
+  param %0 "[[group environment]]": Data(Class(ClassId(1))) kind=OwnedEnvironment storage=None @ a632-capture-and-declaration-one-name.ts:20:175
+  param %3 "n": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:20:175
+  value %0: Data(Class(ClassId(1))) name=Some("[[group environment]]")
+  value %1: Address(AddressType { pointee: I32, array_base: None }) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=Some("n")
+  value %4: Data(I32) name=None
+  value %5: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a632-capture-and-declaration-one-name.ts:20:175
+    %1: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) @ a632-capture-and-declaration-one-name.ts:20:175
+    %2: Data(I32) = LoadAddress(%1) @ a632-capture-and-declaration-one-name.ts:20:175
+    -> Suspend { kind: AsyncCall { target: CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(I32)], return_type: Some(Data(I32)) }, operands: [ValueId(3)] }, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 208 }, successor: BlockId(1), resume_value: Some(ValueId(4)), arguments: [], ownership: [], invalidates: [], traps: [Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 208 } }] }
+  b1(%4: Data(I32)) Some("async-call.resume"):
+    AwaitRaise() count=Uncounted @ a632-capture-and-declaration-one-name.ts:20:208
+    %5: Data(I32) = Binary(Mul)(%4, Integer(2):I32) @ a632-capture-and-declaration-one-name.ts:20:207
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 20, col: 207 } }
+fn f30 "<lambda a632-capture-and-declaration-one-name.ts:22:51>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:22:51
+  can-raise
+  param %0 "n": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:22:51
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(Array(I32)) name=None
+  value %2: Data(Func(FuncType { params: [I32], ret: I32 })) name=None
+  value %3: Data(Array(I32)) name=None
+  value %4: Address(AddressType { pointee: I32, array_base: Some(ValueId(3)) }) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(I32) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a632-capture-and-declaration-one-name.ts:22:51
+    %1: Data(Array(I32)) = ArrayLiteral(Integer(1):I32, Integer(2):I32) traps=[Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 62 } }, Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 63 } }, Trap { kind: Allocation, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 66 } }] @ a632-capture-and-declaration-one-name.ts:22:62
+    %2: Data(Func(FuncType { params: [I32], ret: I32 })) = MakeClosure(FunctionId(31))(%0) @ a632-capture-and-declaration-one-name.ts:22:73
+    %3: Data(Array(I32)) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 9, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(I32)), Data(Func(FuncType { params: [I32], ret: I32 }))], return_type: Some(Data(Array(I32))) })(%1, %2) invalidates=[ValueId(1)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 62 } }, Trap { kind: Call, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 62 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 62 } }] @ a632-capture-and-declaration-one-name.ts:22:62
+    %4: Address(AddressType { pointee: I32, array_base: Some(ValueId(3)) }) = AddressOfIndex { checked: true }(%3, Integer(0):I32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 62 } }, Trap { kind: IndexRead, pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 62 } }] @ a632-capture-and-declaration-one-name.ts:22:62
+    %5: Data(I32) = LoadAddress(%4) @ a632-capture-and-declaration-one-name.ts:22:62
+    %6: Data(I32) = Binary(Add)(%5, %0) @ a632-capture-and-declaration-one-name.ts:22:62
+    -> Return { value: Some(Value(ValueId(6))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 62 } }
+fn f31 "<lambda a632-capture-and-declaration-one-name.ts:22:102>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a632-capture-and-declaration-one-name.ts:22:102
+  param %0 "n": Data(I32) kind=Capture storage=None @ a632-capture-and-declaration-one-name.ts:22:102
+  param %1 "n": Data(I32) kind=Explicit storage=None @ a632-capture-and-declaration-one-name.ts:22:102
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(I32) name=Some("n")
+  value %2: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Binary(Mul)(%1, Integer(2):I32) @ a632-capture-and-declaration-one-name.ts:22:119
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a632-capture-and-declaration-one-name.ts", line: 22, col: 119 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

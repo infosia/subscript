@@ -214,7 +214,7 @@ site.
    the build with "duplicate local". The annotated form
    stops at the pin; the form with no annotation ran there
    and read the local of the reader. A call after the
-   declaration runs. Rare. 20 review files.
+   declaration runs. Rare. 20 review files. Closed by §445.
 2. The early step does not isolate the expression state of
    the reader: the depth of an array literal, and the marks
    of a JSON argument and of a `for…of` subject. A member

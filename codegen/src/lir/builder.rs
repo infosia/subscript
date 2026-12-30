@@ -136,6 +136,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 )?;
             }
         }
+        // compiler.md §445.1: parameters hide captures in an inner scope.
+        if builder.kind == l::FunctionKind::Lambda {
+            builder.scopes.push(HashMap::new());
+        }
         for parameter in builder.function.params.clone() {
             builder.add_parameter(
                 parameter.name,
@@ -143,6 +147,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 l::ParameterKind::Explicit,
                 parameter.pos,
             )?;
+        }
+        // compiler.md §445.1: body declarations hide captures and parameters.
+        if builder.kind == l::FunctionKind::Lambda {
+            builder.scopes.push(HashMap::new());
         }
         if builder.function.is_generator {
             builder.generator_cleanup.push(l::GeneratorCleanup::new(
@@ -915,8 +923,12 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                         .is_some_and(|scope| scope.get(&parameter.source_name) == Some(&binding))
             });
             let parameter = self.parameters.iter().any(|parameter| {
+                let depth = usize::from(
+                    self.kind == l::FunctionKind::Lambda
+                        && parameter.kind == l::ParameterKind::Explicit,
+                );
                 self.scopes
-                    .first()
+                    .get(depth)
                     .is_some_and(|scope| scope.get(&parameter.source_name) == Some(&binding))
             });
             if entry.ty == l::ValueType::Data(Type::TaskGroup) && !parameter {
@@ -1131,6 +1143,69 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
 mod exit_tests {
     use super::*;
     use subscript_compiler::{check_program, SourceFile};
+
+    // compiler.md §445.2: each lambda scope rejects duplicate names.
+    // The control uses one name in the capture, parameter, and body scopes.
+    // Cost: one checker call and seven small function builds.
+    #[test]
+    fn two_declarations_in_one_scope_fail() {
+        let module = check_program(&[SourceFile::new(
+            "scope.ts",
+            "function probe(n: i32): void { const x = 1; } \
+             function captureSource(): void { const x = 1; const read = (): i32 => x; read(); }",
+        )])
+        .unwrap();
+        for kind in [l::FunctionKind::Lambda, l::FunctionKind::Free] {
+            for case in 0..4 {
+                if kind == l::FunctionKind::Free && case == 3 {
+                    continue;
+                }
+                let mut lowering =
+                    Lowering::new(&module, false, in_place_filter::InPlaceMode::Normal).unwrap();
+                let mut input = FunctionInput::from(module.functions[0].clone());
+                input.params[0].name = "x".into();
+                let hir::Stmt::Let { init, .. } = &module.functions[1].body[1] else {
+                    panic!("expected a lambda declaration");
+                };
+                let hir::ExprKind::Lambda { captures, .. } = &init.kind else {
+                    panic!("expected a lambda");
+                };
+                let capture = captures[0].clone();
+                let captures = match case {
+                    2 => vec![capture.clone(), capture],
+                    3 => vec![capture],
+                    _ => Vec::new(),
+                };
+                if case == 0 {
+                    input.params.push(input.params[0].clone());
+                }
+                if case == 1 {
+                    input.params.clear();
+                    input.body.push(input.body[0].clone());
+                }
+                let result = FunctionBuilder::new(
+                    &mut lowering,
+                    l::FunctionId(0),
+                    input,
+                    kind.clone(),
+                    None,
+                    captures,
+                )
+                .and_then(|mut builder| {
+                    builder.lower_statements(&builder.function.body.clone())?;
+                    builder.finish()
+                });
+                if case == 3 {
+                    result.unwrap();
+                } else {
+                    assert!(result
+                        .unwrap_err()
+                        .message
+                        .contains("duplicate local `x` in one scope"));
+                }
+            }
+        }
+    }
 
     #[test]
     fn a_reachable_cfg_end_cannot_contradict_the_body_predicate() {

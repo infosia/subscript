@@ -60,20 +60,72 @@ its body declares that name.
 
 - An accept entry, Red at the pin (the build stops there),
   with each row of the table that stops. Three tiers give the
-  golden. It is `js-comparable`.
-- A test compares the output of each row with a value written
-  by hand, in the dev tier, the ship tier, and the
-  interpreter.
-- A test builds the LIR form that stays wrong: two
-  declarations of one name in one scope still fail the
-  verifier or the builder.
+  golden. It is `js-comparable`. The golden holds the values
+  of `node`; the corpus gate compares it in each tier, so no
+  second test runs the entry.
+- A test builds the LIR forms that stay wrong for a function
+  of the lambda kind: two parameters of one name, two body
+  declarations of one name, and one capture two times still
+  fail in the builder.
 - `check` and `run` of `corpus/` and `examples/` against the
   pin: no difference apart from the new entry. The count of
   accept entries whose emitted C differs, with the reason.
 - The LIR text golden moves only if the form of rule 1
   changes the text; the report says which.
 
-### 445.3 Not in this section
+### 445.3 The form in the code
+
+`FunctionBuilder::new` (`codegen/src/lir/builder.rs`) gives a
+function of the lambda kind three name scopes: the captures
+and the environment, the explicit parameters, and the body. A
+group member, a lambda in no group, the state function of an
+async lambda, a default function of a lambda, and a group
+value use this one constructor. The interpreter runs the same
+LIR. No lowering makes a generator lambda with a capture. The
+release at an exit finds an explicit parameter of a lambda in
+the second scope.
+
+### 445.4 Open
+
+1. A parameter that hides a capture, and that a lambda in the
+   body writes, gets one more frame slot than the same
+   program with another name: the address analysis
+   (`codegen/src/lir/address_taken.rs`) names a declaration
+   by name and position, and a capture and a parameter of a
+   lambda both have the position of the lambda. The value is
+   right. 38 of 538 pairs of emitted C.
+2. `let c = 0; const inc = (): void => { c++; }; const use = (c: i32): i32 => { inc(); return c; };`
+   is S009 at the pin and now; `tsc` accepts. Backlog
+   item 109.
+3. Not run by a review: the tree of round 2 (tests only); hot
+   reload of a group with a hidden name; the interpreter
+   outside the corpus.
+
+### 445.5 Phase Review
+
+Two jobs of the coding agent and one review.
+
+- Round 1 changed the builder. `a632` stops the build at the
+  pin. The emitted C of the 619 older accept entries is equal
+  to the pin. 98 earlier review programs with this stop run.
+- Review (the tree of round 1): CRITICAL 0, MAJOR 0, MINOR 3.
+  1,144 generated programs (8 types, 19 kinds of a hidden
+  name, 8 shapes): the 954 that are accepted equal `node` in
+  the dev and ship tiers, and the 324 that the pin runs equal
+  the pin. About 180 more programs: one difference from
+  `node`, which is the copy of a value class. Peak memory of
+  10 programs at 200,000 iterations agrees within 0.2 MB with
+  the same program with another name. A parameter and a body
+  declaration of one name stay S017 in 22 programs.
+- Round 2 (tests only): the unit test builds the lambda kind,
+  and the test that ran `a632` a second time is removed. The
+  first acceptance text asked for that test; the corpus gate
+  does the same work.
+- §443.5 item 1 is closed by this section.
+
+Gate: `gate full 024b97a377cfc1799addec795ed9c052ad393a53 dirty:6 debug 4893/0/10 release 4870/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit 0`. The moved golden is the LIR text golden, which gains `a632`. The Linux and Windows gates did not run.
+
+### 445.6 Not in this section
 
 - A declaration identity for each local of the checked
   program.
