@@ -166,7 +166,9 @@ implementation commit of that section.
 
 107. `function q(a: i32, c = num(b), b: i32 = 2)` passes the
     check and a call stops the build with "unknown local";
-    `tsc` gives TS2373. A function default with no annotation
+    `tsc` gives TS2373. The annotated form is S016 "unknown name";
+    with a global of that name (`c: i32 = b0, b0: i32 = 2`) it
+    runs and reads the global (measured at `6cd2c41d`). A function default with no annotation
     that is a lambda reading a parameter has a false S009.
     A method default `b = new Box<T>(this.t)` in a generic
     class is S100; the annotated form runs. `(a = (): string => b, b: string = "x")`
