@@ -488,3 +488,4 @@ Every section, with its status:
 | §445 | A capture and a declaration of a lambda can have one name | active | [`s445-a-capture-and-a-declaration-of-a-lambda-can-have-one-name.md`](compiler/s445-a-capture-and-a-declaration-of-a-lambda-can-have-one-name.md) |
 | §446 | The early step of a lambda default is an independent body | active | [`s446-the-early-step-of-a-lambda-default-is-an-independent-body.md`](compiler/s446-the-early-step-of-a-lambda-default-is-an-independent-body.md) |
 | §447 | A truth test of a nullable value with no false value | active | [`s447-a-truth-test-of-a-nullable-value-with-no-false-value.md`](compiler/s447-a-truth-test-of-a-nullable-value-with-no-false-value.md) |
+| §448 | A defaulted descriptor member as a test in a statement place | active | [`s448-a-defaulted-descriptor-member-as-a-test-in-a-statement-place.md`](compiler/s448-a-defaulted-descriptor-member-as-a-test-in-a-statement-place.md) |

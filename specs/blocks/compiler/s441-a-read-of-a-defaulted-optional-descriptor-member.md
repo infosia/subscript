@@ -50,6 +50,8 @@ type of the read stays the type of the member.
    - the test of `if`, `while`, `do`, `for`, and `? :`, and
      the operand of `!`, for a `boolean` member;
    - the left operand of `||`, for a `boolean` member;
+   - the left operand of `&&` in a statement place, for a
+     `boolean` member (§448);
    - an operand of `&&`, or the right operand of `||`, only
      where that expression is itself a test or an operand of
      `!`, `&&`, or `||` in a test;
@@ -129,6 +131,8 @@ consumes it. The form carries that fact as follows.
   permit. `&&` and `||` that hold a test permit write a test
   permit for each operand. `||` with no permit writes a value
   permit for its left operand only.
+- `&&` in a statement place writes a test permit for its left
+  operand (§448).
 - A call writes a value permit for an argument only if the
   parameter of the resolved callee has a default.
 - A `switch` writes a value permit for its discriminant only
