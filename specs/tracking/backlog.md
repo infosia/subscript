@@ -140,11 +140,16 @@ implementation commit of that section.
     inner declaration hides it"; `tsc` accepts (§445.4
     item 2).
 
-105. At the module top level, a `const` lambda with a default
-    inside a block callback has a false S100:
-    `const total = [4, 5].reduce((a, n) => { const twice = (x: i32, k: i32 = 2): i32 => x * k; return a + twice(n); }, 1);`
-    gives "`twice` expects 0 argument(s)". In a function it
-    runs (review 5 of §443; the pin has it too).
+105. In the initializer of a module global with no type
+    annotation, a block callback with no annotations that
+    declares a `const` lambda with a default, and calls it
+    with fewer arguments, has a false S100:
+    `const v = [4, 5].reduce((a, n) => { const twice = (x: i32, k: i32 = 2): i32 => x * k; return a + twice(n); }, 1);`
+    gives "`twice` expects 0 argument(s)". An annotation on
+    the global or on the callback, a call with each argument,
+    a function declaration, and the same code in a function
+    each run (measured at `487f350d`; review 5 of §443).
+    Rare: three conditions.
 
 89. A string-literal alias beside a `string`, forms that
     `tsc` accepts and that are S100 (§437.5 items 2 to 4, 8):
