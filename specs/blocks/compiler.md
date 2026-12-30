@@ -490,3 +490,4 @@ Every section, with its status:
 | §447 | A truth test of a nullable value with no false value | active | [`s447-a-truth-test-of-a-nullable-value-with-no-false-value.md`](compiler/s447-a-truth-test-of-a-nullable-value-with-no-false-value.md) |
 | §448 | A defaulted descriptor member as a test in a statement place | active | [`s448-a-defaulted-descriptor-member-as-a-test-in-a-statement-place.md`](compiler/s448-a-defaulted-descriptor-member-as-a-test-in-a-statement-place.md) |
 | §449 | Logical assignment of a nullable value with no false value | active | [`s449-logical-assignment-of-a-nullable-value-with-no-false-value.md`](compiler/s449-logical-assignment-of-a-nullable-value-with-no-false-value.md) |
+| §450 | The `undefined` token as a value of a `T \| undefined` type | active | [`s450-the-undefined-token-as-a-value-of-an-undefined-type.md`](compiler/s450-the-undefined-token-as-a-value-of-an-undefined-type.md) |

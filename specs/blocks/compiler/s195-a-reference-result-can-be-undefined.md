@@ -72,6 +72,9 @@ Problem, measured at the pin `ee65e587`:
 2. Each other position gives S012. This includes `return undefined;`
    in a function whose result is `T | null` (`tsc` gives TS2322), an
    assignment, an argument, an initializer, and an operand of `??`.
+   *(Amended by §450: the token is a value at the right side of
+   `=`, as an operand of `?:`, and as the right operand of `??`, for
+   a `T | undefined` type.)*
 3. A function whose result is `T | undefined` returns with
    `return undefined;` or `return <expr>;`. A `return;` and an end of
    the body that control reaches give S012. `tsc` accepts both forms;

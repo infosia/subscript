@@ -70,8 +70,8 @@ The prelude is `class A { x: i32 = 7; }` and
    method, a mirror declaration, a parameter property, an index
    accessor, a function that the host calls, a Worker entry, and a
    function with an optional parameter that a program reads as a
-   value); `a = undefined` (§195.2 rule 2); a truth test `if (a)`
-   (C24); and each position of §195.1 rule 5 for a written
+   value); `a = undefined` (§195.2 rule 2; accepted since §450); a
+   truth test `if (a)` (C24; accepted since §447); and each position of §195.1 rule 5 for a written
    `T | undefined` annotation.
 8. **A class method with such a parameter implements an interface
    member** under §406 rule 9 and §412 rule 5. A call through the
