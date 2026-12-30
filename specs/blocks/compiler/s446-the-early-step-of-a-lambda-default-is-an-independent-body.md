@@ -35,7 +35,20 @@ checker, and the default takes them from the reader.
    of a body that is checked at its declaration. A field of
    the expression state that a later section adds is set
    aside in that one place.
-3. **No other program changes.**
+3. **No other program changes, apart from these two kinds.**
+   Each new verdict is the verdict of the same body where a
+   plain statement reaches it first.
+   - The depth of an array literal is set aside for each
+     independent body, not only for a default of a lambda. A
+     generic class whose constructor default holds an array
+     of handles, with its first instance inside an array
+     literal, had a false S013 and now runs.
+   - A lambda that stands in a JSON argument or in a `for…of`
+     subject, with a default that holds `as object`, ran and
+     is now S011, as the same lambda in a plain statement is.
+
+   *(Changed 2026-12-30 after the review, which measured the
+   two kinds.)*
 
 ### 446.2 Acceptance
 
@@ -61,6 +74,59 @@ checker, and the default takes them from the reader.
 - `check` and `run` of `corpus/` and `examples/` against the
   pin: no difference.
 
-### 446.3 Not in this section
+### 446.3 The form in the code
+
+`enter_independent_body` and `leave_independent_body`
+(`check/top_level_flow.rs`) set aside and restore 16 flags and
+the depth of an array literal. The defaults step uses the pair
+in `decide_lambda_parameters` (the two early paths) and in
+`check_lambda_body`. The other callers of the pair are the
+on-demand decision of an initializer, a generator body, a
+pending function body, a generic instance, a constraint
+check, and a class instance.
+
+### 446.4 Open
+
+1. The body of a lambda in a JSON argument or in a `for…of`
+   subject accepts `n as object`; the same body in a plain
+   statement is S011. At the pin too. Contrived.
+2. No test holds the generic class row of rule 3.
+3. `compiler/tests/lambda_default_expression_state.rs` has
+   rows for three fields: the depth of an array literal, the
+   JSON argument, and the `for…of` subject. By reading, no
+   source reaches the 14 other fields around a call of a
+   later group member; the file does not say so. The JSON and
+   `for…of` rows test the read before the declaration only.
+4. `forward_read_pin_results`
+   (`codegen/tests/lambda_default_scope.rs`) has a comment
+   that calls its expected values results of the pin.
+5. Not run by a review: a Worker lambda, a `TaskGroup` local
+   in a default, the interpreter, hot reload.
+
+### 446.5 Phase Review
+
+One job of the coding agent and one review.
+
+- Round 1. 25,346 earlier review programs on the pin and on
+  the new build: 18 differ, each with a reader in an array
+  literal, a JSON argument, or a `for…of` subject. Ten lose a
+  false S013 and run, three lose a second S013, three get
+  back an S011. `corpus/` and `examples/`: no difference.
+- Review: CRITICAL 0, MAJOR 0, MINOR 4 (items 1 to 4 above;
+  the first two changed rule 3). About 2,790 programs. 912
+  programs over each caller of the pair, with a reader
+  outside an array and at depth 1 and 2: the codes and the
+  count of the diagnostics of one declaration are equal for
+  each reader, and no S013 is lost. 1,720 programs over the
+  two early paths: the verdict with a reader equals the
+  verdict of the member alone. The removed insert and the
+  removed clone were duplicates (72 and 64 programs equal on
+  the two builds).
+- §443.5 items 2, 5, and 6 are closed by this section, apart
+  from the shared captures of a frame.
+
+Gate: `gate full 56c2482b3f3d33b9d2a4c8735142c4f9df838b83 dirty:5 debug 4896/0/10 release 4873/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0`. The Linux and Windows gates did not run.
+
+### 446.6 Not in this section
 
 - Backlog items 96, 97, 105, 107.

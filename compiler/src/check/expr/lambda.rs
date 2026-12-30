@@ -441,7 +441,7 @@ impl<'p> Checker<'p> {
     ) -> crate::check::lambda_group::LambdaFlow {
         let is_async = record.is_async;
         let saved = crate::check::lambda_group::LambdaFlow {
-            narrowed: fx.narrowed.clone(),
+            narrowed: std::mem::take(&mut fx.narrowed),
             finally_ended_narrowing: std::mem::take(&mut fx.finally_ended_narrowing),
             ended_shared_narrowing: std::mem::take(&mut fx.ended_shared_narrowing),
             loop_break_facts: std::mem::take(&mut fx.loop_break_facts),
@@ -454,7 +454,6 @@ impl<'p> Checker<'p> {
         };
         fx.frames.push(record);
         fx.scopes.push(parameters);
-        let saved_narrowed = std::mem::take(&mut fx.narrowed);
         // compiler.md §376 rules 9 and 10: a binding keeps its facts if it
         // has no write, or if it is stable at the lambda and `tsc` keeps
         // the fact.
@@ -462,7 +461,8 @@ impl<'p> Checker<'p> {
             crate::check::write_position::captured_binding(fx, key)
                 .is_some_and(|(local, start)| local.keeps_fact_at(start))
         };
-        fx.narrowed = saved_narrowed
+        fx.narrowed = saved
+            .narrowed
             .iter()
             .filter(|fact| {
                 // compiler.md §322 rule 1: only a non-async immediate callee keeps the static field fact.
@@ -482,7 +482,8 @@ impl<'p> Checker<'p> {
         // compiler.md §374 rule 15: where `tsc` keeps the fact of a binding
         // that the lambda body does not keep, a member read of that binding
         // in the body has the shared site.
-        for fact in saved_narrowed
+        for fact in saved
+            .narrowed
             .iter()
             .filter(|fact| fact.narrows_type() && !fact.contains('.'))
         {
@@ -619,7 +620,6 @@ impl<'p> Checker<'p> {
             }
             if let Some(scope) = fx.scopes.last_mut() {
                 scope.pending.remove(&p.name);
-                scope.parameter_names.insert(p.name.clone());
             }
             let local = Local {
                 annotated: p.annotated,
@@ -753,13 +753,17 @@ impl<'p> Checker<'p> {
             self.enter_lambda(record, parameters, called_at_once, fx)
         };
         let hir_params = defaults.unwrap_or_else(|| {
-            self.check_lambda_parameter_defaults(
+            // compiler.md §446: defaults do not inherit the expression state of the reader.
+            let context = self.enter_independent_body();
+            let defaults = self.check_lambda_parameter_defaults(
                 &mut params,
                 &a.params,
                 &pos,
                 fx,
                 reaction_parameter,
-            )
+            );
+            self.leave_independent_body(context);
+            defaults
         });
         // compiler.md §443.1a: publish the parameter decision before the body.
         if let Some(scope) = fx

@@ -355,6 +355,7 @@ impl<'p> Checker<'p> {
         if record.defaults.is_some() {
             return record;
         }
+        let context = self.enter_independent_body();
         record.origin_start = fx.async_origins.len();
         let called = !record.frame.deferred;
         let saved = self.enter_lambda(record.frame.clone(), record.parameters, called, fx);
@@ -373,9 +374,10 @@ impl<'p> Checker<'p> {
         record.origins = Some((origins, groups));
         record.shadowed = fx.shadowed_narrowing_scopes.remove(&(fx.scopes.len() - 1));
         record.parameters = fx.scopes.pop().unwrap_or_default();
-        record.frame = fx.frames.pop().unwrap_or_else(|| record.frame.clone());
+        record.frame = fx.frames.pop().unwrap_or(record.frame);
         self.exit_lambda(saved, fx);
         record.defaults = Some(defaults);
+        self.leave_independent_body(context);
         #[cfg(test)]
         super::lambda_decision_tests::record(self);
         record

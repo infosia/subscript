@@ -9,8 +9,10 @@ pub(super) enum BodyPhase {
 }
 
 impl<'p> Checker<'p> {
-    pub(super) fn enter_independent_body(&mut self) -> [bool; 16] {
-        [
+    // compiler.md §446: each independent body starts with an empty expression state.
+    pub(super) fn enter_independent_body(&mut self) -> ([bool; 16], usize) {
+        let depth = std::mem::take(&mut self.array_literal_depth);
+        let flags = [
             std::mem::take(&mut self.in_for_of_subject),
             std::mem::take(&mut self.in_json_argument),
             self.suspend_container_context(),
@@ -27,10 +29,12 @@ impl<'p> Checker<'p> {
             std::mem::take(&mut self.task_group_type),
             std::mem::take(&mut self.task_group_local),
             std::mem::take(&mut self.task_group_parameters),
-        ]
+        ];
+        (flags, depth)
     }
 
-    pub(super) fn leave_independent_body(&mut self, saved: [bool; 16]) {
+    pub(super) fn leave_independent_body(&mut self, (saved, depth): ([bool; 16], usize)) {
+        self.array_literal_depth = depth;
         self.in_for_of_subject = saved[0];
         self.in_json_argument = saved[1];
         self.in_poisoned_context = saved[2];

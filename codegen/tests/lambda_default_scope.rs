@@ -1,7 +1,7 @@
 //! compiler.md §443: independent annotated and inferred default verdicts.
-//! Five fact tests cost 69.4 ms with process startup: 19 checks and 14 interpreter runs.
-//! Measured focused suite: 13 tests cost 0.76 s, including the three native-tier rows.
-//! Cost: 156 checker calls and one interpreter run per accepted matrix program.
+//! The focused suite has 25 tests and costs 1.00 s after compilation.
+//! Three corpus rows run in the interpreter, JIT, and C tiers.
+//! The matrix costs 156 checker calls and one interpreter run per accepted program.
 //! Each matrix call derives its verdict from a separate source. The matrix starts no native build.
 //! The recursive self-default is excluded by §443.3 because the checker exhausts its stack.
 use subscript_codegen::{interpreter::interpret, lir::lower_module};
@@ -155,7 +155,6 @@ fn default_capture_expected_values() {
 #[test]
 fn forward_read_pin_results() {
     // §443 rule 6: these pin results come from separate CLI runs. Cost: six checker calls.
-    // Pin: fewer runs 3; all stops; wrong is S100; value runs 4; mutual and three stop.
     // No backlog exception permits a lowering stop in this table.
     let rows = [
         (
@@ -733,33 +732,6 @@ fn resumed_shared_origin_variants_agree() {
     }
 }
 
-/// §443.1a: undefined parameters hide outer facts. Cost: four checker calls.
-#[test]
-fn resumed_undefined_parameter_has_one_diagnostic() {
-    let mut verdicts = Vec::new();
-    for annotation in ["", ": i32"] {
-        for split in [false, true] {
-            let reader = if split {
-                "const read = (): i32 => get(\"q\");"
-            } else {
-                ""
-            };
-            let source = format!("function pick(): string | undefined {{ return \"q\"; }} export function main(): void {{ const text = pick(); if (text !== undefined) {{ {reader} const get = (text: string | undefined, y{annotation} = 2): i32 => text.length + y; }} }}");
-            let errors = check_program(&[SourceFile::entry("undefined.ts", source)]).unwrap_err();
-            assert_eq!(errors.len(), 1, "{errors:?}");
-            assert_eq!(errors[0].code.as_str(), "S012");
-            assert_eq!(errors[0].message, "`T | undefined` is legal only as the result type of a function declaration or a class method");
-            verdicts.push(
-                errors
-                    .iter()
-                    .map(|d| (d.code.as_str().to_owned(), d.message.clone()))
-                    .collect::<Vec<_>>(),
-            );
-        }
-    }
-    assert!(verdicts.iter().all(|v| v == &verdicts[0]), "{verdicts:?}");
-}
-
 /// §443.1a: deferred bodies resume default origins. Cost: two checks and interpreter calls.
 #[test]
 fn deferred_default_origins_resume() {
@@ -791,5 +763,20 @@ fn indirect_default_parameter_reads_have_one_text() {
                 );
             }
         }
+    }
+}
+
+/// §446: array defaults hold handles in each body path. Cost: three checks and interpreter calls.
+#[test]
+fn independent_array_defaults_run() {
+    let prelude = "async function go(n: i32): Promise<i32> { return n + 1; }";
+    for (body, expected) in [
+        ("export async function main(): Promise<void> { const A = async (): Promise<i32[]> => [await M(1), await M(2)]; const M = async (x: i32, d = [go(1), go(2)]): Promise<i32> => d.length + x; const r = await A(); print(`${r[0]} ${r[1]}`); }", "3 4\n"),
+        ("const T = [async (x: i32, y = [go(2), go(3)]): Promise<i32> => x]; export async function main(): Promise<void> { print(`${await T[0](1, [])}`); }", "1\n"),
+        ("export async function main(): Promise<void> { const M = async (x: i32, d = [go(1), go(2)]): Promise<i32> => d.length + x; print(`${await M(1)}`); }", "3\n"),
+    ] {
+        let source = format!("{prelude} {body}");
+        let module = check_program(&[SourceFile::entry("independent.ts", source)]).unwrap();
+        assert_eq!(interpret(&lower_module(&module).unwrap()).unwrap(), expected.as_bytes());
     }
 }

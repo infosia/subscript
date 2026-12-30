@@ -164,10 +164,6 @@ implementation commit of that section.
     `l: X | null` with `X extends A`; and `p = null; const t:
     C | null = p;` (`tsc` narrows `p` to `null`). Rare.
 
-103. The early step of a lambda default does not isolate the
-    expression state of the reader (§443.5 item 2), and the
-    test and comment items of §443.5 items 5 and 6. Do them
-    in the next round that changes `check/expr/lambda.rs`.
 107. `function q(a: i32, c = num(b), b: i32 = 2)` passes the
     check and a call stops the build with "unknown local";
     `tsc` gives TS2373. A function default with no annotation
@@ -183,7 +179,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §445 did not run on that host. The Windows
+    `525f516d`: §407 to §446 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -264,6 +260,7 @@ tier alone ranks below groups 2 to 5a.
 ## 6. Contrived or MINOR (about 110)
 
 - A method on a value that no place holds: §444.4 items 1 to 5, 7.
+- A lambda default: §443.5 items 3, 4, 7; §445.4 item 1; §446.4 items 1 to 4.
 - Narrowing and flow: §155, §158, §163, §164, §315–§318, §330.5
   items 1–3, §331.5 item 1, §332.5
   items 1, 2, §333.5 item 1,
