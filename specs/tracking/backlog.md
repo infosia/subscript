@@ -37,10 +37,11 @@ implementation commit of that section.
     (`(x: i32, y: i32 = k): i32 => { const k = 50; … }`), in
     both forms and at the pin. `tsc` accepts.
 
-100. A method that changes `this`, called on a value-class
-    result that no place holds (`mk().bump()`,
-    `(q ?? d).bump()`), changes a copy with no diagnostic. A
-    store in the same position is S100 (§441 rule 3b).
+108. A method or a store on an element of a fresh dynamic
+    array of a value class (`h.arr.slice(0)[0].bump()`,
+    `[new V()][0].x = 5`) and on `new R().v` changes storage
+    that nothing reads, with no diagnostic (§444.4 item 6).
+    Rare.
 
 ## 1a. Programs that the checker accepts and `tsc` rejects
 
@@ -184,7 +185,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §443 did not run on that host. The Windows
+    `525f516d`: §407 to §444 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
@@ -264,6 +265,7 @@ tier alone ranks below groups 2 to 5a.
 
 ## 6. Contrived or MINOR (about 110)
 
+- A method on a value that no place holds: §444.4 items 1 to 5, 7.
 - Narrowing and flow: §155, §158, §163, §164, §315–§318, §330.5
   items 1–3, §331.5 item 1, §332.5
   items 1, 2, §333.5 item 1,

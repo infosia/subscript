@@ -710,6 +710,7 @@ rejection_classes! {
         RuleCode::S100,
         Diverges(Divergence::WriteThroughValueTemporary),
     ),
+    Self::MethodWritesValueTemporary => (RuleCode::S100, Diverges(Divergence::MethodWritesValueTemporary)),
     Self::ElementMethodMovesArray => (
         RuleCode::S100,
         Diverges(Divergence::ElementMethodMovesArray),

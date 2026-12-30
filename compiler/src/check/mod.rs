@@ -1427,3 +1427,6 @@ pub(super) struct CheckedLambdaDefaults {
 
 #[cfg(test)]
 mod lambda_decision_tests;
+
+#[cfg(test)]
+mod method_temporary_tests;

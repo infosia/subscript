@@ -69,6 +69,7 @@ fn former_value_decorator_is_an_unknown_decorator() {
 /// after the rows of `expected_first`. Lines are derived from reading the
 /// corpus files; r02 and r05 both map to S002 (no dynamic code evaluation).
 const EXPECTED: &[(&str, RuleCode, u32)] = &[
+    ("r732-method-writes-value-temporary.ts", RuleCode::S100, 25),
     ("r107-async-worker-entry.ts", RuleCode::S100, 20),
     ("r109-worker-module-global.ts", RuleCode::S100, 18),
     ("r110-new-worker.ts", RuleCode::S100, 13),

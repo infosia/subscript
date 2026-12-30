@@ -10694,3 +10694,8 @@ FILE	E	main.ts
 @Descriptor class D { x?: i32 = 1; } export function main(): void { const d: D = {}; const x: i32 = d.x; }
 END FILE
 END PROGRAM
+PROGRAM	method-writes-value-temporary			0
+FILE	E	target/s154/forms/method-writes-value-temporary/main.ts
+@ValueType class V { x: i32 = 0; bump(): void { this.x++; } } export function main(): void { new V().bump(); }
+END FILE
+END PROGRAM

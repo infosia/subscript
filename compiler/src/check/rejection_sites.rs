@@ -376,6 +376,7 @@ pub(crate) enum RejectionSite {
     MirrorGeneratorType,
     WriteThroughValueTemporary,
     ElementMethodMovesArray,
+    MethodWritesValueTemporary,
     MirrorAnonymousCallback,
     MirrorCallbackProvenanceMissing,
     GenericInstanceExpansionLimit,

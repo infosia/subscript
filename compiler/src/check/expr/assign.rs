@@ -623,43 +623,26 @@ impl<'p> Checker<'p> {
     /// temporary writes a copy. A reference class or a dynamic array on the
     /// path ends the walk, because the write reaches shared storage.
     fn reject_write_through_value_temporary(&mut self, path: &hir::Expr) {
-        let mut step = path;
-        loop {
-            let (ExprKind::Field { obj, .. } | ExprKind::Index { obj, .. }) = &step.kind else {
-                return;
-            };
-            let value_storage = self.is_value_class(&obj.ty)
+        let (ExprKind::Field { obj, .. } | ExprKind::Index { obj, .. }) = &path.kind else {
+            return;
+        };
+        if let Some(root) = crate::check::element_receiver::value_temporary(obj, |ty| {
+            self.is_value_class(ty)
                 || matches!(
-                    self.apparent_type(&obj.ty),
+                    self.apparent_type(ty),
                     Type::FixedArray(..) | Type::IterResult(_)
-                );
-            if !value_storage {
-                return;
-            }
-            let mut root = obj.as_ref();
-            while let ExprKind::Cast(inner) = &root.kind {
-                root = inner;
-            }
-            match &root.kind {
-                ExprKind::Field { .. } | ExprKind::Index { .. } => step = root,
-                ExprKind::Local(..)
-                | ExprKind::Global(_, _)
-                | ExprKind::This
-                | ExprKind::Prefix { .. } => return,
-                _ => {
-                    let result = self.type_name(&root.ty);
-                    self.reject_subset(
-                        RejectionSite::WriteThroughValueTemporary,
-                        format!(
-                            "this write changes a copy of the `{result}` result, and nothing \
-                             reads that copy; bind the result to a variable, or assign to the \
-                             source"
-                        ),
-                        path.pos.clone(),
-                    );
-                    return;
-                }
-            }
+                )
+        }) {
+            let result = self.type_name(&root.ty);
+            self.reject_subset(
+                RejectionSite::WriteThroughValueTemporary,
+                format!(
+                    "this write changes a copy of the `{result}` result, and nothing reads that \
+                 copy; \
+                 bind the result to a variable, or assign to the source"
+                ),
+                path.pos.clone(),
+            );
         }
     }
 

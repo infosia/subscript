@@ -250,6 +250,8 @@ pub enum Divergence {
     WriteThroughValueTemporary,
     /// A method that can move the array of its element runs on old storage.
     ElementMethodMovesArray,
+    /// A discarded method call writes an unheld value copy.
+    MethodWritesValueTemporary,
     /// Classes lower to C layouts and enums to integer constants; neither has a run-time object.
     EnumObjectMember,
     /// No first-class value is decided for a direct call target.
@@ -1174,6 +1176,7 @@ impl Divergence {
         Divergence::ThisInValueTypeArrow,
         Divergence::WriteThroughValueTemporary,
         Divergence::ElementMethodMovesArray,
+        Divergence::MethodWritesValueTemporary,
         Divergence::EnumObjectMember,
         Divergence::StaticMethodValueForm,
         Divergence::MethodAssignment,

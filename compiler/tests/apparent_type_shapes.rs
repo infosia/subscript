@@ -621,14 +621,20 @@ const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup { name: "diagnostic-type-name", reason: "Diagnostic names preserve the declared parameter identity (§143 rule 1b).", sites: &[
         ("type_rules.rs", "type_name", 0x8245fa141bdc8bec),
     ] },
-    AllowGroup { name: "element-receiver-walk", reason: "The element receiver check reads the assembled module, which holds no opaque instance (§135 rule 1, §221).", sites: &[
+    AllowGroup { name: "element-receiver-walk", reason: "The element receiver check reads the assembled module, which holds no opaque instance (§135 rule 1, §221, §444).", sites: &[
+        ("element_receiver_effects.rs", "other_effects", 0x7806739836f45124),
+        ("element_receiver_effects.rs", "place_root", 0x45a76c64847fead7),
+        ("element_receiver_effects.rs", "root_class", 0xe79dd781d274a148),
         ("element_receiver.rs", "callbacks", 0x53e4f9bb23e79090),
         ("element_receiver.rs", "cross_boundary", 0xdfe5697e2a0fecc7),
         ("element_receiver.rs", "crossed_element", 0xcc761ac0b9a48667),
         ("element_receiver.rs", "expr", 0x8e472868b7752ad2),
         ("element_receiver.rs", "dispose", 0xc04a44fcc997cb13),
         ("element_receiver.rs", "is_value_class", 0xcc141d822a5e2a22),
-        ("element_receiver.rs", "method_call", 0x2f3042f5f91679f),
+        ("element_receiver.rs", "method_call", 0x7b2a61fab99bb63f),
+        ("element_receiver.rs", "temporary_diagnostics", 0x7806739836f45124),
+        ("element_receiver.rs", "value_storage", 0xbac90b8d315b9642),
+        ("method_temporary_tests.rs", "the_shared_walk_distinguishes_roots_and_stops_at_boxes", 0x1cb33d5ed69308c5),
         ("element_receiver.rs", "reach", 0x1e9b01d38520aca1),
         ("element_receiver.rs", "record_move", 0x7862a5a212353090),
     ]},

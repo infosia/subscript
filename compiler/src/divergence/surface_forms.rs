@@ -671,3 +671,10 @@ pub(super) const NULLABLE_SWITCH_LABEL: DivergenceEntry = DivergenceEntry {
     why: "A nullable switch label needs an absence test first (§428 rule 3). Use !== null for null and !== undefined for undefined.",
     collision: "C24",
 };
+
+pub(super) const METHOD_WRITES_VALUE_TEMPORARY: DivergenceEntry = DivergenceEntry {
+    ts: "@ValueType class V { x: i32 = 0; bump(): void { this.x++; } } export function main(): void { new V().bump(); }",
+    subscript: "@ValueType class V { x: i32 = 0; bump(): void { this.x++; } } export function main(): void { const v = new V(); v.bump(); print(`${v.x}`); }",
+    why: "A value result is a copy (C2). A discarded method call writes a copy that nothing reads.",
+    collision: "C2",
+};

@@ -504,6 +504,7 @@ pub(crate) const GENERAL_SITES: &[RejectionSite] = &[
     RejectionSite::MirrorGeneratorType,
     RejectionSite::WriteThroughValueTemporary,
     RejectionSite::ElementMethodMovesArray,
+    RejectionSite::MethodWritesValueTemporary,
     RejectionSite::UndefinedNullUnion,
     RejectionSite::UndefinedSpellingOutsideValue,
     RejectionSite::UndefinedResultBareReturn,

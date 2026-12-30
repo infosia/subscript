@@ -1659,3 +1659,4 @@ DefaultConstructorSignatureParameter	s436-constructor-signature-default	S100	a c
 DescriptorDefaultedMemberRead	s441-defaulted-read	S100	member `x` of `D`: tsc reads `i32 | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 LambdaDefaultParameterBeforeDeclaration	lambda-default-parameter-order.ts	S100	parameter `b` is read before its declaration
 LambdaDefaultParameterBeforeDeclaration	lambda-default-later-parameter.ts	S100	parameter `b` is read before its declaration
+MethodWritesValueTemporary	method-writes-value-temporary	S100	`V.bump` writes `this` at target/s154/forms/method-writes-value-temporary/main.ts:1:54, and this call runs it on a copy of the `V` result that nothing reads; bind the result to a variable, or call it on the source

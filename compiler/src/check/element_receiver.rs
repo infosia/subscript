@@ -1,3 +1,4 @@
+//! Checks method receivers (compiler.md §221 and §444).
 //! Rejects a method call on an array element if the method can move that
 //! array (compiler.md §221).
 //!
@@ -9,6 +10,8 @@
 //! costs O(types × graph). A program with no unstable receiver stops after
 //! the walks.
 
+#[path = "element_receiver_effects.rs"]
+mod effects;
 #[path = "element_receiver_fresh.rs"]
 mod fresh;
 
@@ -52,6 +55,8 @@ struct Graph<'a> {
     module: &'a hir::Module,
     lookup: hir::FunctionLookup<'a>,
     functions: HashMap<&'a Symbol, usize>,
+    function_names: HashMap<usize, &'a str>,
+    owner_classes: HashMap<usize, &'a str>,
     generators: HashSet<&'a Symbol>,
     methods: HashMap<(ClassId, &'a Symbol), usize>,
     constructors: Vec<usize>,
@@ -63,6 +68,15 @@ struct Graph<'a> {
     moves: Vec<Move<'a>>,
     sites: Vec<Site<'a>>,
     fresh_reads: HashSet<*const Expr>,
+    discarded: HashSet<*const Expr>,
+    temporary_calls: Vec<(&'a Expr, usize, usize)>,
+    expressions: Vec<(usize, &'a Expr)>,
+    statements: Vec<(usize, &'a Stmt)>,
+    locals: HashMap<(usize, String), Vec<Type>>,
+    local_lambdas: HashSet<(usize, String)>,
+    stores: Vec<(usize, &'a Expr)>,
+    receiver_calls: Vec<(usize, usize, &'a Expr)>,
+    lambda_parents: Vec<(usize, usize)>,
 }
 
 impl<'a> Graph<'a> {
@@ -71,6 +85,8 @@ impl<'a> Graph<'a> {
             module,
             lookup: hir::FunctionLookup::new(module),
             functions: HashMap::new(),
+            function_names: HashMap::new(),
+            owner_classes: HashMap::new(),
             generators: HashSet::new(),
             methods: HashMap::new(),
             constructors: Vec::with_capacity(module.classes.len()),
@@ -80,10 +96,20 @@ impl<'a> Graph<'a> {
             moves: Vec::new(),
             sites: Vec::new(),
             fresh_reads: HashSet::new(),
+            discarded: HashSet::new(),
+            temporary_calls: Vec::new(),
+            expressions: Vec::new(),
+            statements: Vec::new(),
+            locals: HashMap::new(),
+            local_lambdas: HashSet::new(),
+            stores: Vec::new(),
+            receiver_calls: Vec::new(),
+            lambda_parents: Vec::new(),
         };
         for function in &module.functions {
             let unit = graph.unit();
             graph.functions.insert(&function.symbol, unit);
+            graph.function_names.insert(unit, &function.name);
             if function.is_generator {
                 graph.generators.insert(&function.symbol);
             }
@@ -91,9 +117,12 @@ impl<'a> Graph<'a> {
         for (index, class) in module.classes.iter().enumerate() {
             let unit = graph.unit();
             graph.constructors.push(unit);
+            graph.owner_classes.insert(unit, &class.name);
             for method in &class.methods {
                 let unit = graph.unit();
                 graph.methods.insert((ClassId(index), &method.symbol), unit);
+                graph.function_names.insert(unit, &method.name);
+                graph.owner_classes.insert(unit, &class.name);
             }
         }
         graph
@@ -160,7 +189,22 @@ impl<'a> Graph<'a> {
         self.stmts(0, &module.top_level);
     }
 
+    // §444 rule 3a: checked locals carry names, not declaration identities.
+    fn declare_local(&mut self, unit: usize, name: &str, ty: &Type, lambda: bool) {
+        let key = (unit, name.to_string());
+        let declarations = self.locals.entry(key.clone()).or_default();
+        if declarations.is_empty() && lambda {
+            self.local_lambdas.insert(key);
+        } else {
+            self.local_lambdas.remove(&key);
+        }
+        declarations.push(ty.clone());
+    }
+
     fn walk_function(&mut self, unit: usize, function: &'a hir::Function) {
+        for parameter in &function.params {
+            self.declare_local(unit, &parameter.name, &parameter.ty, false);
+        }
         self.fresh_reads.extend(fresh::reads(
             &function.params,
             &function.body,
@@ -179,6 +223,24 @@ impl<'a> Graph<'a> {
     }
 
     fn stmt(&mut self, unit: usize, statement: &'a Stmt) {
+        self.statements.push((unit, statement));
+        match statement {
+            Stmt::Let { name, ty, init, .. } => {
+                self.declare_local(unit, name, ty, matches!(init.kind, ExprKind::Lambda { .. }));
+            }
+            Stmt::ForOf { name, ty, .. }
+            | Stmt::GeneratorForOf { name, ty, .. }
+            | Stmt::Try {
+                binding: Some((name, ty)),
+                ..
+            } => {
+                self.declare_local(unit, name, ty, false);
+            }
+            _ => {}
+        }
+        if let Stmt::Expr(value) = statement {
+            self.discarded.insert(value as *const Expr);
+        }
         match statement {
             // The checker wraps each `using` binding in this form.
             Stmt::Using { bindings, .. } => {
@@ -232,6 +294,7 @@ impl<'a> Graph<'a> {
     }
 
     fn expr(&mut self, unit: usize, expression: &'a Expr) {
+        self.expressions.push((unit, expression));
         let mut body = unit;
         match &expression.kind {
             ExprKind::LambdaMember(_) => {}
@@ -251,6 +314,7 @@ impl<'a> Graph<'a> {
                 }
             }
             ExprKind::Assign { target, value, .. } => {
+                self.stores.push((unit, target));
                 if let ExprKind::Field { obj, .. } = &target.kind {
                     if matches!(obj.ty, Type::Class(class) if self.is_mirror_class(class)) {
                         self.cross_boundary(std::slice::from_ref(value));
@@ -272,6 +336,10 @@ impl<'a> Graph<'a> {
                 self.fresh_reads
                     .extend(fresh::reads(params, statements, false));
                 body = self.unit();
+                for parameter in params {
+                    self.declare_local(body, &parameter.name, &parameter.ty, false);
+                }
+                self.lambda_parents.push((body, unit));
                 self.call(unit, Some(body));
                 let target = self.target(&expression.ty);
                 self.call(target, Some(body));
@@ -381,6 +449,15 @@ impl<'a> Graph<'a> {
         };
         let method = self.method(class, name);
         self.call(unit, method);
+        if let Some(target) = method {
+            self.receiver_calls.push((unit, target, receiver));
+            if (call.ty == Type::Void || self.discarded.contains(&(call as *const Expr)))
+                && value_temporary(receiver, |ty| self.value_storage(ty)).is_some()
+                && self.is_value_class(&receiver.ty)
+            {
+                self.temporary_calls.push((call, target, unit));
+            }
+        }
         let is_value = self
             .module
             .classes
@@ -398,6 +475,111 @@ impl<'a> Graph<'a> {
                 });
             }
         }
+    }
+
+    fn value_storage(&self, ty: &Type) -> bool {
+        self.is_value_class(ty) || matches!(ty, Type::FixedArray(..) | Type::IterResult(_))
+    }
+
+    fn starts_at_this(&self, place: &Expr) -> bool {
+        matches!(self.root_class(usize::MAX, place), effects::RootClass::This)
+    }
+
+    /// §444 rules 1 and 7: derive writes only when a discarded temporary call exists.
+    fn temporary_diagnostics(&self) -> Vec<Diagnostic> {
+        if self.temporary_calls.is_empty() {
+            return Vec::new();
+        }
+        #[cfg(test)]
+        WRITE_ANALYSES.with(|count| count.set(count.get() + 1));
+        let mut writes = vec![None; self.callers.len()];
+        for &(unit, target) in &self.stores {
+            if self.starts_at_this(target) {
+                writes[unit] = Some(&target.pos);
+            }
+        }
+        loop {
+            let mut changed = false;
+            for &(caller, callee, receiver) in &self.receiver_calls {
+                if writes[caller].is_none()
+                    && writes[callee].is_some()
+                    && self.starts_at_this(receiver)
+                {
+                    writes[caller] = writes[callee];
+                    changed = true;
+                }
+            }
+            for &(lambda, parent) in &self.lambda_parents {
+                if writes[parent].is_none() && writes[lambda].is_some() {
+                    writes[parent] = writes[lambda];
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        let effects = self.other_effects(&writes);
+        let mut reported = HashSet::new();
+        self.temporary_calls
+            .iter()
+            .filter_map(|&(call, unit, owner)| {
+                if effects[unit] {
+                    return None;
+                }
+                let write = writes[unit]?;
+                if !reported.insert((call.pos.file.clone(), call.pos.line, call.pos.col)) {
+                    return None;
+                }
+                let ExprKind::Call {
+                    callee: Callee::Method { recv, name },
+                    ..
+                } = &call.kind
+                else {
+                    return None;
+                };
+                let Type::Class(class) = recv.ty else {
+                    return None;
+                };
+                let definition = self.module.classes.get(class.0)?;
+                let label = super::identity::class_member_label(
+                    &self.module.classes,
+                    definition,
+                    name.full_text(),
+                );
+                let result = type_name(self.module, &recv.ty);
+                let mut owner = owner;
+                while let Some(&(_, parent)) = self
+                    .lambda_parents
+                    .iter()
+                    .find(|&&(lambda, _)| lambda == owner)
+                {
+                    owner = parent;
+                }
+                let class_instance = self
+                    .owner_classes
+                    .get(&owner)
+                    .copied()
+                    .filter(|name| name.contains('<'));
+                let instance = self
+                    .function_names
+                    .get(&owner)
+                    .filter(|name| name.contains('<'))
+                    .copied()
+                    .or(class_instance)
+                    .map_or_else(String::new, |name| format!(" (instance `{name}`)"));
+                Some(diagnostic(
+                    RejectionSite::MethodWritesValueTemporary,
+                    format!(
+                        "`{label}` writes `this` at {}:{}:{}, and this call runs it on a \
+                 copy of the `{result}` result that nothing reads; \
+                 bind the result to a variable, or call it on the source{instance}",
+                        write.file, write.line, write.col
+                    ),
+                    call.pos.clone(),
+                ))
+            })
+            .collect()
     }
 
     fn is_mirror_class(&self, class: ClassId) -> bool {
@@ -609,13 +791,40 @@ fn spelling(place: &Expr) -> Option<String> {
 pub(super) fn check(module: &hir::Module, class_sigs: &[ClassSig]) -> Result<(), Vec<Diagnostic>> {
     let mut graph = Graph::new(module);
     graph.walk_program();
-    if graph.sites.is_empty() {
-        return Ok(());
-    }
-    let diagnostics = graph.diagnostics(class_sigs);
+    let mut diagnostics = graph.temporary_diagnostics();
+    diagnostics.extend(graph.diagnostics(class_sigs));
+    diagnostics.sort_by(|a, b| {
+        (&a.pos.file, a.pos.line, a.pos.col).cmp(&(&b.pos.file, b.pos.line, b.pos.col))
+    });
     if diagnostics.is_empty() {
         Ok(())
     } else {
         Err(diagnostics)
     }
+}
+
+/// §218.1 rule 12a and §444 rule 2 share this receiver walk.
+pub(super) fn value_temporary(
+    mut root: &Expr,
+    value_storage: impl Fn(&Type) -> bool,
+) -> Option<&Expr> {
+    loop {
+        if !value_storage(&root.ty) {
+            return None;
+        }
+        match &root.kind {
+            ExprKind::Cast(inner) => root = inner,
+            ExprKind::Field { obj, .. } | ExprKind::Index { obj, .. } => root = obj,
+            ExprKind::Local(..)
+            | ExprKind::Global(..)
+            | ExprKind::This
+            | ExprKind::Prefix { .. } => return None,
+            _ => return Some(root),
+        }
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(super) static WRITE_ANALYSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
