@@ -175,6 +175,13 @@ impl<'p> Checker<'p> {
     ) -> hir::Expr {
         let mut storage = target.clone();
         self.restore_nullable_storage(&mut storage);
+        // §449 rules 1 and 2 decide from storage, before any presence fact.
+        let nullable_reference = self.nullable_has_no_false_value(&storage.ty);
+        let op = if op == LogicalAssign::Or && nullable_reference {
+            LogicalAssign::Nullish
+        } else {
+            op
+        };
         let (mut first, mut again) = self.stabilize_logical_place(target, prefix, fx);
         first.ty = storage.ty.clone();
         again.ty = storage.ty.clone();
@@ -196,6 +203,16 @@ impl<'p> Checker<'p> {
                     .nullish_assignment_type(&mut value, &inner, &storage.ty, fx)
                     .map(|result_ty| (inner, result_ty));
                 (value, result_ty)
+            }
+            LogicalAssign::And if nullable_reference => {
+                // §449 rule 2: use the conditional null-test facts (§447).
+                let test = self.null_test(first.clone(), pos.clone());
+                let (present, _) = self.narrowing_paths(&test, fx);
+                fx.narrowed.extend_facts(present);
+                fx.replace_finally_causes_at_facts();
+                let mut value = self.check_expr(&a.right, Some(&storage.ty), fx);
+                self.require_expr_assignable(&mut value, &storage.ty, fx, "the assignment");
+                (value, Some((storage.ty.clone(), storage.ty.clone())))
             }
             LogicalAssign::Or | LogicalAssign::And => {
                 let Some(value) = self.check_logical_boolean_value(a, &first, &storage.ty, op, fx)
@@ -253,6 +270,9 @@ impl<'p> Checker<'p> {
         let (cond, then, els) = match op {
             LogicalAssign::Nullish => (self.null_test(first, pos.clone()), read, assigned),
             LogicalAssign::Or => (first, read, assigned),
+            LogicalAssign::And if nullable_reference => {
+                (self.null_test(first, pos.clone()), assigned, read)
+            }
             LogicalAssign::And => (first, assigned, read),
         };
         hir::Expr {
@@ -622,6 +642,12 @@ impl<'p> Checker<'p> {
         if self.apparent_type(&read.ty) == Type::Error {
             return Checked::Expr(self.err_expr(pos));
         }
+        let nullable_reference = self.nullable_has_no_false_value(&read.ty);
+        let op = if op == LogicalAssign::Or && nullable_reference {
+            LogicalAssign::Nullish
+        } else {
+            op
+        };
         let (callee, mut args, parameter) = write;
         let skipped = Self::flow_edge_leaving_scopes(fx, fx.scopes.len());
         let value = match op {
@@ -637,6 +663,16 @@ impl<'p> Checker<'p> {
                 if self.apparent_type(&value.ty) != Type::Error {
                     self.require_expr_assignable(&mut value, &parameter, fx, "the assignment");
                 }
+                value
+            }
+            LogicalAssign::And if nullable_reference => {
+                // §449 rule 2: call reads take only facts the conditional gives.
+                let test = self.null_test(read.clone(), pos.clone());
+                let (present, _) = self.narrowing_paths(&test, fx);
+                fx.narrowed.extend_facts(present);
+                fx.replace_finally_causes_at_facts();
+                let mut value = self.check_expr(&a.right, Some(&parameter), fx);
+                self.require_expr_assignable(&mut value, &parameter, fx, "the assignment");
                 value
             }
             LogicalAssign::Or | LogicalAssign::And => {
@@ -686,6 +722,7 @@ impl<'p> Checker<'p> {
                 ty: Type::Bool,
                 pos: pos.clone(),
             },
+            LogicalAssign::And if nullable_reference => self.null_test(read, pos.clone()),
             LogicalAssign::And => read,
         };
         Checked::Stmt(hir::Stmt::If {

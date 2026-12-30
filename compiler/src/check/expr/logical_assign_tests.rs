@@ -6,7 +6,7 @@ use oxc_ast::ast;
 use super::LogicalAssign;
 use crate::{check_program, hir, Diagnostic, SourceFile};
 
-const BOX: &str = "class Box { v: i32 = 1; }\nfunction make(): Box { return new Box(); }\nfunction maybe(): Box | null { return null; }\nfunction touch(): void {}\nfunction flag(): boolean { return true; }\n";
+const BOX: &str = "class Box { v: i32 = 1; }\nfunction make(): Box { return new Box(); }\nfunction maybe(): Box | null { return null; }\nfunction touch(): void {}\nfunction evolve449(v: i32): Box { return new Box(); }\nfunction flag(): boolean { return true; }\nfunction take(v: Box | null): void {}\nclass Holder449 { x: Box | null = null; }\n";
 
 fn normalize_expr(expression: &mut hir::Expr) {
     expression.pos = crate::diag::Pos::new("identity.ts", 0, 0);
@@ -312,5 +312,134 @@ fn value_projection_receiver_is_never_copied() {
             let copied = text.starts_with("FixedArray(") || value_classes.contains(&text);
             assert!(!copied, "{body}: a value projection is copied: {ty:?}");
         }
+    }
+}
+
+// §449: nullable logical assignment uses the §199 conditional forms.
+#[test]
+fn nullable_reference_assignment_hir_and_facts() {
+    for prefix in ["let x: Box | null = maybe();", "const h = new Holder449();"] {
+        let place = if prefix.starts_with("const") {
+            "h.x"
+        } else {
+            "x"
+        };
+        let body = |op: &str| format!("{prefix} take({place} {op} make());");
+        assert_eq!(main_tail(&body("||=")), main_tail(&body("??=")));
+        assert_ne!(main_tail(&body("||=")), main_tail(&body("&&=")));
+    }
+    let prefix = "let x: Box | null = maybe();";
+    assert_eq!(
+        main_tail(&format!("{prefix} take(x &&= make());")),
+        main_tail(&format!("{prefix} take(x !== null ? (x = make()) : x);"))
+    );
+    assert!(checks("export function main(): void { let x: Box | null = maybe(); x ||= make(); print(`${x.v}`); }"));
+    assert!(!checks("export function main(): void { let x: Box | null = maybe(); x &&= make(); print(`${x.v}`); }"));
+    assert!(checks(
+        "export function main(): void { let x: Box | null = make(); x ||= make(); x &&= make(); }"
+    ));
+}
+
+#[test]
+fn nullable_reference_accessor_assignments() {
+    for op in ["||=", "&&="] {
+        assert!(checks(&format!("class H {{ stored: Box | null = null; get x(): Box | null {{ return this.stored; }} set x(v: Box | null) {{ this.stored = v; }} }} export function main(): void {{ const h = new H(); h.x {op} make(); }}")));
+    }
+}
+
+// §449 rule 4: compare every diagnostic, including notes and examples.
+#[test]
+fn other_places_keep_the_complete_logical_assignment_diagnostics() {
+    for (source, expected) in [
+        ("export function main(): void { let s: string | null = null; s ||= \"x\"; }", vec!["`||=` requires a boolean operand, got `string | null`"]),
+        ("export function main(): void { let s: string | null = null; s &&= \"x\"; }", vec!["`&&=` requires a boolean operand, got `string | null`"]),
+        ("function f(n?: i32): void { n ||= 1; } export function main(): void {}", vec!["`n` is an optional parameter, so a read needs the presence fact; read it where `n !== undefined` holds"]),
+        ("function f(n?: i32): void { n &&= 1; } export function main(): void {}", vec!["`n` is an optional parameter, so a read needs the presence fact; read it where `n !== undefined` holds"]),
+        ("type Alias = \"x\" | \"y\"; export function main(): void { let s: Alias | null = null; s ||= \"x\"; }", vec!["`||=` requires a boolean operand, got `Alias | null`"]),
+        ("type Alias = \"x\" | \"y\"; export function main(): void { let s: Alias | null = null; s &&= \"x\"; }", vec!["`&&=` requires a boolean operand, got `Alias | null`"]),
+        ("export function main(): void { let a: Box = make(); a ||= make(); }", vec!["`||=` requires a boolean operand, got `Box`"]),
+        ("export function main(): void { let a: Box = make(); a &&= make(); }", vec!["`&&=` requires a boolean operand, got `Box`"]),
+        ("@Descriptor class D { on?: boolean = false; } export function main(): void { const d: D = {}; d.on ||= true; }", vec!["member `on` of `D`: tsc reads `boolean | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression"]),
+        ("@Descriptor class D { on?: boolean = false; } export function main(): void { const d: D = {}; d.on &&= true; }", vec!["member `on` of `D`: tsc reads `boolean | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression"]),
+        ("function f<T>(t: T | null, v: T): void { t ||= v; } export function main(): void { f<string>(null, \"x\"); }", vec!["`||=` requires a boolean operand, got `string | null`"]),
+        ("function f<T>(t: T | null, v: T): void { t &&= v; } export function main(): void { f<string>(null, \"x\"); }", vec!["`&&=` requires a boolean operand, got `string | null`"]),
+    ] {
+        let diagnostics = check_program(&[SourceFile::new("control.ts", format!("{BOX}{source}"))]).expect_err("the place retains its rejection");
+        assert_eq!(diagnostics.iter().map(|d| d.message.as_str()).collect::<Vec<_>>(), expected, "{source}");
+    }
+}
+
+#[test]
+fn nullable_reference_generic_and_optional_storage() {
+    assert!(checks("function f<T>(p: T | null, v: T): T { p ||= v; return p; } export function main(): void { const b = f<Box>(null, make()); }"));
+    assert!(checks("function f(p?: Box): Box { p ||= make(); return p; } export function main(): void { const b = f(); }"));
+    assert!(checks("export function main(): void { const m = new Map<string, Box>(); let p = m.get(\"p\"); p ||= make(); print(`${p.v}`); }"));
+    assert!(!checks(
+        "function f(p?: Box): Box { p &&= make(); return p; } export function main(): void {}"
+    ));
+}
+
+// §449 rule 2: the null-test fact belongs to the conditional arm.
+#[test]
+fn nullable_and_rhs_reads_match_the_conditional() {
+    for (prefix, place, rhs) in [
+        ("let x: Box | null = maybe();", "x", "new Box()"),
+        ("let x: Box | null = maybe();", "x", "evolve449(x.v)"),
+        ("const h = new Holder449();", "h.x", "evolve449(h.x.v)"),
+    ] {
+        assert_eq!(
+            main_tail(&format!("{prefix} take({place} &&= {rhs});")),
+            main_tail(&format!(
+                "{prefix} take({place} !== null ? ({place} = {rhs}) : {place});"
+            ))
+        );
+    }
+    for (head, place, tail, accepted) in [
+        (
+            "function f(p: Box | null): void {",
+            "p",
+            "} export function main(): void {}",
+            true,
+        ),
+        (
+            "function f(p?: Box): void {",
+            "p",
+            "} export function main(): void {}",
+            true,
+        ),
+        (
+            "export function main(): void { const h = new Holder449();",
+            "h.x",
+            "}",
+            true,
+        ),
+        (
+            "class H { p: Box | null = null; f(): void {",
+            "this.p",
+            "} } export function main(): void {}",
+            true,
+        ),
+    ] {
+        for stmt in [
+            format!("{place} &&= new Box();"),
+            format!("{place} !== null ? ({place} = new Box()) : {place};"),
+        ] {
+            // §449 rule 2: a descendant read requires the presence fact.
+            let stmt = stmt.replace("new Box()", &format!("copy449({place}.v)"));
+            assert_eq!(
+                checks(&format!(
+                    "function copy449(v: i32): Box {{ return new Box(); }} {head}{stmt}{tail}"
+                )),
+                accepted && !(head.contains("p?:") && stmt.contains("!== null")),
+                "{head}{stmt}{tail}"
+            );
+        }
+    }
+    for stmt in [
+        "h.x &&= copy449(touch449(), h.x.v);",
+        "h.x !== null ? (h.x = copy449(touch449(), h.x.v)) : h.x;",
+        "h.x &&= copy449(0, other.x.v);",
+    ] {
+        assert!(!checks(&format!("function touch449(): i32 {{ return 0; }} function copy449(a: i32, b: i32): Box {{ return new Box(); }} export function main(): void {{ const h = new Holder449(); const other = new Holder449(); {stmt} }}")));
     }
 }

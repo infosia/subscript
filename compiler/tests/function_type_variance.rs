@@ -235,8 +235,8 @@ fn a_nullable_function_value_does_not_fit_a_function_place() {
 }
 
 /// Rules 2 and 5a: a nullable function value fits a nullable function
-/// place, and `??=` converts it to the type of its place. `||=` keeps the
-/// diagnostic of a non-boolean operand, as for the identical type.
+/// place, and `??=` converts it to the type of its place. §449 gives
+/// `||=` the same conversion.
 #[test]
 fn a_nullable_function_pair_fits_and_converts() {
     let module = program(
@@ -253,11 +253,7 @@ fn a_nullable_function_pair_fits_and_converts() {
         "let v: ((x: C) => C | null) | null = getNull(); v ||= maybeId(true);",
         "let v: ((x: C) => C | null) | null = getNull(); v ||= getNull();",
     ] {
-        let errors = program(body).expect_err(body);
-        assert_eq!(
-            errors[0].message, "`||=` requires a boolean operand, got `((C) => C | null) | null`",
-            "{body}"
-        );
+        program(body).unwrap_or_else(|errors| panic!("{body}: {errors:?}"));
     }
 }
 

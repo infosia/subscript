@@ -79,7 +79,7 @@ hold. `tsc` accepts each row and `node` runs each.
    an alias, and a type with no absence
    (`if (a)` for `a: A`). `&&` and `||` used for their value
    (`const v = a && a.x`, `a || b`), and `&&=` and `||=`, do
-   not change.
+   not change. *(§449 changed `&&=` and `||=` on 2026-12-30.)*
 7. **The diagnostic of a nullable type that has a false value
    names the two tests**: for `s: string | null` it shows
    `s !== null` and `s !== null && s !== ""`; for a numeric
@@ -146,7 +146,8 @@ does not change.
    accepted, and `tsc` gives TS2339 on `never`. The branch
    cannot run. The written test has the same result at the
    pin (backlog item 55). Contrived.
-4. `a ||= new A()` and `a &&= …` stay rejected; `tsc` accepts.
+4. `a ||= new A()` and `a &&= …` were rejected. Closed by
+   §449.
 5. `xs.at(-1)` for `A[]`, and `pop()` for an array of a value
    class, have a result type with no absence, so the truth
    test and the written test are each rejected. `tsc` accepts.
