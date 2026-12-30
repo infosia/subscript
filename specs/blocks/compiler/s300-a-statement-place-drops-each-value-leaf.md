@@ -32,7 +32,8 @@ expression as a value. These controls run at `464c4c9d`: `b ? k() : 2;`
    The branches need no common type.
 2. The left operand of `&&` and of `||`, and the condition of a
    conditional, keep their check: each is a `boolean` (C24 row 1: no
-   truth test on a value that is not `boolean`).
+   truth test on a value that is not `boolean`). *(§447 accepts a
+   nullable value of a type with no false value there.)*
 3. A leaf that a statement cannot hold keeps its diagnostic: a handle
    of an async call that nothing awaits keeps S013, and a counted value
    keeps its release (§70.3 rule 2) as in an expression statement.

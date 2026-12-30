@@ -144,7 +144,7 @@ Red first, at the pin, for each item that states it.
    is accepted, `tsc` gives TS18048, and `f()` stops the process on
    the two tiers. `a: A | null = null` has the same result, and so
    has the pin (§412.6 item 5, backlog item 53). Contrived.
-2. A truth test of the parameter stays rejected (C24): `if (a)`,
+2. *(Closed by §447.)* A truth test of the parameter stays rejected (C24): `if (a)`,
    `!a`, `a && a.x`, `a ? a.x : 0`. `tsc` accepts each. Realistic.
 3. `a = undefined`, `name?: T | null`, a parameter whose type is a
    type parameter, and an optional parameter of a lambda, of a
