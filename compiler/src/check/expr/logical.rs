@@ -20,6 +20,9 @@ impl<'p> Checker<'p> {
         if tested {
             self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Test);
             self.permit_descriptor(&b.right, crate::check::descriptor_read::Permit::Test);
+        } else if discarded_right {
+            // §448: the left operand in a statement place is a test (§441).
+            self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Test);
         } else if b.operator == ast::LogicalOperator::Or {
             self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Value);
         }

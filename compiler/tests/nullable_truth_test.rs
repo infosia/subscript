@@ -234,17 +234,21 @@ fn a_generic_definition_needs_no_instance() {
     }
 }
 
-/// Pin diagnostics remain on descriptor reads, narrowed scalars, and value uses.
+/// §441 and §448: diagnostics name descriptor reads, narrowed scalars, and value uses.
 #[test]
 fn pin_diagnostics_keep_their_places() {
     for (source, expected) in [
-        ("@Descriptor class D { on?: boolean = true; } function vd(): void {} function f(d: D): void { d.on && vd(); }", "member `on` of `D`: tsc reads `boolean | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression"),
+        ("@Descriptor class D { on?: boolean = true; } function vd(): void {} function f(d: D, k: boolean): void { k && d.on; }", "member `on` of `D`: tsc reads `boolean | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression"),
         ("@Descriptor class D { v?: i32 = 1; } function vd(): void {} function f(d: D): void { d.v || vd(); }", "logical operators require booleans, got `i32`"),
         ("function f(s: string | null): void { if (s === null) { return; } if (s) {} }", "condition must be boolean, got `string`"),
     ] {
         let errors = check_program(&[SourceFile::new("truth.ts", source)]).unwrap_err();
-        assert_eq!(errors.len(), 1, "{errors:?}");
-        assert_eq!(errors[0].message, expected);
+        let mut messages = vec![];
+        if source.contains("d.v ||") {
+            messages.push("member `v` of `D`: tsc reads `i32 | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression");
+        }
+        messages.push(expected);
+        assert_eq!(errors.iter().map(|e| e.message.as_str()).collect::<Vec<_>>(), messages);
     }
     for (decl, parameter, name, ty) in [
         ("", "s: string | null", "s", "string | null"),
@@ -300,6 +304,92 @@ fn statement_scalar_tests_show_the_value_alternative() {
                     .any(|e| e.example.is_some_and(|x| x.subscript.contains(value_test))),
                 "{errors:?}"
             );
+        }
+    }
+}
+
+/// §448 and §441: only the statement test gains a permit; no member fact follows.
+#[test]
+fn descriptor_statement_test_keeps_other_reads_rejected() {
+    for (field, body, ty, name) in [
+        ("on?: boolean = true;", "k && d.on;", "boolean", "on"),
+        ("n?: i32 = 1;", "d.n && vd();", "i32", "n"),
+        ("s?: string = \"x\";", "if (d.s) {}", "string", "s"),
+        (
+            "ns?: string | null = null;",
+            "if (d.ns) {}",
+            "string | null",
+            "ns",
+        ),
+        ("m?: A = new A();", "if (d.m) {}", "A", "m"),
+        (
+            "na?: A | null = null;",
+            "if (d.na) { print(`${d.na.x}`); }",
+            "A | null",
+            "na",
+        ),
+        (
+            "na?: A | null = null;",
+            "d.na && vd(); const w: A | null = d.na;",
+            "A | null",
+            "na",
+        ),
+        (
+            "on?: boolean = true;",
+            "const v: boolean = d.on && k;",
+            "boolean",
+            "on",
+        ),
+        (
+            "on?: boolean = true;",
+            "d.on && vd(); const v: boolean = d.on;",
+            "boolean",
+            "on",
+        ),
+    ] {
+        let source = format!("class A {{ x: i32 = 1; }} @Descriptor class D {{ {field} }} function vd(): void {{}} function f(d: D, k: boolean): void {{ {body} }}");
+        let errors = check_program(&[SourceFile::new("statement.ts", source)]).unwrap_err();
+        let expected = format!("member `{name}` of `D`: tsc reads `{ty} | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression");
+        let mut messages = vec![expected];
+        if body == "d.n && vd();" {
+            messages.push("logical operators require booleans, got `i32`".into());
+        }
+        if body == "if (d.s) {}" {
+            messages.push("condition must be boolean, got `string`".into());
+        }
+        if body == "if (d.ns) {}" {
+            messages.push("condition must be boolean, got `string | null`".into());
+        }
+        if body == "if (d.m) {}" {
+            messages.push("condition must be boolean, got `A`".into());
+        }
+        assert_eq!(
+            errors.iter().map(|e| e.message.clone()).collect::<Vec<_>>(),
+            messages,
+            "{body}"
+        );
+    }
+}
+
+/// §448 rules 2 and 3: every operand of a nested test takes the same permit.
+#[test]
+fn descriptor_nested_tests() {
+    for member in ["on", "na"] {
+        for body in [
+            "(d.M || k) && vd();",
+            "(d.M && k) || vd();",
+            "d.M || d.M || vd();",
+            "k || d.M || vd();",
+            "if (d.M) {}",
+            "while (d.M) { break; }",
+            "do {} while (d.M);",
+            "for (; d.M;) { break; }",
+            "!d.M;",
+            "d.M ? 1 : 2;",
+        ] {
+            let source = format!("class A {{ x: i32 = 1; }} @Descriptor class D {{ on?: boolean = true; na?: A | null = null; }} function vd(): void {{}} function f(d: D, k: boolean): void {{ {} }}", body.replace("M", member));
+            let result = check_program(&[SourceFile::new("nested.ts", source)]);
+            assert!(result.is_ok(), "{body} {member}: {result:?}");
         }
     }
 }

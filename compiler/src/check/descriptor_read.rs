@@ -69,7 +69,10 @@ impl Checker<'_> {
         self.staying.descriptor_reads.insert(value.pos.clone());
         let permitted = match self.staying.descriptor_permits.get(&value.pos) {
             Some(Permit::Value | Permit::Fallback) => true,
-            Some(Permit::Test) => self.apparent_type(&value.ty) == Type::Bool,
+            Some(Permit::Test) => {
+                self.apparent_type(&value.ty) == Type::Bool
+                    || self.nullable_has_no_false_value(&value.ty)
+            }
             None => false,
         };
         if !permitted {

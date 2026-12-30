@@ -48,10 +48,12 @@ type of the read stays the type of the member.
    - an operand of `===`, `!==`, `==`, or `!=`;
    - the left operand of `??` (rule 3);
    - the test of `if`, `while`, `do`, `for`, and `? :`, and
-     the operand of `!`, for a `boolean` member;
+     the operand of `!`, for a `boolean` member and for a
+     nullable member of a type with no false value (§448
+     rule 2);
    - the left operand of `||`, for a `boolean` member;
-   - the left operand of `&&` in a statement place, for a
-     `boolean` member (§448);
+   - the left operand of `&&` and of `||` in a statement
+     place, as a test (§448);
    - an operand of `&&`, or the right operand of `||`, only
      where that expression is itself a test or an operand of
      `!`, `&&`, or `||` in a test;
@@ -131,8 +133,10 @@ consumes it. The form carries that fact as follows.
   permit. `&&` and `||` that hold a test permit write a test
   permit for each operand. `||` with no permit writes a value
   permit for its left operand only.
-- `&&` in a statement place writes a test permit for its left
-  operand (§448).
+- `&&` and `||` in a statement place write a test permit for
+  the left operand (§448).
+- A test permit takes a `boolean` member and a nullable
+  member of a type with no false value (§448 rule 2).
 - A call writes a value permit for an argument only if the
   parameter of the resolved callee has a default.
 - A `switch` writes a value permit for its discriminant only
@@ -151,7 +155,8 @@ a comparison in its place.
 - A declaration with no annotation: `const s = o.name;`.
   `tsc` gives `s` the type `T | undefined`, and this language
   has no such type for a scalar.
-- A test of a member that is not a `boolean`.
+- A test of a member that is not a `boolean` and not a
+  nullable member of a type with no false value (§448).
 - A read after a store or a test of the same member:
   `o.name = e; f(o.name)`, `if (o.b) { g(o.b); }`. The rule is
   on the position; no flow fact changes it.
@@ -222,8 +227,8 @@ direction only.
 - `o.name ?? e` is a `Seq` around the member. The class of a
   write root has no exception for a `Seq`.
 - Accept: `a618` to `a620`. Reject: `r714` to `r731`.
-- `compiler/tests/descriptor_read_matrix.rs`: 2,106 programs,
-  about 2.0 s in debug; the `tsc` record is
+- `compiler/tests/descriptor_read_matrix.rs`: 2,384 programs
+  since §448 (2,106 before it); the `tsc` record is
   `descriptor_read_matrix.tsv`, made by
   `descriptor_read_matrix_record.cjs`.
 

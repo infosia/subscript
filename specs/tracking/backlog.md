@@ -119,11 +119,10 @@ implementation commit of that section.
     5).
 
 110. A truth test of a nullable value with no false value
-    (§447): a defaulted `@Descriptor` member in a statement
-    `d.on && f();` is S100 where `if (d.on)` is accepted;
-    `a ||= new A()` is rejected; `xs.at(-1)` for `A[]` has a
-    result type with no absence (§447.4 items 1, 4, 5). `tsc`
-    accepts each.
+    (§447): `a ||= new A()` is rejected; `xs.at(-1)` for `A[]`
+    has a result type with no absence (§447.4 items 4, 5).
+    A link of an optional chain to a descriptor member in a
+    test is S012 (§448.4 item 6). `tsc` accepts each.
 
 70. A nullable string-literal alias `A | null` (§407). Owner
     decision of 2026-12-28 on the scope:
@@ -188,7 +187,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §447 did not run on that host. The Windows
+    `525f516d`: §407 to §448 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

@@ -5,7 +5,7 @@
 //! Each config lists only prelude/lang.d.ts and that file. Separate programs retain all diagnostic codes.
 //! Run `node compiler/tests/descriptor_read_matrix_record.cjs DUMP_DIRECTORY` to write the complete record.
 //! The TSV columns are cell ID, FNV-1a source hash, and all sorted TS codes without the TS prefix.
-//! Measured debug cost: 2,106 programs in 2.01 seconds without a backend or TypeScript process.
+//! Measured debug cost: 2,384 programs in 3.08 seconds without a backend or TypeScript process.
 //! The test runs no backend or TypeScript process.
 //! Controls record this checker output and detect changes; they do not prove rejection reasons.
 //! SUBSCRIPT_DESCRIPTOR_CONTROLS_DUMP writes that record to the specified file.
@@ -45,7 +45,7 @@ fn axes(source: &str, name: &str) -> Vec<String> {
     result
 }
 
-// Each omitted HIR operand has no direct source operand of one of the eight member types.
+// Each omitted HIR operand has no direct source operand of one of the nine member types.
 fn omitted(axis: &str) -> Option<&'static str> {
     match axis {
         "ExprKind.BoxValue.0"
@@ -57,10 +57,10 @@ fn omitted(axis: &str) -> Option<&'static str> {
         | "ExprKind.AsyncAll.jobs"
         | "ExprKind.AsyncHandleAwait.0"
         | "ExprKind.AsyncHandleTransfer.value" => {
-            Some("requires a task or handle, outside the eight member types")
+            Some("requires a task or handle, outside the nine member types")
         }
         "Stmt.GeneratorForOf.subject" => {
-            Some("requires a generator, outside the eight member types")
+            Some("requires a generator, outside the nine member types")
         }
         _ => None,
     }
@@ -103,16 +103,16 @@ fn forms(axis: &str, ty: &str, v: &str) -> Vec<(String, String, bool)> {
         ),
         "ExprKind.Unary.operand" => {
             add("minus", "-d.x;".into(), false);
-            add("not", "!d.x;".into(), ty == "boolean");
+            add("not", "!d.x;".into(), matches!(ty, "boolean" | "R | null"));
             add(
                 "not-return",
                 "if (!d.x) { return 1; } else { return 2; }".into(),
-                ty == "boolean",
+                matches!(ty, "boolean" | "R | null"),
             );
             add(
                 "not-assign",
                 "let z: i32; if (!d.x) { z = 1; } else { z = 2; } z;".into(),
-                ty == "boolean",
+                matches!(ty, "boolean" | "R | null"),
             );
         }
         "ExprKind.Binary.left" | "ExprKind.Binary.right" => {
@@ -151,10 +151,10 @@ fn forms(axis: &str, ty: &str, v: &str) -> Vec<(String, String, bool)> {
                 let permitted = (matches!(op, "===" | "!==" | "==" | "!=") && ty != "i32[]")
                     || op == "+" && ty == "string"
                     || left && op == "??"
-                    || left && op == "||" && ty == "boolean";
+                    || left && matches!(op, "&&" | "||") && matches!(ty, "boolean" | "R | null");
                 add(op, format!("{expr};"), permitted);
                 if matches!(op, "===" | "!==" | "==" | "!=")
-                    || matches!(op, "&&" | "||") && ty == "boolean"
+                    || matches!(op, "&&" | "||") && matches!(ty, "boolean" | "R | null")
                 {
                     add(
                         &format!("{op}-test"),
@@ -208,7 +208,7 @@ fn forms(axis: &str, ty: &str, v: &str) -> Vec<(String, String, bool)> {
                 "Stmt.DoWhile.cond" => "do {} while (d.x);",
                 _ => "for (; d.x;) { break; }",
             };
-            add("test", body.into(), ty == "boolean");
+            add("test", body.into(), matches!(ty, "boolean" | "R | null"));
             let flow = match axis {
                 "ExprKind.Cond.cond" => "return d.x ? 1 : 2;",
                 "Stmt.If.cond" => "if (d.x) { return 1; } else { return 2; }",
@@ -216,7 +216,7 @@ fn forms(axis: &str, ty: &str, v: &str) -> Vec<(String, String, bool)> {
                 "Stmt.DoWhile.cond" => "do { return 1; } while (d.x);",
                 _ => "for (; d.x;) { return 1; }",
             };
-            add("flow-return", flow.into(), ty == "boolean");
+            add("flow-return", flow.into(), matches!(ty, "boolean" | "R | null"));
             let flow = match axis {
                 "ExprKind.Cond.cond" => "let z: i32; d.x ? (z = 1) : (z = 2); z;",
                 "Stmt.If.cond" => "let z: i32; if (d.x) { z = 1; } else { z = 2; } z;",
@@ -224,7 +224,7 @@ fn forms(axis: &str, ty: &str, v: &str) -> Vec<(String, String, bool)> {
                 "Stmt.DoWhile.cond" => "let z: i32; do { z = 1; } while (d.x); z;",
                 _ => "let z: i32; for (; d.x;) { z = 1; break; } z;",
             };
-            add("flow-assign", flow.into(), ty == "boolean");
+            add("flow-assign", flow.into(), matches!(ty, "boolean" | "R | null"));
         }
         "ExprKind.Cond.then" => add("then", format!("const z: {ty} = true ? d.x : {v};"), false),
         "ExprKind.Cond.els" => add("else", format!("const z: {ty} = true ? {v} : d.x;"), false),
@@ -332,6 +332,7 @@ fn descriptor_read_matrix() {
             ("bool", "boolean", "true"),
             ("alias", "A", "\"x\""),
             ("nested", "Inner", "{ k: 1 }"),
+            ("nullable", "R | null", "null"),
             ("array", "i32[]", "[1]"),
             ("value", "V", "new V()"),
             ("fixed", "FixedArray<i32, 1>", "[1]"),
@@ -360,7 +361,7 @@ fn descriptor_read_matrix() {
                     } else {
                         "void"
                     };
-                    let source = format!("export {{}}; @ValueType class V {{ k: i32 = 1; }} type A = \"x\" | \"y\"; @Descriptor class Inner {{ k!: i32; }} @Descriptor class D {{ {field} }} class C {{ constructor(x: {ty}) {{}} }} function take(x: {ty}): void {{}} function fallback(x: {ty} = {v}): void {{}} export function main(): {ret} {{ const d: D = {init}; const control: {ty} = {v}; {body} }}");
+                    let source = format!("export {{}}; class R {{ k: i32 = 1; }} @ValueType class V {{ k: i32 = 1; }} type A = \"x\" | \"y\"; @Descriptor class Inner {{ k!: i32; }} @Descriptor class D {{ {field} }} class C {{ constructor(x: {ty}) {{}} }} function take(x: {ty}): void {{}} function fallback(x: {ty} = {v}): void {{}} export function main(): {ret} {{ const d: D = {init}; const control: {ty} = {v}; {body} }}");
                     let source = if axis == "ExprKind.Yield.0" {
                         source.replace(
                             "export function main(): void",

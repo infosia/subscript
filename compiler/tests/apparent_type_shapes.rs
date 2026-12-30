@@ -537,7 +537,7 @@ const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup {
         name: "nullable-truth-definition-parameter",
         reason: "The definition check identifies the unreplaced parameter before its constraint supplies the apparent type (§447 rule 1).",
-        sites: &[("expr/entry.rs", "nullable_truth_test", 0xacc1f4db6c17af45)],
+        sites: &[("expr/entry.rs", "nullable_has_no_false_value", 0xfae26aedd1527077)],
     },
     AllowGroup {
         name: "mapped-alias-controls",

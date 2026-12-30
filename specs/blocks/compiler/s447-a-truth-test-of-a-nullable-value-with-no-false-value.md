@@ -137,9 +137,7 @@ does not change.
 ### 447.4 Open
 
 1. A `@Descriptor` member with a default in a statement
-   `d.on && f();` stays S100 (§441 rule 2 does not name the
-   place); `if (d.on) { f(); }` is accepted. `tsc` accepts
-   each.
+   `d.on && f();` was S100. Closed by §448.
 2. `for (a && a.run(); i < 1; i++) {}` is S100 and S011; the
    written test is accepted, and so is the same operand in the
    update clause. The initializer is not a statement place.

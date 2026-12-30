@@ -55,20 +55,19 @@ ExprKind.Binary.left-string->-required	operator not defined for `string` and `st
 ExprKind.Binary.left-string->=-required	operator not defined for `string` and `string`
 ExprKind.Binary.left-string-&&-defaulted	member `x` of `D`: tsc reads `string | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `string`
 ExprKind.Binary.left-string-&&-required	logical operators require booleans, got `string`
-ExprKind.Binary.left-string-||-defaulted	logical operators require booleans, got `string`
+ExprKind.Binary.left-string-||-defaulted	member `x` of `D`: tsc reads `string | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `string`
 ExprKind.Binary.left-string-||-required	logical operators require booleans, got `string`
 ExprKind.Binary.left-string-??-required	the left operand of `??` has type `string`, which is not nullable
 ExprKind.Binary.left-int-**-required	operator outside the decided surface
 ExprKind.Binary.left-int-&&-defaulted	member `x` of `D`: tsc reads `i32 | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `i32`
 ExprKind.Binary.left-int-&&-required	logical operators require booleans, got `i32`
-ExprKind.Binary.left-int-||-defaulted	logical operators require booleans, got `i32`
+ExprKind.Binary.left-int-||-defaulted	member `x` of `D`: tsc reads `i32 | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `i32`
 ExprKind.Binary.left-int-||-required	logical operators require booleans, got `i32`
 ExprKind.Binary.left-int-??-required	the left operand of `??` has type `i32`, which is not nullable
 ExprKind.Binary.left-bool-<-required	operator not defined for `boolean` and `boolean`
 ExprKind.Binary.left-bool-<=-required	operator not defined for `boolean` and `boolean`
 ExprKind.Binary.left-bool->-required	operator not defined for `boolean` and `boolean`
 ExprKind.Binary.left-bool->=-required	operator not defined for `boolean` and `boolean`
-ExprKind.Binary.left-bool-&&-defaulted	member `x` of `D`: tsc reads `boolean | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 ExprKind.Binary.left-bool-??-required	the left operand of `??` has type `boolean`, which is not nullable
 ExprKind.Binary.left-alias-+-defaulted	member `x` of `D`: tsc reads `A | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 ExprKind.Binary.left-alias-<-required	operator not defined for `A` and `A`
@@ -77,7 +76,7 @@ ExprKind.Binary.left-alias->-required	operator not defined for `A` and `A`
 ExprKind.Binary.left-alias->=-required	operator not defined for `A` and `A`
 ExprKind.Binary.left-alias-&&-defaulted	member `x` of `D`: tsc reads `A | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `A`
 ExprKind.Binary.left-alias-&&-required	logical operators require booleans, got `A`
-ExprKind.Binary.left-alias-||-defaulted	logical operators require booleans, got `A`
+ExprKind.Binary.left-alias-||-defaulted	member `x` of `D`: tsc reads `A | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `A`
 ExprKind.Binary.left-alias-||-required	logical operators require booleans, got `A`
 ExprKind.Binary.left-alias-??-required	the left operand of `??` has type `A`, which is not nullable
 ExprKind.Binary.left-nested-<-required	operator not defined for `Inner` and `Inner`
@@ -86,7 +85,7 @@ ExprKind.Binary.left-nested->-required	operator not defined for `Inner` and `Inn
 ExprKind.Binary.left-nested->=-required	operator not defined for `Inner` and `Inner`
 ExprKind.Binary.left-nested-&&-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `Inner`
 ExprKind.Binary.left-nested-&&-required	logical operators require booleans, got `Inner`
-ExprKind.Binary.left-nested-||-defaulted	logical operators require booleans, got `Inner`
+ExprKind.Binary.left-nested-||-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `Inner`
 ExprKind.Binary.left-nested-||-required	logical operators require booleans, got `Inner`
 ExprKind.Binary.left-nested-??-required	the left operand of `??` has type `Inner`, which is not nullable
 ExprKind.Binary.left-array-<-required	operator not defined for `i32[]` and `i32[]`
@@ -127,7 +126,7 @@ ExprKind.Binary.left-array-!=-assign-defaulted	operator `!=` not defined for `i3
 ExprKind.Binary.left-array-!=-assign-required	operator `!=` not defined for `i32[]` and `i32[]`
 ExprKind.Binary.left-array-&&-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `i32[]`
 ExprKind.Binary.left-array-&&-required	logical operators require booleans, got `i32[]`
-ExprKind.Binary.left-array-||-defaulted	logical operators require booleans, got `i32[]`
+ExprKind.Binary.left-array-||-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `i32[]`
 ExprKind.Binary.left-array-||-required	logical operators require booleans, got `i32[]`
 ExprKind.Binary.left-array-??-required	the left operand of `??` has type `i32[]`, which is not nullable
 ExprKind.Binary.left-value-<-required	operator not defined for `V` and `V`
@@ -168,7 +167,7 @@ ExprKind.Binary.left-value-!=-assign-defaulted	operator `!=` not defined for `V`
 ExprKind.Binary.left-value-!=-assign-required	operator `!=` not defined for `V` and `V`
 ExprKind.Binary.left-value-&&-defaulted	member `x` of `D`: tsc reads `V | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `V`
 ExprKind.Binary.left-value-&&-required	logical operators require booleans, got `V`
-ExprKind.Binary.left-value-||-defaulted	logical operators require booleans, got `V`
+ExprKind.Binary.left-value-||-defaulted	member `x` of `D`: tsc reads `V | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `V`
 ExprKind.Binary.left-value-||-required	logical operators require booleans, got `V`
 ExprKind.Binary.left-value-??-required	the left operand of `??` has type `V`, which is not nullable
 ExprKind.Binary.left-fixed-<-required	operator not defined for `FixedArray<i32, 1>` and `FixedArray<i32, 1>`
@@ -209,7 +208,7 @@ ExprKind.Binary.left-fixed-!=-assign-defaulted	operator `!=` not defined for `Fi
 ExprKind.Binary.left-fixed-!=-assign-required	operator `!=` not defined for `FixedArray<i32, 1>` and `FixedArray<i32, 1>`
 ExprKind.Binary.left-fixed-&&-defaulted	member `x` of `D`: tsc reads `FixedArray<i32, 1> | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `FixedArray<i32, 1>`
 ExprKind.Binary.left-fixed-&&-required	logical operators require booleans, got `FixedArray<i32, 1>`
-ExprKind.Binary.left-fixed-||-defaulted	logical operators require booleans, got `FixedArray<i32, 1>`
+ExprKind.Binary.left-fixed-||-defaulted	member `x` of `D`: tsc reads `FixedArray<i32, 1> | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; logical operators require booleans, got `FixedArray<i32, 1>`
 ExprKind.Binary.left-fixed-||-required	logical operators require booleans, got `FixedArray<i32, 1>`
 ExprKind.Binary.left-fixed-??-required	the left operand of `??` has type `FixedArray<i32, 1>`, which is not nullable
 ExprKind.Binary.right-string-<-required	operator not defined for `string` and `string`
@@ -258,6 +257,9 @@ ExprKind.Binary.right-nested-||-defaulted	member `x` of `D`: tsc reads `Inner | 
 ExprKind.Binary.right-nested-||-required	logical operators require booleans, got `Inner`
 ExprKind.Binary.right-nested-??-defaulted	the left operand of `??` has type `Inner`, which is not nullable
 ExprKind.Binary.right-nested-??-required	the left operand of `??` has type `Inner`, which is not nullable
+ExprKind.Binary.right-nullable-&&-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
+ExprKind.Binary.right-nullable-||-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
+ExprKind.Binary.right-nullable-??-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 ExprKind.Binary.right-array-<-required	operator not defined for `i32[]` and `i32[]`
 ExprKind.Binary.right-array-<=-required	operator not defined for `i32[]` and `i32[]`
 ExprKind.Binary.right-array->-required	operator not defined for `i32[]` and `i32[]`
@@ -394,6 +396,8 @@ ExprKind.AbsenceTest.value-alias-undefined-defaulted	`undefined` is legal only a
 ExprKind.AbsenceTest.value-alias-undefined-required	`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter
 ExprKind.AbsenceTest.value-nested-undefined-defaulted	`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter
 ExprKind.AbsenceTest.value-nested-undefined-required	`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter
+ExprKind.AbsenceTest.value-nullable-undefined-defaulted	`!==` compares a `null` and an `undefined` absence; use `!=`
+ExprKind.AbsenceTest.value-nullable-undefined-required	`!==` compares a `null` and an `undefined` absence; use `!=`
 ExprKind.AbsenceTest.value-array-undefined-defaulted	`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter
 ExprKind.AbsenceTest.value-array-undefined-required	`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter
 ExprKind.AbsenceTest.value-value-undefined-defaulted	`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position; compare it with a nullable value, an absence-capable descriptor member, or an optional parameter
@@ -412,6 +416,8 @@ ExprKind.Cast.0-alias-cast-defaulted	member `x` of `D`: tsc reads `A | undefined
 ExprKind.Cast.0-alias-cast-required	`as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `A` to `A`
 ExprKind.Cast.0-nested-cast-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; `as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `Inner` to `Inner`
 ExprKind.Cast.0-nested-cast-required	`as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `Inner` to `Inner`
+ExprKind.Cast.0-nullable-cast-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; `as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `R | null` to `R | null`
+ExprKind.Cast.0-nullable-cast-required	`as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `R | null` to `R | null`
 ExprKind.Cast.0-array-cast-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; `as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `i32[]` to `i32[]`
 ExprKind.Cast.0-array-cast-required	`as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `i32[]` to `i32[]`
 ExprKind.Cast.0-value-cast-defaulted	member `x` of `D`: tsc reads `V | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; `as` converts between sized numerics, enum to integer, or narrows `object | null` to a class; cannot convert `V` to `V`
@@ -422,6 +428,8 @@ ExprKind.Index.obj-string-receiver-required	type `string` is not indexable
 ExprKind.Index.obj-alias-receiver-required	type `A` is not indexable
 ExprKind.Template.0-nested-span-defaulted	type `Inner` cannot be interpolated into a template
 ExprKind.Template.0-nested-span-required	type `Inner` cannot be interpolated into a template
+ExprKind.Template.0-nullable-span-defaulted	type `R | null` cannot be interpolated into a template
+ExprKind.Template.0-nullable-span-required	type `R | null` cannot be interpolated into a template
 ExprKind.Template.0-value-span-defaulted	type `V` cannot be interpolated into a template
 ExprKind.Template.0-value-span-required	type `V` cannot be interpolated into a template
 ExprKind.Template.0-fixed-span-defaulted	type `FixedArray<i32, 1>` cannot be interpolated into a template
@@ -473,6 +481,7 @@ Stmt.Let.init-int-inferred-defaulted	member `x` of `D`: tsc reads `i32 | undefin
 Stmt.Let.init-bool-inferred-defaulted	member `x` of `D`: tsc reads `boolean | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Let.init-alias-inferred-defaulted	member `x` of `D`: tsc reads `A | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Let.init-nested-inferred-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
+Stmt.Let.init-nullable-inferred-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Let.init-array-inferred-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Let.init-value-inferred-defaulted	member `x` of `D`: tsc reads `V | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Let.init-fixed-inferred-defaulted	member `x` of `D`: tsc reads `FixedArray<i32, 1> | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
@@ -481,6 +490,7 @@ Stmt.Expr.0-int-discard-defaulted	member `x` of `D`: tsc reads `i32 | undefined`
 Stmt.Expr.0-bool-discard-defaulted	member `x` of `D`: tsc reads `boolean | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Expr.0-alias-discard-defaulted	member `x` of `D`: tsc reads `A | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Expr.0-nested-discard-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
+Stmt.Expr.0-nullable-discard-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Expr.0-array-discard-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Expr.0-value-discard-defaulted	member `x` of `D`: tsc reads `V | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Stmt.Expr.0-fixed-discard-defaulted	member `x` of `D`: tsc reads `FixedArray<i32, 1> | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
@@ -608,6 +618,12 @@ Stmt.Switch.disc-nested-flow-return-defaulted	switch discriminants are integers,
 Stmt.Switch.disc-nested-flow-return-required	switch discriminants are integers, enums, strings, or string-literal union aliases; got `Inner`
 Stmt.Switch.disc-nested-flow-assign-defaulted	switch discriminants are integers, enums, strings, or string-literal union aliases; got `Inner`
 Stmt.Switch.disc-nested-flow-assign-required	switch discriminants are integers, enums, strings, or string-literal union aliases; got `Inner`
+Stmt.Switch.disc-nullable-default-defaulted	switch discriminants are integers, enums, strings, or string-literal union aliases; got `R | null`
+Stmt.Switch.disc-nullable-default-required	switch discriminants are integers, enums, strings, or string-literal union aliases; got `R | null`
+Stmt.Switch.disc-nullable-flow-return-defaulted	switch discriminants are integers, enums, strings, or string-literal union aliases; got `R | null`
+Stmt.Switch.disc-nullable-flow-return-required	switch discriminants are integers, enums, strings, or string-literal union aliases; got `R | null`
+Stmt.Switch.disc-nullable-flow-assign-defaulted	switch discriminants are integers, enums, strings, or string-literal union aliases; got `R | null`
+Stmt.Switch.disc-nullable-flow-assign-required	switch discriminants are integers, enums, strings, or string-literal union aliases; got `R | null`
 Stmt.Switch.disc-array-default-defaulted	switch discriminants are integers, enums, strings, or string-literal union aliases; got `i32[]`
 Stmt.Switch.disc-array-default-required	switch discriminants are integers, enums, strings, or string-literal union aliases; got `i32[]`
 Stmt.Switch.disc-array-flow-return-defaulted	switch discriminants are integers, enums, strings, or string-literal union aliases; got `i32[]`
@@ -636,6 +652,8 @@ Stmt.Throw.value-alias-throw-defaulted	member `x` of `D`: tsc reads `A | undefin
 Stmt.Throw.value-alias-throw-required	`throw` requires an Error-family object; this operand has type `A`
 Stmt.Throw.value-nested-throw-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; `throw` requires an Error-family object; this operand has type `Inner`
 Stmt.Throw.value-nested-throw-required	`throw` requires an Error-family object; this operand has type `Inner`
+Stmt.Throw.value-nullable-throw-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; `throw` requires an Error-family object; this operand has type `R | null`
+Stmt.Throw.value-nullable-throw-required	`throw` requires an Error-family object; this operand has type `R | null`
 Stmt.Throw.value-array-throw-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; `throw` requires an Error-family object; this operand has type `i32[]`
 Stmt.Throw.value-array-throw-required	`throw` requires an Error-family object; this operand has type `i32[]`
 Stmt.Throw.value-value-throw-defaulted	member `x` of `D`: tsc reads `V | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; `throw` requires an Error-family object; this operand has type `V`
@@ -657,6 +675,9 @@ Source.Binding-alias-for-of-defaulted	member `x` of `D`: tsc reads `A | undefine
 Source.Binding-nested-declaration-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Source.Binding-nested-parameter-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Source.Binding-nested-for-of-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
+Source.Binding-nullable-declaration-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
+Source.Binding-nullable-parameter-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
+Source.Binding-nullable-for-of-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Source.Binding-array-declaration-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Source.Binding-array-parameter-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Source.Binding-array-for-of-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
@@ -676,6 +697,7 @@ Source.LogicalAssign-alias-coalesce-defaulted	member `x` of `D`: tsc reads `A | 
 Source.LogicalAssign-alias-coalesce-required	the left operand of `??=` has type `A`, which is not nullable
 Source.LogicalAssign-nested-coalesce-defaulted	member `x` of `D`: tsc reads `Inner | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; the left operand of `??=` has type `Inner`, which is not nullable
 Source.LogicalAssign-nested-coalesce-required	the left operand of `??=` has type `Inner`, which is not nullable
+Source.LogicalAssign-nullable-coalesce-defaulted	member `x` of `D`: tsc reads `R | null | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression
 Source.LogicalAssign-array-coalesce-defaulted	member `x` of `D`: tsc reads `i32[] | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; the left operand of `??=` has type `i32[]`, which is not nullable
 Source.LogicalAssign-array-coalesce-required	the left operand of `??=` has type `i32[]`, which is not nullable
 Source.LogicalAssign-value-coalesce-defaulted	member `x` of `D`: tsc reads `V | undefined` here; read the member with `??` into a local; for a value member, store the local back; for a binding pattern, name the member in an expression; the left operand of `??=` has type `V`, which is not nullable

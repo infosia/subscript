@@ -38,10 +38,18 @@ impl<'p> Checker<'p> {
         // §447 rule 2a: use the storage decision of the written null comparison.
         let mut restored = checked.clone();
         self.restore_nullable_storage(&mut restored);
-        // §447 rule 1: the definition check keeps a parameter even with an interface constraint.
-        let parameter = matches!(&restored.ty, Type::Nullable(inner, _) if matches!(inner.as_ref(), Type::TypeParameter(_)));
-        if let Type::Nullable(inner, _) = self.apparent_type(&restored.ty) {
-            if parameter
+        if self.nullable_has_no_false_value(&restored.ty) {
+            let pos = checked.pos.clone();
+            return self.null_test(restored, pos);
+        }
+        checked
+    }
+
+    // §447 rule 1, §448 rule 2: one decision for nullable truth tests and read permits.
+    pub(in crate::check) fn nullable_has_no_false_value(&self, ty: &Type) -> bool {
+        let parameter = matches!(ty, Type::Nullable(inner, _) if matches!(inner.as_ref(), Type::TypeParameter(_)));
+        if let Type::Nullable(inner, _) = self.apparent_type(ty) {
+            parameter
                 || matches!(
                     self.apparent_type(&inner),
                     Type::Class(_)
@@ -51,12 +59,9 @@ impl<'p> Checker<'p> {
                         | Type::Func(_)
                         | Type::TypeParameter(_)
                 )
-            {
-                let pos = checked.pos.clone();
-                return self.null_test(restored, pos);
-            }
+        } else {
+            false
         }
-        checked
     }
 
     pub(in crate::check) fn ambient_visible(&self, name: &str, fx: &FnCtx<'p>) -> bool {
