@@ -108,7 +108,10 @@ implementation commit of that section.
 
 69. An optional parameter (§406, §412, §415, §416) has forms that
     `tsc` accepts and the checker rejects: a truth test of the
-    parameter, `if (a)` and `a && a.x` (§416.5 item 2, C24);
+    parameter, `if (a)` and `a && a.x` (§416.5 item 2, C24; the
+    same for each nullable reference, measured in
+    `m69-truth-test-of-a-nullable-reference.md`, which waits
+    for an owner decision on row 1 of C24);
     `a = undefined`, `name?: T | null`, and a parameter whose type
     is a type parameter (§416.5 item 3); an optional parameter of a
     lambda or of a function type (§406.5 item 2); for a value type,
