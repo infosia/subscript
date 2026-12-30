@@ -40,6 +40,8 @@ at the pin: `if (x === null) { x = v; }` and
    type of `p`. A `v` that does not convert to the type of `p` fails as
    the plain assignment `p = v` fails, with no "TypeScript accepts"
    block. *(Amended 2026-10-27 after the Phase Review, M1 and M3.)*
+   *(Changed 2026-12-30 by §449: for `||=` and `&&=`, `p` can be
+   a nullable value of a type with no false value.)*
 4. **Narrowing.** After `p ??= v` in statement position, with `v` of
    type `T`, `p` narrows to `T`, as after
    `if (p === null) { p = v; }`. The narrowing ends where §124 ends
@@ -56,7 +58,8 @@ at the pin: `if (x === null) { x = v; }` and
    "the left operand of `??=` has type `T`, which is not nullable".
    A left operand or a right operand that is not `boolean` fails for
    `||=` and `&&=` with S100 "`||=` requires a boolean operand, got
-   `T`" (or `&&=`).
+   `T`" (or `&&=`). §449 takes a nullable left operand of a type
+   with no false value.
 7. The form has no run-time cost beyond the spelled test.
 
 ### 199.2 Acceptance

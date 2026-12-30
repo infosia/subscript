@@ -489,3 +489,4 @@ Every section, with its status:
 | §446 | The early step of a lambda default is an independent body | active | [`s446-the-early-step-of-a-lambda-default-is-an-independent-body.md`](compiler/s446-the-early-step-of-a-lambda-default-is-an-independent-body.md) |
 | §447 | A truth test of a nullable value with no false value | active | [`s447-a-truth-test-of-a-nullable-value-with-no-false-value.md`](compiler/s447-a-truth-test-of-a-nullable-value-with-no-false-value.md) |
 | §448 | A defaulted descriptor member as a test in a statement place | active | [`s448-a-defaulted-descriptor-member-as-a-test-in-a-statement-place.md`](compiler/s448-a-defaulted-descriptor-member-as-a-test-in-a-statement-place.md) |
+| §449 | Logical assignment of a nullable value with no false value | active | [`s449-logical-assignment-of-a-nullable-value-with-no-false-value.md`](compiler/s449-logical-assignment-of-a-nullable-value-with-no-false-value.md) |
