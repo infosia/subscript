@@ -15,11 +15,19 @@ impl<'p> Checker<'p> {
         }
         let tested = self.staying.descriptor_permits.get(&self.pos(b.span))
             == Some(&crate::check::descriptor_read::Permit::Test);
+        let discarded_right = void_leaves == Some(super::VoidLeafPlace::Statement);
+        let truth_test = tested || self.staying.truth_operands.contains(&self.pos(b.span));
         if tested {
             self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Test);
             self.permit_descriptor(&b.right, crate::check::descriptor_read::Permit::Test);
         } else if b.operator == ast::LogicalOperator::Or {
             self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Value);
+        }
+        if truth_test || discarded_right {
+            self.mark_truth_operand(&b.left);
+        }
+        if truth_test && !discarded_right {
+            self.mark_truth_operand(&b.right);
         }
         // §232 rules 1 and 4: each operand of `||` and the right
         // operand of `&&` keep the context.
@@ -27,29 +35,23 @@ impl<'p> Checker<'p> {
             .then(|| self.operand_context(&b.left, ctx))
             .flatten();
         let left = self.check_expr(&b.left, left_ctx.as_ref(), fx);
+        let left = if truth_test || discarded_right {
+            self.nullable_truth_test(left)
+        } else {
+            left
+        };
         let right_ctx = self.operand_context(&b.right, ctx);
         let right = self.check_logical_right(&left, b, right_ctx.as_ref(), void_leaves, fx);
+        let right = if truth_test && !discarded_right {
+            self.nullable_truth_test(right)
+        } else {
+            right
+        };
         // compiler.md §300 rules 1 and 2: only the left operand
         // is a truth test when the right operand is discarded.
-        let discarded_right = void_leaves == Some(super::VoidLeafPlace::Statement);
-        let sides: &[&hir::Expr] = if discarded_right {
-            &[&left]
-        } else {
-            &[&left, &right]
-        };
-        for side in sides {
-            if !self.instance_restriction(
-                crate::check::opaque::InstanceRestriction::BooleanContext,
-                &side.ty,
-            ) && !matches!(self.apparent_type(&side.ty), Type::Bool | Type::Error)
-            {
-                let name = self.type_name(&side.ty);
-                self.reject_subset(
-                    RejectionSite::LogicalNonBooleanOperand,
-                    format!("logical operators require booleans, got `{}`", name),
-                    side.pos.clone(),
-                );
-            }
+        self.require_logical_bool(&left, truth_test || discarded_right);
+        if !discarded_right {
+            self.require_logical_bool(&right, truth_test);
         }
         let ty = if discarded_right {
             Type::Void
@@ -80,6 +82,30 @@ impl<'p> Checker<'p> {
             },
             ty,
             pos,
+        }
+    }
+
+    fn require_logical_bool(&mut self, side: &hir::Expr, truth_test: bool) {
+        if !self.instance_restriction(
+            crate::check::opaque::InstanceRestriction::BooleanContext,
+            &side.ty,
+        ) && !matches!(self.apparent_type(&side.ty), Type::Bool | Type::Error)
+        {
+            let name = self.type_name(&side.ty);
+            if truth_test {
+                self.reject_truth_test(
+                    RejectionSite::LogicalNonBooleanOperand,
+                    format!("logical operators require booleans, got `{}`", name),
+                    side.pos.clone(),
+                    &side.ty,
+                );
+            } else {
+                self.reject_subset(
+                    RejectionSite::LogicalNonBooleanOperand,
+                    format!("logical operators require booleans, got `{}`", name),
+                    side.pos.clone(),
+                );
+            }
         }
     }
 }

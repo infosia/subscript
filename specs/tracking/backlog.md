@@ -107,11 +107,8 @@ implementation commit of that section.
     defect that the tiers share.
 
 69. An optional parameter (§406, §412, §415, §416) has forms that
-    `tsc` accepts and the checker rejects: a truth test of the
-    parameter, `if (a)` and `a && a.x` (§416.5 item 2, C24; the
-    same for each nullable reference, measured in
-    `m69-truth-test-of-a-nullable-reference.md`, which waits
-    for an owner decision on row 1 of C24);
+    `tsc` accepts and the checker rejects: a truth test of a
+    `string` or numeric parameter (decided, §447 rule 6);
     `a = undefined`, `name?: T | null`, and a parameter whose type
     is a type parameter (§416.5 item 3); an optional parameter of a
     lambda or of a function type (§406.5 item 2); for a value type,
@@ -120,6 +117,13 @@ implementation commit of that section.
     with the presence fact (§412.6 item 1). A message for an
     optional field names `T | null` for a value type (§406.5 item
     5).
+
+110. A truth test of a nullable value with no false value
+    (§447): a defaulted `@Descriptor` member in a statement
+    `d.on && f();` is S100 where `if (d.on)` is accepted;
+    `a ||= new A()` is rejected; `xs.at(-1)` for `A[]` has a
+    result type with no absence (§447.4 items 1, 4, 5). `tsc`
+    accepts each.
 
 70. A nullable string-literal alias `A | null` (§407). Owner
     decision of 2026-12-28 on the scope:
@@ -184,7 +188,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §446 did not run on that host. The Windows
+    `525f516d`: §407 to §447 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

@@ -1803,7 +1803,7 @@ rejection_classes! {
 }
 
 #[path = "rejection_diagnostic.rs"]
-mod emission;
+pub(super) mod emission;
 pub(crate) use emission::{
     async_receiver_diagnostic, diagnostic, reaction_receiver_diagnostic, RejectionClass,
 };

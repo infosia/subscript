@@ -2,6 +2,37 @@
 use super::{Checker, Diagnostic, Divergence, Pos, RejectionSite};
 
 impl Checker<'_> {
+    // §447 rule 7: show both absence and value tests.
+    pub(in crate::check) fn reject_truth_test(
+        &mut self,
+        site: RejectionSite,
+        message: String,
+        pos: Pos,
+        ty: &crate::types::Type,
+    ) {
+        use crate::types::Type;
+        let mut diagnostic = diagnostic(site, message, pos);
+        if let Type::Nullable(inner, absence) = self.apparent_type(ty) {
+            let inner = self.apparent_type(&inner);
+            if inner == Type::Str {
+                diagnostic.example = Some(if absence == crate::types::Absence::Undefined {
+                    &OPTIONAL_STRING_TEST
+                } else {
+                    &NULLABLE_STRING_TEST
+                });
+            } else if matches!(inner, Type::StringAlias(_)) {
+                diagnostic.example = Some(if absence == crate::types::Absence::Undefined {
+                    &OPTIONAL_ALIAS_TEST
+                } else {
+                    &NULLABLE_ALIAS_TEST
+                });
+            } else if inner.is_numeric() {
+                diagnostic.example = Some(&OPTIONAL_NUMBER_TEST);
+            }
+        }
+        self.diags.push(diagnostic);
+    }
+
     pub(in crate::check) fn reject_subset(
         &mut self,
         site: RejectionSite,
@@ -97,3 +128,50 @@ pub(crate) fn reaction_receiver_diagnostic(method: &str, pos: Pos) -> Diagnostic
     diagnostic.rule = Some(crate::check::diagnostic_text::REACTION_RECEIVER_RULE);
     diagnostic
 }
+
+// §447 rule 7: each alternative states which values the test excludes.
+const NULLABLE_STRING_TEST: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+    ts: "function f(s: string | null): void { if (s) {} }",
+    subscript: "function f(s: string | null): void { if (s !== null) {} if (s !== null && s !== \"\") {} }",
+    why: "A nullable string can contain the empty string. Select an absence test or an absence and empty-string test.",
+    collision: "C24",
+};
+const OPTIONAL_NUMBER_TEST: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+    ts: "function f(n?: i32): void { if (n) {} }",
+    subscript: "function f(n?: i32): void { if (n !== undefined) {} if (n !== undefined && n !== 0) {} }",
+    why: "An optional number can contain zero. Select an absence test or an absence and zero test.",
+    collision: "C24",
+};
+
+const OPTIONAL_STRING_TEST: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+    ts: "function f(s?: string): void { if (s) {} }",
+    subscript: "function f(s?: string): void { if (s !== undefined) {} if (s !== undefined && s !== \"\") {} }",
+    why: "An optional string can contain the empty string. Select an absence test or an absence and empty-string test.",
+    collision: "C24",
+};
+
+const NULLABLE_ALIAS_TEST: crate::divergence::DivergenceEntry =
+    crate::divergence::DivergenceEntry {
+        ts: "type Tag = \"\" | \"yes\"; function f(t: Tag | null): void { if (t) {} }",
+        subscript:
+            "type Tag = \"\" | \"yes\"; function f(t: Tag | null): void { if (t !== null) {} }",
+        why: "Test the absence of the alias value explicitly.",
+        collision: "C24",
+    };
+const OPTIONAL_ALIAS_TEST: crate::divergence::DivergenceEntry =
+    crate::divergence::DivergenceEntry {
+        ts: "type Tag = \"\" | \"yes\"; function f(t?: Tag): void { if (t) {} }",
+        subscript:
+            "type Tag = \"\" | \"yes\"; function f(t?: Tag): void { if (t !== undefined) {} }",
+        why: "Test the absence of the alias value explicitly.",
+        collision: "C24",
+    };
+
+#[cfg(test)]
+pub(in crate::check) const TRUTH_EXAMPLES: [crate::divergence::DivergenceEntry; 5] = [
+    NULLABLE_STRING_TEST,
+    OPTIONAL_NUMBER_TEST,
+    OPTIONAL_STRING_TEST,
+    NULLABLE_ALIAS_TEST,
+    OPTIONAL_ALIAS_TEST,
+];

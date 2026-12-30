@@ -151,7 +151,7 @@ impl<'p> Checker<'p> {
         ) && !matches!(self.apparent_type(&cond.ty), Type::Bool | Type::Error)
         {
             let name = self.type_name(&cond.ty);
-            self.reject_subset(
+            self.reject_truth_test(
                 if matches!(
                     self.apparent_type(&cond.ty),
                     Type::AsyncHandle(_) | Type::Func(_)
@@ -162,6 +162,7 @@ impl<'p> Checker<'p> {
                 },
                 format!("condition must be boolean, got `{}`", name),
                 cond.pos.clone(),
+                &cond.ty,
             );
         }
         let mut note_paths = fx.narrowing_note_paths();

@@ -110,11 +110,25 @@ fn array_entries() -> impl Iterator<Item = (RejectionSite, Divergence, Divergenc
     })
 }
 
+fn truth_entries() -> impl Iterator<Item = (RejectionSite, Divergence, DivergenceEntry)> {
+    super::super::rejection::emission::TRUTH_EXAMPLES
+        .into_iter()
+        .map(|entry| {
+            let site = if entry.ts.contains("n?:") {
+                RejectionSite::OptionalParameterRead
+            } else {
+                RejectionSite::StatementNonBooleanCondition
+            };
+            (site, site.class().1.divergence().unwrap(), entry)
+        })
+}
+
 pub(super) fn programs() -> Vec<rejection_programs::Program> {
     entries()
         .into_iter()
         .filter(|(site, _, _)| site.example().is_some())
         .chain(array_entries())
+        .chain(truth_entries())
         .enumerate()
         .flat_map(|(index, (site, variant, entry))| {
             [("fragment", entry.ts)]
@@ -132,7 +146,7 @@ pub(super) fn programs() -> Vec<rejection_programs::Program> {
                         key: if site == RejectionSite::CaptureOutlivesBlock {
                             format!("s331-{kind}-array-{index}.ts")
                         } else {
-                            format!("s311-{kind}-{site:?}.ts")
+                            format!("s311-{kind}-{site:?}-{index}.ts")
                         },
                         codes: BTreeSet::new(),
                         files,
@@ -156,12 +170,21 @@ pub(super) fn shared_sites(variant: Divergence) -> Vec<RejectionSite> {
 }
 
 pub(super) fn all_checker_failures() -> Vec<String> {
-    checker_failures(
+    let mut failures = checker_failures(
         entries()
             .into_iter()
             .filter(|(site, _, _)| site.example().is_some())
             .chain(array_entries()),
-    )
+    );
+    for (site, variant, entry) in truth_entries() {
+        failures.extend(fragment_site_checker_failures(
+            Some(site),
+            variant,
+            entry.ts,
+            entry.subscript,
+        ));
+    }
+    failures
 }
 
 fn checker_failures(

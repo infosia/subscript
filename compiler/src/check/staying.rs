@@ -39,6 +39,10 @@ pub(crate) struct StayingLambdas {
     typed_uses: Vec<(Span, TypedUse)>,
     /// Checked defaulted member reads (§441.1a).
     pub(super) descriptor_reads: HashSet<crate::diag::Pos>,
+    /// Expression operands in a truth context (§447 rule 3).
+    pub(super) truth_operands: HashSet<crate::diag::Pos>,
+    /// Identifier operands that have a truth test (§447 rule 7).
+    pub(super) truth_identifiers: HashSet<crate::diag::Pos>,
     /// Each descriptor operand permit, by position (§441.1a).
     pub(super) descriptor_permits: HashMap<crate::diag::Pos, super::descriptor_read::Permit>,
 }

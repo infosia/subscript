@@ -527,7 +527,8 @@ pub(super) fn cells(controls: &mut Controls, collect: bool) -> Vec<Cell> {
     // §407 rule 1 admits `A | null` for a string-literal alias, so its concrete controls enter the matrix.
     // §409 admits nullable source value-class concrete controls.
     // §428 admits nullable string and alias switch discriminants.
-    assert_eq!(omitted.len(), 7798, "the omitted instance set changed");
+    // §447 admits concrete truth tests of nullable types with no false value.
+    assert_eq!(omitted.len(), 7788, "the omitted instance set changed");
     let additional_pairs: usize = kinds::additional()
         .iter()
         .map(|kind| 2 + usize::from(kinds::numeric(kind)))

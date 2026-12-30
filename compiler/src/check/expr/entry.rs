@@ -30,6 +30,32 @@ impl<'p> Checker<'p> {
             expression => self.check_expr(expression, None, fx),
         };
         self.inferring_result_operand = saved_operand;
+        self.nullable_truth_test(checked)
+    }
+
+    // §447 rules 1 and 2: only these nullable types have no false value.
+    pub(super) fn nullable_truth_test(&self, checked: hir::Expr) -> hir::Expr {
+        // §447 rule 2a: use the storage decision of the written null comparison.
+        let mut restored = checked.clone();
+        self.restore_nullable_storage(&mut restored);
+        // §447 rule 1: the definition check keeps a parameter even with an interface constraint.
+        let parameter = matches!(&restored.ty, Type::Nullable(inner, _) if matches!(inner.as_ref(), Type::TypeParameter(_)));
+        if let Type::Nullable(inner, _) = self.apparent_type(&restored.ty) {
+            if parameter
+                || matches!(
+                    self.apparent_type(&inner),
+                    Type::Class(_)
+                        | Type::Array(_)
+                        | Type::Map(_, _)
+                        | Type::Set(_)
+                        | Type::Func(_)
+                        | Type::TypeParameter(_)
+                )
+            {
+                let pos = checked.pos.clone();
+                return self.null_test(restored, pos);
+            }
+        }
         checked
     }
 

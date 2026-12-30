@@ -662,7 +662,6 @@ DisjointLiteralAliasAssignment	c-alias-assignment-rejected	S100	type mismatch: t
 UndefinedOptionalMember	c-corpus-r117-explicit-undefined-member	S012	`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position
 UndefinedValue	a-s114	S012	`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position
 LocalAggregateFrameLimit	c-corpus-r67-frame-local-boundary-too-large	S100	local aggregate storage makes the accumulated Cranelift stack frame exceed the supported frame limit of 2147483632 bytes
-NullableCall	a-s236	S100	type `((i32) => i32) | null` is not callable
 NullableCall	c-corpus-r249-unnarrowed-nullable-field-call	S100	type `((i32) => i32) | null` is not callable
 NullableCallShared	new-shared-nullable-call	S100	type `(() => void) | null` is not callable
 NullableMember	c-nullable-shared-rejected	S011	`C | null` may be null here; narrow with a null check first
@@ -931,7 +930,7 @@ VoidTypeOutsideResult	c-promise-arity-alias	S100	`void` is only allowed as a ret
 DefaultExportDeclaration	default-import	S100	the module surface requires named exports
 DefaultExportDeclaration	c-namespace-default-export	S100	the module surface requires named exports
 ThisAnnotation	ThisAnnotation	S100	type annotation form outside the decided surface
-StatementNonBooleanCondition	a-s236	S100	condition must be boolean, got `((i32) => i32) | null`
+StatementNonBooleanCondition	a-s236	S100	condition must be boolean, got `i32`
 EnumMember	EnumMember	S100	`E` has no member `toString`
 ArrayClassInheritance	a-s168	S100	class inheritance is not in the decided surface
 WriteAccessorWithoutRead	a-s032	S100	static write accessor `x` requires a read accessor with the same name

@@ -1564,7 +1564,7 @@ END FILE
 END PROGRAM
 PROGRAM	a-s236			0
 FILE	E	target/s154/forms/a-s236/main.ts
-function f(cb: ((x: i32)=>i32)|null): void { if (cb) { cb(1); } }
+function f(cb: ((x: i32)=>i32)|null): void { if (1) {} if (cb) { cb(1); } }
 export function main(): void {  }
 END FILE
 END PROGRAM

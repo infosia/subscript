@@ -16,9 +16,21 @@ pub(super) enum Permit {
 
 impl Checker<'_> {
     pub(super) fn permit_descriptor(&mut self, operand: &ast::Expression<'_>, kind: Permit) {
+        if kind == Permit::Test {
+            self.mark_truth_operand(operand);
+        }
         self.staying
             .descriptor_permits
             .insert(self.pos(Self::descriptor_operand_span(operand)), kind);
+    }
+
+    // §447 rule 7: truth context is independent of a descriptor read permit.
+    pub(super) fn mark_truth_operand(&mut self, operand: &ast::Expression<'_>) {
+        let operand = super::expr::unparen_expr(operand);
+        self.staying.truth_operands.insert(self.pos(operand.span()));
+        if let ast::Expression::Identifier(id) = operand {
+            self.staying.truth_identifiers.insert(self.pos(id.span));
+        }
     }
 
     pub(super) fn descriptor_operand_span(operand: &ast::Expression<'_>) -> Span {

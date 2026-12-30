@@ -69,6 +69,10 @@ fn former_value_decorator_is_an_unknown_decorator() {
 /// after the rows of `expected_first`. Lines are derived from reading the
 /// corpus files; r02 and r05 both map to S002 (no dynamic code evaluation).
 const EXPECTED: &[(&str, RuleCode, u32)] = &[
+    ("r733-nullable-string-truth.ts", RuleCode::S100, 7),
+    ("r734-optional-number-truth.ts", RuleCode::S100, 7),
+    ("r735-type-parameter-truth.ts", RuleCode::S100, 7),
+    ("r736-nullable-logical-value.ts", RuleCode::S100, 7),
     ("r732-method-writes-value-temporary.ts", RuleCode::S100, 25),
     ("r107-async-worker-entry.ts", RuleCode::S100, 20),
     ("r109-worker-module-global.ts", RuleCode::S100, 18),
@@ -1792,4 +1796,18 @@ fn field_reader_names_the_annotation() {
     );
     let errors = check_entry(&files);
     assert_eq!(errors[0].message, "the type of field `s` is read before its initializer has a type; add a type annotation to the field");
+}
+
+#[test]
+fn nullable_logical_value_reports_only_boolean_operand_diagnostics() {
+    let file = "r736-nullable-logical-value.ts";
+    let source = fs::read_to_string(corpus_dir().join("reject").join(file)).unwrap();
+    let diagnostics = check_entry(&[SourceFile::new(file, source)]);
+    assert_eq!(diagnostics.len(), 2, "{diagnostics:?}");
+    for diagnostic in diagnostics {
+        assert_eq!(diagnostic.code, RuleCode::S100);
+        assert!(diagnostic
+            .message
+            .starts_with("logical operators require booleans"));
+    }
 }

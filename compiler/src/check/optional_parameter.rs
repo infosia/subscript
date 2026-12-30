@@ -261,11 +261,21 @@ impl<'p> Checker<'p> {
             return false;
         }
         let name = crate::hir::source_name(name);
-        self.reject_subset(
-            RejectionSite::OptionalParameterRead,
-            optional_read_message(&name),
-            expr.pos.clone(),
-        );
+        if self.staying.truth_identifiers.contains(&expr.pos) {
+            // §447 rule 7: a scalar truth test states both alternatives.
+            self.reject_truth_test(
+                RejectionSite::OptionalParameterRead,
+                optional_read_message(&name),
+                expr.pos.clone(),
+                &Type::Nullable(Box::new(expr.ty.clone()), crate::types::Absence::Undefined),
+            );
+        } else {
+            self.reject_subset(
+                RejectionSite::OptionalParameterRead,
+                optional_read_message(&name),
+                expr.pos.clone(),
+            );
+        }
         true
     }
 

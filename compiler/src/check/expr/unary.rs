@@ -100,7 +100,7 @@ impl<'p> Checker<'p> {
         pos: Pos,
     ) -> hir::Expr {
         self.permit_descriptor(&u.argument, crate::check::descriptor_read::Permit::Test);
-        let operand = self.check_expr(&u.argument, None, fx);
+        let operand = self.check_truth_expr(&u.argument, fx);
         self.finish_logical_not(operand, pos)
     }
 
@@ -162,10 +162,11 @@ impl<'p> Checker<'p> {
         ) && !matches!(self.apparent_type(&operand.ty), Type::Bool | Type::Error)
         {
             let name = self.type_name(&operand.ty);
-            self.reject_subset(
+            self.reject_truth_test(
                 RejectionSite::LogicalNotNonBoolean,
                 format!("`!` requires a boolean operand, got `{}`", name),
                 pos.clone(),
+                &operand.ty,
             );
         }
         hir::Expr {
