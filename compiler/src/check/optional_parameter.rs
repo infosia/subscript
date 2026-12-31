@@ -162,8 +162,7 @@ impl<'p> Checker<'p> {
         self.reject_subset(site, message, pos);
     }
 
-    /// Rejects a comparison of an optional parameter with `null`
-    /// (compiler.md §406 rule 5). Answers the error expression.
+    /// Rejects a comparison of an optional parameter of a value type with null (§406 rule 5).
     pub(crate) fn reject_optional_parameter_null_test(
         &mut self,
         binary: &ast::BinaryExpression,
@@ -189,7 +188,7 @@ impl<'p> Checker<'p> {
     }
 
     /// Rejects an assignment of `undefined` to an optional parameter
-    /// (compiler.md §406 rule 5). Answers the error expression.
+    /// of a value type (§450 rule 7). Answers the error expression.
     pub(crate) fn reject_optional_parameter_undefined_store(
         &mut self,
         assignment: &ast::AssignmentExpression,
@@ -202,18 +201,7 @@ impl<'p> Checker<'p> {
         if !self.is_undefined_token(&assignment.right, fx) {
             return None;
         }
-        if self.optional_parameter_binding(&target.name, fx).is_none() {
-            let index = fx
-                .scopes
-                .iter()
-                .rposition(|scope| scope.owns(&target.name))?;
-            if !fx.scopes[index]
-                .reference_optional_parameters
-                .contains(target.name.as_str())
-            {
-                return None;
-            }
-        }
+        self.optional_parameter_binding(&target.name, fx)?;
         let name = target.name.as_str();
         self.reject_subset(
             RejectionSite::OptionalParameterUndefinedStore,

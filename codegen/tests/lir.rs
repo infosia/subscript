@@ -1451,3 +1451,15 @@ mod value_box;
 mod execution_facts;
 #[path = "lir/interpreter_profile.rs"]
 mod interpreter_profile;
+
+#[test]
+fn undefined_string_assignment_equality_orders() {
+    for expr in ["(s = undefined) === t", "t === (s = undefined)"] {
+        for present in [false, true] {
+            let source = format!("function gs(): string | undefined {{ return \"s\"; }} export function main(): void {{ let s = gs(); const t = {}; print(`${{{expr}}}`); }}", if present { "\"s\"" } else { "gs()" });
+            let hir = check_program(&[SourceFile::entry("main.ts", &source)]).unwrap();
+            let lir = lower_module(&hir).unwrap();
+            verify_module(&lir).unwrap();
+        }
+    }
+}

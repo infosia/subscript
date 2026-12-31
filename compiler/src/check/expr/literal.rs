@@ -125,6 +125,16 @@ fn numeric_literal_type(n: &ast::NumericLiteral) -> Type {
 }
 
 impl<'p> Checker<'p> {
+    /// §195.7 and §450: both absence tokens share the literal.
+    pub(super) fn null_literal(&self, pos: Pos) -> hir::Expr {
+        hir::Expr {
+            pending_work: None,
+            kind: ExprKind::Null,
+            ty: Type::Null,
+            pos,
+        }
+    }
+
     pub(in crate::check) fn check_lit(
         &mut self,
         lit: &oxc_ast::ast::Expression<'_>,
@@ -169,12 +179,7 @@ impl<'p> Checker<'p> {
                 ty: Type::Bool,
                 pos,
             },
-            ast::Expression::NullLiteral(_) => hir::Expr {
-                pending_work: None,
-                kind: ExprKind::Null,
-                ty: Type::Null,
-                pos,
-            },
+            ast::Expression::NullLiteral(_) => self.null_literal(pos),
             ast::Expression::RegExpLiteral(regex) => {
                 let pattern = regex.regex.pattern.text.to_string();
                 let flags = regex_literal_flags(regex);

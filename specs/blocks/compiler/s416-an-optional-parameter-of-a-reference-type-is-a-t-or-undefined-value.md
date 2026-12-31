@@ -146,7 +146,7 @@ Red first, at the pin, for each item that states it.
    has the pin (§412.6 item 5, backlog item 53). Contrived.
 2. *(Closed by §447.)* A truth test of the parameter stays rejected (C24): `if (a)`,
    `!a`, `a && a.x`, `a ? a.x : 0`. `tsc` accepts each. Realistic.
-3. `a = undefined`, `name?: T | null`, a parameter whose type is a
+3. *(`a = undefined`: closed by §450.)* `a = undefined`, `name?: T | null`, a parameter whose type is a
    type parameter, and an optional parameter of a lambda, of a
    function type, and of an interface method stay rejected (rule
    7). `tsc` accepts each.

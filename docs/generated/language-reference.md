@@ -242,7 +242,7 @@ Header guidance:
 
 ### S012
 
-`T | undefined` is legal only as the result type of a function declaration or a class method; the `undefined` token only returns or compares an absence.
+`T | undefined` is legal only as the result type of a function declaration or a class method; the `undefined` token is also legal at optional arguments and as an assignment value, a conditional operand, or a nullish fallback for a `T | undefined` type.
 
 Pinned corpus: [`corpus/reject/r422-undefined-bare-return.ts`](../corpus/reject/r422-undefined-bare-return.ts), line 14.
 
@@ -675,7 +675,7 @@ Corpus: [`corpus/accept/a402-nullable-string.ts`](../corpus/accept/a402-nullable
 
 ### Undefined results
 
-`T | undefined` is legal only as the declared result of a function declaration or a class method, for the `T` of `T | null` (§195). It has the representation of `T | null`. `Map.get`, `find`, `findLast`, and `pop()` and `shift()` on `T[]` return `T | undefined` for these `T` (§196, §219): `string`, a reference class, a `Map`, a `Set`, a function type, and an array that holds no async handle. On a miss or an empty array they give `undefined`, and they do not trap. A read of the result needs a test first. For each other `T`, such as a scalar, a value class, a nullable type, or `Promise<void>[]`, `Map.get`, `find`, and `findLast` are rejected (S014), and `pop()` and `shift()` return `T`. An empty array then traps with `empty-pop`. The `undefined` token is legal in `return undefined;` and as an operand of an absence comparison. `===` and `!==` across a `null` and an `undefined` absence are rejected; `==` tests either absence. A `T | undefined` value has no annotation, no container, and no C boundary crossing.
+`T | undefined` is legal only as the declared result of a function declaration or a class method, for the `T` of `T | null` (§195). It has the representation of `T | null`. `Map.get`, `find`, `findLast`, and `pop()` and `shift()` on `T[]` return `T | undefined` for these `T` (§196, §219): `string`, a reference class, a `Map`, a `Set`, a function type, and an array that holds no async handle. On a miss or an empty array they give `undefined`, and they do not trap. A read of the result needs a test first. For each other `T`, such as a scalar, a value class, a nullable type, or `Promise<void>[]`, `Map.get`, `find`, and `findLast` are rejected (S014), and `pop()` and `shift()` return `T`. An empty array then traps with `empty-pop`. The `undefined` token is legal in `return undefined;`, in an absence comparison, at an optional argument, and as a value of a `T | undefined` type in assignment, conditional, and nullish expressions (§450). `===` and `!==` across a `null` and an `undefined` absence are rejected; `==` tests either absence. A `T | undefined` value has no annotation, no container, and no C boundary crossing.
 
 Corpus: [`corpus/accept/a373-undefined-result.ts`](../corpus/accept/a373-undefined-result.ts), [`corpus/accept/a375-array-pop-shift-undefined.ts`](../corpus/accept/a375-array-pop-shift-undefined.ts), [`corpus/reject/r424-undefined-strict-null-compare.ts`](../corpus/reject/r424-undefined-strict-null-compare.ts), [`corpus/reject/r428-undefined-local-annotation.ts`](../corpus/reject/r428-undefined-local-annotation.ts), [`corpus/reject/r435-map-get-nullable-value.ts`](../corpus/reject/r435-map-get-nullable-value.ts), [`corpus/reject/r439-array-pop-unnarrowed.ts`](../corpus/reject/r439-array-pop-unnarrowed.ts), [`corpus/reject/r463-string-pop-needs-a-test.ts`](../corpus/reject/r463-string-pop-needs-a-test.ts).
 

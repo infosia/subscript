@@ -1430,3 +1430,6 @@ mod lambda_decision_tests;
 
 #[cfg(test)]
 mod method_temporary_tests;
+
+#[cfg(test)]
+mod undefined_value_tests;

@@ -4,6 +4,7 @@
 use crate::check::narrowing_fact::FactSet;
 use crate::check::rejection::RejectionSite;
 use oxc_ast::ast;
+use oxc_span::GetSpan;
 use std::collections::HashSet;
 
 use crate::check::{Checker, FnCtx};
@@ -12,6 +13,52 @@ use crate::hir::{self, ExprKind};
 use crate::types::Type;
 
 impl<'p> Checker<'p> {
+    /// §450: place the token using the peer's absence spelling. The HIR
+    /// literal and the value joins are shared with null (§195.7).
+    pub(super) fn undefined_value_at(
+        &mut self,
+        expression: &ast::Expression<'_>,
+        peer: &Type,
+        join: bool,
+        fx: &FnCtx<'p>,
+    ) -> Option<hir::Expr> {
+        if !self.is_undefined_token(expression, fx) {
+            return None;
+        }
+        let pos = self.pos(expression.span());
+        let ty = peer.clone();
+        if ty == Type::Error {
+            return Some(self.err_expr(pos));
+        }
+        if ty.absence() == Some(crate::types::Absence::Undefined)
+            || (join && ty.absence().is_none() && self.allows_nullable(&ty))
+        {
+            return Some(self.null_literal(pos));
+        }
+        if join && (ty.absence() == Some(crate::types::Absence::Null) || ty == Type::Null) {
+            self.reject_both_spellings(pos.clone());
+        } else if join {
+            self.reject_subset(
+                RejectionSite::ConditionalJoinGeneralUnionAndUndefined,
+                format!(
+                    "conditional branches have no common type: `undefined` and `{}`",
+                    self.type_name(peer)
+                ),
+                pos.clone(),
+            );
+        } else {
+            self.reject_subset(
+                RejectionSite::AssignmentTypeMismatch,
+                format!(
+                    "the assignment expects `{}`, got `undefined`",
+                    self.type_name(peer)
+                ),
+                pos.clone(),
+            );
+        }
+        Some(self.err_expr(pos))
+    }
+
     // C4 and Q32: a literal can adopt a numeric or string-alias context.
     // compiler.md §407 rule 4: `A | null` gives a member literal the alias.
     pub(super) fn literal_context(&self, ty: &Type) -> Option<Type> {
@@ -124,10 +171,19 @@ impl<'p> Checker<'p> {
             if let Some(line) = fx.never_values.get(&value.pos).copied() {
                 self.reject_subset(
                     RejectionSite::NullFactRead,
-                    crate::check::staying::null_fact_message(
-                        &crate::check::staying::place_name(value),
-                        line,
-                    ),
+                    if self.apparent_type(&value.ty).absence()
+                        == Some(crate::types::Absence::Undefined)
+                    {
+                        crate::check::staying::undefined_fact_message(
+                            &crate::check::staying::place_name(value),
+                            line,
+                        )
+                    } else {
+                        crate::check::staying::null_fact_message(
+                            &crate::check::staying::place_name(value),
+                            line,
+                        )
+                    },
                     value.pos.clone(),
                 );
             }
@@ -176,7 +232,10 @@ impl<'p> Checker<'p> {
         // can take its place.
         let consequent_strength = self.place_strength(&c.consequent, fx);
         let alternate_strength = self.place_strength(&c.alternate, fx);
-        let reverse = ctx.is_none() && consequent_strength < alternate_strength;
+        let reverse = self.is_undefined_token(&c.consequent, fx)
+            || (!self.is_undefined_token(&c.alternate, fx)
+                && ctx.is_none()
+                && consequent_strength < alternate_strength);
         let (first_strength, second_strength) = if reverse {
             (alternate_strength, consequent_strength)
         } else {
@@ -201,23 +260,29 @@ impl<'p> Checker<'p> {
             false => kind,
         };
         self.mark_typed_use(first_ast, crate::check::staying::TypedUse::Join);
-        let first = match void_leaves {
-            Some(place) => self.check_void_leaf(
-                first_ast,
-                first_ctx.as_ref(),
-                branch_kind(leaves.is_some()),
-                place,
-                fx,
-            ),
-            None if list_candidate => {
-                self.check_function_list_element(first_ast, first_ctx.as_ref(), fx)
+        let both_tokens =
+            self.is_undefined_token(first_ast, fx) && self.is_undefined_token(second_ast, fx);
+        let first = if both_tokens {
+            self.null_literal(self.pos(first_ast.span()))
+        } else {
+            match void_leaves {
+                Some(place) => self.check_void_leaf(
+                    first_ast,
+                    first_ctx.as_ref(),
+                    branch_kind(leaves.is_some()),
+                    place,
+                    fx,
+                ),
+                None if list_candidate => {
+                    self.check_function_list_element(first_ast, first_ctx.as_ref(), fx)
+                }
+                None => self.check_expr_as(
+                    first_ast,
+                    first_ctx.as_ref(),
+                    branch_kind(leaves.is_some()),
+                    fx,
+                ),
             }
-            None => self.check_expr_as(
-                first_ast,
-                first_ctx.as_ref(),
-                branch_kind(leaves.is_some()),
-                fx,
-            ),
         };
         self.clear_typed_use(first_ast);
         let first_facts = fx.narrowed.clone();
@@ -252,14 +317,23 @@ impl<'p> Checker<'p> {
             _ => branch_kind(leaves.is_some()),
         };
         self.mark_typed_use(second_ast, crate::check::staying::TypedUse::Join);
-        let second = match void_leaves {
-            Some(place) => {
-                self.check_void_leaf(second_ast, second_ctx.as_ref(), second_kind, place, fx)
+        let second = if both_tokens
+            || (void_leaves == Some(super::VoidLeafPlace::Statement)
+                && self.is_undefined_token(second_ast, fx))
+        {
+            self.null_literal(self.pos(second_ast.span()))
+        } else if let Some(value) = self.undefined_value_at(second_ast, &first.ty, true, fx) {
+            value
+        } else {
+            match void_leaves {
+                Some(place) => {
+                    self.check_void_leaf(second_ast, second_ctx.as_ref(), second_kind, place, fx)
+                }
+                None if list_candidate => {
+                    self.check_function_list_element(second_ast, second_ctx.as_ref(), fx)
+                }
+                None => self.check_expr_as(second_ast, second_ctx.as_ref(), second_kind, fx),
             }
-            None if list_candidate => {
-                self.check_function_list_element(second_ast, second_ctx.as_ref(), fx)
-            }
-            None => self.check_expr_as(second_ast, second_ctx.as_ref(), second_kind, fx),
         };
         self.clear_typed_use(second_ast);
         let first_possible: HashSet<_> = first_facts.union(&first_notes).cloned().collect();
@@ -281,6 +355,39 @@ impl<'p> Checker<'p> {
         fx.merge_loop_notes(&first_loop_notes);
         fx.finish_narrowing_join(&note_paths);
 
+        let undefined_join =
+            self.is_undefined_token(&c.consequent, fx) || self.is_undefined_token(&c.alternate, fx);
+        let undefined_type =
+            if undefined_join && void_leaves != Some(super::VoidLeafPlace::Statement) {
+                let peer = if both_tokens {
+                    ctx.cloned().unwrap_or(Type::Null)
+                } else if reverse {
+                    els.ty.clone()
+                } else {
+                    then.ty.clone()
+                };
+                if peer == Type::Error {
+                    Some(Type::Error)
+                } else if peer.absence() == Some(crate::types::Absence::Undefined) {
+                    Some(peer)
+                } else if !both_tokens && self.allows_nullable(&peer) && peer.absence().is_none() {
+                    Some(Type::nullable_spelled(
+                        peer,
+                        crate::types::Absence::Undefined,
+                    ))
+                } else {
+                    if both_tokens {
+                        self.reject_subset(
+                            RejectionSite::ConditionalJoinGeneralUnionAndUndefined,
+                            "conditional branches have no common type: `undefined` and `undefined`",
+                            pos.clone(),
+                        );
+                    }
+                    Some(Type::Error)
+                }
+            } else {
+                None
+            };
         // compiler.md §242 rule 1a and §244 rule 2: the outer conditional
         // places each leaf after all of them are checked.
         self.reject_never_null_join(&then, &els, fx);
@@ -300,7 +407,9 @@ impl<'p> Checker<'p> {
             && void_leaves.is_none())
         .then(|| self.place_function_list(&mut [&mut then, &mut els], fx))
         .flatten();
-        let ty = if self.apparent_type(&declared_types.0) == Type::Null
+        let ty = if let Some(ty) = undefined_type {
+            ty
+        } else if self.apparent_type(&declared_types.0) == Type::Null
             && self.apparent_type(&declared_types.1) == Type::Null
         {
             Type::Null

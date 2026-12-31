@@ -920,11 +920,11 @@ fn reference_absence_diagnostics_name_the_test() {
             "{errors:?}"
         );
     }
-    rejects(
+    check_program(&[SourceFile::entry(
+        "optional.ts",
         "class A {} function f(a?: A): void { a = undefined; }",
-        "S012",
-        "becomes absent only when a call omits its argument",
-    );
+    )])
+    .unwrap();
     for constraint in ["", " extends A", " extends string"] {
         check_program(&[SourceFile::entry(
             "default.ts",

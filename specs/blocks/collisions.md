@@ -394,7 +394,9 @@ values are absent. Each other position of `| undefined` stays
 rejected. Accept: `a373`–`a376`. Reject: `r422`–`r439`.
 *Revised 2026-12-31 (`compiler.md` §450):* the `undefined` token is
 a value at the right side of `=`, as an operand of `?:`, and as the
-right operand of `??`, where the other type is `T | undefined`.
+right operand of `??`, where the other type is `T | undefined`, or
+in `?:` a type `T` with a nullable form. Accept: `a636`. Reject:
+`r737`–`r740`.
 
 Accept: `a17`, `a91` (Q32 aliases). Reject: `r12-general-union`
 (`i32 | string` field; `tsc`-clean), `r13-undefined` (`undefined` in

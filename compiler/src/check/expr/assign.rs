@@ -172,10 +172,16 @@ impl<'p> Checker<'p> {
         if declared && op.is_none() {
             self.mark_typed_use(&a.right, crate::check::staying::TypedUse::Store);
         }
-        let mut value = self.check_expr(&a.right, value_ctx.as_ref(), fx);
+        let mut value = if a.operator == A::Assign {
+            self.undefined_value_at(&a.right, &target_ty, false, fx)
+                .unwrap_or_else(|| self.check_expr(&a.right, value_ctx.as_ref(), fx))
+        } else {
+            self.check_expr(&a.right, value_ctx.as_ref(), fx)
+        };
         if declared && op.is_none() {
             self.clear_typed_use(&a.right);
         }
+
         // compiler.md §398 rule 1: a null copy needs an annotation for later values.
         if let Place::Local(target) = &place {
             if let ExprKind::Local(name, _, _) = &target.kind {
@@ -192,10 +198,22 @@ impl<'p> Checker<'p> {
                     && self.apparent_type(&value.ty) != Type::Error
                 {
                     if let Some((source, origin)) = inferred_null {
+                        let undefined = fx
+                            .scopes
+                            .iter()
+                            .rev()
+                            .find_map(|scope| scope.vars.get(&source))
+                            .is_some_and(|local| {
+                                self.apparent_type(&local.ty).absence()
+                                    == Some(crate::types::Absence::Undefined)
+                            });
+                        let spelling = if undefined { "undefined" } else { "null" };
                         let message = match origin {
-                            crate::check::narrowing_fact::NullSource::Test(line) => format!("TypeScript infers `null` for `{name}` after the null test of `{source}` at line {line}. Add a type annotation to the binding, or read the source before the test."),
-                            crate::check::narrowing_fact::NullSource::Store(line) =>
-                        format!("TypeScript infers `null` for `{name}` after the null store to `{source}` at line {line}. Add a type annotation to the binding, or write `null as T | null` in that source store."),
+                            crate::check::narrowing_fact::NullSource::Test(line) => format!("TypeScript infers `{spelling}` for `{name}` after the {spelling} test of `{source}` at line {line}. Add a type annotation to the binding, or read the source before the test."),
+                            crate::check::narrowing_fact::NullSource::Store(line) => {
+                                let remedy = if undefined { "or assign a present value before copying the source." } else { "or write `null as T | null` in that source store." };
+                                format!("TypeScript infers `{spelling}` for `{name}` after the {spelling} store to `{source}` at line {line}. Add a type annotation to the binding, {remedy}")
+                            }
                         };
                         self.reject_subset(RejectionSite::InferredNullStore, message, pos.clone());
                     }
@@ -514,7 +532,14 @@ impl<'p> Checker<'p> {
         };
         if op.is_none() {
             self.check_function_binding_assignment(&target, &a.right, &value, fx);
-            self.require_expr_assignable(&mut value, &target_ty, fx, "the assignment");
+            if self.is_undefined_token(&a.right, fx)
+                && target_ty.absence() == Some(crate::types::Absence::Undefined)
+            {
+                value.ty = target_ty.clone();
+                result_ty = target_ty.clone();
+            } else {
+                self.require_expr_assignable(&mut value, &target_ty, fx, "the assignment");
+            }
             if !null_value {
                 result_ty = value.ty.clone();
             }

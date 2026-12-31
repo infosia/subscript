@@ -494,7 +494,7 @@ mod tests {
                 "   |\n",
                 "12 | twelve\n",
                 "   |    ^\n",
-                "   = rule: `T | undefined` is legal only as the result type of a function declaration or a class method; the `undefined` token only returns or compares an absence.\n",
+                "   = rule: `T | undefined` is legal only as the result type of a function declaration or a class method; the `undefined` token is also legal at optional arguments and as an assignment value, a conditional operand, or a nullish fallback for a `T | undefined` type.\n",
                 "error: 2 error(s)",
             )
         );

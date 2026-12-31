@@ -415,11 +415,15 @@ impl<'p> Checker<'p> {
                 _ => None,
             };
             let skipped = self.nullish_skipped_edge(&left, fx);
-            let right = self.check_expr(&binary.right, right_ctx, fx);
+            let right = self
+                .undefined_value_at(&binary.right, &left.ty, true, fx)
+                .unwrap_or_else(|| self.check_expr(&binary.right, right_ctx, fx));
             Self::join_skipped_operand(fx, skipped);
             self.nullish_fallback_call = saved;
             let inner = self.non_null_type(&left.ty);
-            let ty = if self.joins_null_and_undefined(&inner, &right.ty) {
+            let ty = if self.is_undefined_token(&binary.right, fx) && right.ty == Type::Null {
+                Type::nullable_spelled(inner.clone(), crate::types::Absence::Undefined)
+            } else if self.joins_null_and_undefined(&inner, &right.ty) {
                 // §195.11 rule 5: the join holds both spellings.
                 self.reject_both_spellings(pos.clone());
                 Type::Error
@@ -459,13 +463,21 @@ impl<'p> Checker<'p> {
         let declared = left.ty.clone();
         let (test, mut value) = self.stabilize_nullable_operand(left, inner.clone(), fx);
         self.mark_typed_use(&binary.right, crate::check::staying::TypedUse::Join);
-        let mut right = self.check_expr(&binary.right, Some(&inner), fx);
+        let mut right = self
+            .undefined_value_at(&binary.right, &declared, true, fx)
+            .unwrap_or_else(|| self.check_expr(&binary.right, Some(&inner), fx));
         self.clear_typed_use(&binary.right);
         Self::join_skipped_operand(fx, skipped);
         if never_line.is_none() {
             self.reject_never_null_join(&never_left, &right, fx);
         }
-        let result_ty = self.nullish_result_type(&mut value, &mut right, fx, "the right operand");
+        let mut result_ty =
+            self.nullish_result_type(&mut value, &mut right, fx, "the right operand");
+        if self.is_undefined_token(&binary.right, fx) {
+            if let Type::Nullable(inner, _) = result_ty {
+                result_ty = Type::nullable_spelled(*inner, crate::types::Absence::Undefined);
+            }
+        }
         self.preserve_nullish_reference(&mut value, &declared, &result_ty);
         let result = self.render_nullish_cond(vec![test], value, right, result_ty, pos);
         // compiler.md §402 rule 1: a never left operand makes the result never.
@@ -558,18 +570,48 @@ impl<'p> Checker<'p> {
                 let (test, mut value) =
                     self.stabilize_nullable_operand(plan.value, (*inner).clone(), fx);
                 plan.tests.push(test);
-                let mut right = self.check_expr(right_ast, Some(&inner), fx);
+                let mut right = self
+                    .undefined_value_at(right_ast, &value_ty, true, fx)
+                    .unwrap_or_else(|| self.check_expr(right_ast, Some(&inner), fx));
                 Self::join_skipped_operand(fx, skipped);
-                let result_ty =
+                let mut result_ty =
                     self.nullish_result_type(&mut value, &mut right, fx, "the right operand");
+                if self.is_undefined_token(right_ast, fx) {
+                    if let Type::Nullable(inner, _) = result_ty {
+                        result_ty =
+                            Type::nullable_spelled(*inner, crate::types::Absence::Undefined);
+                    }
+                }
                 self.preserve_nullish_reference(&mut value, &value_ty, &result_ty);
                 self.render_nullish_cond(plan.tests, value, right, result_ty, pos)
             }
             value_ty => {
-                let mut right = self.check_expr(right_ast, Some(&value_ty), fx);
+                if self.is_undefined_token(right_ast, fx)
+                    && !self.allows_nullable(&value_ty)
+                    && self.apparent_type(&value_ty) != Type::Error
+                {
+                    self.reject_subset(
+                        RejectionSite::ConditionalJoinGeneralUnionAndUndefined,
+                        format!(
+                            "`??` operands have no common type: `{}` and `undefined`",
+                            self.type_name(&value_ty)
+                        ),
+                        pos.clone(),
+                    );
+                    return self.err_expr(pos);
+                }
+                let mut right = self
+                    .undefined_value_at(right_ast, &value_ty, true, fx)
+                    .unwrap_or_else(|| self.check_expr(right_ast, Some(&value_ty), fx));
                 Self::join_skipped_operand(fx, skipped);
-                let result_ty =
+                let mut result_ty =
                     self.nullish_result_type(&mut plan.value, &mut right, fx, "the right operand");
+                if self.is_undefined_token(right_ast, fx) {
+                    if let Type::Nullable(inner, _) = result_ty {
+                        result_ty =
+                            Type::nullable_spelled(*inner, crate::types::Absence::Undefined);
+                    }
+                }
                 self.render_nullish_cond(plan.tests, plan.value, right, result_ty, pos)
             }
         }

@@ -143,10 +143,24 @@ impl<'p> Checker<'p> {
     }
 
     pub(crate) fn inferred_initializer_type(&mut self, value: &hir::Expr, pos: Pos) -> Type {
-        if self.apparent_type(&value.ty) == Type::Null {
+        let mut leaf = value;
+        while let hir::ExprKind::Assign {
+            op: None, value, ..
+        } = &leaf.kind
+        {
+            leaf = value;
+        }
+        let undefined_assignment = !std::ptr::eq(leaf, value)
+            && matches!(leaf.kind, hir::ExprKind::Null)
+            && self.apparent_type(&value.ty).absence() == Some(crate::types::Absence::Undefined);
+        if self.apparent_type(&value.ty) == Type::Null || undefined_assignment {
             self.reject_subset(
                 RejectionSite::NullInitializerInference,
-                "cannot infer a type from `null`; annotate the declaration",
+                if undefined_assignment {
+                    "cannot infer a type from `undefined`; annotate the declaration"
+                } else {
+                    "cannot infer a type from `null`; annotate the declaration"
+                },
                 pos,
             );
             Type::Error

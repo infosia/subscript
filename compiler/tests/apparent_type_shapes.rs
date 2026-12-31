@@ -584,6 +584,17 @@ const ALLOWLIST: &[AllowGroup] = &[
         ],
     },
     AllowGroup {
+        name: "undefined-token-spelling",
+        reason: "§450 rules 2a and 10 preserve the declared absence spelling and symbolic type parameter identity.",
+        sites: &[
+            ("expr/assign.rs", "check_assign", 0x6d8d383c514e8dc0),
+            ("expr/conditional.rs", "check_cond", 0x47bcea13e8fc28ec),
+            ("expr/conditional.rs", "undefined_value_at", 0xf1154569839fc017),
+            ("expr/nullable_operator.rs", "check_nullish", 0xe0e93fee50648d11),
+            ("expr/nullable_operator.rs", "finish_nullish_plan", 0x107d9703c403584d),
+        ],
+    },
+    AllowGroup {
         name: "conditional-type-identity",
         reason: "The conditional join compares declared concrete types and their absence spellings (§195.1 rule 2); check_cond routes all type parameters to generic_union (§143).",
         sites: &[("expr/conditional.rs", "conditional_join", 0x2de3f763f045956c)],

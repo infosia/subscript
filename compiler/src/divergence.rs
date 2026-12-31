@@ -434,9 +434,9 @@ pub enum Divergence {
     UndefinedResultFunctionValue,
     /// On a nullable value or element, a search result needs both `null` and `undefined`, and the two share one representation (compiler.md §195.5 rule 3).
     NullableElementSearch,
-    /// The undefined token is a `T | undefined` or `void` result, or compares a nullable value, a descriptor member, or an optional parameter.
+    /// The token is a result, an absence comparison, an optional argument, or a nullable value in the positions of §450.
     UndefinedEqualityPair,
-    /// The undefined token is a `T | undefined` or `void` result, or compares a nullable value, a descriptor member, or an optional parameter.
+    /// The token is a result, an absence comparison, an optional argument, or a nullable value in the positions of §450.
     UndefinedEqualityNonMember,
     /// A bare yield has no value; a nullable reference yield type can represent an absent numeric value.
     BareYieldNonVoid,

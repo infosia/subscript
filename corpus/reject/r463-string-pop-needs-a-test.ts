@@ -3,7 +3,7 @@
 // exercises: nullable-string, undefined, Array.pop
 // questions: compiler.md §219
 // tsc: rejects TS18048
-// expected-error: S011, may be null here
+// expected-error: S011, may be undefined here
 export function main(): void {
   const xs: string[] = ["a"];
   const last = xs.pop();

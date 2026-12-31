@@ -122,8 +122,8 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
         ),
         RejectionSite::OptionalParameterUndefinedStore => optional_example!(
             "function f(x?: i32): void { x = undefined; }",
-            "no equivalent: An optional parameter becomes absent only when a call omits its argument.",
-            "An optional parameter is absent only when a call omits its argument."
+            "no equivalent: An optional parameter of a value type becomes absent only when a call omits its argument.",
+            "An optional parameter of a value type is absent only when a call omits its argument."
         ),
         _ => None,
     }

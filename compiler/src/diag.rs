@@ -124,7 +124,7 @@ impl RuleCode {
             RuleCode::S011 => {
                 "Unions are limited to nullable handles, including value-class boxes; nullable values must be narrowed before member access."
             }
-            RuleCode::S012 => "`T | undefined` is legal only as the result type of a function declaration or a class method; the `undefined` token only returns or compares an absence.",
+            RuleCode::S012 => "`T | undefined` is legal only as the result type of a function declaration or a class method; the `undefined` token is also legal at optional arguments and as an assignment value, a conditional operand, or a nullish fallback for a `T | undefined` type.",
             RuleCode::S013 => {
                 "Promise constructors and unsupported combinators are not in the language; every async handle must have an awaited completion."
             }

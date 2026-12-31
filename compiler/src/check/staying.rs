@@ -322,7 +322,18 @@ impl<'p> Checker<'p> {
             _ if non_null => RejectionSite::NullFactRead,
             _ => return,
         };
-        let message = null_fact_message(&place_name(read), place.source);
+        let message = if fx
+            .scopes
+            .iter()
+            .rev()
+            .find_map(|scope| scope.vars.get(&place_name(read)))
+            .is_some_and(|local| {
+                self.apparent_type(&local.ty).absence() == Some(crate::types::Absence::Undefined)
+            }) {
+            undefined_fact_message(&place_name(read), place.source)
+        } else {
+            null_fact_message(&place_name(read), place.source)
+        };
         self.reject_subset(site, message, read.pos.clone());
     }
 
@@ -530,4 +541,22 @@ mod tests {
             );
         }
     }
+}
+
+/// §450 rule 11: the declared type supplies the absence spelling.
+pub(super) fn undefined_fact_message(
+    place: &str,
+    source: super::narrowing_fact::NullSource,
+) -> String {
+    let (origin, remedy) = match source {
+        super::narrowing_fact::NullSource::Store(line) => (
+            format!("store at line {line}"),
+            "Assign a present value before reading the place.",
+        ),
+        super::narrowing_fact::NullSource::Test(line) => (
+            format!("test at line {line}"),
+            "Read the value before the undefined test.",
+        ),
+    };
+    format!("TypeScript keeps the undefined fact for `{place}` from the {origin}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. {remedy}")
 }

@@ -3,7 +3,7 @@
 // exercises: undefined, nullable, Array.pop
 // questions: compiler.md §196
 // tsc: rejects TS2532
-// expected-error: S011, may be null here
+// expected-error: S011, may be undefined here
 class Job {
   id: i32 = 1;
 }

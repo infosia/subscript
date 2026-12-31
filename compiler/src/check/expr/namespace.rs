@@ -46,7 +46,7 @@ impl<'p> Checker<'p> {
                 if self.apparent_type(&checked.ty).absence()
                     == Some(crate::types::Absence::Undefined)
                 {
-                    format!("`{name}` may be null here; narrow with `!== undefined` first")
+                    format!("`{name}` may be undefined here; narrow with `!== undefined` first")
                 } else {
                     format!("`{name}` may be null here; narrow with a null check first")
                 },

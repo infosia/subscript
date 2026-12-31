@@ -40,7 +40,7 @@ fn assert_accepted(body: &str) {
 
 const POSITION: &str =
     "`T | undefined` is legal only as the result type of a function declaration or a class method";
-const TOKEN: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, and as an argument at an optional parameter position";
+const TOKEN: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, and as a value of a `T | undefined` type";
 
 #[test]
 fn return_undefined_in_a_null_result_is_the_token_row_without_a_block() {
@@ -68,13 +68,8 @@ fn a_token_pair_and_a_scalar_operand_are_the_token_row() {
 }
 
 #[test]
-fn a_nullish_undefined_operand_is_the_token_row() {
-    assert_row(
-        "export function main(): void { const b = pick() ?? undefined; }",
-        RuleCode::S012,
-        TOKEN,
-    );
-    assert_accepted("export function main(): void { const b = pick() ?? new Box(); }");
+fn a_nullish_undefined_operand_is_a_value() {
+    assert_accepted("export function main(): void { const b = pick() ?? undefined; }");
 }
 
 #[test]

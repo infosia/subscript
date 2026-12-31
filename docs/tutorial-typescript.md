@@ -26,7 +26,7 @@ program type-checks under stock `tsc --strict`.
 | Structural types | Nominal types; same shape is not the same type |
 | `class` | Reference class (`new`, heap) or `@ValueType` value class (copied) |
 | `interface` | A constraint for `T extends I`, which a class opts into with `implements I`; no value of an interface type |
-| `undefined`, `T \| U` | `Ref \| null`, narrowed before use; `Ref \| undefined` as a function result only |
+| `undefined`, `T \| U` | `Ref \| null`, narrowed before use; `Ref \| undefined` as a function result, an optional reference parameter, or an inferred join local |
 | `enum` of strings | `type Mode = "fast" \| "safe"`, closed and nominal |
 | Garbage collection | Write no release code; the host controls when a collection runs. Three levels: automatic (the default), host-timed, and manual (`Context.free`). No object moves. `Context.free`, `Context.collect()`, and `using` are valid at each level |
 | `throw` / `try` | The seven `Error`-family classes only; `finally` runs on each exit; faults are traps, which no `catch` or `finally` stops |
@@ -538,13 +538,16 @@ missing=true absent=true
 
 The two spellings are different types, as in `tsc`:
 
-- `Ref | undefined` is legal only as a function result, and as the
-  type of a local or an expression that holds that result. A field, a
-  parameter, an annotated local, an arrow result, and a type argument
+- `Ref | undefined` is legal as a function result, an optional reference
+  parameter, and the type of a local or expression holding that result or
+  a join such as `c ? undefined : mk()`. A field, an explicitly annotated
+  parameter or local, an arrow result, and a type argument
   reject it (S012).
-- The `undefined` token is legal only as a `T | undefined` or a `void`
-  result, and in a comparison with a nullable value. In a `void`
-  function, `return undefined;` is `return;`.
+- The `undefined` token is legal as a `T | undefined` or a `void`
+  result, in an absence comparison, at an optional argument, and in
+  assignments, conditional expressions, and nullish fallbacks of a
+  `T | undefined` type (§450). In a `void` function,
+  `return undefined;` is `return;`.
 - A `Ref | undefined` value does not convert to `Ref | null`. Write
   `x ?? null` or test `x === undefined` first.
 - `===` and `!==` between the two spellings are rejected (S012):
