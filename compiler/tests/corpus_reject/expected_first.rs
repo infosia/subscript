@@ -5,6 +5,13 @@
 use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
+    ("r758-never-alias-switch.ts", RuleCode::S100, 11),
+    ("r752-never-copy-member.ts", RuleCode::S011, 12),
+    ("r753-never-copy-method.ts", RuleCode::S011, 12),
+    ("r754-never-copy-second.ts", RuleCode::S011, 13),
+    ("r755-never-copy-capture.ts", RuleCode::S011, 12),
+    ("r756-never-copy-case.ts", RuleCode::S011, 13),
+    ("r757-never-copy-let.ts", RuleCode::S011, 11),
     ("r751-never-string-addition.ts", RuleCode::S011, 14),
     ("r744-logical-null-fact-and-callback.ts", RuleCode::S011, 14),
     ("r745-logical-null-fact-or.ts", RuleCode::S011, 14),

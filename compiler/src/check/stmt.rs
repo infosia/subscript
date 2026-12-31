@@ -455,9 +455,9 @@ impl<'p> Checker<'p> {
             let saved_lambda_initializer = fx.lambda_initializer.take();
             self.prepare_named_lambda(d, mutable, &name, ann.as_ref(), fx);
             let init_diagnostics = self.diags.len();
-            // compiler.md §395 rule 1: an annotation gives the initializer its use.
+            // §395 rule 1 and §453 rule 1 permit annotated and inferred const uses.
             if let Some(init_ast) = &d.init {
-                if ann.is_some() {
+                if ann.is_some() || (!mutable && !dispose && !pattern.is_destructuring()) {
                     self.mark_typed_use(init_ast, super::staying::TypedUse::Binding);
                 }
             }
@@ -502,7 +502,7 @@ impl<'p> Checker<'p> {
             fx.lambda_initializer = saved_lambda_initializer;
             self.task_group_local = saved_group_local;
             if let Some(init_ast) = &d.init {
-                if ann.is_some() {
+                if ann.is_some() || (!mutable && !dispose && !pattern.is_destructuring()) {
                     self.clear_typed_use(init_ast);
                 }
             }
@@ -653,6 +653,18 @@ impl<'p> Checker<'p> {
                 pos.clone(),
                 fx,
             );
+            // §453 rules 1 and 2: the inferred copy keeps both never facts.
+            if !mutable && !dispose && !annotated {
+                if let Some(line) = fx.never_values.get(&init.never_key()).copied() {
+                    fx.narrowed
+                        .replace_fact(super::NarrowingFact::null_source(&name, line));
+                    fx.narrowed.insert_fact(super::NarrowingFact {
+                        kind: crate::check::narrowing_fact::FactKind::Narrowing,
+                        key: name.clone(),
+                        shared: false,
+                    });
+                }
+            }
             if let Some(line) = inferred_null {
                 if let Some(scope) = fx.scopes.last_mut() {
                     scope
@@ -708,7 +720,10 @@ impl<'p> Checker<'p> {
                     d.init.as_ref().map(super::expr::unparen_expr),
                     Some(ast::Expression::NullLiteral(_))
                 ) {
-                Some(super::narrowing_fact::NullSource::Store(pos.line))
+                Some(
+                    super::narrowing_fact::NullSource::Store(pos.line)
+                        .with_absence(self.apparent_type(&ty).absence()),
+                )
             } else {
                 super::narrowing::null_copy_source(&init, fx)
             };
@@ -1466,7 +1481,11 @@ impl<'p> Checker<'p> {
         if sw.cases.iter().any(|case| case.test.is_none()) {
             self.permit_descriptor(&sw.discriminant, super::descriptor_read::Permit::Value);
         }
+        // §453 rule 4: the subject is an equality operand.
+        self.mark_typed_use(&sw.discriminant, super::staying::TypedUse::Equality);
         let mut disc = self.check_expr(&sw.discriminant, None, fx);
+        self.clear_typed_use(&sw.discriminant);
+        let never_subject = self.is_never_value(&disc, fx);
         let subject_literal = self.checked_literal_operand(&sw.discriminant, &disc, fx);
         let prior_literal_test = self.literal_test_precedes(&disc, sw.span.start, false, fx);
         let nullable_switch = self
@@ -1721,8 +1740,8 @@ impl<'p> Checker<'p> {
                     .collect::<Vec<_>>()
                     .join(", ");
                 self.reject_subset(RejectionSite::LiteralAliasSwitchCoverage, format!(
-                        "non-exhaustive switch over string-literal union alias `{alias_name}`; missing case labels: {missing}"
-                    ), pos.clone());
+                    "non-exhaustive switch over string-literal union alias `{alias_name}`; missing case labels: {missing}"
+                ), pos.clone());
             }
         }
         if nullable_switch
@@ -1730,6 +1749,15 @@ impl<'p> Checker<'p> {
             && !has_default
             && !super::fallthrough::alias_switch_has_all_labels(&disc.ty, &cases)
         {
+            cases.push(hir::SwitchCase {
+                test: None,
+                body: Vec::new(),
+                pos: pos.clone(),
+            });
+        }
+        // §453 rule 4a: represent the unmatched dispatch path once in HIR.
+        // Return coverage, assignment, and reachability all consume this arm.
+        if never_subject && !cases.iter().any(|case| case.test.is_none()) {
             cases.push(hir::SwitchCase {
                 test: None,
                 body: Vec::new(),

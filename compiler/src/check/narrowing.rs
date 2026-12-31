@@ -175,8 +175,10 @@ impl Checker<'_> {
                 crate::types::Type::Nullable(_, _)
             ) {
                 if let (Some(key), Some(line)) = (path_key(target), null_line) {
-                    fx.narrowed
-                        .replace_fact(NarrowingFact::null_source(&key, line));
+                    fx.narrowed.replace_fact(NarrowingFact::null_source(
+                        &key,
+                        line.with_absence(self.apparent_type(&target.ty).absence()),
+                    ));
                 }
             }
         }
@@ -246,8 +248,10 @@ impl Checker<'_> {
             fx.ended_shared_narrowing.remove(key);
         }
         if let Some(line) = null_line.filter(|_| nullable) {
-            fx.narrowed
-                .replace_fact(NarrowingFact::null_source(key, line));
+            fx.narrowed.replace_fact(NarrowingFact::null_source(
+                key,
+                line.with_absence(self.apparent_type(declared).absence()),
+            ));
         }
     }
 

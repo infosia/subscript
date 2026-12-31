@@ -65,7 +65,9 @@ Problem, measured at `4f924a62` with `tsc` 5.9.2. The prelude is
     so a copy of the element would be accepted where `tsc` rejects its
     member read. The store stays S011 (rule 2).
 2. **Each other read stays S011**: a member read, a call, an element
-   read, a store to an element, an inferred binding, an argument of a generic parameter that
+   read, a store to an element, an inferred binding *(an inferred
+   `const` copy and a `switch` subject are accepted since §453)*,
+   an argument of a generic parameter that
    the call infers, and an operand whose result type comes from the
    read (`?:`, `??`, `||`, `&&`, a parenthesized expression that is
    not a direct operand of rule 1).

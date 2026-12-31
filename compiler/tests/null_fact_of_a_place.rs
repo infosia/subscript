@@ -548,7 +548,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-value-control",
         r#"class K { a: A | null = mk(); fill(): void { this.a = mk(); } m(c: boolean, o: A): A { this.a = null; this.fill(); if (this.a !== null) { const copy = this.a; return copy; } return new A(); } }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-early",
@@ -644,7 +644,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-plain-control",
         r#"class K { a: A | null = mk(); fill(): void { this.a = mk(); } m(c: boolean, o: A): A | null { this.a = null; this.fill(); if (this.a !== null) { const copy = this.a; return copy; } return null; } }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-element",
@@ -668,7 +668,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-lambda-control",
         r#"function f(): A | null { g = null; fillG(); const r = ((): A | null => { if (g !== null) { const copy = g; return copy; } return null; })(); return r; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-local",
@@ -680,7 +680,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-local-control",
         r#"function f(xs: A[]): A | null { let a: A | null = null; xs.forEach((x: A): void => { a = x; }); if (a !== null) { const copy = a; return copy; } return null; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-global",
@@ -692,7 +692,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-global-control",
         r#"function f(): A | null { g = null; fillG(); if (g !== null) { const copy = g; return copy; } return null; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-static",
@@ -704,7 +704,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-static-control",
         r#"function f(): A | null { S.s = null; fillS(); if (S.s !== null) { const copy = S.s; return copy; } return null; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "s383-expression-local",
@@ -716,7 +716,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "s383-expression-local-control",
         r#"function f(xs: A[]): A | null { let a: A | null = null; if (a !== null) { return ((): A => { const copy = a; return copy; })(); } return null; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "res-expression-inferred",
@@ -1263,7 +1263,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "r8-return-control",
         r#"function f(h: H): A | null { h.a = null; if (h.a !== null) { const copy = h.a; return copy; } return null; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "r8-argument",
@@ -1311,7 +1311,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "r8-global-return-control",
         r#"function f(): A | null { g = null; if (g !== null) { const copy = g; return copy; } return null; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     // Rule 10: `null as T | null` in a store to each place kind gives no
     // fact. The control of each row is the row of rule 1.
@@ -1381,7 +1381,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "res-dead-branch-control",
         r#"function f(h: H): A | null { h.a = null; if (h.a === null) { return null; } const copy = h.a; return copy; }"#,
         None,
-        Here::Read,
+        Here::Accepted,
     ),
     (
         "res-copy-then-a-value",
@@ -1407,7 +1407,7 @@ const ROWS: &[(&str, &str, Option<&str>, Here)] = &[
         "res-copy-in-the-branch",
         r#"function f(xs: A[]): i32 { let a: A | null = null; xs.forEach((x: A): void => { a = x; }); if (a !== null) { const r = a; return r.x; } return 0; }"#,
         Some("TS2339"),
-        Here::Read,
+        Here::Member,
     ),
 ];
 
@@ -1583,7 +1583,7 @@ fn rule_9_the_message_names_the_place_and_the_store() {
         assert_eq!(
             found[0].message,
             format!(
-                "TypeScript keeps the null fact for `{place}` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
+                "TypeScript keeps the null fact for `{place}` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
             ),
             "{name}"
         );
@@ -1639,7 +1639,7 @@ fn stable_local_null_facts_enter_lambdas() {
         assert_eq!(found.len(), 1, "{name}: {found:?}");
         let line = PRELUDE.lines().count() as u32 + 1;
         assert_eq!(found[0].message, format!(
-            "TypeScript keeps the null fact for `v` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
+            "TypeScript keeps the null fact for `v` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
         ));
         let column = src.find("v.x").unwrap_or_default() as u32 + 1;
         assert_eq!((found[0].pos.line, found[0].pos.col), (line, column));
@@ -1664,7 +1664,7 @@ fn immediate_lambda_fact_keeps_the_store_line() {
     assert_eq!(found.len(), 1);
     let store_line = PRELUDE.lines().count() + 3;
     assert_eq!(found[0].message, format!(
-        "TypeScript keeps the null fact for `h.a` from the store at line {store_line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
+        "TypeScript keeps the null fact for `h.a` from the store at line {store_line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
     ));
     assert_eq!(found[0].pos.line, PRELUDE.lines().count() as u32 + 5);
 }

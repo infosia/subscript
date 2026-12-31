@@ -224,19 +224,19 @@ export function main(): void {
 
 Unions are limited to nullable handles, including value-class boxes; nullable values must be narrowed before member access.
 
-Pinned corpus: [`corpus/reject/r751-never-string-addition.ts`](../corpus/reject/r751-never-string-addition.ts), line 14.
+Pinned corpus: [`corpus/reject/r752-never-copy-member.ts`](../corpus/reject/r752-never-copy-member.ts), line 12.
 
 Header guidance:
 
 ```text
-// tsc: rejects TS2345
+// tsc: rejects TS2339
 // expected-error: S011
 ```
 
 ```ts
-  });
-  if (a !== null && ns.length > 0) {
-    print(a + a);
+  if (a !== null) {
+    const s = a;
+    print(`${s.length}`);
   }
 }
 ```
@@ -366,20 +366,21 @@ export function main(): void { const e = new Error("x"); print(`${e.stack}`); pr
 
 Constructs outside the decided language surface are rejected.
 
-Pinned corpus: [`corpus/reject/r727-descriptor-read-binding.ts`](../corpus/reject/r727-descriptor-read-binding.ts), line 8.
+Pinned corpus: [`corpus/reject/r758-never-alias-switch.ts`](../corpus/reject/r758-never-alias-switch.ts), line 11.
 
 Header guidance:
 
 ```text
+// tsc: rejects TS2366
 // expected-error: S100
-// tsc: rejects TS18048
 ```
 
 ```ts
-// tsc: rejects TS18048
-@Descriptor class Opt { w?: i32 = 640; h?: i32 = 480; }
-function area({ w, h }: Opt): i32 { return w * h; }
-export function main(): void { print(`${area({})}`); }
+  m: Mode | null = null;
+  load(): void { this.m = "off"; }
+  read(): string {
+    this.m = null;
+    this.load();
 ```
 
 ## Listed diagnostic examples (§182)

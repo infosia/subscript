@@ -120,10 +120,14 @@ implementation commit of that section.
     5).
 
 113. A read of a place that `tsc` types as `never` (§452.3).
-    Uses that `tsc` accepts are S011: an inferred copy, a
-    `switch` subject, an array literal element, a spread, a
-    destructuring, a truth test (item 1; realistic for a
-    nullable `string`). A member of a generic method call
+    §453 took the inferred `const` copy and the `switch`
+    subject. Uses that `tsc` accepts and that stay S011: a
+    truth test (needs the extent of the tested operand), an
+    array literal element (needs one check of each element),
+    an element read, a spread, a destructuring, a `const` at
+    the top level of a module, `throw new Error(a)`
+    (§453.3; `specs/tracking/m113-uses-of-a-never-value.md`).
+    The Q32 text does not state §453 rule 4a. A member of a generic method call
     and of an assignment is accepted where `tsc` gives
     TS2339 (item 2). `PartialEq` and `Debug` of `hir::Expr`
     are not total, and one `unwrap()` is in the `+` block
@@ -204,7 +208,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §452 did not run on that host. The Windows
+    `525f516d`: §407 to §453 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

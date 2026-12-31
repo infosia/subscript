@@ -357,14 +357,16 @@ impl<'p> Checker<'p> {
             _ if non_null => RejectionSite::NullFactRead,
             _ => return,
         };
-        let message = if fx
-            .scopes
-            .iter()
-            .rev()
-            .find_map(|scope| scope.vars.get(&place_name(read)))
-            .is_some_and(|local| {
-                self.apparent_type(&local.ty).absence() == Some(crate::types::Absence::Undefined)
-            }) {
+        let message = if place.source.is_undefined()
+            || fx
+                .scopes
+                .iter()
+                .rev()
+                .find_map(|scope| scope.vars.get(&place_name(read)))
+                .is_some_and(|local| {
+                    self.apparent_type(&local.ty).absence()
+                        == Some(crate::types::Absence::Undefined)
+                }) {
             undefined_fact_message(&place_name(read), place.source)
         } else {
             null_fact_message(&place_name(read), place.source)
@@ -442,6 +444,10 @@ impl<'p> Checker<'p> {
 /// (compiler.md §378 rule 9).
 pub(super) fn null_fact_message(place: &str, source: super::narrowing_fact::NullSource) -> String {
     let (origin, remedy) = match source {
+        super::narrowing_fact::NullSource::UndefinedStore(_)
+        | super::narrowing_fact::NullSource::UndefinedTest(_) => {
+            return undefined_fact_message(place, source)
+        }
         super::narrowing_fact::NullSource::Store(line) => (
             format!("store at line {line}"),
             "Write `null as T | null` in that store.",
@@ -453,7 +459,7 @@ pub(super) fn null_fact_message(place: &str, source: super::narrowing_fact::Null
     };
     format!(
         "TypeScript keeps the null fact for `{place}` from the {origin}. \
-         Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. \
+         Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans and string addition operands also accept it. \
          {remedy}"
     )
 }
@@ -584,14 +590,16 @@ pub(super) fn undefined_fact_message(
     source: super::narrowing_fact::NullSource,
 ) -> String {
     let (origin, remedy) = match source {
-        super::narrowing_fact::NullSource::Store(line) => (
+        super::narrowing_fact::NullSource::Store(line)
+        | super::narrowing_fact::NullSource::UndefinedStore(line) => (
             format!("store at line {line}"),
             "Assign a present value before reading the place.",
         ),
-        super::narrowing_fact::NullSource::Test(line) => (
+        super::narrowing_fact::NullSource::Test(line)
+        | super::narrowing_fact::NullSource::UndefinedTest(line) => (
             format!("test at line {line}"),
             "Read the value before the undefined test.",
         ),
     };
-    format!("TypeScript keeps the undefined fact for `{place}` from the {origin}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. {remedy}")
+    format!("TypeScript keeps the undefined fact for `{place}` from the {origin}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans and string addition operands also accept it. {remedy}")
 }

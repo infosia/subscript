@@ -9,6 +9,7 @@ mod array_methods;
 mod collections;
 mod equality;
 mod implements_clause;
+mod inferred_never_copy;
 mod interface_constraint;
 mod json_sharing;
 mod language;

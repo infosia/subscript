@@ -227,8 +227,8 @@ impl<'p> Checker<'p> {
                             });
                         let spelling = if undefined { "undefined" } else { "null" };
                         let message = match origin {
-                            crate::check::narrowing_fact::NullSource::Test(line) => format!("TypeScript infers `{spelling}` for `{name}` after the {spelling} test of `{source}` at line {line}. Add a type annotation to the binding, or read the source before the test."),
-                            crate::check::narrowing_fact::NullSource::Store(line) => {
+                            crate::check::narrowing_fact::NullSource::Test(line) | crate::check::narrowing_fact::NullSource::UndefinedTest(line) => format!("TypeScript infers `{spelling}` for `{name}` after the {spelling} test of `{source}` at line {line}. Add a type annotation to the binding, or read the source before the test."),
+                            crate::check::narrowing_fact::NullSource::Store(line) | crate::check::narrowing_fact::NullSource::UndefinedStore(line) => {
                                 let remedy = if undefined { "or assign a present value before copying the source." } else { "or write `null as T | null` in that source store." };
                                 format!("TypeScript infers `{spelling}` for `{name}` after the {spelling} store to `{source}` at line {line}. Add a type annotation to the binding, {remedy}")
                             }

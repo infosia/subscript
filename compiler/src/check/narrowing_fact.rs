@@ -94,6 +94,30 @@ impl NarrowingFact {
 pub(crate) enum NullSource {
     Store(u32),
     Test(u32),
+    /// §453 rule 2a: an inferred copy retains its source absence spelling.
+    UndefinedStore(u32),
+    UndefinedTest(u32),
+}
+
+impl NullSource {
+    pub(super) fn is_undefined(self) -> bool {
+        match self {
+            Self::Store(_) | Self::Test(_) => false,
+            Self::UndefinedStore(_) | Self::UndefinedTest(_) => true,
+        }
+    }
+
+    pub(super) fn with_absence(self, absence: Option<crate::types::Absence>) -> Self {
+        if absence != Some(crate::types::Absence::Undefined) {
+            return self;
+        }
+        match self {
+            Self::Store(line) => Self::UndefinedStore(line),
+            Self::Test(line) => Self::UndefinedTest(line),
+            Self::UndefinedStore(line) => Self::UndefinedStore(line),
+            Self::UndefinedTest(line) => Self::UndefinedTest(line),
+        }
+    }
 }
 
 /// The place of a null fact (compiler.md §378 rule 1): a local, a field

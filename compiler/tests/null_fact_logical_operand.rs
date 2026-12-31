@@ -5,7 +5,7 @@
 //! nine pairs give 1,728 cells.
 //! B: member/span × (four forms × seven positions + one branch form × six
 //! positions) × nine pairs = 612 cells. Else has no additional position here.
-//! Rejected per fact source: A 36 member + 12 copy = 48, B 34 member;
+//! §453 accepts the 12 inferred copies: rejected per fact source A 36 member, B 34 member;
 //! the no-fact source rejects zero. Calls: A 63 grouped + 594 twins + 88
 //! controls = 745; B 18 grouped + 35 controls = 53.
 use std::collections::{HashMap, HashSet};
@@ -294,7 +294,7 @@ fn logical_operand_twins() {
                         if source == 4 {
                             0
                         } else {
-                            48
+                            36
                         }
                     } else if source == 4 {
                         0
@@ -348,7 +348,7 @@ fn null_fact_string_uses() {
         ),
         (
             "if (this.err !== null) { const s = this.err; print(s); }",
-            vec!["S011"],
+            vec![],
         ),
     ] {
         assert_eq!(verdict(&format!("{prefix}{body} }} }}")), expected);

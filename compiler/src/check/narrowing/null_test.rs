@@ -115,7 +115,8 @@ pub(in crate::check) fn leaf_paths(
                         .map(|key| {
                             NarrowingFact::null_source(
                                 &key,
-                                super::super::narrowing_fact::NullSource::Test(cond.pos.line),
+                                super::super::narrowing_fact::NullSource::Test(cond.pos.line)
+                                    .with_absence(apparent_type(&tested.ty).absence()),
                             )
                         })
                         .into_iter()

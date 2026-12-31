@@ -397,7 +397,13 @@ impl<'p> Checker<'p> {
                 super::super::narrowing::null_copy_source(&checked, fx)
             }),
         };
-        if let Some(line) = never_line.or(inherited_never) {
+        if let Some(mut line) = never_line.or(inherited_never) {
+            // §453 rule 2a: retain the source spelling before a copy loses its absence.
+            if self.apparent_type(&checked.ty).absence() == Some(crate::types::Absence::Undefined)
+                || matches!(&checked.kind, ExprKind::Local(_, ty, _) if self.apparent_type(ty).absence() == Some(crate::types::Absence::Undefined))
+            {
+                line = line.with_absence(Some(crate::types::Absence::Undefined));
+            }
             fx.never_values.insert(checked.never_key(), line);
         }
         if fx.never_values.contains_key(&checked.never_key())

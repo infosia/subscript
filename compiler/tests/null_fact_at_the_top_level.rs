@@ -326,7 +326,7 @@ fn the_message_names_the_place_and_the_line_of_the_declaration() {
     assert_eq!(
         found[0].message,
         format!(
-            "TypeScript keeps the null fact for `gt` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
+            "TypeScript keeps the null fact for `gt` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
         )
     );
     let column = top_level

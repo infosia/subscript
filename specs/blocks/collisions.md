@@ -322,7 +322,10 @@ with it narrows nothing (§395; `a541`). A template span, and an
 operand of `+` whose other operand is a string that `tsc` does not
 type as `never`, are accepted too (§452 rule 3a; `a638`, `r751`). A
 test in an operand of `&&` or `||` gives the same state as the test
-in an `if` (§452; `r744`–`r750`). An inferred read stays
+in an `if` (§452; `r744`–`r750`). An inferred `const` copy and a
+`switch` subject are accepted, and the copy keeps the state (§453;
+`a639`, `r752`–`r757`). A `switch` with such a subject is not
+exhaustive by its labels (§453 rule 4a; `r758`). Each other inferred read stays
 rejected, also where `tsc` accepts it (`r610`). A lambda body
 starts with the null fact of a local if the lambda keeps the facts
 of the local (§384; `r594`, `r595`). A sync lambda that the
