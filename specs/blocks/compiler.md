@@ -492,3 +492,4 @@ Every section, with its status:
 | §449 | Logical assignment of a nullable value with no false value | active | [`s449-logical-assignment-of-a-nullable-value-with-no-false-value.md`](compiler/s449-logical-assignment-of-a-nullable-value-with-no-false-value.md) |
 | §450 | The `undefined` token as a value of a `T \| undefined` type | active | [`s450-the-undefined-token-as-a-value-of-an-undefined-type.md`](compiler/s450-the-undefined-token-as-a-value-of-an-undefined-type.md) |
 | §451 | A written `T \| undefined` annotation of a local | active | [`s451-a-written-undefined-annotation-of-a-local.md`](compiler/s451-a-written-undefined-annotation-of-a-local.md) |
+| §452 | A test in a logical operand keeps the null fact | active | [`s452-a-test-in-a-logical-operand-keeps-the-null-fact.md`](compiler/s452-a-test-in-a-logical-operand-keeps-the-null-fact.md) |
