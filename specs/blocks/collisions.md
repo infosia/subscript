@@ -318,7 +318,11 @@ narrowed type fits the result type (§383; `a535`, `r593`). A read
 that meets a declared type (an equality operand, an argument of a
 parameter with no inferred type parameter, an annotated binding, a
 store to a field or a declared binding) is accepted, and an equality
-with it narrows nothing (§395; `a541`); an inferred read stays
+with it narrows nothing (§395; `a541`). A template span, and an
+operand of `+` whose other operand is a string that `tsc` does not
+type as `never`, are accepted too (§452 rule 3a; `a638`, `r751`). A
+test in an operand of `&&` or `||` gives the same state as the test
+in an `if` (§452; `r744`–`r750`). An inferred read stays
 rejected, also where `tsc` accepts it (`r610`). A lambda body
 starts with the null fact of a local if the lambda keeps the facts
 of the local (§384; `r594`, `r595`). A sync lambda that the

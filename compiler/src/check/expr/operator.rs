@@ -40,6 +40,7 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         });
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(name, ty.clone(), false),
             ty,
@@ -131,6 +132,7 @@ impl<'p> Checker<'p> {
             BinOp::Sub
         };
         let one = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: if target_ty.is_float() {
                 ExprKind::Float(1.0)
@@ -186,6 +188,7 @@ impl<'p> Checker<'p> {
                     "the assignment",
                 );
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
@@ -281,6 +284,7 @@ impl<'p> Checker<'p> {
                     )))
                 };
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
@@ -295,6 +299,7 @@ impl<'p> Checker<'p> {
             place => {
                 let target = place.into_read(self);
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Assign {
                         update: Some(if u.prefix {
@@ -332,7 +337,12 @@ impl<'p> Checker<'p> {
         ) {
             self.permit_descriptor(&b.left, crate::check::descriptor_read::Permit::Value);
             self.permit_descriptor(&b.right, crate::check::descriptor_read::Permit::Value);
-            if let Some(presence) = self.check_absence_presence_comparison(b, fx, pos.clone()) {
+            self.mark_typed_use(&b.left, crate::check::staying::TypedUse::Equality);
+            self.mark_typed_use(&b.right, crate::check::staying::TypedUse::Equality);
+            let presence = self.check_absence_presence_comparison(b, fx, pos.clone());
+            self.clear_typed_use(&b.left);
+            self.clear_typed_use(&b.right);
+            if let Some(presence) = presence {
                 return presence;
             }
             if let Some(rejected) = self.reject_optional_parameter_null_test(b, fx, pos.clone()) {
@@ -394,22 +404,38 @@ impl<'p> Checker<'p> {
                     b.operator,
                     B::Equality | B::Inequality | B::StrictEquality | B::StrictInequality
                 );
+                // §452 rule 3a: check operands with their place types, then
+                // keep the permit only when addition has a string operand.
+                if b.operator == B::Addition {
+                    self.mark_typed_use(&b.left, crate::check::staying::TypedUse::String);
+                    self.mark_typed_use(&b.right, crate::check::staying::TypedUse::String);
+                }
                 if equality {
                     self.mark_typed_use(&b.left, crate::check::staying::TypedUse::Equality);
                     self.mark_typed_use(&b.right, crate::check::staying::TypedUse::Equality);
                 }
+                let left_facts;
+                let left_never;
+                let right_never;
                 let (mut left, mut right) = if left_strength < right_strength {
                     let r = self.check_expr(&b.right, outer.as_ref(), fx);
+                    right_never = self.is_never_value(&r, fx);
                     let c = self.binary_literal_context(&r.ty, b.operator).or(outer);
-                    (self.check_expr(&b.left, c.as_ref(), fx), r)
+                    let l = self.check_expr(&b.left, c.as_ref(), fx);
+                    left_never = self.is_never_value(&l, fx);
+                    left_facts = (b.operator == B::Addition).then(|| fx.narrowed.clone());
+                    (l, r)
                 } else {
                     let left = self.check_expr(&b.left, outer.as_ref(), fx);
+                    left_never = self.is_never_value(&left, fx);
+                    left_facts = (b.operator == B::Addition).then(|| fx.narrowed.clone());
                     let c = if right_strength.takes_place_from(left_strength) {
                         self.binary_literal_context(&left.ty, b.operator).or(outer)
                     } else {
                         outer
                     };
                     let right = self.check_expr(&b.right, c.as_ref(), fx);
+                    right_never = self.is_never_value(&right, fx);
                     (left, right)
                 };
                 if b.operator == B::Addition
@@ -424,6 +450,31 @@ impl<'p> Checker<'p> {
                         if unparen_expr(operand).as_member_expression().is_some() {
                             self.decide_descriptor_read(value);
                         }
+                    }
+                }
+                if b.operator == B::Addition {
+                    self.clear_typed_use(&b.left);
+                    self.clear_typed_use(&b.right);
+                }
+                if b.operator == B::Addition
+                    && self.apparent_type(&left.ty) != Type::Error
+                    && self.apparent_type(&right.ty) != Type::Error
+                {
+                    if !matches!(
+                        self.apparent_type(&right.ty),
+                        Type::Str | Type::StringAlias(_)
+                    ) || right_never
+                    {
+                        let current = std::mem::replace(&mut fx.narrowed, left_facts.unwrap());
+                        self.reject_string_addition_read(&left, fx);
+                        fx.narrowed = current;
+                    }
+                    if !matches!(
+                        self.apparent_type(&left.ty),
+                        Type::Str | Type::StringAlias(_)
+                    ) || left_never
+                    {
+                        self.reject_string_addition_read(&right, fx);
                     }
                 }
                 if equality {
@@ -550,6 +601,7 @@ impl<'p> Checker<'p> {
         }
 
         Some(hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::AbsenceTest {
                 value: Box::new(checked),
@@ -594,6 +646,7 @@ impl<'p> Checker<'p> {
             self.reject_strict_across_spellings(binary.operator, true, pos.clone());
         }
         let token = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Null,
             ty: Type::Null,
@@ -754,6 +807,7 @@ impl<'p> Checker<'p> {
             };
         }
         let mk = |op: BinOp, ty: Type| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: if op == BinOp::Add
                 && self.apparent_type(&ty) == Type::Str
@@ -1103,15 +1157,16 @@ impl<'p> Checker<'p> {
         let skipped_finally = fx.finally_ended_narrowing.clone();
         let skipped_loop_notes = fx.loop_ended_narrowing.clone();
         let initial_notes = fx.ended_shared_narrowing.clone();
+        // §452, §378: a test adds its facts without ending a stored null fact.
         let skipped = base
             .iter()
-            .filter(|key| !extra.contains(key))
+            .filter(|key| key.null_place().is_some() || !extra.contains(key))
             .cloned()
             .chain(skipped_extra.iter().cloned())
             .collect::<crate::check::NarrowingFacts>();
         fx.narrowed = base
             .iter()
-            .filter(|key| !skipped_extra.contains(key))
+            .filter(|key| key.null_place().is_some() || !skipped_extra.contains(key))
             .cloned()
             .chain(extra)
             .collect();
@@ -1209,6 +1264,7 @@ impl<'p> Checker<'p> {
             }
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Yield(arg),
             ty: Type::Void,
@@ -1253,6 +1309,7 @@ impl<'p> Checker<'p> {
             && matches!(self.apparent_type(&target), Type::Nullable(_, _))
         {
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Cast(Box::new(inner)),
                 ty: target,
@@ -1350,6 +1407,7 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         }
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Cast(Box::new(inner)),
             ty: target,

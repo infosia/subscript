@@ -541,16 +541,16 @@ missing=true absent=true
 The two spellings are different types, as in `tsc`:
 
 - `Ref | undefined` is legal as a function result, an optional
-  reference   parameter, and the type of a local or expression holding
-  that result or   a join such as `c ? undefined : mk()`. A local can
-  have a written annotation; a `let` without an initializer   starts
-  as `undefined`. A field, an explicitly annotated   parameter, an
-  arrow result, and a type argument   reject it (S012).
+  reference parameter, and the type of a local or expression holding
+  that result or a join such as `c ? undefined : mk()`. A local can
+  have a written annotation; a `let` without an initializer starts
+  as `undefined`. A field, an explicitly annotated parameter, an
+  arrow result, and a type argument reject it (S012).
 - The `undefined` token is legal as a `T | undefined` or a `void`
   result, in an absence comparison, at an optional argument, and in
   local initializers, assignments, conditional expressions, and
-  nullish fallbacks of a   `T | undefined` type (§450). In a `void`
-  function,   `return undefined;` is `return;`.
+  nullish fallbacks of a `T | undefined` type (§450). In a `void`
+  function, `return undefined;` is `return;`.
 - A `Ref | undefined` value does not convert to `Ref | null`. Write
   `x ?? null` or test `x === undefined` first.
 - `===` and `!==` between the two spellings are rejected (S012):

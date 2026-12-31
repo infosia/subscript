@@ -145,6 +145,7 @@ impl<'p> Checker<'p> {
             operand.ty.clone()
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Unary {
                 op: UnOp::Neg,
@@ -170,6 +171,7 @@ impl<'p> Checker<'p> {
             );
         }
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Unary {
                 op: UnOp::Not,
@@ -201,6 +203,7 @@ impl<'p> Checker<'p> {
             operand.ty.clone()
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Unary {
                 op: UnOp::BitNot,

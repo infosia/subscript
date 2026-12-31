@@ -27,6 +27,7 @@ use super::{Checker, FnCtx};
 impl<'p> Checker<'p> {
     fn json_call(&self, function: JsonFn, args: Vec<hir::Expr>, ty: Type, pos: &Pos) -> hir::Expr {
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -97,6 +98,7 @@ impl<'p> Checker<'p> {
             &value.ty,
         ) {
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Null,
                 ty: Type::Str,
@@ -150,6 +152,7 @@ impl<'p> Checker<'p> {
             }
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -573,12 +576,14 @@ impl<'p> Checker<'p> {
             }
             Type::Nullable(inner, _) => {
                 let null = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Null,
                     ty: Type::Null,
                     pos: pos.clone(),
                 };
                 let cond = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Binary {
                         op: BinOp::Eq,
@@ -662,11 +667,13 @@ impl<'p> Checker<'p> {
             ))
         };
         let condition = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Binary {
                 op: BinOp::Lt,
                 left: Box::new(locals.index()),
                 right: Box::new(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Length(Box::new(locals.value(array_ty.clone()))),
                     ty: Type::I32,
@@ -677,6 +684,7 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         };
         let comma_condition = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Binary {
                 op: BinOp::Ne,
@@ -687,6 +695,7 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         };
         let indexed = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Index {
                 obj: Box::new(locals.value(array_ty.clone())),
@@ -698,6 +707,7 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         };
         let step = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Assign {
                 update: None,
@@ -798,6 +808,7 @@ impl<'p> Checker<'p> {
             )));
             member_body.push(raw(self, ":"));
             let field_value = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Field {
                     obj: Box::new(locals.value(Type::Class(id))),
@@ -807,6 +818,7 @@ impl<'p> Checker<'p> {
                 pos: pos.clone(),
             };
             let present = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::AbsenceTest {
                     value: Box::new(field_value.clone()),
@@ -914,6 +926,7 @@ impl<'p> Checker<'p> {
             pos.clone(),
         );
         let not = |operand: hir::Expr| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Unary {
                 op: UnOp::Not,
@@ -1381,6 +1394,7 @@ impl<'p> Checker<'p> {
                     pos,
                 ),
                 then: vec![return_value(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Null,
                     ty: Type::Null,
@@ -1402,6 +1416,7 @@ impl<'p> Checker<'p> {
                     json_zero(Type::Class(*id), pos)
                 } else {
                     hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::RawNew { class: *id },
                         ty: Type::Class(*id),
@@ -1442,6 +1457,7 @@ impl<'p> Checker<'p> {
                             _ => -1,
                         };
                         constructed = hir::Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::Cond {
                                 cond: Box::new(json_binary(
@@ -1453,6 +1469,7 @@ impl<'p> Checker<'p> {
                                 )),
                                 then: Box::new(constructed),
                                 els: Box::new(hir::Expr {
+                                    source_end: 0,
                                     pending_work: None,
                                     kind: ExprKind::Int(sentinel),
                                     ty: ty.clone(),
@@ -1510,6 +1527,7 @@ impl<'p> Checker<'p> {
                     pos,
                 ),
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::ArrayLit(Vec::new()),
                     ty: array_ty.clone(),
@@ -1566,6 +1584,7 @@ impl<'p> Checker<'p> {
         );
         let store = match array_ty {
             Type::Array(_) => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
@@ -1581,6 +1600,7 @@ impl<'p> Checker<'p> {
             },
             Type::FixedArray(..) => json_assign(
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Index {
                         obj: Box::new(locals.value(array_ty.clone())),
@@ -1656,6 +1676,7 @@ fn json_param(name: &str, ty: Type, pos: &Pos) -> hir::Param {
 
 fn json_local(name: &str, ty: Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Local(name.to_string(), ty.clone(), false),
         ty,
@@ -1707,6 +1728,7 @@ impl<'a> JsonLocals<'a> {
 
 fn json_string(value: &str, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Str(value.to_string()),
         ty: Type::Str,
@@ -1716,6 +1738,7 @@ fn json_string(value: &str, pos: &Pos) -> hir::Expr {
 
 fn json_int(value: i64, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Int(value),
         ty: Type::I32,
@@ -1725,6 +1748,7 @@ fn json_int(value: i64, pos: &Pos) -> hir::Expr {
 
 fn json_u64(value: u64, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Int(value as i64),
         ty: Type::U64,
@@ -1734,6 +1758,7 @@ fn json_u64(value: u64, pos: &Pos) -> hir::Expr {
 
 fn json_bool(value: bool, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Bool(value),
         ty: Type::Bool,
@@ -1743,6 +1768,7 @@ fn json_bool(value: bool, pos: &Pos) -> hir::Expr {
 
 fn json_zero(ty: Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Zero,
         ty,
@@ -1752,6 +1778,7 @@ fn json_zero(ty: Type, pos: &Pos) -> hir::Expr {
 
 fn json_field(obj: hir::Expr, name: &str, ty: Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Field {
             obj: Box::new(obj),
@@ -1764,6 +1791,7 @@ fn json_field(obj: hir::Expr, name: &str, ty: Type, pos: &Pos) -> hir::Expr {
 
 fn json_assign(target: hir::Expr, value: hir::Expr, ty: Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Assign {
             update: None,
@@ -1778,6 +1806,7 @@ fn json_assign(target: hir::Expr, value: hir::Expr, ty: Type, pos: &Pos) -> hir:
 
 fn json_binary(op: BinOp, left: hir::Expr, right: hir::Expr, ty: Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Binary {
             op,
@@ -1800,6 +1829,7 @@ fn json_record_false_unless(
     });
     hir::Stmt::If {
         cond: hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Unary {
                 op: UnOp::Not,
@@ -1816,6 +1846,7 @@ fn json_record_false_unless(
 
 fn json_increment(index: hir::Expr, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Assign {
             update: None,
@@ -1857,6 +1888,7 @@ fn json_number_target(ty: &Type) -> Option<i64> {
 
 fn json_cast(value: hir::Expr, ty: Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Cast(Box::new(value)),
         ty,
@@ -1866,6 +1898,7 @@ fn json_cast(value: hir::Expr, ty: Type, pos: &Pos) -> hir::Expr {
 
 fn script_call(name: String, args: Vec<hir::Expr>, ty: Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Call {
             reference_writes: Vec::new(),

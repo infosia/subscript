@@ -5,6 +5,14 @@
 use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
+    ("r751-never-string-addition.ts", RuleCode::S011, 14),
+    ("r744-logical-null-fact-and-callback.ts", RuleCode::S011, 14),
+    ("r745-logical-null-fact-or.ts", RuleCode::S011, 14),
+    ("r746-logical-null-fact-truth.ts", RuleCode::S011, 14),
+    ("r747-logical-null-fact-branch.ts", RuleCode::S011, 15),
+    ("r748-logical-null-fact-field-call.ts", RuleCode::S011, 15),
+    ("r749-logical-null-fact-test-source.ts", RuleCode::S011, 14),
+    ("r750-logical-null-fact-undefined.ts", RuleCode::S011, 14),
     ("r731-descriptor-alias-equality.ts", RuleCode::S011, 13),
     ("r727-descriptor-read-binding.ts", RuleCode::S100, 8),
     ("r728-descriptor-read-chain.ts", RuleCode::S100, 8),

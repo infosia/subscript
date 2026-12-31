@@ -65,6 +65,7 @@ impl<'p> Checker<'p> {
         let origin = fx.register_async_origin(pos.clone());
         fx.group_origins.insert(origin);
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::TaskGroup {
                 operation: G::Create,
@@ -123,6 +124,7 @@ impl<'p> Checker<'p> {
             None
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::TaskGroup {
                 operation,

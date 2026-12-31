@@ -405,6 +405,7 @@ impl<'p> Checker<'p> {
         };
         let signature = member.signature?;
         Some(hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::LambdaMember(member.id),
             ty: Type::Func(Box::new(signature)),
@@ -438,6 +439,7 @@ impl<'p> Checker<'p> {
         let defaults = (call.arguments.len() < member.params.len())
             .then_some(hir::LambdaDefaults { id: member.id });
         let value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             ty: signature.ret.clone(),
             kind: hir::ExprKind::Call {

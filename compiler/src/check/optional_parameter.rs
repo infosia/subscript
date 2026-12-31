@@ -293,6 +293,7 @@ impl<'p> Checker<'p> {
             return Some(self.err_expr(pos));
         }
         let present = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(binding.hidden, Type::Bool, true),
             ty: Type::Bool,
@@ -302,6 +303,7 @@ impl<'p> Checker<'p> {
             present
         } else {
             hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Unary {
                     op: hir::UnOp::Not,
@@ -362,12 +364,14 @@ impl<'p> Checker<'p> {
         let hidden_pos = target.pos.clone();
         let _ = self.lookup_local_for_write(&binding.hidden, &hidden_pos, fx);
         let read = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(name.clone(), ty.clone(), *annotated),
             ty: ty.clone(),
             pos: assigned.pos.clone(),
         };
         let flag = |kind: ExprKind| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind,
             ty: Type::Bool,
@@ -382,6 +386,7 @@ impl<'p> Checker<'p> {
         let pos = assigned.pos.clone();
         let ty = ty.clone();
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Seq {
                 effects: vec![assigned, store],
@@ -469,6 +474,7 @@ impl<'p> Checker<'p> {
         if self.is_undefined_token(argument, fx) {
             return Some((
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Bool(false),
                     ty: Type::Bool,
@@ -484,6 +490,7 @@ impl<'p> Checker<'p> {
         self.lookup_local(&binding.hidden, &pos, fx)?;
         Some((
             hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Local(binding.hidden, Type::Bool, true),
                 ty: Type::Bool,
@@ -515,6 +522,7 @@ impl<'p> Checker<'p> {
             RejectionSite::AbsentOptionalFallback,
         ) {
             hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Zero,
                 ty: Type::Error,
@@ -526,6 +534,7 @@ impl<'p> Checker<'p> {
         self.require_expr_assignable(&mut fallback, &value.ty, fx, "the right operand");
         Self::join_skipped_operand(fx, skipped);
         Some(hir::Expr {
+            source_end: 0,
             pending_work: None,
             ty: if matches!(self.apparent_type(&fallback.ty), Type::Error) {
                 Type::Error
@@ -556,12 +565,14 @@ impl<'p> Checker<'p> {
         self.lookup_local(&binding.hidden, &pos, fx)?;
         let local = self.lookup_local(&id.name, &pos, fx)?;
         let cond = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(binding.hidden, Type::Bool, true),
             ty: Type::Bool,
             pos: pos.clone(),
         };
         let read = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(id.name.to_string(), local.ty.clone(), local.annotated),
             ty: local.ty.clone(),
@@ -581,6 +592,7 @@ impl<'p> Checker<'p> {
             fx.narrowed.replace_fact(present);
         }
         Some(hir::Expr {
+            source_end: 0,
             pending_work: None,
             ty: local.ty,
             pos,
@@ -633,6 +645,7 @@ pub(crate) fn optional_read_message(name: &str) -> String {
 /// Builds the absent optional argument from its type (§429 rule 3).
 pub(crate) fn optional_absence(ty: &Type, pos: Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: if ty.absence().is_some() {
             ExprKind::Null

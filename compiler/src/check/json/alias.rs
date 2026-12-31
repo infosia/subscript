@@ -22,6 +22,7 @@ impl Checker<'_> {
                     locals.parser(),
                     locals.node(),
                     hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Int(value),
                         ty: Type::I32,

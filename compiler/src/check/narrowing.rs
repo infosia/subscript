@@ -332,12 +332,13 @@ impl Checker<'_> {
                 RejectionSite::NullableCall => RejectionSite::NullableCallLoopHead,
                 _ => sites.0,
             };
-            self.reject_subset(site, message, pos);
+            let mut diagnostic = super::rejection::diagnostic(site, message, pos);
             if self.apparent_type(&expression.ty).absence()
                 == Some(crate::types::Absence::Undefined)
             {
-                self.diags.0.borrow_mut().last_mut().unwrap().note = Some("The narrowing before the loop does not hold in the loop, because the loop stores this location. Copy the value into a `const` local before the loop. Or test the value for undefined again before this use.");
+                diagnostic.note = Some("The narrowing before the loop does not hold in the loop, because the loop stores this location. Copy the value into a `const` local before the loop. Or test the value for undefined again before this use.");
             }
+            self.diags.push(diagnostic);
         } else {
             self.reject_subset(sites.0, message, pos);
         }
@@ -1287,15 +1288,15 @@ pub(super) fn null_copy_source(
     fx: &FnCtx,
 ) -> Option<super::narrowing_fact::NullSource> {
     // compiler.md §402 rules 1 and 2: a never operand adds no fact.
-    if let Some(line) = fx.never_values.get(&value.pos) {
+    if let Some(line) = fx.never_values.get(&value.never_key()) {
         return Some(*line);
     }
     if let ExprKind::Cond { then, els, .. } = &value.kind {
         let left = null_copy_source(then, fx);
         let right = null_copy_source(els, fx);
         return match (
-            fx.never_values.contains_key(&then.pos),
-            fx.never_values.contains_key(&els.pos),
+            fx.never_values.contains_key(&then.never_key()),
+            fx.never_values.contains_key(&els.never_key()),
         ) {
             (true, false) => right,
             (false, true) => left,
@@ -1571,6 +1572,7 @@ mod tests {
                 );
                 let pos = Pos::new("field.ts", 4, 3);
                 let expression = |kind, ty| hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind,
                     ty,
@@ -1652,6 +1654,7 @@ mod tests {
                 });
             }
             let mut value = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Local("cur".into(), Type::Null, true),
                 ty: Type::Null,
@@ -1663,6 +1666,7 @@ mod tests {
             );
             for field in ["next", "next"] {
                 value = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Field {
                         obj: Box::new(value),
@@ -1745,12 +1749,14 @@ mod tests {
             ] {
                 let pos = Pos::new("test.ts", 3, 5);
                 let value = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Local("p".into(), ty.clone(), false),
                     ty,
                     pos: pos.clone(),
                 };
                 let target = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: if let Some(symbol) = path.strip_prefix("[[global]]") {
                         ExprKind::Global(hir::Symbol::from_full_text(symbol), true)
@@ -1771,6 +1777,7 @@ mod tests {
                     pos: pos.clone(),
                 };
                 let store = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Assign {
                         update: None,

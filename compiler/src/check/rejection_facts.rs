@@ -118,6 +118,7 @@ impl<'p> super::Checker<'p> {
             return None;
         }
         let trap = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Call {
                 reference_writes: Vec::new(),

@@ -48,6 +48,7 @@ impl UsingBinding {
     pub fn hook(&self) -> Stmt {
         let pos = &self.pos;
         let local = |name: &str, ty: Type| Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(
                 name.to_string(),
@@ -66,6 +67,7 @@ impl UsingBinding {
             other => other.clone(),
         };
         let mut hook = Stmt::Expr(Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -82,11 +84,13 @@ impl UsingBinding {
         if self.nullable() {
             hook = Stmt::If {
                 cond: Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Binary {
                         op: BinOp::Ne,
                         left: Box::new(local(&self.name, self.ty.clone())),
                         right: Box::new(Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::Null,
                             ty: Type::Null,

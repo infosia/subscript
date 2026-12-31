@@ -126,6 +126,7 @@ impl<'p> Checker<'p> {
         }
         if args.len() < params.len() {
             args.push(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Int(i64::from(i32::MAX)),
                 ty: Type::I32,
@@ -138,6 +139,7 @@ impl<'p> Checker<'p> {
             Type::Str
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),

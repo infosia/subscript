@@ -1024,6 +1024,7 @@ impl<'p> Checker<'p> {
             .map(|index| format!("[[discard#{}.{index}]]", self.next_lambda_ordinal))
             .collect();
         let call = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -1033,6 +1034,7 @@ impl<'p> Checker<'p> {
                     .iter()
                     .zip(&own)
                     .map(|(name, ty)| hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: hir::ExprKind::Local(name.clone(), ty.clone(), false),
                         ty: ty.clone(),
@@ -1055,6 +1057,7 @@ impl<'p> Checker<'p> {
         self.next_lambda_id += 1;
         self.next_lambda_ordinal += 1;
         *value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Lambda {
                 called: false,
@@ -1764,6 +1767,7 @@ impl<'p> Checker<'p> {
 pub(super) fn cast_value(value: hir::Expr, ty: Type) -> hir::Expr {
     let pos = value.pos.clone();
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: hir::ExprKind::Cast(Box::new(value)),
         ty,

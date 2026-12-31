@@ -413,7 +413,7 @@ pub(super) const NULLISHASSIGNMENT: DivergenceEntry = DivergenceEntry {
 pub(super) const OPTIONALCHAINUNBOUND: DivergenceEntry = DivergenceEntry {
                 ts: "class Box { value: i32 = 1; }\nconst x: Box | null = new Box();\nprint(`${x?.value}`);",
                 subscript: "class Box { value: i32 = 1; }\nconst x: Box | null = new Box();\nprint(`${x?.value ?? 0}`);",
-                why: "An unbound optional-chain result has the type `T | undefined`, which is legal only as a function result (compiler.md §195.1 rule 4).",
+                why: "An optional-chain statement is legal. In value positions, use `x?.v ?? d` or test `x` first (§82.3, §195.4 rule 2).",
                 collision: "C7",
             };
 

@@ -156,6 +156,7 @@ impl<'p> Checker<'p> {
         );
         if optional && checked.is_empty() {
             checked.push(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Int(if f == NumFn::ToFixed { 0 } else { -1 }),
                 ty: Type::I32,
@@ -166,6 +167,7 @@ impl<'p> Checker<'p> {
         let recv_pos = recv.pos.clone();
         let recv = if self.apparent_type(&(recv.ty)) == Type::F32 && f != NumFn::ToStringF32 {
             hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Cast(Box::new(recv)),
                 ty: Type::F64,
@@ -178,6 +180,7 @@ impl<'p> Checker<'p> {
         args.push(recv);
         args.extend(checked);
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -245,6 +248,7 @@ impl<'p> Checker<'p> {
         );
         if optional_slice && args.is_empty() {
             args.push(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Int(0),
                 ty: Type::I32,
@@ -254,6 +258,7 @@ impl<'p> Checker<'p> {
         if args.len() + 1 == params.len() {
             if optional_slice || optional_end_position {
                 args.push(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Int(i64::from(i32::MAX)),
                     ty: Type::I32,
@@ -261,6 +266,7 @@ impl<'p> Checker<'p> {
                 });
             } else if optional_zero_position {
                 args.push(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Int(0),
                     ty: Type::I32,
@@ -268,6 +274,7 @@ impl<'p> Checker<'p> {
                 });
             } else if optional_pad {
                 args.push(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Str(" ".to_string()),
                     ty: Type::Str,
@@ -285,6 +292,7 @@ impl<'p> Checker<'p> {
         all.push(recv);
         all.extend(args);
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -342,6 +350,7 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         }
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -550,6 +559,7 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         }
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -729,6 +739,7 @@ impl<'p> Checker<'p> {
         let element = declared.unwrap_or(element);
         let element = self.container_argument(ContainerSlot::ArrayElement, element, pos.clone());
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::ArraySpreadLit(vec![hir::ArrayLitElem {
                 box_value: false,
@@ -771,6 +782,7 @@ impl<'p> Checker<'p> {
         use crate::ambient::MapMethod as M;
         let map_ty = Type::map(key.clone(), value.clone());
         let mk = |f: MapFn, args: Vec<hir::Expr>, ty: Type, pos: Pos| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -947,6 +959,7 @@ impl<'p> Checker<'p> {
         use crate::ambient::SetMethod as S;
         let set_ty = Type::set(key.clone());
         let mk = |f: SetFn, args: Vec<hir::Expr>, ty: Type, pos: Pos| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),

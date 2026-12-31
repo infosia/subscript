@@ -57,6 +57,7 @@ impl<'p> Checker<'p> {
                             && matches!(&a.right, ast::Expression::NumericLiteral(value) if value.value == 0.0 && value.raw.as_ref().is_some_and(|raw| raw == "0"))
                         {
                             return hir::Expr {
+                                source_end: 0,
                                 pending_work: None,
                                 kind: ExprKind::Call {
                                     reference_writes: Vec::new(),
@@ -172,13 +173,30 @@ impl<'p> Checker<'p> {
         if declared && op.is_none() {
             self.mark_typed_use(&a.right, crate::check::staying::TypedUse::Store);
         }
+        // §452 rule 3a: a non-never string target supplies the string operand.
+        let string_add = a.operator == A::Addition
+            && matches!(
+                self.apparent_type(&target_ty),
+                Type::Str | Type::StringAlias(_)
+            )
+            && match &place {
+                Place::Local(e)
+                | Place::Global(e)
+                | Place::Field(e)
+                | Place::Index(e)
+                | Place::StaticField(e) => !self.is_never_value(e, fx),
+                _ => true,
+            };
+        if string_add {
+            self.mark_typed_use(&a.right, crate::check::staying::TypedUse::String);
+        }
         let mut value = if a.operator == A::Assign {
             self.undefined_value_at(&a.right, &target_ty, false, fx)
                 .unwrap_or_else(|| self.check_expr(&a.right, value_ctx.as_ref(), fx))
         } else {
             self.check_expr(&a.right, value_ctx.as_ref(), fx)
         };
-        if declared && op.is_none() {
+        if string_add || (declared && op.is_none()) {
             self.clear_typed_use(&a.right);
         }
 
@@ -284,6 +302,7 @@ impl<'p> Checker<'p> {
             };
             self.require_expr_assignable(&mut value, &signature.element_ty, fx, "the assignment");
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
@@ -366,6 +385,7 @@ impl<'p> Checker<'p> {
             };
             self.require_expr_assignable(&mut value, parameter.ty(), fx, "the assignment");
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
@@ -452,6 +472,7 @@ impl<'p> Checker<'p> {
             };
             self.require_expr_assignable(&mut value, parameter.ty(), fx, "the assignment");
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
@@ -575,6 +596,7 @@ impl<'p> Checker<'p> {
             fx.end_path_facts(&key);
         }
         let assigned = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Assign {
                 update: None,
@@ -691,6 +713,7 @@ impl<'p> Checker<'p> {
                         );
                     }
                     return Place::Local(hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Local(name, local.ty.clone(), local.annotated),
                         ty: local.ty,
@@ -726,6 +749,7 @@ impl<'p> Checker<'p> {
                         }
                         let ty = self.decide_global(&g, ident_pos.clone());
                         return Place::Global(hir::Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::Global(hir::Symbol::from_full_text(g), true),
                             ty,
@@ -1030,6 +1054,7 @@ impl<'p> Checker<'p> {
             }
             let ty = self.decide_global(&symbol, prop_pos.clone());
             return Some(Place::StaticField(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Global(hir::Symbol::from_full_text(symbol), true),
                 ty,

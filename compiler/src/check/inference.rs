@@ -313,25 +313,26 @@ impl<'p> Checker<'p> {
                     .collect();
                 if !contributors.is_empty()
                     && contributors.iter().all(|(_, value)| {
-                        value
-                            .as_ref()
-                            .is_some_and(|value| fx.never_values.contains_key(&value.value.pos))
+                        value.as_ref().is_some_and(|value| {
+                            fx.never_values.contains_key(&value.value.never_key())
+                        })
                     })
                 {
                     if let Some(line) = contributors
                         .first()
                         .and_then(|(_, value)| value.as_ref())
-                        .and_then(|value| fx.never_values.get(&value.value.pos))
+                        .and_then(|value| fx.never_values.get(&value.value.never_key()))
                         .copied()
                     {
-                        fx.never_values.insert(self.pos(call.span), line);
+                        fx.never_values
+                            .insert((self.pos(call.span), call.span.end), line);
                     }
                 } else {
                     // compiler.md §402 rule 1: each contributor must be never.
                     for (_, value) in contributors {
                         if let Some(value) = value
                             .as_ref()
-                            .filter(|value| fx.never_values.contains_key(&value.value.pos))
+                            .filter(|value| fx.never_values.contains_key(&value.value.never_key()))
                         {
                             self.reject_subset(super::rejection::RejectionSite::NullFactRead,
                                 "TypeScript types this argument as never. This generic call also infers from another value.", value.value.pos.clone());
@@ -1065,6 +1066,7 @@ impl<'p> Checker<'p> {
             }
             let value = if required_absence {
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: hir::ExprKind::Zero,
                     ty: Type::Error,

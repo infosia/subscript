@@ -85,6 +85,7 @@ impl<'p> Checker<'p> {
             sig.generic,
         );
         let value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -114,6 +115,7 @@ impl<'p> Checker<'p> {
         let origins = self.expr_async_origins(&handle, fx);
         fx.handle_async_origins(&origins);
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::AsyncHandleAwait(Box::new(handle)),
             ty: *value,

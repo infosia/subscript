@@ -58,6 +58,7 @@ impl<'p> Checker<'p> {
             false,
         );
         let value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             ty: signature.ret.clone(),
             kind: ExprKind::Call {

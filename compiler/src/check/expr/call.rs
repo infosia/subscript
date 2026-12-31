@@ -287,6 +287,7 @@ impl<'p> Checker<'p> {
             );
             let origin = fx.register_async_origin(pos.clone());
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::AsyncHandleCreate {
                     callee: AsyncCallee::Function(hir::Symbol::from_full_text(fn_name)),
@@ -320,6 +321,7 @@ impl<'p> Checker<'p> {
             sig.generic,
         );
         let value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -357,6 +359,7 @@ impl<'p> Checker<'p> {
         );
         let completion = self.foreign_completion_names.contains(name);
         let value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -406,6 +409,7 @@ impl<'p> Checker<'p> {
             false,
         );
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -699,6 +703,7 @@ impl<'p> Checker<'p> {
             ContextBytesFn::FromBytes => target.clone(),
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -834,6 +839,7 @@ impl<'p> Checker<'p> {
                         false,
                     );
                     let value = hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
@@ -1434,6 +1440,7 @@ pub(in crate::check) fn presence_arguments(
     pos: &Pos,
 ) -> Vec<hir::Expr> {
     let flag = |value: bool| hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Bool(value),
         ty: Type::Bool,

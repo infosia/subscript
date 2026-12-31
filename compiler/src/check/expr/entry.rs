@@ -192,6 +192,7 @@ impl<'p> Checker<'p> {
         let ty = value.ty.clone();
         let origin = fx.register_async_origin(pos.clone());
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::AsyncHandleTransfer {
                 value: Box::new(value),
@@ -229,6 +230,7 @@ impl<'p> Checker<'p> {
 
     pub(crate) fn err_expr(&self, pos: Pos) -> hir::Expr {
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Null,
             ty: Type::Error,
@@ -377,15 +379,17 @@ impl<'p> Checker<'p> {
         // not read a lambda's result, even inside a return operand.
         let saved_operand = self.inferring_result_operand;
         self.inferring_result_operand &= preserve_result_operand;
-        let checked =
+        let mut checked =
             self.check_expr_inner(e, (expected, kind), fx, allow_embedded_header_receiver);
+        let inherited_never = fx.never_values.get(&checked.never_key()).copied();
+        checked.source_end = e.span().end;
         // compiler.md §402 rule 1: retain the fact independently of the runtime type.
         let never_line = match &checked.kind {
             ExprKind::Cond { then, els, .. } => fx
                 .never_values
-                .get(&then.pos)
+                .get(&then.never_key())
                 .copied()
-                .filter(|_| fx.never_values.contains_key(&els.pos)),
+                .filter(|_| fx.never_values.contains_key(&els.never_key())),
             _ => super::path_key(&checked).and_then(|path| {
                 fx.narrowed
                     .get(path.as_str())
@@ -393,10 +397,10 @@ impl<'p> Checker<'p> {
                 super::super::narrowing::null_copy_source(&checked, fx)
             }),
         };
-        if let Some(line) = never_line {
-            fx.never_values.insert(checked.pos.clone(), line);
+        if let Some(line) = never_line.or(inherited_never) {
+            fx.never_values.insert(checked.never_key(), line);
         }
-        if fx.never_values.contains_key(&checked.pos)
+        if fx.never_values.contains_key(&checked.never_key())
             && matches!(
                 super::unparen_expr(e),
                 ast::Expression::ConditionalExpression(_)
@@ -406,7 +410,8 @@ impl<'p> Checker<'p> {
             && !matches!(
                 self.typed_use_at(super::unparen_expr(e).span()),
                 Some(
-                    crate::check::staying::TypedUse::Join
+                    crate::check::staying::TypedUse::String
+                        | crate::check::staying::TypedUse::Join
                         | crate::check::staying::TypedUse::Return
                         | crate::check::staying::TypedUse::Equality
                         | crate::check::staying::TypedUse::Argument
@@ -972,6 +977,7 @@ impl<'p> Checker<'p> {
                 if let Some(local) = self.lookup_local("this", &pos, fx) {
                     *early_return = true;
                     return hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: if matches!(self.apparent_type(&local.ty), Type::Class(id) if self.classes[id.0].is_value)
                         {
@@ -987,6 +993,7 @@ impl<'p> Checker<'p> {
         }
         match this_ty {
             Some(ty) => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::This,
                 ty,
@@ -1189,8 +1196,9 @@ impl<'p> Checker<'p> {
         // compiler.md §300 rule 1: a conditional, `&&`, or `||` takes
         // statement leaves, regardless of their value types.
         let root = self.enter_void_leaf_place(root, super::VoidLeafPlace::Statement);
-        let checked = self.check_expr_inner(root, (None, ContextKind::Contextual), fx, false);
-        if fx.never_values.contains_key(&checked.pos) {
+        let mut checked = self.check_expr_inner(root, (None, ContextKind::Contextual), fx, false);
+        checked.source_end = root.span().end;
+        if fx.never_values.contains_key(&checked.never_key()) {
             self.reject_subset(
                 RejectionSite::NullFactRead,
                 "TypeScript types this expression as never. Use a declared type.",
@@ -1255,6 +1263,7 @@ impl<'p> Checker<'p> {
             let origins = self.expr_async_origins(&handle, fx);
             fx.handle_async_origins(&origins);
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::AsyncHandleAwait(Box::new(handle)),
                 ty: *value,
@@ -1336,6 +1345,7 @@ impl<'p> Checker<'p> {
                 let origins = self.expr_async_origins(&handle, fx);
                 fx.handle_async_origins(&origins);
                 return hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::AsyncHandleAwait(Box::new(handle)),
                     ty: *value,
@@ -1354,6 +1364,7 @@ impl<'p> Checker<'p> {
                     return self.err_expr(pos);
                 }
                 return hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::AsyncSuspend,
                     ty: Type::Void,
@@ -1395,6 +1406,7 @@ impl<'p> Checker<'p> {
                 let origins = self.expr_async_origins(&handle, fx);
                 fx.handle_async_origins(&origins);
                 return hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::AsyncHandleAwait(Box::new(handle)),
                     ty: *value,
@@ -1532,6 +1544,7 @@ impl<'p> Checker<'p> {
                     sig.generic,
                 );
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::AsyncCall {
                         callee: AsyncCallee::Function(hir::Symbol::from_full_text(function)),
@@ -1573,6 +1586,7 @@ impl<'p> Checker<'p> {
                         let origins = self.expr_async_origins(&handle, fx);
                         fx.handle_async_origins(&origins);
                         return hir::Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::AsyncHandleAwait(Box::new(handle)),
                             ty: *result,
@@ -1658,6 +1672,7 @@ impl<'p> Checker<'p> {
                         let origins = self.expr_async_origins(&handle, fx);
                         fx.handle_async_origins(&origins);
                         return hir::Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::AsyncHandleAwait(Box::new(handle)),
                             ty: *value,
@@ -1790,6 +1805,7 @@ impl<'p> Checker<'p> {
                     sig.generic,
                 );
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::AsyncCall {
                         callee: AsyncCallee::Method {

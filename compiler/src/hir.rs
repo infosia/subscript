@@ -527,9 +527,11 @@ pub struct Capture {
 }
 
 /// A checked expression: kind, resolved type, TS position.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone)]
 #[non_exhaustive]
 pub struct Expr {
+    /// End offset of the source expression (§452 rule 6a).
+    pub(crate) source_end: u32,
     /// Checker-owned work that must finish before the HIR leaves the checker.
     pub(crate) pending_work: Option<usize>,
     /// Expression payload.
@@ -1431,4 +1433,30 @@ pub enum PositionSource {
     Own,
     /// Positions are supplied by the call.
     Caller,
+}
+
+impl Expr {
+    pub(crate) fn never_key(&self) -> (Pos, u32) {
+        (self.pos.clone(), self.source_end)
+    }
+}
+
+// §452 rule 6a: source identity is checker metadata, not HIR semantics.
+impl PartialEq for Expr {
+    fn eq(&self, other: &Self) -> bool {
+        self.pending_work == other.pending_work
+            && self.kind == other.kind
+            && self.ty == other.ty
+            && self.pos == other.pos
+    }
+}
+impl std::fmt::Debug for Expr {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Expr")
+            .field("pending_work", &self.pending_work)
+            .field("kind", &self.kind)
+            .field("ty", &self.ty)
+            .field("pos", &self.pos)
+            .finish()
+    }
 }

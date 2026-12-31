@@ -256,6 +256,7 @@ fn unwrap_narrowing(value: &mut Expr) {
     let mut read = std::mem::replace(
         inner.as_mut(),
         Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Zero,
             ty: Type::Void,

@@ -168,7 +168,7 @@ impl<'p> Checker<'p> {
             if self.apparent_type(&peer.ty) != Type::Null {
                 continue;
             }
-            if let Some(line) = fx.never_values.get(&value.pos).copied() {
+            if let Some(line) = fx.never_values.get(&value.never_key()).copied() {
                 self.reject_subset(
                     RejectionSite::NullFactRead,
                     if self.apparent_type(&value.ty).absence()
@@ -407,6 +407,13 @@ impl<'p> Checker<'p> {
             && void_leaves.is_none())
         .then(|| self.place_function_list(&mut [&mut then, &mut els], fx))
         .flatten();
+        let binding_join = self.conditional_join(&then.ty, &els.ty).filter(|ty| {
+            self.typed_use_at(c.span) == Some(crate::check::staying::TypedUse::Binding)
+                && ctx.is_some_and(|ty| {
+                    self.apparent_type(ty).absence() == Some(crate::types::Absence::Undefined)
+                })
+                && self.apparent_type(ty).absence() == Some(crate::types::Absence::Null)
+        });
         let ty = if let Some(ty) = undefined_type {
             ty
         } else if self.apparent_type(&declared_types.0) == Type::Null
@@ -426,16 +433,9 @@ impl<'p> Checker<'p> {
             self.generic_union(&then.ty, &els.ty)
         } else if let Some(ty) = function_candidate {
             ty
-        } else if self.typed_use_at(c.span) == Some(crate::check::staying::TypedUse::Binding)
-            && ctx.is_some_and(|ty| {
-                self.apparent_type(ty).absence() == Some(crate::types::Absence::Undefined)
-            })
-            && self.conditional_join(&then.ty, &els.ty).is_some_and(|ty| {
-                self.apparent_type(&ty).absence() == Some(crate::types::Absence::Null)
-            })
-        {
+        } else if let Some(ty) = binding_join {
             // §195.8: the enclosing conversion reports the spelling mismatch.
-            self.conditional_join(&then.ty, &els.ty).unwrap()
+            ty
         } else if let Some(context) = ctx {
             let errors = self.diags.len();
             self.require_expr_assignable(&mut then, context, fx, "the then branch");
@@ -480,6 +480,7 @@ impl<'p> Checker<'p> {
             }
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Cond {
                 cond: Box::new(cond),

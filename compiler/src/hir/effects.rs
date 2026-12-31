@@ -858,6 +858,7 @@ mod tests {
         use super::*;
         let symbol = Symbol::from_full_text("[[test]]global");
         let value = Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Global(symbol.clone(), true),
             ty: Type::I32,

@@ -33,6 +33,7 @@ use super::*;
 
 fn local(name: &str, ty: &Type, annotated: bool, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Local(name.to_string(), ty.clone(), annotated),
         ty: ty.clone(),
@@ -42,6 +43,7 @@ fn local(name: &str, ty: &Type, annotated: bool, pos: &Pos) -> hir::Expr {
 
 fn await_handle(handle: hir::Expr, value: &Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::AsyncHandleAwait(Box::new(handle)),
         ty: value.clone(),
@@ -58,6 +60,7 @@ fn transfer(value: hir::Expr, transfers: bool) -> hir::Expr {
     let ty = value.ty.clone();
     let pos = value.pos.clone();
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::AsyncHandleTransfer {
             value: Box::new(value),
@@ -112,6 +115,7 @@ impl Body<'_> {
     fn turn(&self, pos: &Pos) -> Option<hir::Stmt> {
         let turn = self.turn.clone()?;
         Some(hir::Stmt::Expr(hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::AsyncCall {
                 callee: hir::AsyncCallee::Function(turn),
@@ -132,6 +136,7 @@ impl Body<'_> {
     /// Calls the callback parameter `name`, with `argument` when it takes one.
     fn call(name: &str, callback: &Callback, argument: Option<hir::Expr>) -> hir::Expr {
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -220,6 +225,7 @@ impl Body<'_> {
                 }
                 let stored = local("v", self.value, true, self.receiver);
                 let assign = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Assign {
                         update: None,
@@ -237,6 +243,7 @@ impl Body<'_> {
                         mutable: true,
                         dispose: false,
                         init: hir::Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::Unassigned,
                             ty: self.value.clone(),

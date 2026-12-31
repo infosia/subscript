@@ -198,6 +198,7 @@ impl<'p> Checker<'p> {
                                     pos.clone(),
                                 );
                                 hir::Expr {
+                                    source_end: 0,
                                     pending_work: None,
                                     kind: hir::ExprKind::Null,
                                     ty: Type::Error,
@@ -334,6 +335,7 @@ impl<'p> Checker<'p> {
                             pos.clone(),
                         );
                         hir::Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: hir::ExprKind::Null,
                             ty: Type::Error,

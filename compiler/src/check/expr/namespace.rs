@@ -196,6 +196,7 @@ impl<'p> Checker<'p> {
                         );
                     }
                     let mut field = hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         // compiler.md §322 rule 1: only mutable static fields are shared.
                         kind: ExprKind::Global(
@@ -221,6 +222,7 @@ impl<'p> Checker<'p> {
                         return Some(self.err_expr(prop_pos));
                     };
                     return Some(hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
@@ -301,6 +303,7 @@ impl<'p> Checker<'p> {
                     .cloned();
                 match member {
                     Some((member, value)) => Some(hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::EnumMember { id, member, value },
                         ty: Type::Enum(id),
@@ -403,6 +406,7 @@ impl<'p> Checker<'p> {
         }
         if let Some(value) = crate::ambient::math_const(prop) {
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Float(value),
                 ty: Type::F64,
@@ -489,6 +493,7 @@ impl<'p> Checker<'p> {
             &format!("Math.{}", f.name()),
         );
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -524,6 +529,7 @@ impl<'p> Checker<'p> {
         }
         if let Some(value) = crate::ambient::number_const(prop) {
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Float(value),
                 ty: Type::F64,
@@ -588,6 +594,7 @@ impl<'p> Checker<'p> {
             &format!("Number.{}", f.name()),
         );
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -653,6 +660,7 @@ impl<'p> Checker<'p> {
             call_name,
         );
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -952,6 +960,7 @@ impl<'p> Checker<'p> {
         };
         let worker_function = if sig.params.len() > 2 {
             let mut value = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::FuncRef(hir::Symbol::from_full_text(function.clone())),
                 ty: Type::func(
@@ -1039,6 +1048,7 @@ impl<'p> Checker<'p> {
         );
         if args.len() == 1 {
             args.push(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Str(String::new()),
                 ty: Type::Str,
@@ -1046,6 +1056,7 @@ impl<'p> Checker<'p> {
             });
         }
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -1079,6 +1090,7 @@ impl<'p> Checker<'p> {
             let mut args = vec![recv];
             args.extend(checked);
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
@@ -1128,6 +1140,7 @@ impl<'p> Checker<'p> {
         args.push(recv);
         args.extend(checked);
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -1234,6 +1247,7 @@ impl<'p> Checker<'p> {
         }
         if name == "split" && checked.len() == 1 {
             checked.push(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Int(-1),
                 ty: Type::I32,
@@ -1267,6 +1281,7 @@ impl<'p> Checker<'p> {
                 Type::Str
             };
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
@@ -1304,6 +1319,7 @@ impl<'p> Checker<'p> {
             Type::Str
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -1391,6 +1407,7 @@ impl<'p> Checker<'p> {
                 while args.len() < 7 {
                     let default = if args.len() == 2 { 1 } else { 0 };
                     args.push(hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Int(default),
                         ty: Type::I32,
@@ -1398,6 +1415,7 @@ impl<'p> Checker<'p> {
                     });
                 }
                 Some(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
@@ -1419,6 +1437,7 @@ impl<'p> Checker<'p> {
                     "Date.now",
                 );
                 Some(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
@@ -1466,6 +1485,7 @@ impl<'p> Checker<'p> {
                 }
                 let args = vec![value];
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
@@ -1518,6 +1538,7 @@ impl<'p> Checker<'p> {
                 name,
             );
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: recv.kind,
                 ty: Type::I64,
@@ -1542,6 +1563,7 @@ impl<'p> Checker<'p> {
                 Type::I32
             };
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),

@@ -152,6 +152,7 @@ impl<'p> Checker<'p> {
                     let ty = declared.unwrap_or_else(|| source.ty.clone());
                     self.require_expr_assignable(&mut source, &ty, fx, "the Map source");
                     return hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: hir::ExprKind::Call {
                             reference_writes: Vec::new(),

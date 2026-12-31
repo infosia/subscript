@@ -261,6 +261,7 @@ impl<'p> Checker<'p> {
             )
         };
         let value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind,
             ty: actual,
@@ -283,6 +284,7 @@ impl<'p> Checker<'p> {
             let origins = self.expr_async_origins(&value, fx);
             fx.handle_async_origins(&origins);
             return Some(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::AsyncHandleAwait(Box::new(value)),
                 ty: *result,

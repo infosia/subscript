@@ -119,14 +119,15 @@ implementation commit of that section.
     optional field names `T | null` for a value type (§406.5 item
     5).
 
-112. A test of a nullable local as the left operand of `&&`
-    or `||` loses the absent fact that a simple `if` keeps
-    (§451.3 item 1): `let a: A | null = null;
-    xs.forEach((v: A): void => { a = v; });
-    if (a !== null && a.x > 0) { … }` is accepted, and `tsc`
-    gives TS2339. Both spellings. The output equals `node`.
-    The same section takes the texts, the two `unwrap()`
-    calls, and the test items of §451.3 items 5 to 8.
+113. A read of a place that `tsc` types as `never` (§452.3).
+    Uses that `tsc` accepts are S011: an inferred copy, a
+    `switch` subject, an array literal element, a spread, a
+    destructuring, a truth test (item 1; realistic for a
+    nullable `string`). A member of a generic method call
+    and of an assignment is accepted where `tsc` gives
+    TS2339 (item 2). `PartialEq` and `Debug` of `hir::Expr`
+    are not total, and one `unwrap()` is in the `+` block
+    (item 3).
 
 111. A written `T | undefined` annotation (§451). A parameter,
     a field, and a module variable of the type stay rejected;
@@ -203,7 +204,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §451 did not run on that host. The Windows
+    `525f516d`: §407 to §452 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

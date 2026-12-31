@@ -89,6 +89,7 @@ impl<'p> Checker<'p> {
         let mut leaf = plan.value;
         for test in plan.tests.into_iter().rev() {
             leaf = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Binary {
                     op: BinOp::And,
@@ -390,6 +391,7 @@ impl<'p> Checker<'p> {
             self.require_expr_assignable(&mut right, &left.ty, fx, "the right operand of `??`");
             Self::join_skipped_operand(fx, skipped);
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 ty: left.ty.clone(),
                 pos,
@@ -440,6 +442,7 @@ impl<'p> Checker<'p> {
                 left.ty.clone()
             };
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Binary {
                     op: BinOp::Or,
@@ -457,7 +460,7 @@ impl<'p> Checker<'p> {
         ) else {
             return self.err_expr(pos);
         };
-        let never_line = fx.never_values.get(&left.pos).copied();
+        let never_line = fx.never_values.get(&left.never_key()).copied();
         let never_left = left.clone();
         let skipped = self.nullish_skipped_edge(&left, fx);
         let declared = left.ty.clone();
@@ -479,10 +482,11 @@ impl<'p> Checker<'p> {
             }
         }
         self.preserve_nullish_reference(&mut value, &declared, &result_ty);
-        let result = self.render_nullish_cond(vec![test], value, right, result_ty, pos);
+        let mut result = self.render_nullish_cond(vec![test], value, right, result_ty, pos);
+        result.source_end = binary.span.end;
         // compiler.md §402 rule 1: a never left operand makes the result never.
         if let Some(line) = never_line {
-            fx.never_values.insert(result.pos.clone(), line);
+            fx.never_values.insert(result.never_key(), line);
         }
         result
     }
@@ -516,6 +520,7 @@ impl<'p> Checker<'p> {
             self.next_compound_local_id += 1;
             let name = format!("[[compound#{id}.present]]");
             let local = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Local(name.clone(), ty.clone(), false),
                 ty: ty.clone(),
@@ -527,6 +532,7 @@ impl<'p> Checker<'p> {
                 mutable: true,
                 dispose: false,
                 init: hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Zero,
                     ty: ty.clone(),
@@ -535,6 +541,7 @@ impl<'p> Checker<'p> {
                 pos: pos.clone(),
             });
             let assigned = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Assign {
                     update: None,
@@ -546,6 +553,7 @@ impl<'p> Checker<'p> {
                 pos: pos.clone(),
             };
             plan.tests.push(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::AbsenceTest {
                     value: Box::new(assigned),
@@ -709,6 +717,7 @@ impl<'p> Checker<'p> {
             mutable: true,
             dispose: false,
             init: hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Null,
                 ty: Type::Null,
@@ -717,12 +726,14 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         });
         let target = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(name.clone(), nullable.clone(), false),
             ty: nullable.clone(),
             pos: pos.clone(),
         };
         let assigned = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Assign {
                 update: None,
@@ -734,6 +745,7 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         };
         let value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(name, nullable, false),
             ty: inner,
@@ -744,11 +756,13 @@ impl<'p> Checker<'p> {
 
     pub(super) fn null_test(&self, value: hir::Expr, pos: Pos) -> hir::Expr {
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Binary {
                 op: BinOp::Ne,
                 left: Box::new(value),
                 right: Box::new(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Null,
                     ty: Type::Null,
@@ -789,6 +803,7 @@ impl<'p> Checker<'p> {
             return value;
         };
         let cond = tests.fold(first, |left, right| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Binary {
                 op: BinOp::And,
@@ -799,6 +814,7 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         });
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Cond {
                 cond: Box::new(cond),

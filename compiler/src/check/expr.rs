@@ -133,6 +133,7 @@ impl Place {
                 signature,
                 pos,
             } => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
@@ -153,6 +154,7 @@ impl Place {
                 ty,
                 pos,
             } => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),

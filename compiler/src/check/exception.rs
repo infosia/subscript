@@ -146,6 +146,7 @@ pub(crate) fn instanceof_narrowed_value(condition: &hir::Expr) -> Option<&hir::E
 
 fn local_expr(name: &str, ty: Type, pos: Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Local(name.to_string(), ty.clone(), false),
         ty,
@@ -155,14 +156,17 @@ fn local_expr(name: &str, ty: Type, pos: Pos) -> hir::Expr {
 
 fn this_field_store(class: ClassId, field: &str, ty: Type, pos: &Pos) -> hir::Stmt {
     hir::Stmt::Expr(hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Assign {
             update: None,
             op: None,
             target: Box::new(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Field {
                     obj: Box::new(hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::This,
                         ty: Type::Class(class),
@@ -309,6 +313,7 @@ impl<'p> Checker<'p> {
         let arguments: &[ast::Argument] = &n.arguments;
         let message = match arguments {
             [] => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Str(String::new()),
                 ty: Type::Str,
@@ -347,17 +352,20 @@ impl<'p> Checker<'p> {
     pub(crate) fn error_new(&mut self, kind: ErrorKind, message: hir::Expr, pos: Pos) -> hir::Expr {
         let class = self.error_class;
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::New {
                 class,
                 args: vec![
                     hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Int(kind.tag()),
                         ty: Type::U32,
                         pos: pos.clone(),
                     },
                     hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Str(kind.name().to_string()),
                         ty: Type::Str,
@@ -907,6 +915,7 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         }
         let tag = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Field {
                 obj: Box::new(hir::Expr {
@@ -924,11 +933,13 @@ impl<'p> Checker<'p> {
             other => (BinOp::Eq, other.tag()),
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Binary {
                 op,
                 left: Box::new(tag),
                 right: Box::new(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Int(constant),
                     ty: Type::U32,

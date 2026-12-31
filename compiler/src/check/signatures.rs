@@ -943,6 +943,7 @@ impl<'p> Checker<'p> {
                         }
                     }
                     let source = hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: hir::ExprKind::Local(
                             signature.name.clone(),

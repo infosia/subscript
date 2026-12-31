@@ -899,6 +899,7 @@ fn nullable_alias_zero_form_control() {
         let pos = module.functions[0].pos.clone();
         module.functions[0].body.push(hir::Stmt::Return {
             value: Some(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::Zero,
                 ty: Type::Nullable(

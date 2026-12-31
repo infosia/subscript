@@ -6,6 +6,7 @@ use crate::diag::Pos;
 
 fn child_expr(value: i64) -> Expr {
     Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Int(value),
         ty: Type::I32,
@@ -36,6 +37,7 @@ fn child_values(children: Vec<HirChild<'_>>) -> Vec<i64> {
 
 fn test_expr(kind: ExprKind) -> Expr {
     Expr {
+        source_end: 0,
         pending_work: None,
         kind,
         ty: Type::I32,
@@ -63,6 +65,7 @@ fn fresh_async_owner_expression_table_keeps_fresh_conditionals() {
 #[test]
 fn expr_carries_type_and_pos() {
     let e = Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Int(3),
         ty: Type::I32,
@@ -968,12 +971,14 @@ fn counted_map_operations_and_free_carry_call_traps() {
             Callee::Ambient(AmbientFn::UnsafeDelete),
         ] {
             let expression = Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
                     box_fill: false,
                     callee,
                     args: vec![Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Local("map".into(), map.clone(), false),
                         ty: map.clone(),

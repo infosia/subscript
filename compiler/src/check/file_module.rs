@@ -122,6 +122,7 @@ impl<'p> Checker<'p> {
             Op::ReadText
         };
         let value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Call {
                 reference_writes: Vec::new(),

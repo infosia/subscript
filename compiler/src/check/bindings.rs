@@ -227,6 +227,7 @@ impl<'p> Checker<'p> {
             let value = match &binding.source {
                 pattern::BindingSource::Element(index) => {
                     let index = hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: hir::ExprKind::Int(i64::from(*index)),
                         ty: Type::I32,
@@ -295,6 +296,7 @@ impl<'p> Checker<'p> {
         let pos = source.pos.clone();
         self.declare_pattern_storage(&name, &ty, self.expr_async_origins(&source, fx), fx);
         let place = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Local(name.clone(), ty.clone(), false),
             ty: ty.clone(),

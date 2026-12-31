@@ -76,6 +76,7 @@ impl<'p> Checker<'p> {
                 if let super::MemberKey::Ident(name) = &m.prop {
                     if initializer.earlier.contains(name.name.as_ref()) {
                         let object = hir::Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::This,
                             ty: initializer.class_type.clone(),
@@ -238,6 +239,7 @@ impl<'p> Checker<'p> {
                 let mut index = index;
                 self.require_expr_assignable(&mut index, &signature.index_ty, fx, "the index");
                 return hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
@@ -297,6 +299,7 @@ impl<'p> Checker<'p> {
             }
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Index {
                 obj: Box::new(obj),
@@ -419,6 +422,7 @@ impl<'p> Checker<'p> {
                     let ty = self.decide_field(id, name, prop_pos.clone());
                     let ty = self.member_value_type(id, &ty, fx);
                     return hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Field {
                             obj: Box::new(obj),
@@ -439,6 +443,7 @@ impl<'p> Checker<'p> {
                     };
                     let call_pos = obj.pos.clone();
                     return hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
@@ -523,6 +528,7 @@ impl<'p> Checker<'p> {
             Type::Array(_) | Type::FixedArray(..) => {
                 if name == "length" && !for_write {
                     return hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Length(Box::new(obj)),
                         ty: Type::I32,
@@ -587,6 +593,7 @@ impl<'p> Checker<'p> {
             Type::Map(_, _) => {
                 if name == "size" && !for_write {
                     return hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
@@ -622,6 +629,7 @@ impl<'p> Checker<'p> {
             Type::Set(_) => {
                 if name == "size" && !for_write {
                     return hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
@@ -657,6 +665,7 @@ impl<'p> Checker<'p> {
             Type::Str => {
                 if name == "length" && !for_write {
                     return hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Length(Box::new(obj)),
                         ty: Type::I32,
@@ -692,6 +701,7 @@ impl<'p> Checker<'p> {
                 };
                 if let Some((function, ty)) = accessor.filter(|_| !for_write) {
                     return hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
@@ -734,6 +744,7 @@ impl<'p> Checker<'p> {
                 }
                 match name {
                     "done" => hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Field {
                             obj: Box::new(obj),
@@ -743,6 +754,7 @@ impl<'p> Checker<'p> {
                         pos: prop_pos,
                     },
                     "value" => hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Field {
                             obj: Box::new(obj),

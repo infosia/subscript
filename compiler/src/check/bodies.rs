@@ -349,6 +349,7 @@ impl<'p> Checker<'p> {
             return;
         }
         let constant = |kind: hir::ExprKind, ty: Type| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind,
             ty,

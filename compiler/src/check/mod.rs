@@ -795,7 +795,7 @@ pub(crate) struct FnCtx<'p> {
     pub scopes: Shared<Vec<Scope<'p>>>,
     pub narrowed: NarrowingFacts,
     /// Expression facts of compiler.md §402 rules 1 and 2.
-    pub never_values: HashMap<Pos, narrowing_fact::NullSource>,
+    pub never_values: HashMap<(Pos, u32), narrowing_fact::NullSource>,
     /// Scope indices that contain hidden path facts.
     pub shadowed_narrowing_scopes: Shared<std::collections::BTreeSet<usize>>,
     pub ended_shared_narrowing: NarrowingFacts,
@@ -1160,6 +1160,7 @@ mod tests {
             mutable: false,
             dispose: false,
             init: hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::Bool(true),
                 ty: Type::Bool,
@@ -1191,6 +1192,7 @@ mod tests {
         let expression = fx.with_synthetic_expression(|fx| {
             fx.push_synthetic_prefix(statement.clone());
             hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::Bool(true),
                 ty: Type::Bool,

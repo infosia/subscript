@@ -128,6 +128,7 @@ impl<'p> Checker<'p> {
                 index
             });
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),

@@ -88,6 +88,7 @@ impl<'p> Checker<'p> {
             );
             sources.push(Some((name.clone(), (*ty).clone())));
             values.push(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Local(name, (*ty).clone(), false),
                 ty: *ty,
@@ -138,6 +139,7 @@ impl<'p> Checker<'p> {
             false,
         );
         let mut value = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(name.clone(), own.clone(), false),
             ty: own.clone(),
@@ -161,6 +163,7 @@ impl<'p> Checker<'p> {
         self.next_lambda_id += 1;
         self.next_lambda_ordinal += 1;
         let callback = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Lambda {
                 called: false,
@@ -191,6 +194,7 @@ impl<'p> Checker<'p> {
         };
         let source = std::mem::replace(&mut element.expr, self.err_expr(pos.clone()));
         element.expr = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),

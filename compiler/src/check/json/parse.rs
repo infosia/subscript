@@ -84,6 +84,7 @@ impl<'p> Checker<'p> {
             &target,
         ) {
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Null,
                 ty: target,
@@ -148,6 +149,7 @@ impl<'p> Checker<'p> {
             }
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),

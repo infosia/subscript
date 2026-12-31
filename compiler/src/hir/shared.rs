@@ -182,6 +182,7 @@ mod tests {
             ))
         };
         let expr = |kind, ty| Expr {
+            source_end: 0,
             pending_work: None,
             kind,
             ty,
@@ -255,9 +256,11 @@ mod tests {
             };
             for receiver in [target.clone(), storage.clone()] {
                 let field = Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Field {
                         obj: Box::new(Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::Local("t".into(), storage.clone(), false),
                             ty: receiver,
@@ -270,6 +273,7 @@ mod tests {
                 };
                 assert_eq!(field.is_shared_location(&module.classes), boxed);
                 let nested = Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Field {
                         obj: Box::new(field.clone()),

@@ -239,6 +239,7 @@ impl<'p> Checker<'p> {
             self.preserve_nullish_reference(&mut read, &storage.ty, &result_ty);
         }
         let assigned = hir::Expr {
+            source_end: 0,
             pending_work: None,
             ty: value.ty.clone(),
             pos: pos.clone(),
@@ -276,6 +277,7 @@ impl<'p> Checker<'p> {
             LogicalAssign::And => (first, assigned, read),
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Cond {
                 cond: Box::new(cond),
@@ -487,6 +489,7 @@ impl<'p> Checker<'p> {
             mutable: true,
             dispose: false,
             init: hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Unassigned,
                 ty: ty.clone(),
@@ -495,12 +498,14 @@ impl<'p> Checker<'p> {
             pos: pos.clone(),
         });
         let local = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Local(name, ty.clone(), false),
             ty: ty.clone(),
             pos: pos.clone(),
         };
         let stored = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Assign {
                 update: None,
@@ -685,6 +690,7 @@ impl<'p> Checker<'p> {
         };
         args.push(value);
         let written = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -699,11 +705,13 @@ impl<'p> Checker<'p> {
         Self::join_skipped_operand(fx, skipped);
         let cond = match op {
             LogicalAssign::Nullish => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Binary {
                     op: BinOp::Eq,
                     left: Box::new(read),
                     right: Box::new(hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Null,
                         ty: Type::Null,
@@ -714,6 +722,7 @@ impl<'p> Checker<'p> {
                 pos: pos.clone(),
             },
             LogicalAssign::Or => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Unary {
                     op: hir::UnOp::Not,

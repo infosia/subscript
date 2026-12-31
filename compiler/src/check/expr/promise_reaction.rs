@@ -120,6 +120,7 @@ impl<'p> Checker<'p> {
         args.extend(callbacks);
         let origin = fx.register_async_origin(pos.clone());
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::AsyncHandleCreate {
                 callee: hir::AsyncCallee::Function(hir::Symbol::from_full_text(symbol)),

@@ -127,7 +127,7 @@ fn writes_establish_null_facts_and_value_writes_clear_them() {
 
 #[test]
 fn other_positions_keep_their_exact_text() {
-    let token = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, and as a value of a `T | undefined` type";
+    let token = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local with a written `T | undefined` type, and as a value of a `T | undefined` type";
     for (source, message) in [
         ("function f(): void { let a = undefined; }", token),
         ("function f(): void { const a = [undefined]; }", token),
@@ -513,8 +513,6 @@ fn scalar_optional_chain_fallback_names_nullish_operator() {
         .all(|d| !d.message.contains("conditional branches")));
 }
 
-// §451: 720 cells, 243 accepted (29 per reference type, 40 for T, zero i32).
-// Debug cost: 1.33 s for the standalone test.
 #[test]
 fn written_local_twins() {
     let mut total = 0;

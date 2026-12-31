@@ -30,6 +30,7 @@ impl<'p> Checker<'p> {
         };
         match args.len() {
             0 => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Length(Box::new(recv)),
                 ty: Type::I32,
@@ -118,6 +119,7 @@ impl<'p> Checker<'p> {
             effects.push(push_call(recv.clone(), value, pos.clone()));
         }
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Seq {
                 effects,
@@ -166,6 +168,7 @@ impl<'p> Checker<'p> {
                 f64::INFINITY
             };
             return Some(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Float(empty),
                 ty: Type::F64,
@@ -173,6 +176,7 @@ impl<'p> Checker<'p> {
             });
         };
         Some(args.fold(first, |left, right| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -189,6 +193,7 @@ impl<'p> Checker<'p> {
 /// One append `recv.push(value)`.
 fn push_call(recv: hir::Expr, value: hir::Expr, pos: Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Call {
             reference_writes: Vec::new(),

@@ -118,6 +118,7 @@ impl<'p> Checker<'p> {
             _ => Type::AsyncHandle(Box::new(Type::array(*result))),
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::AsyncAll {
                 mode,

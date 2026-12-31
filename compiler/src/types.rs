@@ -228,8 +228,8 @@ pub struct InterfaceType {
 pub enum Absence {
     /// `T | null`.
     Null,
-    /// `T | undefined`: a function declaration or class method result only
-    /// (§195.1 rule 4), and the value of such a call.
+    /// `T | undefined`: a function result or a local type, including its
+    /// initializer (compiler.md §451.1 rule 1 and §195.1).
     Undefined,
 }
 

@@ -390,6 +390,7 @@ impl<'p> Checker<'p> {
                     },
                 );
                 case.test = Some(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: hir::ExprKind::Binary {
                         op: if Type::compares_string_content(
@@ -450,6 +451,7 @@ impl<'p> Checker<'p> {
                     },
                 );
                 case.test = Some(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: hir::ExprKind::Binary {
                         op: hir::BinOp::Eq,
@@ -462,6 +464,7 @@ impl<'p> Checker<'p> {
             }
         }
         *disc = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Bool(true),
             ty: Type::Bool,

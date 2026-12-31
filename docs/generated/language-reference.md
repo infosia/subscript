@@ -224,19 +224,20 @@ export function main(): void {
 
 Unions are limited to nullable handles, including value-class boxes; nullable values must be narrowed before member access.
 
-Pinned corpus: [`corpus/reject/r731-descriptor-alias-equality.ts`](../corpus/reject/r731-descriptor-alias-equality.ts), line 13.
+Pinned corpus: [`corpus/reject/r751-never-string-addition.ts`](../corpus/reject/r751-never-string-addition.ts), line 14.
 
 Header guidance:
 
 ```text
+// tsc: rejects TS2345
 // expected-error: S011
-// tsc: rejects TS18048
 ```
 
 ```ts
-  const m: Map<string, string> = new Map<string, string>(); m.set("mode", "dark");
-  const got = m.get("mode");
-  if (got !== o.mode) { print("changed"); } else { print(got.toUpperCase()); }
+  });
+  if (a !== null && ns.length > 0) {
+    print(a + a);
+  }
 }
 ```
 

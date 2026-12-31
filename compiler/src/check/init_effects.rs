@@ -781,6 +781,7 @@ export function main(): void { print(banner); }
             (Type::Class(ClassId(0)), &classes[..]),
         ] {
             let receiver = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::Local("receiver".to_string(), ty.clone(), false),
                 ty,
@@ -806,6 +807,7 @@ export function main(): void { print(banner); }
             (Type::Generator(Box::new(Type::I32)), "next"),
         ] {
             let receiver = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::Local("receiver".to_string(), ty.clone(), false),
                 ty,
@@ -880,6 +882,7 @@ export function main(): void { print(banner); }
     fn a_missing_descriptor_class_is_an_indirect_call() {
         let mut scanner = ModuleEffectScanner::new(&[]);
         scanner.expr(&hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::DescriptorLit {
                 class: ClassId(99),
@@ -964,6 +967,7 @@ export function main(): void { print(banner); }
     #[test]
     fn a_made_unit_without_a_summary_returns_an_error() {
         let member = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::LambdaMember(hir::LambdaId(99)),
             ty: Type::Func(Box::new(crate::types::FuncType {
@@ -974,6 +978,7 @@ export function main(): void { print(banner); }
             pos: Pos::new("main.ts", 1, 1),
         };
         let call = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Call {
                 reference_writes: Vec::new(),

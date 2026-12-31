@@ -214,6 +214,7 @@ mod tests {
     fn alias_string_comparison_owns_its_allocation() {
         let pos = Pos::new("switch.ts", 1, 1);
         let mut disc = Expr {
+            source_end: 0,
             pending_work: None,
             kind: super::super::ExprKind::Int(0),
             ty: Type::StringAlias(crate::StringAliasId(0)),

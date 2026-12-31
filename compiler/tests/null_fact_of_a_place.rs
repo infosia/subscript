@@ -1583,7 +1583,7 @@ fn rule_9_the_message_names_the_place_and_the_store() {
         assert_eq!(
             found[0].message,
             format!(
-                "TypeScript keeps the null fact for `{place}` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Write `null as T | null` in that store."
+                "TypeScript keeps the null fact for `{place}` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
             ),
             "{name}"
         );
@@ -1639,7 +1639,7 @@ fn stable_local_null_facts_enter_lambdas() {
         assert_eq!(found.len(), 1, "{name}: {found:?}");
         let line = PRELUDE.lines().count() as u32 + 1;
         assert_eq!(found[0].message, format!(
-            "TypeScript keeps the null fact for `v` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Write `null as T | null` in that store."
+            "TypeScript keeps the null fact for `v` from the store at line {line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
         ));
         let column = src.find("v.x").unwrap_or_default() as u32 + 1;
         assert_eq!((found[0].pos.line, found[0].pos.col), (line, column));
@@ -1664,7 +1664,7 @@ fn immediate_lambda_fact_keeps_the_store_line() {
     assert_eq!(found.len(), 1);
     let store_line = PRELUDE.lines().count() + 3;
     assert_eq!(found[0].message, format!(
-        "TypeScript keeps the null fact for `h.a` from the store at line {store_line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Write `null as T | null` in that store."
+        "TypeScript keeps the null fact for `h.a` from the store at line {store_line}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. Write `null as T | null` in that store."
     ));
     assert_eq!(found[0].pos.line, PRELUDE.lines().count() as u32 + 5);
 }

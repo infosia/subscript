@@ -109,6 +109,7 @@ as `never` (§395).
 Form.
 
 - The checker keeps the set of `never` expressions by source position
+  *(by the extent of the expression since §452 rule 6a)*
   in the context of a function (`never_values`,
   `compiler/src/check/mod.rs`). A read of a place with the facts of
   §378 rule 8 enters it; `?:` with two `never` arms, `??` with a `never`
@@ -169,7 +170,7 @@ gate full 41c9445bcbec2c26465a3a95b71b6039ff7b2a27 dirty:18 debug 4565/0/10 rele
 
 ### 402.5 Open
 
-1. *(contrived)* A mark is keyed by the start position, which a `??`,
+1. *(Closed by §452 rule 6a.)* A mark is keyed by the start position, which a `??`,
    a `?:`, and a call share with their first operand. The review found
    only more rejections from it.
 2. The residual of rule 5: a `?:` whose other arm is `null`, a store

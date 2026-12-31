@@ -140,6 +140,7 @@ impl<'p> Checker<'p> {
     ) -> hir::Expr {
         let origin = fx.register_async_origin(pos.clone());
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::AsyncHandleCreate {
                 callee: hir::AsyncCallee::Function(hir::Symbol::from_full_text(symbol)),
@@ -172,6 +173,7 @@ impl<'p> Checker<'p> {
         };
         let body = vec![hir::Stmt::Return {
             value: Some(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::Local("v".to_string(), value.clone(), true),
                 ty: value.clone(),

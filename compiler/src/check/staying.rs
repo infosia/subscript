@@ -72,6 +72,8 @@ pub(crate) enum TypedUse {
     Return,
     /// An equality operand (compiler.md §395 rule 1).
     Equality,
+    /// A template span or string addition operand (§452 rule 3a).
+    String,
     /// An argument with a declared parameter type (compiler.md §395 rule 1).
     Argument,
     /// An annotated initializer (compiler.md §395 rule 1).
@@ -274,6 +276,38 @@ impl<'p> Checker<'p> {
             .map(|(_, typed_use)| *typed_use)
     }
 
+    /// §378 rule 8 and §402 rule 1 identify values TypeScript types as never.
+    pub(crate) fn is_never_value(&self, read: &hir::Expr, fx: &FnCtx<'p>) -> bool {
+        (fx.never_values.contains_key(&read.never_key())
+            && matches!(
+                read.kind,
+                crate::hir::ExprKind::Cond { .. } | crate::hir::ExprKind::Call { .. }
+            ))
+            || super::expr::path_key(read).is_some_and(|path| {
+                fx.narrowed
+                    .get(NarrowingFact::null_key(&path).as_str())
+                    .and_then(NarrowingFact::null_place)
+                    .is_some()
+                    && fx
+                        .narrowed
+                        .get(path.as_str())
+                        .is_some_and(NarrowingFact::narrows_type)
+            })
+    }
+
+    /// §452 rule 3a also checks the expression forms of §402 rule 1.
+    pub(crate) fn reject_string_addition_read(&mut self, read: &hir::Expr, fx: &FnCtx<'p>) {
+        if super::expr::path_key(read).is_none() && self.is_never_value(read, fx) {
+            self.reject_subset(
+                RejectionSite::NullFactMemberUse,
+                "TypeScript types this expression as never. Use a declared type.",
+                read.pos.clone(),
+            );
+        } else {
+            self.reject_null_fact_read(read, Some(TypedUse::Member), fx);
+        }
+    }
+
     /// Rejects a read of a place that has the null fact and a non-null
     /// fact together: TypeScript reads the place as `null` there
     /// (compiler.md §378 rules 8 and 9). Each read position calls this
@@ -311,7 +345,8 @@ impl<'p> Checker<'p> {
         let site = match typed_use {
             Some(TypedUse::Return) if return_fits => return,
             Some(
-                TypedUse::Equality
+                TypedUse::String
+                | TypedUse::Equality
                 | TypedUse::Argument
                 | TypedUse::Binding
                 | TypedUse::Store
@@ -418,7 +453,7 @@ pub(super) fn null_fact_message(place: &str, source: super::narrowing_fact::Null
     };
     format!(
         "TypeScript keeps the null fact for `{place}` from the {origin}. \
-         Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. \
+         Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. \
          {remedy}"
     )
 }
@@ -558,5 +593,5 @@ pub(super) fn undefined_fact_message(
             "Read the value before the undefined test.",
         ),
     };
-    format!("TypeScript keeps the undefined fact for `{place}` from the {origin}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared binding stores, and direct returns accept the narrowed place. {remedy}")
+    format!("TypeScript keeps the undefined fact for `{place}` from the {origin}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared binding stores, and direct returns accept the narrowed place. Template spans and string addition operands also accept it. {remedy}")
 }

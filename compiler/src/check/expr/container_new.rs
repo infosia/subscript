@@ -109,6 +109,7 @@ impl<'p> Checker<'p> {
             self.leave_container_context(saved_context);
             let ty = Type::map(key, value);
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
@@ -140,6 +141,7 @@ impl<'p> Checker<'p> {
             }
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),

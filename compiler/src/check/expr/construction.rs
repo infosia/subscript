@@ -323,6 +323,7 @@ impl<'p> Checker<'p> {
             false,
         );
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::New {
                 class: class_id,

@@ -85,6 +85,7 @@ mod tests {
 
     fn expr(kind: K) -> Expr {
         Expr {
+            source_end: 0,
             pending_work: None,
             kind,
             ty: Type::I32,

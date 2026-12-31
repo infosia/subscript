@@ -99,6 +99,7 @@ impl<'p> Checker<'p> {
         }
         let name = name;
         let mk = |recv: hir::Expr, args: Vec<hir::Expr>, ty: Type, pos: Pos| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call { reference_writes: Vec::new(),
                 box_fill: false,
@@ -183,6 +184,7 @@ impl<'p> Checker<'p> {
                     &name,
                 ));
                 let value = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call { reference_writes: Vec::new(),
                 box_fill: false,
@@ -222,6 +224,7 @@ impl<'p> Checker<'p> {
                     &name,
                 ));
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call { reference_writes: Vec::new(),
                 box_fill: false,
@@ -267,6 +270,7 @@ impl<'p> Checker<'p> {
                     &name,
                 ));
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call { reference_writes: Vec::new(),
                 box_fill: false,
@@ -452,6 +456,7 @@ impl<'p> Checker<'p> {
                             );
                             let origin = fx.register_async_origin(pos.clone());
                             return hir::Expr {
+                                source_end: 0,
                                 pending_work: None,
                                 kind: ExprKind::AsyncHandleCreate {
                                     callee: AsyncCallee::Method {

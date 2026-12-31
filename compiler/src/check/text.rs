@@ -20,6 +20,7 @@ pub(crate) fn uri_function(name: &str) -> Option<TextFn> {
 
 fn call(function: TextFn, args: Vec<hir::Expr>, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Call {
             reference_writes: Vec::new(),
@@ -34,6 +35,7 @@ fn call(function: TextFn, args: Vec<hir::Expr>, pos: &Pos) -> hir::Expr {
 
 fn local(name: &str, ty: Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Local(name.into(), ty.clone(), false),
         ty,
@@ -85,11 +87,13 @@ impl<'p> Checker<'p> {
             },
             hir::Stmt::If {
                 cond: hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Binary {
                         op: BinOp::Ne,
                         left: Box::new(local("message", Type::Str, &pos)),
                         right: Box::new(hir::Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::Str(String::new()),
                             ty: Type::Str,
@@ -116,6 +120,7 @@ impl<'p> Checker<'p> {
 
     pub(crate) fn error_to_string(&mut self, recv: hir::Expr, pos: Pos) -> hir::Expr {
         let field = |name: &str| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Field {
                 obj: Box::new(local("value", recv.ty.clone(), &pos)),
@@ -161,6 +166,7 @@ impl<'p> Checker<'p> {
             pos.clone(),
         ));
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),

@@ -482,6 +482,7 @@ impl<'p> Checker<'p> {
                 self.null_literal(pos.clone())
             } else if mutable && ann.is_some() && !pattern.is_destructuring() {
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: hir::ExprKind::Unassigned,
                     ty: ann.clone().unwrap_or(Type::Error),
@@ -567,6 +568,7 @@ impl<'p> Checker<'p> {
             }
             if pattern.is_destructuring() {
                 let source = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: init.kind,
                     ty,
@@ -989,6 +991,7 @@ impl<'p> Checker<'p> {
         let pos = self.pos(arg.span());
         match self.apparent_type(ret) {
             Type::Nullable(_, crate::types::Absence::Undefined) => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::Null,
                 ty: Type::Null,
@@ -1513,11 +1516,13 @@ impl<'p> Checker<'p> {
             })
         });
         let condition = hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Binary {
                 op: hir::BinOp::Ne,
                 left: Box::new(disc.clone()),
                 right: Box::new(hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: hir::ExprKind::Null,
                     ty: Type::Null,
@@ -1763,6 +1768,7 @@ mod tests {
 
     fn expr(kind: ExprKind, ty: Type) -> hir::Expr {
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind,
             ty,

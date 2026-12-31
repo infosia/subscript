@@ -182,6 +182,7 @@ impl Checker<'_> {
             };
             update.extend(step);
             let cond = cond.unwrap_or_else(|| hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::Bool(true),
                 ty: Type::Bool,
@@ -198,6 +199,7 @@ impl Checker<'_> {
                 });
                 (
                     hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: hir::ExprKind::Bool(true),
                         ty: Type::Bool,

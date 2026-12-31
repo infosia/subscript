@@ -149,6 +149,8 @@ it.
 
 ### 451.3 Open
 
+*(§452 closes items 1 and 5 to 8.)*
+
 1. A test of a local as the left operand of `&&` or `||`
    loses the absent fact:
    `let a: A | undefined = undefined;

@@ -40,7 +40,7 @@ fn assert_accepted(body: &str) {
 
 const POSITION: &str =
     "`T | undefined` is legal only as the result type of a function declaration or a class method";
-const TOKEN: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, and as a value of a `T | undefined` type";
+const TOKEN: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local with a written `T | undefined` type, and as a value of a `T | undefined` type";
 
 #[test]
 fn return_undefined_in_a_null_result_is_the_token_row_without_a_block() {

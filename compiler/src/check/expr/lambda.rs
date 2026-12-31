@@ -329,6 +329,7 @@ impl<'p> Checker<'p> {
                 let id = record.id;
                 checker.next_lambda_ordinal += 1;
                 return hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Lambda {
                         called: self.prog.paths.called.established.contains(&a.span),
@@ -1091,6 +1092,7 @@ impl<'p> Checker<'p> {
         };
         self.array_literal_depth = saved_array_depth;
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Lambda {
                 called: self.prog.paths.called.established.contains(&a.span),

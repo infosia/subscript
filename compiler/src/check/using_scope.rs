@@ -259,6 +259,7 @@ fn local(name: &str, ty: Type, init: ExprKind, pos: &Pos) -> Stmt {
         mutable: true,
         dispose: false,
         init: Expr {
+            source_end: 0,
             pending_work: None,
             kind: init,
             ty,
@@ -271,17 +272,20 @@ fn local(name: &str, ty: Type, init: ExprKind, pos: &Pos) -> Stmt {
 /// `name = value` as a statement.
 fn assign(name: &str, ty: Type, value: ExprKind, value_ty: Type, pos: &Pos) -> Stmt {
     Stmt::Expr(Expr {
+        source_end: 0,
         pending_work: None,
         kind: ExprKind::Assign {
             update: None,
             op: None,
             target: Box::new(Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Local(name.to_string(), ty.clone(), false),
                 ty: ty.clone(),
                 pos: pos.clone(),
             }),
             value: Box::new(Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: value,
                 ty: value_ty,

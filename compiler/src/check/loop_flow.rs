@@ -663,6 +663,7 @@ impl<'p> Checker<'p> {
         }
 
         let cond = cond.unwrap_or_else(|| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Bool(true),
             ty: Type::Bool,
@@ -680,6 +681,7 @@ impl<'p> Checker<'p> {
             });
             (
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: hir::ExprKind::Bool(true),
                     ty: Type::Bool,
@@ -787,6 +789,7 @@ impl<'p> Checker<'p> {
             if pattern.is_destructuring() {
                 checker.declare_pattern_storage(&name, &elem_ty, binding_async_origins, fx);
                 let element = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Local(name.clone(), elem_ty.clone(), false),
                     ty: elem_ty.clone(),
@@ -868,6 +871,7 @@ impl<'p> Checker<'p> {
             let subject_name = format!("[[for.of#{id}.subject]]");
             let subject_ty = subject.ty.clone();
             let subject_local = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Local(subject_name.clone(), subject_ty.clone(), false),
                 ty: subject_ty.clone(),

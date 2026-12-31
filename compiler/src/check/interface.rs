@@ -650,6 +650,7 @@ impl<'p> Checker<'p> {
             name,
         );
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: hir::ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -689,6 +690,7 @@ impl<'p> Checker<'p> {
             let origins = self.expr_async_origins(&handle, fx);
             fx.handle_async_origins(&origins);
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: hir::ExprKind::AsyncHandleAwait(Box::new(handle)),
                 ty: *value,
@@ -726,6 +728,7 @@ impl<'p> Checker<'p> {
             Some(member) if member.accessor && !for_write => {
                 let call_pos = obj.pos.clone();
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: hir::ExprKind::Call {
                         reference_writes: Vec::new(),

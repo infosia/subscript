@@ -128,6 +128,7 @@ impl<'p> Checker<'p> {
     /// §195.7 and §450: both absence tokens share the literal.
     pub(in crate::check) fn null_literal(&self, pos: Pos) -> hir::Expr {
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Null,
             ty: Type::Null,
@@ -159,6 +160,7 @@ impl<'p> Checker<'p> {
                             .and_then(|index| alias.member_discriminant(index))
                     }) {
                         return hir::Expr {
+                            source_end: 0,
                             pending_work: None,
                             kind: ExprKind::Int(discriminant),
                             ty: Type::StringAlias(*id),
@@ -167,6 +169,7 @@ impl<'p> Checker<'p> {
                     }
                 }
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Str(value),
                     ty: Type::Str,
@@ -174,6 +177,7 @@ impl<'p> Checker<'p> {
                 }
             }
             ast::Expression::BooleanLiteral(b) => hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Bool(b.value),
                 ty: Type::Bool,
@@ -216,6 +220,7 @@ impl<'p> Checker<'p> {
                         }
                     };
                     let init = hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
@@ -223,12 +228,14 @@ impl<'p> Checker<'p> {
                             callee: Callee::Regex(RegexFn::Literal),
                             args: vec![
                                 hir::Expr {
+                                    source_end: 0,
                                     pending_work: None,
                                     kind: ExprKind::Str(pattern),
                                     ty: Type::Str,
                                     pos: pos.clone(),
                                 },
                                 hir::Expr {
+                                    source_end: 0,
                                     pending_work: None,
                                     kind: ExprKind::Str(flags),
                                     ty: Type::Str,
@@ -253,6 +260,7 @@ impl<'p> Checker<'p> {
                     name
                 };
                 hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Global(hir::Symbol::from_full_text(name), false),
                     ty: Type::RegExp,
@@ -319,6 +327,7 @@ impl<'p> Checker<'p> {
         // §143: a numeric parameter context gives a literal no concrete storage width.
         if matches!(self.apparent_type(&target), Type::GenericNumber) {
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Float(value),
                 ty: target,
@@ -337,6 +346,7 @@ impl<'p> Checker<'p> {
                 return self.err_expr(pos);
             }
             return hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Float(value),
                 ty: target,
@@ -376,6 +386,7 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Int(integer),
             ty: target,
@@ -402,7 +413,9 @@ impl<'p> Checker<'p> {
             }
             if let Some(e) = tpl.expressions.get(i) {
                 self.permit_descriptor(e, crate::check::descriptor_read::Permit::Value);
+                self.mark_typed_use(e, crate::check::staying::TypedUse::String);
                 let mut checked = self.check_expr(e, None, fx);
+                self.clear_typed_use(e);
                 if matches!(self.apparent_type(&checked.ty), Type::Array(_)) {
                     checked = self.template_array_join(checked, e.span(), fx);
                 }
@@ -439,6 +452,7 @@ impl<'p> Checker<'p> {
             }
         }
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Template(parts),
             ty: Type::Str,
@@ -614,6 +628,7 @@ impl<'p> Checker<'p> {
         };
         let ty = Type::func(sig.params.iter().map(|p| p.ty().clone()).collect(), result);
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::FuncRef(hir::Symbol::from_full_text(f)),
             ty,
@@ -698,6 +713,7 @@ impl<'p> Checker<'p> {
                 }
             }
             let mut expr = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind: ExprKind::Local(name, local.ty.clone(), local.annotated),
                 ty: local.ty,
@@ -768,6 +784,7 @@ impl<'p> Checker<'p> {
                 let shared = self.global_sigs.get(&g).is_none_or(|sig| sig.mutable);
                 let ty = self.decide_global(&g, pos.clone());
                 let mut expr = hir::Expr {
+                    source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Global(hir::Symbol::from_full_text(g), shared),
                     ty,
@@ -850,6 +867,7 @@ impl<'p> Checker<'p> {
                 if name == "NaN" || name == "Infinity" {
                     // Local and program declarations shadow ambient constants.
                     hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Float(if name == "NaN" {
                             f64::NAN

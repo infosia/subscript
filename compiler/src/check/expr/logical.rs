@@ -77,6 +77,7 @@ impl<'p> Checker<'p> {
             BinOp::Or
         };
         hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Binary {
                 op,

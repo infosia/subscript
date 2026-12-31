@@ -111,6 +111,7 @@ impl<'p> FnCtx<'p> {
         self.synthetic_owner_kinds.pop();
         if !prefix.is_empty() {
             result = hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 ty: result.ty.clone(),
                 pos: result.pos.clone(),

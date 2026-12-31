@@ -139,6 +139,7 @@ impl<'p> Checker<'p> {
                 pos,
             }],
             kind => vec![hir::Stmt::Expr(hir::Expr {
+                source_end: 0,
                 pending_work: None,
                 kind,
                 ty: Type::Void,

@@ -628,6 +628,7 @@ fn declares_handle(function: &ast::Function) -> bool {
 
 fn expr(kind: hir::ExprKind, ty: Type, pos: &Pos) -> hir::Expr {
     hir::Expr {
+        source_end: 0,
         pending_work: None,
         kind,
         ty,

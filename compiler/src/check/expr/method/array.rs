@@ -42,6 +42,7 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         }
         let mk = |args: Vec<hir::Expr>, ty: Type, pos: Pos| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
@@ -53,6 +54,7 @@ impl<'p> Checker<'p> {
             pos,
         };
         let int_default = |value: i64, pos: &Pos| hir::Expr {
+            source_end: 0,
             pending_work: None,
             kind: ExprKind::Int(value),
             ty: Type::I32,
@@ -212,6 +214,7 @@ impl<'p> Checker<'p> {
                 );
                 if checked.is_empty() {
                     checked.push(hir::Expr {
+                        source_end: 0,
                         pending_work: None,
                         kind: ExprKind::Str(",".to_string()),
                         ty: Type::Str,
