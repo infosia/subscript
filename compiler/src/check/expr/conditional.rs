@@ -15,7 +15,7 @@ use crate::types::Type;
 impl<'p> Checker<'p> {
     /// §450: place the token using the peer's absence spelling. The HIR
     /// literal and the value joins are shared with null (§195.7).
-    pub(super) fn undefined_value_at(
+    pub(in crate::check) fn undefined_value_at(
         &mut self,
         expression: &ast::Expression<'_>,
         peer: &Type,
@@ -426,6 +426,16 @@ impl<'p> Checker<'p> {
             self.generic_union(&then.ty, &els.ty)
         } else if let Some(ty) = function_candidate {
             ty
+        } else if self.typed_use_at(c.span) == Some(crate::check::staying::TypedUse::Binding)
+            && ctx.is_some_and(|ty| {
+                self.apparent_type(ty).absence() == Some(crate::types::Absence::Undefined)
+            })
+            && self.conditional_join(&then.ty, &els.ty).is_some_and(|ty| {
+                self.apparent_type(&ty).absence() == Some(crate::types::Absence::Null)
+            })
+        {
+            // §195.8: the enclosing conversion reports the spelling mismatch.
+            self.conditional_join(&then.ty, &els.ty).unwrap()
         } else if let Some(context) = ctx {
             let errors = self.diags.len();
             self.require_expr_assignable(&mut then, context, fx, "the then branch");

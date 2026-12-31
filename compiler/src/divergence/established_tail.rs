@@ -385,7 +385,7 @@ pub(super) const GENERALUNIONANDUNDEFINED: DivergenceEntry = DivergenceEntry {
                      let maybe: i32 | undefined = undefined;",
     subscript: "class Cell { value: i32 = 0; }\n\
                             let maybe: Cell | null = null;",
-    why: "General unions lack a single C layout; nullable references support `undefined` in results, inferred locals, and reference optional parameters.",
+    why: "General unions lack a single C layout; nullable references support `undefined` in results, written or inferred locals, and reference optional parameters.",
     collision: "C7",
 };
 

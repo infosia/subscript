@@ -1,6 +1,8 @@
 //! §450.2: capture/place twins and consumer/operand/destination twins.
 //! 252 place cells (252 accepts, including 36 Map.get cells) and 1,508 operand
 //! cells (480 accepts). Debug cost is measured by the standalone test.
+//! §451: 720 written-local cells, 243 accepted; 29 per reference type,
+//! 40 for a type parameter, zero for i32. Standalone debug cost: 1.33 s.
 use crate::{check_program, hir, SourceFile};
 
 fn check(source: &str) -> Result<hir::Module, Vec<crate::Diagnostic>> {
@@ -509,4 +511,227 @@ fn scalar_optional_chain_fallback_names_nullish_operator() {
     assert!(errors
         .iter()
         .all(|d| !d.message.contains("conditional branches")));
+}
+
+// §451: 720 cells, 243 accepted (29 per reference type, 40 for T, zero i32).
+// Debug cost: 1.33 s for the standalone test.
+#[test]
+fn written_local_twins() {
+    let mut total = 0;
+    let mut counts = Vec::new();
+    for (ty, value, member) in [
+        ("A", "new A()", "a.x"),
+        ("A[]", "[new A()]", "a.length"),
+        ("Map<string, A>", "new Map<string, A>()", "a.size"),
+        ("Set<A>", "new Set<A>()", "a.size"),
+        ("(() => i32)", "(): i32 => 7", "a()"),
+        ("string", "\"hello\"", "a.length"),
+        ("Box<i32>", "new Box<i32>()", "a.x"),
+        ("T", "value", "a === value"),
+        ("i32", "7", "a + 1"),
+    ] {
+        let prefix = format!("class A {{ x: i32 = 7; }} class Box<T> {{ x: i32 = 7; }} class Test<T> {{ mk(value: T): {ty} {{ return {value}; }} gu(): {ty} | undefined {{ return undefined; }} gn(): {ty} | null {{ return null; }} f(value: T, c: boolean): void {{");
+        let prefix = if ty == "i32" {
+            prefix
+                .replace("i32 | undefined { return undefined; }", "i32 { return 7; }")
+                .replace("i32 | null { return null; }", "i32 { return 7; }")
+        } else {
+            prefix
+        };
+        check(&format!("{prefix} }} }}")).unwrap();
+        let mut accepted = 0;
+        for binding in ["let", "const"] {
+            for (index, initializer) in [
+                "",
+                " = undefined",
+                " = this.mk(value)",
+                " = this.gu()",
+                " = this.gn()",
+                " = null",
+                " = c ? undefined : this.mk(value)",
+                " = this.gu() ?? undefined",
+            ]
+            .iter()
+            .enumerate()
+            {
+                for action in [
+                    format!("const read = {member};"),
+                    format!("if (a !== undefined) {{ const read = {member}; }}"),
+                    "a = this.mk(value);".into(),
+                    "a = undefined;".into(),
+                    "const write = (): void => { a = this.mk(value); };".into(),
+                ] {
+                    let source = format!(
+                        "{prefix} {binding} a: {ty} | undefined{initializer}; {action} }} }}"
+                    );
+                    let result = check(&source);
+                    let twin_source = source.replace("undefined", "null");
+                    let twin = check(&twin_source);
+                    if index != 0 && index != 4 && index != 5 {
+                        assert_eq!(
+                            result.is_ok(),
+                            twin.is_ok(),
+                            "{source}\n{result:?}\n{twin:?}"
+                        );
+                    }
+                    if ty != "i32" && (index == 4 || index == 5) {
+                        assert!(
+                            result
+                                .as_ref()
+                                .unwrap_err()
+                                .iter()
+                                .any(|d| d.code.as_str() == "S012"),
+                            "§451 rule 4: {source}"
+                        );
+                    }
+                    if ty == "i32" {
+                        let code = if binding == "const" && index == 0 {
+                            "S100"
+                        } else {
+                            "S011"
+                        };
+                        assert!(
+                            result
+                                .as_ref()
+                                .unwrap_err()
+                                .iter()
+                                .any(|d| d.code.as_str() == code),
+                            "§451 rule 2 (rule 5 const syntax first): {source}"
+                        );
+                    }
+                    if ty != "i32" && index == 0 {
+                        let expected = if binding == "const"
+                            || (ty == "(() => i32)" && action.starts_with("const read"))
+                        {
+                            Some("S100")
+                        } else if ty != "T" && action.starts_with("const read") {
+                            Some("S011")
+                        } else {
+                            None
+                        };
+                        if let Some(code) = expected {
+                            assert!(
+                                result
+                                    .as_ref()
+                                    .unwrap_err()
+                                    .iter()
+                                    .any(|d| d.code.as_str() == code),
+                                "§451 rule 5: {source}"
+                            );
+                        } else {
+                            assert!(result.is_ok(), "§451 rule 5: {source}");
+                        }
+                    }
+                    accepted += usize::from(result.is_ok());
+                    total += 1;
+                }
+            }
+        }
+        counts.push(accepted);
+    }
+    assert_eq!(total, 720);
+    assert_eq!(counts, [29, 29, 29, 29, 29, 29, 29, 40, 0]);
+    assert_ne!(
+        check("function f(): void { let a: string | undefined; const read = a === undefined; }")
+            .is_ok(),
+        check("function f(): void { let a: string | null; const read = a === null; }").is_ok()
+    );
+}
+
+#[test]
+fn written_local_implicit_initializer_control() {
+    check("class A {} function f(): void { let a: A | undefined; const read = a === undefined; }")
+        .unwrap();
+    let errors =
+        check("class A {} function f(): void { let a: A | null; const read = a === null; }")
+            .unwrap_err();
+    assert!(errors.iter().any(|d| d.code.as_str() == "S100"));
+}
+
+#[test]
+fn written_local_no_initializer_fact_control() {
+    let body = "class A { x: i32 = 7; } function f(): void { const xs = [new A()]; let found: A | undefined; xs.forEach((v: A): void => { found = v; }); if (found !== undefined) { const read = found.x; } }";
+    check(body).unwrap();
+    let errors = check(&body.replace(
+        "let found: A | undefined;",
+        "let found: A | undefined = undefined;",
+    ))
+    .unwrap_err();
+    assert!(errors.iter().any(|d| d.code.as_str() == "S011"));
+}
+
+#[test]
+fn written_local_other_positions() {
+    let message = "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local";
+    for form in [
+        "function f(a: A | undefined): void {}",
+        "class C { a: A | undefined; }",
+        "let g: A | undefined = undefined;",
+        "function f(): void { const a = new Box<A | undefined>(); }",
+        "type U = A | undefined;",
+        "function f(a: () => A | undefined): void {}",
+        "function f(): void { const a = (): A | undefined => undefined; }",
+        "async function f(): Promise<A | undefined> { return undefined; }",
+        "function* f(): Generator<A | undefined> { yield undefined; }",
+    ] {
+        let errors = check(&format!("class A {{}} class Box<T> {{}} {form}")).unwrap_err();
+        assert!(
+            errors
+                .iter()
+                .any(|d| d.code.as_str() == "S012" && d.message == message),
+            "{form}: {errors:?}"
+        );
+    }
+    for (form, code, text) in [
+        ("let a: A | null | undefined;", "S011", "`T | null | undefined` has no representation; a nullable type has one absence spelling, `null` or `undefined`"),
+        ("let a: undefined;", "S012", "`undefined` is legal only in `T | undefined`, the result type of a function declaration or a class method, or the type of a local"),
+    ] {
+        let errors = check(&format!("class A {{}} function f(): void {{ {form} }}")).unwrap_err();
+        assert!(errors.iter().any(|d| d.code.as_str() == code && d.message == text), "{form}: {errors:?}");
+    }
+}
+
+#[test]
+fn written_local_diagnostic_controls() {
+    let pre = "class A { x: i32 = 7; } function mk(): A { return new A(); } ";
+    for (body, code, text) in [
+        (
+            "let n: i32 | undefined = undefined;",
+            "S011",
+            "is not a reference type union",
+        ),
+        ("let n: i32 | null = null;", "S011", "is none of these"),
+        (
+            "let a: A | undefined = true ? null : mk();",
+            "S012",
+            "do not convert to each other",
+        ),
+    ] {
+        let errors = check(&format!("{pre} function f(): void {{ {body} }}")).unwrap_err();
+        assert_eq!(errors.len(), 1, "{body}: {errors:?}");
+        assert_eq!(errors[0].code.as_str(), code);
+        assert!(errors[0].message.contains(text), "{errors:?}");
+    }
+    for absence in ["undefined", "null"] {
+        let body = format!("{pre} function f(): void {{ for (let a: A | {absence} = mk(); a !== {absence}; a = {absence}) {{ const read = a.x; }} }}");
+        let errors = check(&body).unwrap_err();
+        assert!(
+            errors.iter().all(|d| d.code.as_str() == "S011"),
+            "{errors:?}"
+        );
+        assert!(
+            errors.iter().any(|d| d.message.contains(&format!(
+                "may be {absence} at the loop head: this store can set it to {absence}"
+            ))),
+            "{errors:?}"
+        );
+        let body = format!("{pre} function f(): void {{ let a: A | {absence} = mk(); while (true) {{ const read = a.x; a = {absence}; }} }}");
+        let errors = check(&body).unwrap_err();
+        assert!(
+            errors.iter().any(|d| d
+                .note
+                .is_some_and(|note| note.contains(&format!("test the value for {absence} again")))),
+            "{errors:?}"
+        );
+    }
 }

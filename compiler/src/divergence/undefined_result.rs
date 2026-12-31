@@ -3,9 +3,9 @@
 use super::DivergenceEntry;
 
 pub(super) const UNDEFINED_RESULT_POSITION: DivergenceEntry = DivergenceEntry {
-    ts: "class Box { v: i32 = 1; }\nfunction pick(): Box | undefined { return undefined; }\nfunction absent(): boolean { const b: Box | undefined = pick(); return b === undefined; }",
-    subscript: "class Box { v: i32 = 1; }\nfunction pick(): Box | undefined { return undefined; }\nfunction absent(): boolean { const b = pick(); return b === undefined; }",
-    why: "`T | undefined` is the result type of a function declaration or a class method; every other position spells the absence `T | null`.",
+    ts: "class Box {} function f(b: Box | undefined): void {}",
+    subscript: "class Box {} function f(b: Box | null): void {}",
+    why: "Written undefined unions permit locals (§451) and declaration results (§195). Other annotation positions reject this spelling.",
     collision: "C7",
 };
 

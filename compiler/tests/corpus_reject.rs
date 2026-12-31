@@ -811,7 +811,10 @@ fn undefined_entries_give_their_section_195_rows() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 18, "r13 and r422-r438");
+    assert_eq!(
+        checked, 17,
+        "§195 entries and r13; §451 local annotations are accepted"
+    );
 }
 
 /// §79 rule 1 pairs a `tsc: accepts` reject entry with a divergence block.

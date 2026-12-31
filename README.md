@@ -102,7 +102,7 @@ gaps to be closed later:
 - [subscript for TypeScript developers](docs/tutorial-typescript.md) —
   what changes coming from TypeScript: sized integers, nominal and value
   classes, `null` as the absent value and `undefined` as a function
-  result only, the three collection levels, `Error`-family
+  result or a written or inferred local, the three collection levels, `Error`-family
   exceptions beside uncatchable traps, host-stepped `async`, coroutines,
   workers, and the complete rejection table.
 - [subscript for Rust embedders](docs/tutorial-rust.md) — embedding

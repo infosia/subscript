@@ -26,7 +26,7 @@ program type-checks under stock `tsc --strict`.
 | Structural types | Nominal types; same shape is not the same type |
 | `class` | Reference class (`new`, heap) or `@ValueType` value class (copied) |
 | `interface` | A constraint for `T extends I`, which a class opts into with `implements I`; no value of an interface type |
-| `undefined`, `T \| U` | `Ref \| null`, narrowed before use; `Ref \| undefined` as a function result, an optional reference parameter, or an inferred join local |
+| `undefined`, `T \| U` | `Ref \| null`, narrowed before use; `Ref \| undefined` as a function result, an optional reference parameter, or a written or inferred local |
 | `enum` of strings | `type Mode = "fast" \| "safe"`, closed and nominal |
 | Garbage collection | Write no release code; the host controls when a collection runs. Three levels: automatic (the default), host-timed, and manual (`Context.free`). No object moves. `Context.free`, `Context.collect()`, and `using` are valid at each level |
 | `throw` / `try` | The seven `Error`-family classes only; `finally` runs on each exit; faults are traps, which no `catch` or `finally` stops |
@@ -435,15 +435,17 @@ lazy true
   `x satisfies T` checks `x` and keeps its type. `debugger;` does
   nothing.
 
-## `Ref | null` is the only union, and narrowing is mandatory
+## Nullable reference unions require narrowing
 
-There is no optional property that means absence. `undefined` has
-one narrow use, a function result (see below). The only union is
-`Ref | null`, where `Ref` is a reference
-class, an opaque handle, a function type, or a boundary struct
-pointer. A value class also has a nullable form, `V | null`. A member access needs narrowing first. `i32 | null` is
-rejected: a scalar has no null. This is the control-flow narrowing TypeScript already
-taught you. Here the compiler requires it.
+There is no optional property that means absence. `undefined` is an
+absence spelling for reference results and locals, optional reference
+parameters, and typed assignments, conditionals, and nullish fallbacks
+(see below). The nullable union is `Ref | null`, where `Ref` is a
+reference class, an opaque handle, a function type, or a boundary
+struct pointer. A value class also has a nullable form, `V | null`. A
+member access needs narrowing first. `i32 | null` is rejected: a
+scalar has no null. This is the control-flow narrowing TypeScript
+already taught you. Here the compiler requires it.
 
 `a ?? b` works when `a` has type `Ref | null`. It reads `a` once, and
 it evaluates `b` only when `a` is `null`.
@@ -488,7 +490,7 @@ export function main(): void {
 found=2 missing=-1
 ```
 
-### `Ref | undefined` as a function result
+### `Ref | undefined` results and locals
 
 A function declaration or a class method can declare the result
 `Ref | undefined`. This lets a script method return a miss as
@@ -538,16 +540,17 @@ missing=true absent=true
 
 The two spellings are different types, as in `tsc`:
 
-- `Ref | undefined` is legal as a function result, an optional reference
-  parameter, and the type of a local or expression holding that result or
-  a join such as `c ? undefined : mk()`. A field, an explicitly annotated
-  parameter or local, an arrow result, and a type argument
-  reject it (S012).
+- `Ref | undefined` is legal as a function result, an optional
+  reference   parameter, and the type of a local or expression holding
+  that result or   a join such as `c ? undefined : mk()`. A local can
+  have a written annotation; a `let` without an initializer   starts
+  as `undefined`. A field, an explicitly annotated   parameter, an
+  arrow result, and a type argument   reject it (S012).
 - The `undefined` token is legal as a `T | undefined` or a `void`
   result, in an absence comparison, at an optional argument, and in
-  assignments, conditional expressions, and nullish fallbacks of a
-  `T | undefined` type (§450). In a `void` function,
-  `return undefined;` is `return;`.
+  local initializers, assignments, conditional expressions, and
+  nullish fallbacks of a   `T | undefined` type (§450). In a `void`
+  function,   `return undefined;` is `return;`.
 - A `Ref | undefined` value does not convert to `Ref | null`. Write
   `x ?? null` or test `x === undefined` first.
 - `===` and `!==` between the two spellings are rejected (S012):
@@ -1877,7 +1880,7 @@ pinned corpus example, is in
 | S009 | A capturing lambda that a local outside the block of a counted capture receives; an async arrow, or a lambda that is not the direct callback of a built-in, called at once, or a `const` lambda that its function only calls, that captures a binding with a write that can run after the lambda starts (a write after the lambda, in the same loop, or in a function that can run later), a value type binding with a store to its storage included; a direct callback or a lambda called at once that captures an assigned `for…of` variable or an assigned handle; an async arrow that captures `this`; a `TaskGroup` outside one `const` local |
 | S010 | An exception form outside the decided surface: a `throw` of a value outside the `Error` family, `catch (e: any)` |
 | S011 | Unions beyond `Ref \| null`, and unnarrowed access |
-| S012 | `undefined` outside a function result, `return undefined;`, and an absence comparison |
+| S012 | `undefined` outside the permitted result, local, optional argument, absence comparison, and typed value positions |
 | S013 | The `Promise` object surface, and an async handle never awaited |
 | S014 | Standard-library use outside the subset, and `f16` arithmetic |
 | S016 | A name with no declaration |

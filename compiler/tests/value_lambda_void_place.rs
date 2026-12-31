@@ -228,7 +228,7 @@ fn an_async_lambda_names_the_dropped_handle_and_an_undefined_result_keeps_its_di
             .expect_err("a `T | undefined` annotation");
     assert!(
         errors.iter().any(|error| error.message
-            == "`T | undefined` is legal only as the result type of a function declaration or a class method"),
+            == "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local"),
         "{errors:?}"
     );
 }

@@ -445,7 +445,7 @@ impl<'p> Checker<'p> {
             .push((fx.scopes.len(), Vec::new(), Vec::new()));
         let (body, terminates) = self.check_branch(&w.body, fx);
         let proven = Self::loop_back_edges_hold(w.span, fx, &assumed, !terminates);
-        self.check_loop_stores(&body, std::iter::once(&cond), &kept);
+        self.check_loop_stores(&body, std::iter::once(&cond), &kept, fx);
         fx.loop_depth -= 1;
         Self::join_loop_exits(fx, false_exit);
 
@@ -498,7 +498,7 @@ impl<'p> Checker<'p> {
             notes: fx.ended_shared_narrowing.clone(),
             finally_ended: fx.finally_ended_narrowing.clone(),
         });
-        self.check_loop_stores(&body, std::iter::once(&cond), &kept);
+        self.check_loop_stores(&body, std::iter::once(&cond), &kept, fx);
         fx.loop_depth -= 1;
         Self::join_loop_exits(fx, false_exit);
 
@@ -640,12 +640,12 @@ impl<'p> Checker<'p> {
             },
         );
         let proven = !has_back_edge || assumed.iter().all(|fact| fx.narrowed.contains(fact));
-        self.check_loop_stores(&body, cond.iter(), &kept);
+        self.check_loop_stores(&body, cond.iter(), &kept, fx);
         if !cond_prefix.is_empty() {
-            self.check_loop_stores(&cond_prefix.0, std::iter::empty(), &kept);
+            self.check_loop_stores(&cond_prefix.0, std::iter::empty(), &kept, fx);
         }
         if let Some(step) = &step_statements {
-            self.check_loop_stores(step, std::iter::empty(), &kept);
+            self.check_loop_stores(step, std::iter::empty(), &kept, fx);
         }
         fx.loop_depth -= 1;
         Self::join_loop_exits(fx, false_exit);
@@ -819,7 +819,7 @@ impl<'p> Checker<'p> {
                 .push((fx.scopes.len() - 1, Vec::new(), Vec::new()));
             let (body, terminates) = checker.check_branch(&f.body, fx);
             let proven = Self::loop_back_edges_hold(f.span, fx, &assumed, !terminates);
-            checker.check_loop_stores(&body, std::iter::empty(), &kept);
+            checker.check_loop_stores(&body, std::iter::empty(), &kept, fx);
             fx.loop_depth -= 1;
             fx.pop_scope();
             Self::join_loop_exits(fx, Some(base));

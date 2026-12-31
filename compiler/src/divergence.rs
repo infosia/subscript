@@ -418,7 +418,7 @@ pub enum Divergence {
     OptionalMethodCall,
     /// The optional-chain surface tests a nullable receiver for a field read or a method call; it does not test a callable.
     OptionalFunctionCall,
-    /// `T | undefined` is the result type of a function declaration or a class method; every other position spells the absence `T | null` (compiler.md §195.1).
+    /// `T | undefined` is the result type of a function declaration or a class method, or the type of a local (compiler.md §195.1, §451).
     UndefinedResultPosition,
     /// A nullable type has one absence spelling, so `T | null | undefined` has no representation (compiler.md §195.1 rule 3).
     UndefinedNullUnion,

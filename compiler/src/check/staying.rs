@@ -558,5 +558,5 @@ pub(super) fn undefined_fact_message(
             "Read the value before the undefined test.",
         ),
     };
-    format!("TypeScript keeps the undefined fact for `{place}` from the {origin}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. {remedy}")
+    format!("TypeScript keeps the undefined fact for `{place}` from the {origin}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared binding stores, and direct returns accept the narrowed place. {remedy}")
 }

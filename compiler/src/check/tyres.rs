@@ -204,7 +204,7 @@ impl<'p> Checker<'p> {
             ast::TSType::TSUndefinedKeyword(_) => {
                 self.reject_subset(
                     RejectionSite::UndefinedKeywordAnnotation,
-                    "`undefined` is legal only in `T | undefined`, the result type of a function declaration or a class method",
+                    "`undefined` is legal only in `T | undefined`, the result type of a function declaration or a class method, or the type of a local",
                     pos,
                 );
                 Type::Error
@@ -726,7 +726,7 @@ impl<'p> Checker<'p> {
         if !undefined_result {
             self.reject_subset(
                 RejectionSite::UndefinedUnionMember,
-                "`T | undefined` is legal only as the result type of a function declaration or a class method",
+                "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local",
                 pos,
             );
             return Type::Error;
@@ -771,7 +771,7 @@ impl<'p> Checker<'p> {
         self.reject_subset(
             RejectionSite::NullableNonReference,
             format!(
-                "unions are limited to `Ref | null` and a `Ref | undefined` result; `{name} | undefined` is not a reference type union"
+                "unions are limited to `Ref | null` and a `Ref | undefined` result or local; `{name} | undefined` is not a reference type union"
             ),
             self.pos(base.span()),
         );

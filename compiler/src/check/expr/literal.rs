@@ -126,7 +126,7 @@ fn numeric_literal_type(n: &ast::NumericLiteral) -> Type {
 
 impl<'p> Checker<'p> {
     /// §195.7 and §450: both absence tokens share the literal.
-    pub(super) fn null_literal(&self, pos: Pos) -> hir::Expr {
+    pub(in crate::check) fn null_literal(&self, pos: Pos) -> hir::Expr {
         hir::Expr {
             pending_work: None,
             kind: ExprKind::Null,

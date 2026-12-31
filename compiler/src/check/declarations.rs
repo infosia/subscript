@@ -783,7 +783,7 @@ impl<'p> Checker<'p> {
             {
                 self.reject_subset(
                     RejectionSite::UndefinedUnionMember,
-                    "`T | undefined` is legal only as the result type of a function declaration or a class method",
+                    "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local",
                     self.pos(member.span()),
                 );
                 return;

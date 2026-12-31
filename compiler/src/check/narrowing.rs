@@ -333,6 +333,11 @@ impl Checker<'_> {
                 _ => sites.0,
             };
             self.reject_subset(site, message, pos);
+            if self.apparent_type(&expression.ty).absence()
+                == Some(crate::types::Absence::Undefined)
+            {
+                self.diags.0.borrow_mut().last_mut().unwrap().note = Some("The narrowing before the loop does not hold in the loop, because the loop stores this location. Copy the value into a `const` local before the loop. Or test the value for undefined again before this use.");
+            }
         } else {
             self.reject_subset(sites.0, message, pos);
         }
@@ -1415,6 +1420,7 @@ impl Checker<'_> {
         body: &[hir::Stmt],
         expressions: impl Iterator<Item = &'a hir::Expr>,
         kept: &super::NarrowingFacts,
+        fx: &FnCtx,
     ) {
         if self.narrowing_analysis.is_none() || kept.is_empty() {
             return;
@@ -1432,7 +1438,18 @@ impl Checker<'_> {
                 hir::StoreTypes::Checked(&|ty| self.apparent_type(ty)),
             ));
         }
-        for diagnostic in checked_loop_store_diagnostics(effects, kept) {
+        let spelling = |path: &str| {
+            fx.scopes
+                .iter()
+                .rev()
+                .find_map(|scope| scope.vars.get(path))
+                .filter(|local| {
+                    self.apparent_type(&local.ty).absence()
+                        == Some(crate::types::Absence::Undefined)
+                })
+                .map_or("null", |_| "undefined")
+        };
+        for diagnostic in checked_loop_store_diagnostics(effects, kept, &spelling) {
             self.reject_subset(
                 RejectionSite::NullableMember,
                 diagnostic.message,
@@ -1446,13 +1463,14 @@ impl Checker<'_> {
 fn checked_loop_store_diagnostics(
     effects: hir::NarrowingEffects,
     kept: &super::NarrowingFacts,
+    spelling: &impl Fn(&str) -> &'static str,
 ) -> Vec<crate::diag::Diagnostic> {
     let mut errors = Vec::new();
     for (path, pos) in effects.nullable_store_sites {
         if let Some(fact) = kept.iter().find(|fact| {
             fact.narrows_type() && (fact.key == path || fact.starts_with(&format!("{path}.")))
         }) {
-            errors.push(loop_store_diagnostic(&fact.key, pos));
+            errors.push(loop_store_diagnostic(&fact.key, pos, spelling(&fact.key)));
         }
     }
     for (field, pos) in effects.nullable_field_store_sites {
@@ -1464,17 +1482,17 @@ fn checked_loop_store_diagnostics(
                 && fact.shared
                 && fact.split('.').skip(1).any(|segment| segment == field)
         }) {
-            errors.push(loop_store_diagnostic(&fact.key, pos));
+            errors.push(loop_store_diagnostic(&fact.key, pos, spelling(&fact.key)));
         }
     }
     errors
 }
 
-fn loop_store_diagnostic(path: &str, pos: Pos) -> crate::diag::Diagnostic {
+fn loop_store_diagnostic(path: &str, pos: Pos, absence: &str) -> crate::diag::Diagnostic {
     let path = hir::source_name(path.strip_prefix("[[global]]").unwrap_or(path));
     super::rejection::diagnostic(
         RejectionSite::NullableMember,
-        format!("`{path}` may be null at the loop head: this store can set it to null\nnote: the loop keeps the null check of `{path}` made before the loop"),
+        format!("`{path}` may be {absence} at the loop head: this store can set it to {absence}\nnote: the loop keeps the {absence} check of `{path}` made before the loop"),
         pos,
     )
 }
@@ -1605,7 +1623,7 @@ mod tests {
                     &Default::default(),
                     hir::StoreTypes::Checked(&Type::clone),
                 );
-                let errors = checked_loop_store_diagnostics(effects, &kept);
+                let errors = checked_loop_store_diagnostics(effects, &kept, &|_| "null");
                 assert_eq!(errors.len(), usize::from(nullable));
                 if nullable {
                     assert_eq!(errors[0].code, crate::diag::RuleCode::S011);
@@ -1771,7 +1789,7 @@ mod tests {
                     &Default::default(),
                     hir::StoreTypes::Checked(&Type::clone),
                 );
-                let errors = checked_loop_store_diagnostics(effects, &kept);
+                let errors = checked_loop_store_diagnostics(effects, &kept, &|_| "null");
                 assert_eq!(!errors.is_empty(), rejected);
                 if rejected {
                     assert_eq!(errors[0].code, crate::diag::RuleCode::S011);

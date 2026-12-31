@@ -284,7 +284,7 @@ VoidTypeOutsideResult	void-type-outside-result	S100	`void` is only allowed as a 
 VoidTypeOutsideResult	c-corpus-r337-void-array	S100	`void` is only allowed as a return, generator element, or Promise result type
 AnyTypeAnnotation	c-corpus-r08-bare-number	S007	bare `number` is rejected; there is no default numeric type — use a sized type (i8, u8, i16, u16, i32, u32, i64, u64, f16, f32, f64)
 UnknownTypeAnnotation	c-corpus-r01-any	S001	`any` is not part of the language
-UndefinedKeywordAnnotation	c-undefined-type	S012	`undefined` is legal only in `T | undefined`, the result type of a function declaration or a class method
+UndefinedKeywordAnnotation	c-undefined-type	S012	`undefined` is legal only in `T | undefined`, the result type of a function declaration or a class method, or the type of a local
 ObjectTypeOutsideBoundary	c-object-type	S011	`object` is a boundary-only type; it is not available to general declarations
 QualifiedSourceTypeName	c-qualified	S100	qualified type names are not decided
 WorkerTypeArgumentsMissing	c-worker-missing	S100	generic reference class `Worker` requires explicit type arguments
@@ -331,7 +331,7 @@ TypeNameUnknown	c-lib-interface	S016	unknown type name `ReadonlyArray`
 TypeNameUnknown	c-unknown-type	S016	unknown type name `Missing`
 IntersectionTypeAnnotation	intersection-type-annotation	S100	intersection types are not in the decided surface
 IntersectionTypeAnnotation	c-intersection	S100	intersection types are not in the decided surface
-UndefinedUnionMember	c-undefined-union	S012	`T | undefined` is legal only as the result type of a function declaration or a class method
+UndefinedUnionMember	c-undefined-union	S012	`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local
 NullableNonReference	nullable-non-reference	S011	unions are limited to `Ref | null`, the `V | null` of a value class `V`, and the `A | null` of a string-literal alias `A`; `i32 | null` is none of these
 NullableNonReference	c-nullable-scalar	S011	unions are limited to `Ref | null`, the `V | null` of a value class `V`, and the `A | null` of a string-literal alias `A`; `i32 | null` is none of these
 NullableNonReference	c-value-nullable-array-reject	S011	unions are limited to `Ref | null`, the `V | null` of a value class `V`, and the `A | null` of a string-literal alias `A`; `Promise<void>[] | null` is none of these

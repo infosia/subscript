@@ -44,6 +44,22 @@ pub(super) fn root_of(key: &str) -> &str {
 }
 
 impl<'p> Checker<'p> {
+    // §450 rule 6 and §451 rule 4: the annotation places the token.
+    fn check_local_initializer(
+        &mut self,
+        expression: &ast::Expression<'_>,
+        annotation: Option<&Type>,
+        fx: &mut FnCtx<'p>,
+    ) -> hir::Expr {
+        annotation
+            .filter(|ty| {
+                let ty = self.apparent_type(ty);
+                ty == Type::Error || ty.absence() == Some(crate::types::Absence::Undefined)
+            })
+            .and_then(|ty| self.undefined_value_at(expression, ty, false, fx))
+            .unwrap_or_else(|| self.check_expr(expression, annotation, fx))
+    }
+
     /// compiler.md §207.1 rules 2a and 4: the front end moves each local
     /// function that reads no binding of an enclosing function, and
     /// records why each other one stays in its block. Binds the name and
@@ -419,7 +435,10 @@ impl<'p> Checker<'p> {
                 && pattern_type_ann(d).is_some_and(|ann| {
                     super::type_reference_name(Some(&ann.type_annotation)) == Some("TaskGroup")
                 });
+            // §451: only the whole annotation of a local permits this spelling.
+            self.undefined_result = true;
             let ann = pattern_type_ann(d).map(|ann| self.resolve_type(&ann.type_annotation));
+            self.undefined_result = false;
             self.task_group_type = saved_group_type;
             let saved_group_local = self.task_group_local;
             self.task_group_local = group_local;
@@ -446,13 +465,21 @@ impl<'p> Checker<'p> {
                 if declarations.len() > 1 {
                     let (init, prefix) = fx
                         .with_synthetic_owner(super::SyntheticOwnerKind::Declarator, |fx| {
-                            self.check_expr(init_ast, ann.as_ref(), fx)
+                            self.check_local_initializer(init_ast, ann.as_ref(), fx)
                         });
                     out.extend(prefix);
                     init
                 } else {
-                    self.check_expr(init_ast, ann.as_ref(), fx)
+                    self.check_local_initializer(init_ast, ann.as_ref(), fx)
                 }
+            } else if mutable
+                && ann.as_ref().is_some_and(|ty| {
+                    self.apparent_type(ty).absence() == Some(crate::types::Absence::Undefined)
+                })
+                && !pattern.is_destructuring()
+            {
+                // §451 rule 5: the implicit initializer uses the absence literal path.
+                self.null_literal(pos.clone())
             } else if mutable && ann.is_some() && !pattern.is_destructuring() {
                 hir::Expr {
                     pending_work: None,
@@ -482,7 +509,21 @@ impl<'p> Checker<'p> {
                 pattern_type_ann(d).is_some_and(|ann| self.written_type(&ann.type_annotation));
             let ty = match ann {
                 Some(ann) => {
-                    if !matches!(init.kind, hir::ExprKind::Unassigned) {
+                    if self.apparent_type(&ann).absence() == Some(crate::types::Absence::Undefined)
+                        && (d
+                            .init
+                            .as_ref()
+                            .is_some_and(|expr| self.is_undefined_token(expr, fx))
+                            || d.init.is_none())
+                    {
+                        init.ty = ann.clone();
+                    } else if self.apparent_type(&ann).absence()
+                        == Some(crate::types::Absence::Undefined)
+                        && self.apparent_type(&init.ty) == Type::Null
+                    {
+                        self.reject_subset(RejectionSite::ConversionAcrossSpellings,
+                            "`T | undefined` and `T | null` do not convert to each other: the initializer is `null`", init.pos.clone());
+                    } else if !matches!(init.kind, hir::ExprKind::Unassigned) {
                         self.require_expr_assignable(&mut init, &ann, fx, "the initializer");
                     }
                     ann
@@ -655,10 +696,16 @@ impl<'p> Checker<'p> {
             }
             // compiler.md §378 rule 2: the `null` literal, or a place that
             // has the null fact, gives the null fact to the local.
-            let null_line = if matches!(
-                d.init.as_ref().map(super::expr::unparen_expr),
-                Some(ast::Expression::NullLiteral(_))
-            ) {
+            // §451 rules 5–6: only an explicit undefined token gives an absent fact.
+            let null_line = if (self.apparent_type(&ty).absence()
+                == Some(crate::types::Absence::Undefined)
+                && d.init
+                    .as_ref()
+                    .is_some_and(|expr| self.is_undefined_token(expr, fx)))
+                || matches!(
+                    d.init.as_ref().map(super::expr::unparen_expr),
+                    Some(ast::Expression::NullLiteral(_))
+                ) {
                 Some(super::narrowing_fact::NullSource::Store(pos.line))
             } else {
                 super::narrowing::null_copy_source(&init, fx)

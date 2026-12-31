@@ -174,7 +174,7 @@ This rule restates §144.1 rule 1, as §144.1 rule 2 requires.
 
 | Form | Code | Message (substring that a reject entry pins) |
 |---|---|---|
-| `T \| undefined` outside the result position | S012 | `` `T \| undefined` is legal only as the result type of a function declaration or a class method `` |
+| `T \| undefined` outside the result position | S012 | `` `T \| undefined` is legal only as the result type of a function declaration or a class method `` *(§451 adds ", and as the type of a local".)* |
 | a nested `undefined` spelling (§195.1 rule 6) | S012 | `` the `undefined` spelling is legal only as the whole type of a value `` |
 | the `undefined` token outside §195.2 rule 1 | S012 | `` `undefined` is legal only as a result `T \| undefined`, as a result `void`, and in an absence comparison `` *(Text of `compiler.md` §250 rule 4.)* |
 | `return;` or the end of the body | S012 | `` a function whose result is `T \| undefined` returns with `return undefined;` `` |
@@ -216,7 +216,8 @@ Corpus: accept `a373-undefined-result`; reject
 `r424-undefined-strict-null-compare`,
 `r425-null-strict-undefined-compare`,
 `r426-undefined-strict-cross-compare`,
-`r427-undefined-scalar-result`, `r428-undefined-local-annotation`,
+`r427-undefined-scalar-result`, `r428-undefined-local-annotation`
+(removed by §451),
 `r429-undefined-field-annotation`,
 `r430-undefined-parameter-annotation`,
 `r431-undefined-function-value`, `r432-undefined-array-element`,

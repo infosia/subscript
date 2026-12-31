@@ -37,7 +37,7 @@ pub enum RuleCode {
     /// nullable values must be narrowed before member access (C7, §33.5).
     S011,
     /// `T | undefined` is legal only as the result type of a function
-    /// declaration or a class method (C7, compiler.md §195).
+    /// declaration or a class method, and as a local type (C7, §195, §451).
     S012,
     /// Promise object construction, unsupported combinators, and un-awaited async calls
     /// are rejected; Q34 exposes no Promise object surface (C8).
@@ -124,7 +124,7 @@ impl RuleCode {
             RuleCode::S011 => {
                 "Unions are limited to nullable handles, including value-class boxes; nullable values must be narrowed before member access."
             }
-            RuleCode::S012 => "`T | undefined` is legal only as the result type of a function declaration or a class method; the `undefined` token is also legal at optional arguments and as an assignment value, a conditional operand, or a nullish fallback for a `T | undefined` type.",
+            RuleCode::S012 => "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local; the `undefined` token is also legal in the initializer of a local with a written `T | undefined` type, at optional arguments, and as an assignment value, a conditional operand, or a nullish fallback for a `T | undefined` type.",
             RuleCode::S013 => {
                 "Promise constructors and unsupported combinators are not in the language; every async handle must have an awaited completion."
             }

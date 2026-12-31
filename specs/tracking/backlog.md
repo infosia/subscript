@@ -119,11 +119,20 @@ implementation commit of that section.
     optional field names `T | null` for a value type (§406.5 item
     5).
 
-111. The `undefined` token as a value (§450). The tutorial has
-    two sentences from before §450 (§450.3 item 9). Two texts
-    name a correction that is S012 for a `T | undefined` place
-    (§450.3 item 8). A written `T | undefined` annotation of a
-    local stays rejected (§195.1 rule 5); `tsc` accepts it.
+112. A test of a nullable local as the left operand of `&&`
+    or `||` loses the absent fact that a simple `if` keeps
+    (§451.3 item 1): `let a: A | null = null;
+    xs.forEach((v: A): void => { a = v; });
+    if (a !== null && a.x > 0) { … }` is accepted, and `tsc`
+    gives TS2339. Both spellings. The output equals `node`.
+    The same section takes the texts, the two `unwrap()`
+    calls, and the test items of §451.3 items 5 to 8.
+
+111. A written `T | undefined` annotation (§451). A parameter,
+    a field, and a module variable of the type stay rejected;
+    `tsc` accepts each. A `for` declaration that stores the
+    absence in its update is S011 in both spellings (§451.3
+    item 2); `tsc` accepts it.
 
 110. A truth test of a nullable value with no false value
     (§447): `xs.at(-1)` for `A[]` has a result type with no
@@ -194,7 +203,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §450 did not run on that host. The Windows
+    `525f516d`: §407 to §451 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.
