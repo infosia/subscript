@@ -391,6 +391,11 @@ operand of `??`, or a non-nullable tested receiver, fails with S100
 *Revised 2026-12-30 (`compiler.md` §441, §442):* a defaulted
 optional member and an absence-capable member of a descriptor
 class are legal left operands of `??`.
+*Revised 2027-01-01 (`compiler.md` §456):* an optional chain is an
+expression of the type `T | undefined` when its last step has a type
+`T` of the set of `T | null`, or the type `T | undefined`. A last
+step of a number, a `boolean`, an enum, a value class, `void`, or
+`T | null` keeps the S012.
 
 *Revised 2026-10-26 (`compiler.md` §195):* `T | undefined` is legal
 as the result type of a function declaration or a class method, for
