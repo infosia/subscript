@@ -54,11 +54,17 @@ so the permit can name the tested operand.
    diagnostic, that of §447 rule 7.** For a `never` place
    `s: string | null`, `if (s)` is S100 with the two written
    tests, and no S011. Each written test that the text names
-   checks at that place.
+   checks at that place. The types are a `string` and a
+   string-literal alias, with each spelling of the absence. A
+   numeric optional parameter keeps the S100 of the pin
+   (§454.3 item 2).
 5. **A `never` value whose type has no absence has one
-   diagnostic, that of its written test**: for the copy
-   `const c = o;` of §453 rule 1, `if (c)` is the S100 of
-   `if (c !== null)` (§453.3 item 1), and no S011.
+   diagnostic, the S100 of a truth test of that type.** For
+   the copy `const c = o;` of §453 rule 1, `if (c)` is S100
+   ("condition must be boolean"), and no S011. The written
+   test `if (c !== null)` is an S100 too (§453.3 item 1).
+   *(Changed 2027-01-01 after the review: the first text named
+   the two S100 as one diagnostic.)*
 6. **`&&` and `||` used for their value, `&&=`, and `||=`
    with a `never` operand do not change** (§395 rule 2).
 7. **The S011 text does not name a truth test as rejected.**
@@ -103,10 +109,67 @@ so the permit can name the tested operand.
 
 ### 454.3 Open
 
-*(None at the contract commit.)*
+1. The S100 of rule 5 has the text of the pin for a type with
+   no absence. For a class copy `c`, each correction that it
+   shows (`n !== 0`, the null test) is S100. `tsc` accepts
+   `if (c)`. The cause is §453.3 item 1. The same S100 is at
+   `if (k() ? o : o)`, `if (id(o))`, and `if (o ?? new A())`.
+   Contrived.
+2. A numeric optional parameter in the `never` state,
+   `if (n === undefined) { if (n !== undefined) { if (n) {} } }`,
+   has one S100 with the example `n !== 0` and not the text of
+   §447 rule 7. The example checks at that place. The pin is
+   the same. Contrived.
+3. `for (o && k(); false; ) {}` is S011 and S100; `tsc`
+   accepts. The pin is the same (§447.4 item 2). Contrived.
+4. `const v = o ? o : null;` in the `never` state is S011;
+   `tsc` accepts (§453.3 item 2).
+5. The unit module has no row for a method receiver
+   (`if (o.run())`), for a call and an element read in the
+   branch, and for the second test that the S100 of rule 4
+   names. The row `const v = o && true;` has no control and
+   does not assert its count of diagnostics (two). The
+   reviewer ran each missing row: each has the verdict of
+   this contract.
 
 ### 454.4 Amended sections
 
 - §395 rule 1: a truth test of rule 1 here is a use at a
   declared type.
 - §453.3 item 2: the truth test is closed.
+
+### 454.5 Phase Review
+
+*(Added 2027-01-01.)* One round and one review, by a fresh
+reviewer on the tree against `6316f341`.
+
+- Round 1: the permit of the tested operand is a set of
+  `never` keys (start and end, §452 rule 6a). The matrix of
+  the coding agent: 9,968 programs that fail for no other
+  cause; none accepted that `tsc` rejects; 2,640 accepted,
+  each with the output of `node`; 20 of them equal on the
+  ship tier.
+- Review: CRITICAL 0, MAJOR 0, MINOR 4 (§454.3 items 1, 2, 3,
+  and 5). 775 programs and 45 corpus files. None accepted that
+  `tsc` rejects; none rejected that the pin accepts; no output
+  differs from `node`. A member read, a call, and `id(o).x`
+  stay S011 after a guard, in the `else` branch, after a loop,
+  and in the right operand of `&&` and `||`. No receiver, call,
+  or element read got the permit. 70 programs with ordinary
+  truth tests and 45 corpus files of §378 to §452: the text
+  and the output equal the pin, apart from the S011 sentence.
+  The reviewer found no second check of a permitted extent
+  outside a truth test; that part is by reading the code.
+- `check` and `run` of 1,563 files of `corpus/` and
+  `examples/` against the pin (coding-agent report): the four
+  new entries only; 43 reject entries change in the S011
+  sentence.
+- `check` over `corpus/accept`, medians of five: 5.066 s at
+  the pin and 5.049 s. The new unit tests take 0.04 s.
+- Not run by the review: the ship tier, the interpreter as a
+  separate run, a Worker, a function of a host header, a
+  `never` descriptor member. The gate runs `a640` on each
+  tier.
+- Gate, on the tree of round 1, with no other process:
+  `gate full 6316f341e2f9f276beeee6cb72b7e5b6e773b03b dirty:18 debug 4951/0/10 release 4928/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0`.
+  Linux and Windows: not run.

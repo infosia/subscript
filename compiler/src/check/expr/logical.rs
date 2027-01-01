@@ -28,9 +28,11 @@ impl<'p> Checker<'p> {
         }
         if truth_test || discarded_right {
             self.mark_truth_operand(&b.left);
+            self.permit_never_truth_operand(&b.left);
         }
         if truth_test && !discarded_right {
             self.mark_truth_operand(&b.right);
+            self.permit_never_truth_operand(&b.right);
         }
         // §232 rules 1 and 4: each operand of `||` and the right
         // operand of `&&` keep the context.
@@ -39,14 +41,14 @@ impl<'p> Checker<'p> {
             .flatten();
         let left = self.check_expr(&b.left, left_ctx.as_ref(), fx);
         let left = if truth_test || discarded_right {
-            self.nullable_truth_test(left)
+            self.nullable_truth_test(left, fx)
         } else {
             left
         };
         let right_ctx = self.operand_context(&b.right, ctx);
         let right = self.check_logical_right(&left, b, right_ctx.as_ref(), void_leaves, fx);
         let right = if truth_test && !discarded_right {
-            self.nullable_truth_test(right)
+            self.nullable_truth_test(right, fx)
         } else {
             right
         };

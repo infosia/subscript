@@ -16,6 +16,7 @@ mod language;
 mod local_functions;
 mod local_lambda_self_call;
 mod method_assignment;
+mod never_truth;
 mod nullable_array;
 mod nullable_string;
 mod poisoned_containers;

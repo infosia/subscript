@@ -224,7 +224,7 @@ export function main(): void {
 
 Unions are limited to nullable handles, including value-class boxes; nullable values must be narrowed before member access.
 
-Pinned corpus: [`corpus/reject/r752-never-copy-member.ts`](../corpus/reject/r752-never-copy-member.ts), line 12.
+Pinned corpus: [`corpus/reject/r759-never-truth-member.ts`](../corpus/reject/r759-never-truth-member.ts), line 13.
 
 Header guidance:
 
@@ -234,9 +234,9 @@ Header guidance:
 ```
 
 ```ts
-  if (a !== null) {
-    const s = a;
-    print(`${s.length}`);
+  [new A()].forEach((v: A): void => { o = v; });
+  if (o !== null) {
+    if (o) { print(`${o.x}`); }
   }
 }
 ```
@@ -366,21 +366,21 @@ export function main(): void { const e = new Error("x"); print(`${e.stack}`); pr
 
 Constructs outside the decided language surface are rejected.
 
-Pinned corpus: [`corpus/reject/r758-never-alias-switch.ts`](../corpus/reject/r758-never-alias-switch.ts), line 11.
+Pinned corpus: [`corpus/reject/r761-never-string-truth.ts`](../corpus/reject/r761-never-string-truth.ts), line 13.
 
 Header guidance:
 
 ```text
-// tsc: rejects TS2366
+// tsc: accepts
 // expected-error: S100
 ```
 
 ```ts
-  m: Mode | null = null;
-  load(): void { this.m = "off"; }
-  read(): string {
-    this.m = null;
-    this.load();
+  ["x"].forEach((v: string): void => { o = v; });
+  if (o !== null) {
+    if (o) {}
+  }
+}
 ```
 
 ## Listed diagnostic examples (§182)

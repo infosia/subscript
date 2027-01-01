@@ -158,11 +158,12 @@ impl<'p> Checker<'p> {
                 return self.err_expr(pos);
             }
         };
-        if let Some(handled) =
+        if let Some(mut handled) =
             self.check_namespace_member(m.object, &name, prop_pos.clone(), fx, false)
         {
             // compiler.md §378 rule 8: a read of a static field.
             let typed_use = self.typed_use_at(m.span);
+            handled.source_end = m.span.end;
             self.reject_null_fact_read(&handled, typed_use, fx);
             return handled;
         }
@@ -171,6 +172,7 @@ impl<'p> Checker<'p> {
         self.apply_narrowing(&mut expr, fx);
         // compiler.md §378 rule 8: a member read.
         let typed_use = self.typed_use_at(m.span);
+        expr.source_end = m.span.end;
         self.reject_null_fact_read(&expr, typed_use, fx);
         let narrowed = path_key(&expr).is_some_and(|key| {
             fx.narrowed

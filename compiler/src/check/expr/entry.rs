@@ -18,6 +18,7 @@ impl<'p> Checker<'p> {
         expression: &ast::Expression,
         fx: &mut FnCtx<'p>,
     ) -> hir::Expr {
+        self.permit_never_truth_operand(expression);
         self.permit_descriptor(expression, crate::check::descriptor_read::Permit::Test);
         let saved_operand = std::mem::replace(&mut self.inferring_result_operand, false);
         let checked = match super::unparen_expr(expression) {
@@ -30,17 +31,30 @@ impl<'p> Checker<'p> {
             expression => self.check_expr(expression, None, fx),
         };
         self.inferring_result_operand = saved_operand;
-        self.nullable_truth_test(checked)
+        self.nullable_truth_test(checked, fx)
+    }
+
+    /// §454 rule 3: a receiver shares a start, but not the tested extent.
+    pub(super) fn permit_never_truth_operand(&mut self, operand: &ast::Expression<'_>) {
+        let operand = super::unparen_expr(operand);
+        let pos = self.pos(Self::descriptor_operand_span(operand));
+        self.staying
+            .never_truth_operands
+            .insert((pos, operand.span().end));
     }
 
     // §447 rules 1 and 2: only these nullable types have no false value.
-    pub(super) fn nullable_truth_test(&self, checked: hir::Expr) -> hir::Expr {
+    pub(super) fn nullable_truth_test(&self, checked: hir::Expr, fx: &FnCtx<'p>) -> hir::Expr {
         // §447 rule 2a: use the storage decision of the written null comparison.
         let mut restored = checked.clone();
         self.restore_nullable_storage(&mut restored);
         if self.nullable_has_no_false_value(&restored.ty) {
             let pos = checked.pos.clone();
             return self.null_test(restored, pos);
+        }
+        // §454 rule 4: retain the absence for the two suggested tests.
+        if self.is_never_value(&checked, fx) {
+            return restored;
         }
         checked
     }
@@ -407,6 +421,10 @@ impl<'p> Checker<'p> {
             fx.never_values.insert(checked.never_key(), line);
         }
         if fx.never_values.contains_key(&checked.never_key())
+            && !self
+                .staying
+                .never_truth_operands
+                .contains(&checked.never_key())
             && matches!(
                 super::unparen_expr(e),
                 ast::Expression::ConditionalExpression(_)

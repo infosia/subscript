@@ -41,6 +41,8 @@ pub(crate) struct StayingLambdas {
     pub(super) descriptor_reads: HashSet<crate::diag::Pos>,
     /// Expression operands in a truth context (§447 rule 3).
     pub(super) truth_operands: HashSet<crate::diag::Pos>,
+    /// Tested operands by their never-value key (§454 rule 3).
+    pub(super) never_truth_operands: HashSet<(crate::diag::Pos, u32)>,
     /// Identifier operands that have a truth test (§447 rule 7).
     pub(super) truth_identifiers: HashSet<crate::diag::Pos>,
     /// Each descriptor operand permit, by position (§441.1a).
@@ -321,6 +323,14 @@ impl<'p> Checker<'p> {
         typed_use: Option<TypedUse>,
         fx: &FnCtx<'p>,
     ) {
+        // §454 rules 2, 4 and 5: the truth check owns the diagnostic.
+        if self
+            .staying
+            .never_truth_operands
+            .contains(&read.never_key())
+        {
+            return;
+        }
         let Some(path) = super::expr::path_key(read) else {
             return;
         };
@@ -459,7 +469,7 @@ pub(super) fn null_fact_message(place: &str, source: super::narrowing_fact::Null
     };
     format!(
         "TypeScript keeps the null fact for `{place}` from the {origin}. \
-         Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans and string addition operands also accept it. \
+         Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared field or binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans, string addition operands, and truth tests of nullable types with no false value also accept it. \
          {remedy}"
     )
 }
@@ -601,5 +611,5 @@ pub(super) fn undefined_fact_message(
             "Read the value before the undefined test.",
         ),
     };
-    format!("TypeScript keeps the undefined fact for `{place}` from the {origin}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans and string addition operands also accept it. {remedy}")
+    format!("TypeScript keeps the undefined fact for `{place}` from the {origin}. Calls do not change that fact. Equality operands, declared parameter arguments, annotated bindings, declared binding stores, and direct returns accept the narrowed place. Inferred `const` copies and switch subjects also accept it. Template spans, string addition operands, and truth tests of nullable types with no false value also accept it. {remedy}")
 }

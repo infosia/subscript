@@ -721,6 +721,7 @@ impl<'p> Checker<'p> {
             };
             self.apply_narrowing(&mut expr, fx);
             let typed_use = self.typed_use_at(id.span);
+            expr.source_end = id.span.end;
             self.reject_null_fact_read(&expr, typed_use, fx);
             // compiler.md §406 rule 4: a read needs the presence fact.
             if self.optional_argument_read.take().as_deref() != Some(id.name.as_str())
@@ -793,6 +794,7 @@ impl<'p> Checker<'p> {
                 self.apply_narrowing(&mut expr, fx);
                 // compiler.md §378 rule 8: a read of a global.
                 let typed_use = self.typed_use_at(id.span);
+                expr.source_end = id.span.end;
                 self.reject_null_fact_read(&expr, typed_use, fx);
                 expr
             }
