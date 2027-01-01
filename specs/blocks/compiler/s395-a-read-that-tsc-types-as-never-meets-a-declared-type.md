@@ -53,6 +53,8 @@ Problem, measured at `4f924a62` with `tsc` 5.9.2. The prelude is
    - the direct operand of a return (§383);
    - a template span, an operand of a string `+`, and an absence
      comparison with the `undefined` token (§452 rules 3a and 6d).
+   - the tested operand of a truth test, for a type with no false
+     value (§454 rule 1).
 
    The ordinary check of the use runs with the type of the place.
 1a. **An equality with such an operand narrows nothing.** `tsc`

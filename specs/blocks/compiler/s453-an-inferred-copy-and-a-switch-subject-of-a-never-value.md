@@ -119,8 +119,8 @@ of §378 rule 8 is how the checker states `never`.
    test, an element of an array literal, an element read, a
    destructuring, a spread, a `?:` with a `null` arm, a
    generic call whose result type is not its type parameter.
-   The truth test needs the extent of the tested operand; the
-   array literal needs one check of each element.
+   The array literal needs one check of each element.
+   *(§454 accepts the truth test.)*
 3. `true ? a : a` (a literal condition) is a `never` value of
    §402 rule 1; `tsc` gives it the type `string | null`.
    `const s: string = true ? a : a;` is accepted at the pin

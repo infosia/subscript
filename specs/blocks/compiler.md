@@ -494,3 +494,4 @@ Every section, with its status:
 | §451 | A written `T \| undefined` annotation of a local | active | [`s451-a-written-undefined-annotation-of-a-local.md`](compiler/s451-a-written-undefined-annotation-of-a-local.md) |
 | §452 | A test in a logical operand keeps the null fact | active | [`s452-a-test-in-a-logical-operand-keeps-the-null-fact.md`](compiler/s452-a-test-in-a-logical-operand-keeps-the-null-fact.md) |
 | §453 | An inferred copy and a `switch` subject of a `never` value | active | [`s453-an-inferred-copy-and-a-switch-subject-of-a-never-value.md`](compiler/s453-an-inferred-copy-and-a-switch-subject-of-a-never-value.md) |
+| §454 | A truth test of a `never` value | active | [`s454-a-truth-test-of-a-never-value.md`](compiler/s454-a-truth-test-of-a-never-value.md) |
