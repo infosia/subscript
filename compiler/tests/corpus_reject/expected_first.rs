@@ -579,4 +579,6 @@ pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
     ("r765-undefined-function-value.ts", RuleCode::S012, 8),
     ("r766-undefined-json-field.ts", RuleCode::S014, 8),
     ("r767-undefined-static-no-initializer.ts", RuleCode::S100, 8),
+    ("r770-flat-union-keeps-the-absence.ts", RuleCode::S005, 10),
+    ("r771-flat-union-two-spellings.ts", RuleCode::S011, 9),
 ];

@@ -1,6 +1,6 @@
 //! Concrete types with declared constraints (compiler.md §335 rule 1).
 
-use super::Type;
+use super::{Absence, Type};
 
 /// An instance substitution with its source parameter and interface constraint.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -17,6 +17,11 @@ pub struct ConstrainedInstance {
 }
 
 impl Type {
+    /// The bound instance's spelling, without projecting an opaque constraint (§457.1).
+    pub(crate) fn instance_absence(&self) -> Option<Absence> {
+        self.instance_type().absence()
+    }
+
     /// Removes instance constraints at every depth (compiler.md §335 rule 1).
     #[must_use]
     pub fn instance_type(&self) -> Type {
@@ -41,7 +46,15 @@ impl Type {
             }
             Self::Array(inner) => Self::Array(map(inner)),
             Self::FixedArray(inner, n) => Self::FixedArray(map(inner), *n),
-            Self::Nullable(inner, absence) => Self::Nullable(map(inner), *absence),
+            Self::Nullable(inner, absence) => {
+                let inner = inner.map_instances(replace);
+                // §457.1: a substituted nullable binding keeps one absence.
+                if matches!(&inner, Self::Nullable(_, spelling) if spelling == absence) {
+                    inner
+                } else {
+                    Self::nullable_spelled(inner, *absence)
+                }
+            }
             Self::Map(key, value) => Self::Map(map(key), map(value)),
             Self::Set(inner) => Self::Set(map(inner)),
             Self::Worker(input, output) => Self::Worker(map(input), map(output)),

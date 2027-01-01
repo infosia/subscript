@@ -728,6 +728,20 @@ impl<'p> Checker<'p> {
         }
     }
 
+    // §457.1: parentheses do not change a concrete type-parameter binding.
+    fn flat_nullable_binding(
+        &self,
+        mut base: &ast::TSType,
+        inner: &Type,
+        absence: crate::types::Absence,
+    ) -> bool {
+        while let ast::TSType::TSParenthesizedType(parenthesized) = base {
+            base = &parenthesized.type_annotation;
+        }
+        matches!(base, ast::TSType::TSTypeReference(r) if matches!(&r.type_name, ast::TSTypeName::IdentifierReference(n) if self.subst.contains_key(n.name.as_ref())))
+            && inner.instance_absence() == Some(absence)
+    }
+
     /// Resolves a union with an `undefined` member (compiler.md §195.1).
     fn resolve_undefined_union(
         &mut self,
@@ -772,6 +786,10 @@ impl<'p> Checker<'p> {
         let inner = self.resolve_type(base);
         if matches!(self.apparent_type(&inner), Type::Error) {
             return Type::Error;
+        }
+        // §457.1: a substituted nullable binding keeps its absence spelling.
+        if self.flat_nullable_binding(base, &inner, crate::types::Absence::Undefined) {
+            return inner;
         }
         // compiler.md §407 rule 1: the nullable form of a string-literal
         // alias is `A | null` only.
@@ -834,6 +852,10 @@ impl<'p> Checker<'p> {
                 let inner = self.resolve_type(base);
                 if matches!(self.apparent_type(&inner), Type::Error) {
                     return Type::Error;
+                }
+                // §457.1: a substituted nullable binding keeps its absence spelling.
+                if self.flat_nullable_binding(base, &inner, crate::types::Absence::Null) {
+                    return inner;
                 }
                 // §409: nullable value classes use managed boxes.
                 if self.in_assoc_key {

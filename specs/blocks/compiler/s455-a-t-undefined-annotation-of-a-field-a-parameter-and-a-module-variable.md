@@ -191,7 +191,7 @@ absent field, and `node` writes no key.
    `must<T>(a: T | undefined): T`, and the same as a store to
    such a field, as a return, and as an argument. The text
    names `A | undefined | undefined`. `tsc` accepts. The `null`
-   twin is S011 at the pin. Realistic.
+   twin is S011 at the pin. Realistic. *(Closed by §457.)*
 2. An optional chain that ends in a field of the type is S012:
    `h.f?.f`, with a text that names `A | undefined | undefined`.
    `tsc` accepts. The pin gives the same text for

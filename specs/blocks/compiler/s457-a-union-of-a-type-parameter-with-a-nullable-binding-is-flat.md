@@ -49,7 +49,8 @@ TypeScript the union `(A | null) | null` is `A | null`.
 ### 457.2 Acceptance
 
 - Accept entry `a645-flat-nullable-type-argument`,
-  `js-comparable`. It has each row of the problem table, a
+  `js-comparable`. It has each row of the problem table in the
+  two spellings, a
   generic class with a field `T | null` and the type argument
   `A | null`, a generic method, and a result `T | null` with the
   binding `A | null` (`first<T>(xs: T[]): T | null` with
@@ -76,3 +77,78 @@ TypeScript the union `(A | null) | null` is `A | null`.
    the `null` twin is accepted.
 2. Rule 3: `const b: A | null = must(gu());`. `tsc` infers `A`
    from the argument.
+3. A recursive generic with the argument `T | null` is S100:
+   `return f<T | null>(x, n - 1);` in `f<T>(x: T | null, n: i32)`,
+   and a field `next: L<T | null> | null` of `class L<T>`. The
+   text says that the chain of instances grows without bound.
+   With rule 1 the chain is finite. The pin gives S011. `tsc`
+   accepts. Contrived.
+4. A callback with no parameter annotation beside a nullable
+   argument is S100:
+   `const b: A | null = f(gn(), (a) => a);` for
+   `f<T>(x: T, g: (a: T) => T | null): T | null`. The text names
+   `(A | null) => A | null` against `(A) => A | null`. The pin
+   gives S011. `tsc` accepts. An explicit type argument, an
+   annotated callback, and a declaration with no annotation
+   check. Rule 4 keeps the candidates. Realistic, rare.
+5. The context is not a candidate for a type argument of a
+   class result: `const b: B<A | null> = bx(gn());` for
+   `bx<T>(a: T | null): B<T>` is S005. The pin gives S011. `tsc`
+   accepts. `bx<A | null>(gn())` checks.
+6. A union through a concrete alias and a nested written union
+   stay S011: `type N = A | null;` with `x: N | null`, and
+   `(T | null) | null`. The pin is equal. `tsc` accepts. Rule 1
+   names a type parameter only.
+7. An array element annotation `(A | undefined)[]` is S012
+   (§455.3 item 11), so `first<T>(xs: T[]): T | undefined` has
+   no accepted twin of the `null` row.
+8. No program of the corpus fails if the change of the instance
+   substitution goes: `a645` stays accepted. One unit test
+   calls the substitution with a nullable result and a nullable
+   argument, and fails. The matrix of round 1 has the programs.
+9. `r771` gives the same S011 at the pin. It is the control of
+   rule 3.
+
+### 457.4 Amended sections
+
+- §195.1 and §212.1: a union of a type parameter with a binding
+  of the same spelling is the binding (rule 1).
+- §455.3 item 1 is closed.
+- C7 names the entries.
+
+### 457.5 Phase Review
+
+*(Added 2027-01-02.)* Two rounds and one review by a fresh
+reviewer, on the tree against `20594feb`.
+
+- Round 1: rule 1 in the annotation resolver and in the
+  substitution of instances; 44 lines in two production files.
+  No change of inference, HIR, LIR, or the runtime. The matrix
+  of M114 again (16,575 programs) and 720 more programs: no
+  accepted program that `tsc` rejects, no pin accept lost, no
+  output or emitted C that differs among programs that the two
+  compilers accept, each new accept equal to `node`. Each of the
+  632 accept entries of the pin emits the C of the pin. `check`
+  of the corpus, median of five: 5.143 s at the pin, 5.146 s.
+- The matrix has 67 programs that the pin accepts and that stop
+  at a read of an empty array where `node` prints a line. The
+  pin and the new compiler are equal on each.
+- Review, on the tree of round 1: CRITICAL 0, MAJOR 1, MINOR 5.
+  About 265 programs on the pin, the new compiler, `tsc`, and
+  `node`; two equal on the ship tier. None accepted that `tsc`
+  rejects; no pin accept changed. MAJOR: no test accepted the
+  `undefined` spelling, so the resolver check of that spelling
+  had no guard. The MINOR findings are items 3 to 6 and 9.
+- Round 2, tests only: four rows of the `undefined` spelling in
+  `a645` and in the unit test, and a unit test of the
+  substitution. With each of the two resolver checks removed,
+  the unit test and `a645` fail. With the substitution change
+  removed, only the unit test fails (item 8).
+- The unit tests cost 0.02 s.
+- Gate, on the tree of round 1:
+  `gate full 20594feb7e97516abf82b057c33ce24f00cb839b dirty:10 debug 4968/0/10 release 4945/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0`.
+- Gate, on the tree of round 2:
+  `gate full 20594feb7e97516abf82b057c33ce24f00cb839b dirty:10 debug 4969/0/10 release 4946/0/10 skips 2/0 clippy 5/10/12 goldens-moved 0 exit 0`.
+- Not measured: the interpreter as a separate run, an async
+  generic at run time, a Worker, a generic from another module,
+  the Linux and Windows hosts.

@@ -49,3 +49,5 @@ fn check_options_reject_an_unknown_enabled_module() {
 }
 
 mod optional_chain_value;
+
+mod flat_nullable;

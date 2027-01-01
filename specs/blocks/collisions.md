@@ -398,6 +398,10 @@ step of a number, a `boolean`, an enum, a value class, `void`, a
 `Promise`, a string-literal alias, a type parameter, `T | null`, or
 a defaulted or absence-capable member of a descriptor class keeps
 the S012. Accept: `a644`. Reject: `r768`, `r769`.
+*Revised 2027-01-02 (`compiler.md` §457):* a union `T | null` or
+`T | undefined` of a type parameter whose binding has the same
+absence is the binding. A union of the two absences stays S011.
+Accept: `a645`. Reject: `r770`, `r771`.
 
 *Revised 2026-10-26 (`compiler.md` §195):* `T | undefined` is legal
 as the result type of a function declaration or a class method, for
