@@ -26,17 +26,53 @@ impl<'p> Checker<'p> {
         }
     }
 
-    pub(super) fn reject_unbound_optional_chain(
+    pub(super) fn check_optional_chain_value(
         &mut self,
         chain: &ast::ChainExpression,
         fx: &mut FnCtx<'p>,
+        ctx: Option<&Type>,
         pos: Pos,
     ) -> hir::Expr {
+        self.optional_chain_context = ctx.cloned();
         let plan = self.check_optional_plan(chain, fx);
         if self.apparent_type(&(plan.value.ty)) == Type::Error {
             return self.err_expr(pos);
         }
-        let name = self.type_name(&plan.value.ty);
+        // §456.1: only a representable undefined result is a chain value.
+        let apparent = self.apparent_type(&plan.value.ty);
+        let inner = match &apparent {
+            Type::Nullable(inner, crate::types::Absence::Undefined) => (**inner).clone(),
+            _ => apparent.clone(),
+        };
+        let excluded = matches!(apparent, Type::Nullable(_, crate::types::Absence::Null))
+            || self.involves_type_parameter(&inner)
+            || matches!(self.apparent_type(&inner), Type::StringAlias(_))
+            || (matches!(self.apparent_type(&inner), Type::Class(id) if self.classes[id.0].is_value)
+                && !matches!(
+                    apparent,
+                    Type::Nullable(_, crate::types::Absence::Undefined)
+                ))
+            || self.is_absence_capable_member_expr(&plan.value)
+            || self.defaulted_descriptor_read(&plan.value);
+        if !excluded && self.allows_nullable(&inner) {
+            let ty = Type::nullable_spelled(inner, crate::types::Absence::Undefined);
+            let absent = hir::Expr {
+                source_end: 0,
+                pending_work: None,
+                kind: ExprKind::Null,
+                ty: ty.clone(),
+                pos: pos.clone(),
+            };
+            return self.render_nullish_cond(plan.tests, plan.value, absent, ty, pos);
+        }
+        let name = if matches!(
+            apparent,
+            Type::Nullable(_, crate::types::Absence::Undefined)
+        ) {
+            self.type_name(&inner)
+        } else {
+            self.type_name(&plan.value.ty)
+        };
         self.reject_subset(RejectionSite::OptionalCallValueWithoutFallback, format!(
                 "an optional chain has type `{name} | undefined` in TypeScript; give it a fallback with `??` or use it as a statement"
             ), pos.clone());

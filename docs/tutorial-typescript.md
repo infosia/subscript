@@ -567,10 +567,15 @@ The two spellings are different types, as in `tsc`:
 
 See [`compiler.md` §195](../specs/blocks/compiler/s195-a-reference-result-can-be-undefined.md).
 
-Optional chaining exists in two positions, because every other
-position produces `undefined`. `x?.v` is legal as the whole left
-operand of `??`, as in `x?.next?.v ?? 0`. `x?.m();` is legal as a
-statement whose last step is a call. Elsewhere the compiler rejects it.
+An optional chain whose final member or call has a reference type `T`
+produces `T | undefined`, and can be used as an ordinary value of that
+type. A final `T | undefined` keeps that type. Numeric, boolean, enum,
+value-class (without `| undefined`), void, `Promise`, string-literal alias,
+type-parameter, and `T | null` final steps are rejected in value positions. Reads of defaulted optional descriptor members and
+absence-capable descriptor members are also rejected as final steps.
+The whole left operand of `??` remains legal, as in
+`x?.next?.v ?? 0`, and a chain ending in a call can be a statement.
+A test of a chain does not narrow its receiver (§456).
 
 A `@Descriptor` class is the one place where an omitted member is a
 state of its own. It is a data-only class built from an object literal,

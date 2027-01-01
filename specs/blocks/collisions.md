@@ -394,8 +394,10 @@ class are legal left operands of `??`.
 *Revised 2027-01-01 (`compiler.md` §456):* an optional chain is an
 expression of the type `T | undefined` when its last step has a type
 `T` of the set of `T | null`, or the type `T | undefined`. A last
-step of a number, a `boolean`, an enum, a value class, `void`, or
-`T | null` keeps the S012.
+step of a number, a `boolean`, an enum, a value class, `void`, a
+`Promise`, a string-literal alias, a type parameter, `T | null`, or
+a defaulted or absence-capable member of a descriptor class keeps
+the S012. Accept: `a644`. Reject: `r768`, `r769`.
 
 *Revised 2026-10-26 (`compiler.md` §195):* `T | undefined` is legal
 as the result type of a function declaration or a class method, for

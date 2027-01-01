@@ -413,7 +413,7 @@ pub(super) const NULLISHASSIGNMENT: DivergenceEntry = DivergenceEntry {
 pub(super) const OPTIONALCHAINUNBOUND: DivergenceEntry = DivergenceEntry {
                 ts: "class Box { value: i32 = 1; }\nconst x: Box | null = new Box();\nprint(`${x?.value}`);",
                 subscript: "class Box { value: i32 = 1; }\nconst x: Box | null = new Box();\nprint(`${x?.value ?? 0}`);",
-                why: "An optional-chain statement is legal. In value positions, use `x?.v ?? d` or test `x` first (§82.3, §195.4 rule 2).",
+                why: "Reference final steps are values (§456). Excluded steps need `??` or a receiver test; call statements remain legal (§82.3).",
                 collision: "C7",
             };
 

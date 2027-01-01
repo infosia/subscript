@@ -234,6 +234,8 @@ pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
     ("r403-then-captures-let.ts", RuleCode::S009, 10),
     ("r404-catch-callback-type.ts", RuleCode::S013, 9),
     ("r422-undefined-bare-return.ts", RuleCode::S012, 14),
+    ("r768-optional-chain-null-conversion.ts", RuleCode::S012, 9),
+    ("r769-optional-chain-two-absences.ts", RuleCode::S012, 8),
     ("r423-undefined-fall-through.ts", RuleCode::S012, 10),
     ("r424-undefined-strict-null-compare.ts", RuleCode::S012, 15),
     ("r425-null-strict-undefined-compare.ts", RuleCode::S012, 12),

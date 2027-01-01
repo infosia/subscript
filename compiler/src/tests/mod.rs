@@ -47,3 +47,5 @@ fn check_options_reject_an_unknown_enabled_module() {
     options.enabled_modules = STANDARD_MODULES.iter().map(|m| (*m).to_owned()).collect();
     assert!(check_program_with(&files, &options).is_ok());
 }
+
+mod optional_chain_value;

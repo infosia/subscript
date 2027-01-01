@@ -780,7 +780,7 @@ impl<'p> Checker<'p> {
                 }
             }
             ast::Expression::ChainExpression(chain) => {
-                self.reject_unbound_optional_chain(chain, fx, pos)
+                self.check_optional_chain_value(chain, fx, ctx, pos)
             }
             ast::Expression::ConditionalExpression(c) => {
                 self.check_cond(c, (ctx, kind), list_candidate, fx, pos)

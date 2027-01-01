@@ -195,7 +195,8 @@ absent field, and `node` writes no key.
 2. An optional chain that ends in a field of the type is S012:
    `h.f?.f`, with a text that names `A | undefined | undefined`.
    `tsc` accepts. The pin gives the same text for
-   `gu()?.kid()`. `h.g?.f?.x ?? 5` runs. Realistic.
+   `gu()?.kid()`. `h.g?.f?.x ?? 5` runs. Realistic. *(Closed by
+   §456.)*
 3. `g &&= undefined` for a `T | undefined` place is S012; `tsc`
    accepts, and the `null` twin runs. The pin rejects it for a
    local.

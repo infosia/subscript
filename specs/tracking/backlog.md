@@ -136,14 +136,18 @@ implementation commit of that section.
 111. A `T | undefined` type (§451, §455). §455 took the field,
     the required parameter, and the module variable. `tsc`
     accepts and these stay rejected (§455.3): an inferred call
-    in a context of the type `A | undefined` (item 1), an
-    optional chain that ends in such a field (item 2), a
+    in a context of the type `A | undefined` (item 1), a
     lambda parameter, a function type, and an array element
     (item 11), JSON of a class with such a field (item 12),
     `g &&= undefined`, and `case undefined`. The text of
     `b?: A | undefined` shows no correction (item 5). A `for`
     declaration that stores the absence in its update is S011
-    in both spellings (§451.3 item 2).
+    in both spellings (§451.3 item 2). §456 made an optional
+    chain a value of the type `T | undefined`. Open there
+    (§456.3): no fact for the receiver after a test of the
+    chain, a number or a `boolean` at the last step in a
+    comparison (`if (a?.x === 1)`), and the text of a `string`
+    chain as an operand.
 
 110. A truth test of a nullable value with no false value
     (§447): `xs.at(-1)` for `A[]` has a result type with no
@@ -214,7 +218,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §455 did not run on that host. The Windows
+    `525f516d`: §407 to §456 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

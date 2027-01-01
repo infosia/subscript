@@ -659,7 +659,7 @@ Corpus: [`corpus/accept/a144-accessor.ts`](../corpus/accept/a144-accessor.ts), [
 
 ### Nullish operators
 
-`a ?? b` requires `a` to have type `Ref | null` or `Ref | undefined`. It evaluates `a` once and evaluates `b` only when `a` is absent. An optional chain can be the whole left operand of `??`. An optional chain can also be a statement when its last step is a call. Other optional-chain positions require `undefined` and are rejected.
+`a ?? b` requires `a` to have type `Ref | null` or `Ref | undefined`. It evaluates `a` once and evaluates `b` only when `a` is absent. An optional chain can be the whole left operand of `??`. An optional chain can also be a statement when its last step is a call. In value positions a chain has type `T | undefined` when its final member or call has a representable reference type or that undefined type. Numeric, boolean, enum, value-class (without `| undefined`), void, Promise, string-literal alias, type-parameter, and null-spelled final types are rejected. Reads of defaulted optional descriptor members and absence-capable descriptor members are also rejected as final steps.
 
 Corpus: [`corpus/accept/a177-nullish.ts`](../corpus/accept/a177-nullish.ts), [`corpus/reject/r177-nullish-non-nullable-left.ts`](../corpus/reject/r177-nullish-non-nullable-left.ts), [`corpus/reject/r178-optional-chain-unbound.ts`](../corpus/reject/r178-optional-chain-unbound.ts).
 
