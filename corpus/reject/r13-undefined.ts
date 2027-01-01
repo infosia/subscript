@@ -3,7 +3,7 @@
 // exercises: rejected-undefined, nullable-value
 // questions: none
 // tsc: accepts
-// expected-error: S012, `T | undefined` is legal only as the result type of a function declaration or a class method
+// expected-error: S011, `i32 | undefined` is not a reference type union
 let maybe: i32 | undefined = undefined;
 
 export function main(): void {

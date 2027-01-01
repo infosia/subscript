@@ -82,7 +82,7 @@ impl<'p> Checker<'p> {
                 value
             } else {
                 fx.with_synthetic_expression(|fx| {
-                    let mut checked = self.check_expr(value, Some(&field_ty), fx);
+                    let mut checked = self.check_storage_initializer(value, Some(&field_ty), fx);
                     self.require_expr_assignable(
                         &mut checked,
                         &field_ty,
@@ -535,7 +535,7 @@ impl<'p> Checker<'p> {
                             write: false,
                         });
                         fx.with_synthetic_expression(|fx| {
-                            let mut e = self.check_expr(value, Some(&field_ty), fx);
+                            let mut e = self.check_storage_initializer(value, Some(&field_ty), fx);
                             self.require_expr_assignable(
                                 &mut e,
                                 &field_ty,
@@ -825,7 +825,9 @@ impl<'p> Checker<'p> {
             .collect::<Vec<_>>()
         {
             let ty = self.field_type(id, &field);
-            if self.apparent_type(&ty) != Type::Error {
+            if self.apparent_type(&ty) != Type::Error
+                && ty.absence() != Some(crate::types::Absence::Undefined)
+            {
                 unassigned.push((field.name, ty, field.pos));
             }
         }

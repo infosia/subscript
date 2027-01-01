@@ -92,6 +92,13 @@ impl<'p> Checker<'p> {
             };
         }
         let field_diagnostics = self.diags.len();
+        if let Some(message) = self.json_undefined_field(&target) {
+            self.reject_subset(RejectionSite::JsonParseDomain, message, member_pos);
+            return self.err_expr(pos);
+        }
+        if self.diags.len() != field_diagnostics {
+            return self.err_expr(pos);
+        }
         let holds_error = self.type_holds_error(&target);
         if self.diags.len() != field_diagnostics {
             return self.err_expr(pos);

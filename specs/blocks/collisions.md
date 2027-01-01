@@ -411,6 +411,16 @@ in `?:` a type `T` with a nullable form. Accept: `a636`. Reject:
 annotation is legal as the declared type of a local. A `let` local
 of the type with no initializer has the absence as its first value.
 Accept: `a637`. Reject: `r741`–`r743`.
+*Revised 2027-01-01 (`compiler.md` §455):* the type is legal for a
+field, a parameter property, a required parameter of a function
+declaration, of a method, and of a constructor, and a module
+variable. An instance field of the type with no initializer starts
+absent. A function with such a parameter can only be called. A
+class with such a field has no JSON form: JavaScript omits the key
+of an absent field. A lambda parameter, a function type, a type
+argument, an array element, and a type alias stay rejected.
+Accept: `a641`–`a643`. Reject: `r429`, `r430`, `r743`,
+`r762`–`r767`.
 
 Accept: `a17`, `a91` (Q32 aliases). Reject: `r12-general-union`
 (`i32 | string` field; `tsc`-clean), `r13-undefined` (`undefined` in

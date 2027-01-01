@@ -3,9 +3,9 @@
 use super::DivergenceEntry;
 
 pub(super) const UNDEFINED_RESULT_POSITION: DivergenceEntry = DivergenceEntry {
-    ts: "class Box {} function f(b: Box | undefined): void {}",
-    subscript: "class Box {} function f(b: Box | null): void {}",
-    why: "Written undefined unions permit locals (§451) and declaration results (§195). Other annotation positions reject this spelling.",
+    ts: "class Box {} type F = (b: Box | undefined) => void;",
+    subscript: "class Box {} type F = (b: Box | null) => void;",
+    why: "Written undefined unions permit locals, declaration results, fields, required parameters and module variables (§455). Function types reject this spelling.",
     collision: "C7",
 };
 
@@ -19,7 +19,7 @@ pub(super) const UNDEFINED_NULL_UNION: DivergenceEntry = DivergenceEntry {
 pub(super) const UNDEFINED_SPELLING_OUTSIDE_VALUE: DivergenceEntry = DivergenceEntry {
     ts: "class Box { v: i32 = 1; }\nfunction pick(): Box | undefined { return undefined; }\nfunction count(): i32 { const xs = [pick()]; return xs.length; }",
     subscript: "class Box { v: i32 = 1; }\nfunction pick(): Box | undefined { return undefined; }\nfunction count(): i32 { const xs: Box[] = []; const b = pick(); if (b !== undefined) { xs.push(b); } return xs.length; }",
-    why: "The `undefined` spelling is the whole type of a value or a local; containers, type arguments, closure results, and storage hold `T | null`.",
+    why: "The `undefined` spelling permits values, locals, results, fields, required parameters and module variables (§455); containers, type arguments and closure results reject it.",
     collision: "C7",
 };
 

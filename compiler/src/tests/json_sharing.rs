@@ -176,7 +176,7 @@ export function main(): void { print(j(find(true))); }
                 .iter()
                 .map(|d| (d.code.as_str(), d.pos.line, d.pos.col))
                 .collect::<Vec<_>>(),
-            vec![("S012", 3, 38), ("S012", 3, 15)]
+            vec![("S012", 4, 38)]
         );
     }
 }

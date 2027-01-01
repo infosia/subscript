@@ -4400,7 +4400,7 @@ END FILE
 END PROGRAM
 PROGRAM	c-undefined-union			0
 FILE	E	target/s154/forms/c-undefined-union/undefined-union.ts
-function f(x:i32|undefined):void {}
+type F = (x: string | undefined) => void;
 export function main(): void {}
 END FILE
 END PROGRAM

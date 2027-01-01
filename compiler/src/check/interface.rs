@@ -252,10 +252,7 @@ impl<'p> Checker<'p> {
                 let ret = match annotation {
                     Some(annotation) => {
                         // The result of a member is a method result (§195.1 rule 4).
-                        self.undefined_result = true;
-                        let ret = self.resolve_result_type(&annotation.type_annotation);
-                        self.undefined_result = false;
-                        ret
+                        self.resolve_result_type(&annotation.type_annotation)
                     }
                     None => {
                         self.reject_subset(

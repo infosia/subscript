@@ -126,11 +126,21 @@ impl Checker<'_> {
                     .iter()
                     .any(|param| !param.optional && self.apparent_type(&param.ty).holds_undefined())
             {
-                let ret = self.type_name(&function.ret);
+                let detail = if let Some(parameter) = function.params.iter().find(|param| {
+                    !param.optional && self.apparent_type(&param.ty).holds_undefined()
+                }) {
+                    format!(
+                        "has parameter `{}` of type `{}`",
+                        parameter.name,
+                        self.type_name(&parameter.ty)
+                    )
+                } else {
+                    format!("returns `{}`", self.type_name(&function.ret))
+                };
                 self.reject_subset(
                     RejectionSite::UndefinedResultHostEntry,
                     format!(
-                        "a function that crosses the C boundary has no `T | undefined`; entry export `{name}` returns `{ret}`"
+                        "a function that crosses the C boundary has no `T | undefined`; entry export `{name}` {detail}"
                     ),
                     pos.clone(),
                 );
@@ -160,6 +170,7 @@ pub(super) fn type_diagnostic(ty: &Type, slot: TypeSlot, pos: &Pos) -> Option<Di
             ty.holds_nested_undefined()
         }
         TypeSlot::Storage => ty.holds_undefined(),
+        TypeSlot::Field | TypeSlot::Parameter | TypeSlot::Global => ty.holds_nested_undefined(),
     };
     outside.then(|| {
         diagnostic(
@@ -170,4 +181,4 @@ pub(super) fn type_diagnostic(ty: &Type, slot: TypeSlot, pos: &Pos) -> Option<Di
     })
 }
 
-const OUTSIDE_VALUE_MESSAGE: &str = "the `undefined` spelling is legal only as the whole type of a value, of a local, or of a function result";
+pub(super) const OUTSIDE_VALUE_MESSAGE: &str = "the `undefined` spelling is legal only as the whole type of a value, of a local, of a field, of a required parameter, of a module variable, or of a function result";

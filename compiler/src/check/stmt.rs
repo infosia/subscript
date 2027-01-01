@@ -44,8 +44,24 @@ pub(super) fn root_of(key: &str) -> &str {
 }
 
 impl<'p> Checker<'p> {
+    pub(crate) fn check_storage_initializer(
+        &mut self,
+        expression: &ast::Expression<'_>,
+        annotation: Option<&Type>,
+        fx: &mut FnCtx<'p>,
+    ) -> hir::Expr {
+        let token = self.is_undefined_token(expression, fx);
+        let mut value = self.check_local_initializer(expression, annotation, fx);
+        if token
+            && annotation.is_some_and(|ty| ty.absence() == Some(crate::types::Absence::Undefined))
+        {
+            value.ty = annotation.cloned().unwrap_or(Type::Error);
+        }
+        value
+    }
+
     // §450 rule 6 and §451 rule 4: the annotation places the token.
-    fn check_local_initializer(
+    pub(crate) fn check_local_initializer(
         &mut self,
         expression: &ast::Expression<'_>,
         annotation: Option<&Type>,
@@ -435,10 +451,8 @@ impl<'p> Checker<'p> {
                 && pattern_type_ann(d).is_some_and(|ann| {
                     super::type_reference_name(Some(&ann.type_annotation)) == Some("TaskGroup")
                 });
-            // §451: only the whole annotation of a local permits this spelling.
-            self.undefined_result = true;
+            // §455.1 rule 10: the declaration record permits the whole local annotation.
             let ann = pattern_type_ann(d).map(|ann| self.resolve_type(&ann.type_annotation));
-            self.undefined_result = false;
             self.task_group_type = saved_group_type;
             let saved_group_local = self.task_group_local;
             self.task_group_local = group_local;

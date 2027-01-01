@@ -69,6 +69,17 @@ impl<'p> Checker<'p> {
     }
 
     pub(super) fn collect_file(&mut self, file: usize) {
+        let (annotations, optional) =
+            super::annotation_positions::collect(&self.prog.files[file].module);
+        self.undefined_annotations
+            .extend(annotations.into_iter().map(|span| (file, span)));
+        for (span, (name, base)) in optional {
+            let base = self.prog.snippet(base).unwrap_or_else(|| "T".to_owned());
+            self.undefined_optional_annotations.insert(
+                (file, span),
+                format!("an optional parameter `{name}` already permits absence; an explicit `{base} | undefined` annotation is not supported"),
+            );
+        }
         self.file_scopes.push(HashMap::new());
         self.exports.push(HashMap::new());
         self.export_definitions.push(BTreeMap::new());
@@ -783,7 +794,7 @@ impl<'p> Checker<'p> {
             {
                 self.reject_subset(
                     RejectionSite::UndefinedUnionMember,
-                    "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local",
+                    "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local, a field, a required parameter, or a module variable",
                     self.pos(member.span()),
                 );
                 return;

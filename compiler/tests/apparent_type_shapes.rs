@@ -535,6 +535,17 @@ struct AllowGroup {
 
 const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup {
+        name: "undefined-storage-spelling",
+        reason: "§455.1 rules 4, 6, 7 and 10 inspect the declared storage absence spelling before constraint projection.",
+        sites: &[
+            ("bodies.rs", "require_field_values", 0x1f55d7c0883f02f0),
+            ("expr/literal.rs", "module_function_value", 0x0fcf0b13202f9357),
+            ("json.rs", "visit", 0xb1b8631b756a7fea),
+            ("signatures.rs", "resolve_param_pat_kind", 0xc28c23bf86fcb01f),
+            ("stmt.rs", "check_storage_initializer", 0x1f55d7c0883f02f0),
+        ],
+    },
+    AllowGroup {
         name: "nullable-truth-definition-parameter",
         reason: "The definition check identifies the unreplaced parameter before its constraint supplies the apparent type (§447 rule 1).",
         sites: &[("expr/entry.rs", "nullable_has_no_false_value", 0xfae26aedd1527077)],
@@ -572,9 +583,9 @@ const ALLOWLIST: &[AllowGroup] = &[
     },
     AllowGroup {
         name: "inferred-argument-identity",
-        reason: "Inference compares declared candidate identities (§149 rules 2–4). Instance edges preserve symbolic parameter identity before constraint projection (§140 rule 1). A contextual candidate reads the apparent type that contextual_instance returns (§197 rule 3). A contextual result candidate keeps a type parameter of the context, so its `| null` match reads the declared type (§212 rule 1).",
+        reason: "Inference compares declared candidate identities (§149 rules 2–4) and rejects the declared undefined spelling in type arguments (§455 rule 8). Instance edges preserve symbolic parameter identity before constraint projection (§140 rule 1). A contextual candidate reads the apparent type that contextual_instance returns (§197 rule 3). A contextual result candidate keeps a type parameter of the context, so its `| null` match reads the declared type (§212 rule 1).",
         sites: &[
-            ("inference.rs", "infer_arguments", 0x738d00c84ee68e4c),
+            ("inference.rs", "infer_arguments", 0x87546be438e51b52),
             ("inference.rs", "join_candidates", 0xb463c42da0fab087),
             ("inference.rs", "contextual_result_candidates", 0x51a4525d7dde06e6),
             ("inference.rs", "infer_constructor_arguments", 0x7764f382d2239c63),
@@ -655,7 +666,7 @@ const ALLOWLIST: &[AllowGroup] = &[
         ("element_receiver.rs", "record_move", 0x7862a5a212353090),
     ]},
     AllowGroup { name: "optional-reference-parameters", reason: "The signatures and final HIR carry the declared nullable shape (§416 rule 1). Rule 5 requires the declared type parameter before constraint projection.", sites: &[
-        ("expr/call.rs", "check_args_with_arguments", 0xbc961c1d1d9916f7),
+        ("expr/call.rs", "check_args_with_arguments", 0x3fc923cf472f88f5),
         ("expr/entry.rs", "reject_expr_form", 0x74b2c64c3ded253d),
         ("optional_parameter.rs", "optional_interface_method", 0x87380dc732e3426),
         ("optional_parameter.rs", "optional_type_parameter", 0x1187d40ed07f2618),
@@ -674,7 +685,7 @@ const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup { name: "union-members", reason: "Union decomposition preserves T identity; each member then uses apparent_type (§143 rule 1c).", sites: &[
         ("expr/call.rs", "check_indirect_call_with_arguments", 0xd1d96b7d1c977bb1),
         ("expr/method_call.rs", "check_method_call_on", 0x193473593e642b0b),
-        ("expr/member.rs", "member_on_raw", 0xb1ffa3a2183a7b30),
+        ("expr/member.rs", "member_on_raw", 0x7369cbb270ad7d20),
     ] },
     AllowGroup { name: "instance-identity", reason: "Instance keys compare declared type arguments and preserve T identity (§143 rule 1b).", sites: &[
         ("generics.rs", "numeric_normal_form", 0x717a414a03404ca1),

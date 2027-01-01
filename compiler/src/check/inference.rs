@@ -1041,8 +1041,31 @@ impl<'p> Checker<'p> {
                     super::staying::TypedUse::Argument,
                 );
             }
+            // §455.1 rule 5a: the token contributes no inference candidate.
+            // The instantiated call checks it against the substituted parameter.
+            if self.is_undefined_token(argument_expression(argument), fx)
+                && annotations
+                    .get(index)
+                    .copied()
+                    .flatten()
+                    .is_some_and(|annotation| {
+                        super::annotation_positions::has_undefined(annotation)
+                    })
+            {
+                if declared || never_parameter {
+                    self.clear_typed_use(argument_expression(argument));
+                }
+                self.generic_callback_context = saved;
+                self.nullish_fallback_call = saved_fallback;
+                self.lambda_result_hint = None;
+                self.lambda_void_context = false;
+                continue;
+            }
             // compiler.md §412.2: classify absence before inference reads the argument.
             let required_absence = target.optional.get(index) == Some(&false)
+                && !context
+                    .as_ref()
+                    .is_some_and(|ty| ty.absence() == Some(crate::types::Absence::Undefined))
                 && (if target.defaults.get(index) == Some(&true) {
                     self.reject_optional_default_read(
                         argument_expression(argument),
@@ -1079,7 +1102,7 @@ impl<'p> Checker<'p> {
                     self.pos(argument_expression(argument).span()),
                 )
             } else {
-                self.check_expr(
+                self.check_storage_initializer(
                     argument_expression(argument),
                     if nested_missing {
                         None
@@ -1208,6 +1231,15 @@ impl<'p> Checker<'p> {
                 );
                 return None;
             };
+            // §455.1 rule 8: a type argument cannot hold the spelling.
+            if inferred.holds_undefined() {
+                self.reject_subset(
+                    RejectionSite::UndefinedSpellingOutsideValue,
+                    super::undefined_spelling::OUTSIDE_VALUE_MESSAGE,
+                    pos.clone(),
+                );
+                return None;
+            }
             types.push(inferred);
         }
         let site = (pos.file.clone(), pos.line, pos.col);

@@ -10,7 +10,7 @@ pub(super) enum BodyPhase {
 
 impl<'p> Checker<'p> {
     // compiler.md §446: each independent body starts with an empty expression state.
-    pub(super) fn enter_independent_body(&mut self) -> ([bool; 16], usize) {
+    pub(super) fn enter_independent_body(&mut self) -> ([bool; 15], usize) {
         let depth = std::mem::take(&mut self.array_literal_depth);
         let flags = [
             std::mem::take(&mut self.in_for_of_subject),
@@ -21,7 +21,6 @@ impl<'p> Checker<'p> {
             std::mem::take(&mut self.in_assoc_key),
             std::mem::take(&mut self.in_boundary),
             std::mem::take(&mut self.index_accessor_method),
-            std::mem::take(&mut self.undefined_result),
             std::mem::take(&mut self.allow_wire_alias_boundary),
             std::mem::take(&mut self.generic_callback_context),
             std::mem::take(&mut self.lambda_void_context),
@@ -33,7 +32,7 @@ impl<'p> Checker<'p> {
         (flags, depth)
     }
 
-    pub(super) fn leave_independent_body(&mut self, (saved, depth): ([bool; 16], usize)) {
+    pub(super) fn leave_independent_body(&mut self, (saved, depth): ([bool; 15], usize)) {
         self.array_literal_depth = depth;
         self.in_for_of_subject = saved[0];
         self.in_json_argument = saved[1];
@@ -43,14 +42,13 @@ impl<'p> Checker<'p> {
         self.in_assoc_key = saved[5];
         self.in_boundary = saved[6];
         self.index_accessor_method = saved[7];
-        self.undefined_result = saved[8];
-        self.allow_wire_alias_boundary = saved[9];
-        self.generic_callback_context = saved[10];
-        self.lambda_void_context = saved[11];
-        self.lambda_called_at_once = saved[12];
-        self.task_group_type = saved[13];
-        self.task_group_local = saved[14];
-        self.task_group_parameters = saved[15];
+        self.allow_wire_alias_boundary = saved[8];
+        self.generic_callback_context = saved[9];
+        self.lambda_void_context = saved[10];
+        self.lambda_called_at_once = saved[11];
+        self.task_group_type = saved[12];
+        self.task_group_local = saved[13];
+        self.task_group_parameters = saved[14];
     }
 
     pub(super) fn decided_call_signature(&mut self, name: &str) -> Option<FnSig<'p>> {
@@ -182,7 +180,8 @@ impl<'p> Checker<'p> {
                     } else {
                         match &d.init {
                             Some(init) => fx.with_synthetic_expression(|fx| {
-                                let mut e = self.check_expr(init, Some(sig.ty()), fx);
+                                let mut e =
+                                    self.check_storage_initializer(init, Some(sig.ty()), fx);
                                 self.require_expr_assignable(
                                     &mut e,
                                     sig.ty(),
@@ -319,7 +318,8 @@ impl<'p> Checker<'p> {
             } else {
                 match &prop.value {
                     Some(value) => fx.with_synthetic_expression(|fx| {
-                        let mut expression = self.check_expr(value, Some(signature.ty()), fx);
+                        let mut expression =
+                            self.check_storage_initializer(value, Some(signature.ty()), fx);
                         self.require_expr_assignable(
                             &mut expression,
                             signature.ty(),

@@ -497,6 +497,13 @@ impl<'p> Checker<'p> {
                         prop_pos.clone(),
                     );
                 } else if let Some(sig) = self.class_sigs[id.0].methods.get(name) {
+                    if let Some(parameter) = sig.params.iter().find(|p| {
+                        !p.optional && p.ty().absence() == Some(crate::types::Absence::Undefined)
+                    }) {
+                        self.reject_subset(RejectionSite::OptionalParameterFunctionValue,
+                            format!("`{name}` has parameter `{}` of type `T | undefined`, so it can only be called; pass a lambda that calls `{name}`", parameter.name), prop_pos.clone());
+                        return self.err_expr(prop_pos.clone());
+                    }
                     self.reject_subset(if truth_test { RejectionSite::MethodValueTruthTest } else if sig.is_async { RejectionSite::AsyncMethodValue } else { RejectionSite::SynchronousMethodValue }, if sig.is_async {
                             format!(
                                 "async method `{name}` is not a first-class value; call it directly in await position"

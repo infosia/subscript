@@ -694,10 +694,7 @@ impl<'p> Checker<'p> {
                 // §195.1 rule 4: the result of a module-level function
                 // declaration or a class method can be `T | undefined`. A
                 // mirror declaration is not one (§195.6 rule 1).
-                self.undefined_result = !self.in_boundary;
-                let ret = self.resolve_result_type(&ann.type_annotation);
-                self.undefined_result = false;
-                ret
+                self.resolve_result_type(&ann.type_annotation)
             }
             None => {
                 self.reject_subset(
@@ -806,6 +803,13 @@ impl<'p> Checker<'p> {
             } else {
                 self.resolve_parameter_binding(pat, place)
             };
+            if inner.ty().absence() == Some(crate::types::Absence::Undefined) {
+                self.reject_subset(
+                    RejectionSite::UndefinedUnionMember,
+                    "a default parameter cannot have a `T | undefined` annotation",
+                    self.pos(pat.span),
+                );
+            }
             inner.initializer = Some(self.initializer(initializer, None));
             inner.has_default = true;
             return inner;

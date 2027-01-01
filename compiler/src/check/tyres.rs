@@ -110,7 +110,21 @@ impl<'p> Checker<'p> {
         if !self.type_argument_watch.is_empty() {
             self.type_argument_watch.remove(&ty.span());
         }
-        let undefined_result = std::mem::take(&mut self.undefined_result);
+        if let Some(message) = self
+            .undefined_optional_annotations
+            .get(&(self.cur_file, ty.span()))
+            .cloned()
+        {
+            self.reject_subset(
+                RejectionSite::OptionalParameter,
+                message,
+                self.pos(ty.span()),
+            );
+            return Type::Error;
+        }
+        let undefined_result = self
+            .undefined_annotations
+            .contains(&(self.cur_file, ty.span()));
         let resolved = match ty {
             keyword if keyword.is_keyword() && !matches!(keyword, ast::TSType::TSThisType(_)) => {
                 self.resolve_keyword(keyword)
@@ -129,7 +143,6 @@ impl<'p> Checker<'p> {
                 self.resolve_fn_type(f)
             }
             ast::TSType::TSParenthesizedType(p) => {
-                self.undefined_result = undefined_result;
                 self.resolve_type_position(&p.type_annotation, allow_void)
             }
             other => {
@@ -204,7 +217,7 @@ impl<'p> Checker<'p> {
             ast::TSType::TSUndefinedKeyword(_) => {
                 self.reject_subset(
                     RejectionSite::UndefinedKeywordAnnotation,
-                    "`undefined` is legal only in `T | undefined`, the result type of a function declaration or a class method, or the type of a local",
+                    "`undefined` is legal only in `T | undefined`, the result type of a function declaration or a class method, or the type of a local, field, required parameter, or module variable",
                     pos,
                 );
                 Type::Error
@@ -723,14 +736,6 @@ impl<'p> Checker<'p> {
         undefined_result: bool,
     ) -> Type {
         let pos = self.pos(span);
-        if !undefined_result {
-            self.reject_subset(
-                RejectionSite::UndefinedUnionMember,
-                "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local",
-                pos,
-            );
-            return Type::Error;
-        }
         let has_null = union
             .types
             .iter()
@@ -740,6 +745,14 @@ impl<'p> Checker<'p> {
                 RejectionSite::UndefinedNullUnion,
                 "`T | null | undefined` has no representation; a nullable type has one absence spelling, `null` or `undefined`",
                 self.pos(union.span),
+            );
+            return Type::Error;
+        }
+        if !undefined_result {
+            self.reject_subset(
+                RejectionSite::UndefinedUnionMember,
+                "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local, a field, a required parameter, or a module variable",
+                pos,
             );
             return Type::Error;
         }
@@ -771,7 +784,7 @@ impl<'p> Checker<'p> {
         self.reject_subset(
             RejectionSite::NullableNonReference,
             format!(
-                "unions are limited to `Ref | null` and a `Ref | undefined` result or local; `{name} | undefined` is not a reference type union"
+                "unions are limited to `Ref | null` and a `Ref | undefined` result, local, field, required parameter, or module variable; `{name} | undefined` is not a reference type union"
             ),
             self.pos(base.span()),
         );

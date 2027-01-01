@@ -326,9 +326,9 @@ fn context_free_fractional_literal_defaults_to_f64() {
 }
 
 #[test]
-fn undefined_is_s012() {
+fn scalar_undefined_union_is_s011() {
     let err = check_one("let x: i32 | undefined = undefined;\n").unwrap_err();
-    assert_eq!(err[0].code, RuleCode::S012);
+    assert_eq!(err[0].code, RuleCode::S011);
 }
 
 #[test]

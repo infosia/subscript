@@ -38,7 +38,8 @@ absent field, and `node` writes no key.
    - an instance field and a static field of a class;
    - a parameter property of a constructor;
    - a required parameter of a function declaration, of a
-     method, and of a constructor;
+     method, of a constructor, and of a method signature of an
+     interface;
    - a module variable (`let` and `const`).
 
    The type is written, or it comes from the initializer of
@@ -46,7 +47,10 @@ absent field, and `node` writes no key.
    (`class H { f = gu(); }`, `let g = gu();`).
 2. **The set of `T`** is the set of §195.1 rule 4. A type
    parameter is in it. `i32 | undefined` and a string-literal
-   alias `L | undefined` keep their S011.
+   alias `L | undefined` keep their S011. In each of the
+   positions of rule 1 the diagnostic is that S011, with the
+   type as its cause: a module variable `let m: i32 | undefined`
+   is S011, as a field and a local of the type are.
 3. **The type** is the type of §195.1. Each rule for a field,
    a parameter, and a module variable of the type `T | null`
    holds with the other spelling: the facts and the narrowing
@@ -65,6 +69,21 @@ absent field, and `node` writes no key.
 5. **A required parameter needs its argument.** `g()` for
    `function g(a: A | undefined)` is S100 (`tsc`: TS2554). The
    argument is a `T`, a `T | undefined`, or the token.
+5a. **A call that infers its type arguments follows the
+   `null` twin.** A parameter `a: T | undefined` takes a
+   candidate for `T` from a `T` and from a `T | undefined`
+   argument. The token as an argument gives no candidate, and
+   it is legal where the declared type of the parameter has
+   the `undefined` spelling at its top level:
+   `new Nd("a", undefined)` for
+   `constructor(public v: T, public next: Nd<T> | undefined)`.
+   A contextual type does not change the verdict of the
+   declaration: `const t: A = must(gu())` checks as
+   `const t = must(gu())` does. A contextual type that is
+   itself `A | undefined` follows the `null` twin too: the pin
+   rejects the twin (§455.3 item 1). *(Added 2027-01-01 after the
+   review: the tree of round 2 gave S012 for each of these,
+   and `tsc` accepts each.)*
 6. **A function with such a parameter can only be called.** A
    read of the function or of the method as a value is S012,
    with the text form of §416 for an optional parameter: it
@@ -86,14 +105,25 @@ absent field, and `node` writes no key.
    setter, a default value `a: T | undefined = undefined`, and
    a field of a `@ValueType` class (S100, as its `null` twin).
    A function that crosses the C boundary keeps its S012: an
-   entry export and a `declare function`. A `@Descriptor`
+   entry export and a `declare function`. A declaration of a
+   mirror file (`declare class`) keeps its S012 in each
+   position (§195.6 rule 1). A `@Descriptor`
    member keeps the rules of §441.
 9. **The text.** Each S012 text that lists the positions of
    the type or of the token names the field, the parameter,
    and the module variable. No text names one of them as
    rejected. Each correction that a text shows checks.
-10. **The form.** The resolver permits the spelling for the
-   three positions as it permits it for a local. The storage
+10. **The form.** The verdict of an annotation is a fact of
+   the annotation, not of the site that resolves it. The
+   declaration walk records each annotation that is in a legal
+   position, one time. Each resolution of that annotation
+   reads the record: the signature, a generic instance, the
+   context of an inferred call, and the check of a body give
+   one verdict. No caller selects a resolver by its position.
+   *(Changed 2027-01-01 after the review: the first form had
+   one resolver for a legal position and one for each other
+   site, and the inference of a call with a contextual type
+   used the second.)* The storage
    slot of a field, of a parameter, and of a module variable
    carries the spelling; no slot records that the annotation
    is written. No tier, LIR, runtime, or layout change. A
@@ -129,8 +159,11 @@ absent field, and `node` writes no key.
   `JSON.stringify` of a class with such a field (rule 7; `tsc`
   accepts), with one diagnostic; a static field with no
   initializer (rule 4; `tsc` accepts).
-- `r663` and `r13` keep their verdict and their code. *(The
-  prototype accepted `r663`.)*
+- `r663` keeps its verdict and its code. *(The prototype
+  accepted `r663`.)* `r13` (`let maybe: i32 | undefined`) has
+  the S011 of rule 2. *(Changed 2027-01-01 after the second
+  review: the first text kept the S012 of `r13`, and the text
+  of that S012 named the module variable as legal.)*
 - Unit tests, each row with a stated verdict and a control of
   the same shape: rules 1 to 9; the `null` twin of each
   accepted row has the verdict of the pin; `JSON.parse`; a
@@ -152,7 +185,60 @@ absent field, and `node` writes no key.
 
 ### 455.3 Open
 
-*(None at the contract commit.)*
+1. A call that infers its type arguments in a context of the
+   type `A | undefined` is S011:
+   `const b: A | undefined = must(gu());` for
+   `must<T>(a: T | undefined): T`, and the same as a store to
+   such a field, as a return, and as an argument. The text
+   names `A | undefined | undefined`. `tsc` accepts. The `null`
+   twin is S011 at the pin. Realistic.
+2. An optional chain that ends in a field of the type is S012:
+   `h.f?.f`, with a text that names `A | undefined | undefined`.
+   `tsc` accepts. The pin gives the same text for
+   `gu()?.kid()`. `h.g?.f?.x ?? 5` runs. Realistic.
+3. `g &&= undefined` for a `T | undefined` place is S012; `tsc`
+   accepts, and the `null` twin runs. The pin rejects it for a
+   local.
+4. `switch (s) { case undefined: … }` for `s: string | undefined`
+   is S100; the `null` twin runs. The pin is the same.
+5. The S012 of `b?: A | undefined` shows no correction; `b?: A`
+   checks. The block under the text shows the form of a
+   nullable optional parameter, which is another case. For
+   `b?: T | undefined` the text says that the optional
+   parameter "already permits absence", and `b?: T` is S012.
+6. A class with no `declare` in a mirror file enters the record
+   of rule 10: `class K { f: E | undefined; }` in a `.d.ts` is
+   accepted; the pin gives S012 and `tsc` gives TS1046. A
+   generated mirror has no such class. Contrived.
+7. A function signature with no body,
+   `function o(a: A | undefined): void;`, gives S012 and S100;
+   the `null` twin gives S100. Contrived.
+8. Verdicts that differ from the pin under rule 8: a
+   `declare function` with such a result in a source file adds
+   S012 to its S100; a getter signature of an interface with
+   such a result is S012 (the pin accepts the signature, and
+   no class can implement it); `declare let` in a source file
+   gives S100 only.
+9. Texts: the S012 list of positions does not name the
+   interface method signature; the purpose line of `r13`; the
+   comment before `resolve_result_type` in
+   `compiler/src/check/signatures.rs` names a decision that the
+   code there does not make.
+10. Tests in `compiler/src/tests/undefined_storage.rs`: the two
+   rejecting rows of the token test accept S012 or S100 and
+   have no control; the scalar rows and the host-entry row have
+   no control in their test; the entry half of the export test
+   fails for another cause (`export class`); the mirror rows
+   have no method parameter and no result; no row has a
+   `const` module variable with a written annotation or an
+   inferred static field. The reviewer ran each missing row:
+   each has the verdict of this contract.
+11. A lambda parameter, a function type, and an array element
+   of the type stay S012 (rule 8). `tsc` accepts each. In the
+   corpus twins of M111 these are 16 of 75 rejected files; a
+   string-literal alias is 26.
+12. `JSON.stringify` and `JSON.parse` reject the class (rule 7).
+   The form that omits the key of an absent field is not built.
 
 ### 455.4 Amended sections
 
@@ -161,3 +247,70 @@ absent field, and `node` writes no key.
 - §195.1 rule 6: a field and a module variable whose type
   comes from an initializer are legal.
 - §451.1 rule 7: the three positions are legal.
+
+### 455.5 Phase Review
+
+*(Added 2027-01-01.)* Four rounds and three reviews, each
+review by a fresh reviewer on the tree against `92e10b45`.
+
+- Round 1: the prototype of M111 with no switch, rules 6 and
+  7, the texts. Round 2: corpus only; `a641` and `a642` print
+  a value for each position and type, and `r429`, `r430`, and
+  `r743` have the name of the form that they hold.
+- The matrix of the coding agent, each program with its `null`
+  twin: 1,246 pairs; none accepted that `tsc` rejects; each
+  accepted program that runs equals `node`; 30 equal on the
+  ship tier. Where `tsc` accepts both twins and the pin
+  accepts the `null` twin, each rejected program has a cause
+  in rules 2, 6, 7, or 8.
+- Review 1, on the tree of round 2: CRITICAL 0, MAJOR 2, MINOR
+  7. 536 programs. None accepted that `tsc` rejects; no output
+  differs from `node`; 23 programs equal on the ship tier.
+  MAJOR 1: a call that infers its type arguments and has a
+  contextual type gave S012 at the declaration
+  (`const t: A = must(gu(true))`): the inference resolved the
+  annotation with the resolver that has no permit. MAJOR 2:
+  the token as an argument of an inferred call was S012
+  (`new Nd("a", undefined)`). The contract, the matrix, and
+  the entries had explicit type arguments only. Rules 5a and
+  10 followed.
+- Round 3: the record of rule 10; `resolve_storage_type` and
+  the permit of a result and of a local are removed; rule 5a;
+  `a643`. The generic matrix with the call axis: 498 pairs,
+  none accepted that `tsc` rejects, 244 accepted with the
+  output of `node`.
+- Review 2, on the tree of round 3: CRITICAL 0, MAJOR 1, MINOR
+  7. About 460 programs. No false S012 in a legal position:
+  functions, static and instance generic methods, generic
+  constructors, interface methods, `async`, generators, nested
+  functions, imports and re-exports, and locals of each
+  statement, with explicit and inferred calls and five
+  contexts. About 45 illegal forms stay rejected; a numeric
+  and a string instance of one generic class in one program
+  give S011 for the numeric one only; equal offsets in two
+  modules do not share a record. MAJOR: the S012 of a module
+  variable `boolean | undefined` named the module variable as
+  legal; rule 2 and the `r13` item of §455.2 stated two codes.
+  Round 4 gave that variable the S011 of rule 2, made a local
+  of a module-level block a local again, and removed the
+  permit of a mirror `declare class`.
+- Review 3, on the tree of round 4: CRITICAL 0, MAJOR 0, MINOR
+  7 (§455.3 items 5 to 10). About 265 programs. No verdict and
+  no output differs from the tree of round 3 apart from the
+  intended changes; 60 programs that mix the positions equal
+  `node`; each `| undefined` position of a mirror `declare`
+  form is S012.
+- `check` and `run` of 1,573 files of `corpus/` and
+  `examples/` (coding-agent reports): against the pin, the
+  entries of §455.2 and `r13`; texts of the position lists in
+  six other reject entries.
+- `check` over `corpus/accept`, medians of five after round 1:
+  5.157 s at the pin and 5.171 s. No new unit test takes more
+  than 0.5 s.
+- Not run by a review: the interpreter as a separate run, a
+  Worker message (both spellings are S100 there), a
+  `@Descriptor` member, the run of a mirror class.
+- Gate, on the tree of round 4, with no other process:
+  `gate full 92e10b459ea348b4ec6e064bebae971cea018783 dirty:64 debug 4961/0/10 release 4938/0/10 skips 2/0 clippy 5/10/12 goldens-moved 1 exit 0`.
+  The golden that moves is the LIR text of the corpus, by the
+  blocks of `a641` to `a643`. Linux and Windows: not run.

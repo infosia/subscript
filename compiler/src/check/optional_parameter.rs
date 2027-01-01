@@ -44,7 +44,11 @@ pub(crate) fn place_rejection(
     match place {
         OptionalPlace::Function => (
             RejectionSite::OptionalParameter,
-            format!("an optional parameter of type `{ty}` has a `null` absence and an `undefined` absence; write `{name}: {ty} = null`"),
+            if ty.contains("undefined") {
+                format!("an optional parameter `{name}` already permits absence; an explicit `{ty}` annotation is not supported")
+            } else {
+                format!("an optional parameter of type `{ty}` has a `null` absence and an `undefined` absence; write `{name}: {ty} = null`")
+            },
         ),
         OptionalPlace::Lambda => (
             RejectionSite::OptionalLambdaParameter,

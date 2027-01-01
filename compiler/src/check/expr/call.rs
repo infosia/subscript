@@ -1295,7 +1295,9 @@ impl<'p> Checker<'p> {
             let argument = crate::check::argument_expression(arg);
             // compiler.md §412.2: a required position cannot pass absence.
             if prechecked.is_none()
-                && params.get(i).is_some_and(|p| !p.optional)
+                && params.get(i).is_some_and(|p| {
+                    !p.optional && p.ty().absence() != Some(crate::types::Absence::Undefined)
+                })
                 && (if params[i].has_default {
                     self.reject_optional_default_read(
                         argument,
@@ -1380,7 +1382,7 @@ impl<'p> Checker<'p> {
                 self.permit_descriptor(argument, crate::check::descriptor_read::Permit::Value);
             }
             let mut checked = prechecked.unwrap_or_else(|| {
-                self.check_expr(
+                self.check_storage_initializer(
                     crate::check::argument_expression(arg),
                     param_ty.as_ref(),
                     fx,

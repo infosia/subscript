@@ -243,7 +243,7 @@ Header guidance:
 
 ### S012
 
-`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local; the `undefined` token is also legal in the initializer of a local with a written `T | undefined` type, at optional arguments, and as an assignment value, a conditional operand, or a nullish fallback for a `T | undefined` type.
+`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local, a field, a required parameter, or a module variable; the `undefined` token is also legal in the initializer of a local, field, or module variable with a `T | undefined` type, at required `T | undefined` arguments, at optional arguments, and as an assignment value, a conditional operand, or a nullish fallback for a `T | undefined` type.
 
 Pinned corpus: [`corpus/reject/r422-undefined-bare-return.ts`](../corpus/reject/r422-undefined-bare-return.ts), line 14.
 

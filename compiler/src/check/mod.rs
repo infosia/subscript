@@ -11,6 +11,7 @@
 type CompletedExpression = (hir::Expr, Vec<(SyntheticOwnerKind, Vec<hir::Stmt>)>);
 
 use crate::check::rejection::{diagnostic, RejectionSite};
+mod annotation_positions;
 mod assignment_flow;
 #[cfg(test)]
 mod assignment_narrowing;
@@ -1040,11 +1041,10 @@ pub(crate) struct Checker<'p> {
     /// True while the checker resolves the `get` or `set` method of a class
     /// with an index signature: `?` keeps its rejection (compiler.md §406 rule 8).
     pub index_accessor_method: bool,
-    /// True while the next resolved annotation is the declared result of a
-    /// module-level function declaration or a class method, the one
-    /// position of `T | undefined` (compiler.md §195.1 rule 4). The type
-    /// resolution reads and clears it, so a nested position never sees it.
-    pub undefined_result: bool,
+    /// Optional annotations rejected with parameter-specific text (§455.1 rule 9).
+    pub undefined_optional_annotations: HashMap<(usize, oxc_span::Span), String>,
+    /// Annotation identities permitted by §455.1 rule 10.
+    pub undefined_annotations: HashSet<(usize, oxc_span::Span)>,
     /// True while resolving a boundary position that accepts a wire-mapped
     /// alias: a foreign-function signature, a boundary-struct member, or a
     /// mirror-class constructor parameter (§50.2, §52.2).

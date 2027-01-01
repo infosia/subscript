@@ -25,6 +25,44 @@ use super::exception::ErrorKind;
 use super::{Checker, FnCtx};
 
 impl<'p> Checker<'p> {
+    // §455.1 rule 7: JSON cannot preserve the undefined field spelling.
+    fn json_undefined_field(&mut self, ty: &Type) -> Option<String> {
+        fn visit(
+            checker: &mut Checker<'_>,
+            ty: &Type,
+            seen: &mut HashSet<ClassId>,
+        ) -> Option<String> {
+            match checker.apparent_type(ty) {
+                Type::Array(element)
+                | Type::FixedArray(element, _)
+                | Type::Nullable(element, _) => visit(checker, &element, seen),
+                Type::Class(id) if seen.insert(id) => {
+                    let class = checker.classes[id.0].name.clone();
+                    let fields =
+                        crate::check::initializer::field_inputs(&checker.classes[id.0].fields);
+                    for field in fields {
+                        let ty = checker.field_type(id, &field);
+                        if let Type::Nullable(inner, crate::types::Absence::Undefined) = &ty {
+                            let name = checker.type_name(inner);
+                            let inner = if matches!(checker.apparent_type(inner), Type::Func(..)) {
+                                format!("({name})")
+                            } else {
+                                name
+                            };
+                            return Some(format!("class `{class}` has field `{}` of the `undefined` spelling; use `{}: {inner} | null = null`", field.name, field.name));
+                        }
+                        if let Some(message) = visit(checker, &ty, seen) {
+                            return Some(message);
+                        }
+                    }
+                    None
+                }
+                _ => None,
+            }
+        }
+        visit(self, ty, &mut HashSet::new())
+    }
+
     fn json_call(&self, function: JsonFn, args: Vec<hir::Expr>, ty: Type, pos: &Pos) -> hir::Expr {
         hir::Expr {
             source_end: 0,
@@ -106,6 +144,13 @@ impl<'p> Checker<'p> {
             };
         }
         let field_diagnostics = self.diags.len();
+        if let Some(message) = self.json_undefined_field(&value.ty) {
+            self.reject_subset(RejectionSite::JsonStringifyDomain, message, member_pos);
+            return self.err_expr(pos);
+        }
+        if self.diags.len() != field_diagnostics {
+            return self.err_expr(pos);
+        }
         let holds_error = self.type_holds_error(&value.ty);
         if self.diags.len() != field_diagnostics {
             return self.err_expr(pos);

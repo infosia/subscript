@@ -25,6 +25,7 @@ mod promise_input;
 mod promise_resolve;
 mod removal;
 mod type_alias;
+mod undefined_storage;
 mod worker_affinity;
 mod worker_arrow;
 mod worker_receive;

@@ -881,7 +881,7 @@ fn undefined_parameter_without_question_token_is_storage() {
         _ => panic!("reference parameter"),
     };
     *parameter = hir::Param::new("a", ty, parameter.pos.clone());
-    assert!(!super::undefined_spelling::outside_value_diagnostics(&mut module).is_empty());
+    assert!(super::undefined_spelling::outside_value_diagnostics(&mut module).is_empty());
 }
 
 /// §416 rule 8: multiple parameters and async methods. Cost: two checker calls.
