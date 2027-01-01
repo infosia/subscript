@@ -49,7 +49,8 @@ Problem, measured at the pin `ee65e587`:
    (S012). *(Amended by §416: an optional parameter `name?: T` of a
    reference type has the type `T | undefined`, with no written
    annotation of it. Amended by §451: the annotation of a local is
-   legal.)* This includes a parameter, a field, a type
+   legal. Amended by §455: a field, a required parameter, and a
+   module variable are legal.)* This includes a parameter, a field, a type
    argument, a type alias, a function type, an arrow result, an
    `async` result (`Promise<T | undefined>`), and a generator result.
 6. **The whole type of a value.** The `undefined` spelling is legal as
@@ -58,7 +59,8 @@ Problem, measured at the pin `ee65e587`:
    level is rejected (S012): an array literal element, an inferred
    type argument, and a closure result. A module variable and a field
    whose type comes from an initializer are storage, not a local, so
-   the spelling is rejected there too.
+   the spelling is rejected there too. *(Amended by §455: the
+   spelling is legal there.)*
 7. A `let` local of the `undefined` spelling accepts an assignment of a
    value of the same type.
 

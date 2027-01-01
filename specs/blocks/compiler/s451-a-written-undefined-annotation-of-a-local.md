@@ -78,6 +78,8 @@ it.
    an `async` result, and a generator result.
    `T | null | undefined` stays S011. `let a: undefined` stays
    S012.
+   *(Amended by §455: a field, a required parameter, and a
+   module variable are legal.)*
 8. **The text.** The S012 text of the position names the local:
    "`T | undefined` is legal only as the result type of a
    function declaration or a class method, and as the type of
