@@ -412,7 +412,7 @@ operand of an absence comparison. `===` and `!==` across the two
 spellings are rejected: `node` gives `false` there, also when both
 values are absent. Each other position of `| undefined` stays
 rejected. Accept: `a373`–`a376`. Reject: `r422`–`r427`,
-`r429`–`r439`.
+`r433`, `r435`–`r439`.
 *Revised 2026-12-31 (`compiler.md` §450):* the `undefined` token is
 a value at the right side of `=`, as an operand of `?:`, and as the
 right operand of `??`, where the other type is `T | undefined`, or
@@ -421,7 +421,7 @@ in `?:` a type `T` with a nullable form. Accept: `a636`. Reject:
 *Revised 2026-12-31 (`compiler.md` §451):* a `T | undefined`
 annotation is legal as the declared type of a local. A `let` local
 of the type with no initializer has the absence as its first value.
-Accept: `a637`. Reject: `r741`–`r743`.
+Accept: `a637`. Reject: `r741`, `r742`.
 *Revised 2027-01-01 (`compiler.md` §455):* the type is legal for a
 field, a parameter property, a required parameter of a function
 declaration, of a method, and of a constructor, and a module
@@ -430,8 +430,22 @@ absent. A function with such a parameter can only be called. A
 class with such a field has no JSON form: JavaScript omits the key
 of an absent field. A lambda parameter, a function type, a type
 argument, an array element, and a type alias stay rejected.
-Accept: `a641`–`a643`. Reject: `r429`, `r430`, `r743`,
-`r762`–`r767`.
+Accept: `a641`–`a643`. Reject: `r762`–`r764`, `r766`, `r767`.
+*Revised 2027-01-02 (`compiler.md` §458):* the type `T | undefined`
+is legal in each position where `T | null` is legal: a type that
+inference builds, a type argument, an array element, a `Map` value,
+a function type, a lambda parameter, an arrow result, and a type
+alias. A function with such a parameter or result is a value.
+`JSON.stringify` of a value whose type has the `undefined` spelling
+at its top level is rejected: JavaScript gives `undefined`, not a
+string. `sort` on an array with such an element type is rejected:
+JavaScript puts each `undefined` element last and does not call the
+comparator for it. `JSON.parse` to a type that holds the `undefined`
+spelling at any depth is rejected: a `null` of the text is `null` in
+JavaScript. A default parameter whose type has the spelling at its
+top level is rejected, also when the type comes from the
+initializer: JavaScript gives the default for an `undefined`
+argument. Accept: `a646`. Reject: `r772`–`r776`.
 
 Accept: `a17`, `a91` (Q32 aliases). Reject: `r12-general-union`
 (`i32 | string` field; `tsc`-clean), `r13-undefined` (`undefined` in

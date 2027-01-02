@@ -1,8 +1,9 @@
-// corpus: accept/a566-json-parse-undefined-result
-// purpose: JSON.parse preserves undefined function results and optional parameters.
+// corpus: reject/r776-json-parse-undefined-context
+// purpose: Reject JSON.parse with an undefined contextual result.
 // exercises: JSON, functions, methods
-// questions: Q9
-// tsc: accepts; js-comparable: yes
+// questions: compiler.md §458
+// tsc: accepts
+// expected-error: S012
 class P { n: i32 = 1; }
 function load(s: string): P | undefined { return JSON.parse(s); }
 class Loader { load(s: string): P | undefined { return JSON.parse(s); } }

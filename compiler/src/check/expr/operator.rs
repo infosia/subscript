@@ -1236,7 +1236,16 @@ impl<'p> Checker<'p> {
         }
         let arg = match &y.argument {
             Some(arg) => {
-                let mut e = self.check_expr(arg, known_yield.as_ref(), fx);
+                let mut e = known_yield
+                    .as_ref()
+                    .and_then(|ty| {
+                        self.undefined_value_at(arg, ty, false, fx)
+                            .map(|mut value| {
+                                value.ty = ty.clone();
+                                value
+                            })
+                    })
+                    .unwrap_or_else(|| self.check_expr(arg, known_yield.as_ref(), fx));
                 match &known_yield {
                     Some(t) => self.require_expr_assignable(&mut e, &t.clone(), fx, "yield"),
                     None => {

@@ -293,8 +293,20 @@ impl Checker<'_> {
             (_, true) => RejectionSite::IndexedAssignmentChecked,
             (_, false) => RejectionSite::IndexedAssignmentUnchecked,
         };
+        let absence = if self.apparent_type(&expression.ty).absence()
+            == Some(crate::types::Absence::Undefined)
+        {
+            "undefined"
+        } else {
+            "null"
+        };
+        let use_value = if use_site == RejectionSite::NullableCall {
+            "/* call v with the original arguments */"
+        } else {
+            "v.x"
+        };
         self.reject_subset(site, format!(
-            "`{}` may be null here; copy the element to a `const` local and test the local\nnote: const v = xs[i]; if (v !== null) {{ v.x }}",
+            "`{}` may be {absence} here; copy the element to a `const` local and test the local\nnote: const v = xs[i]; if (v !== {absence}) {{ {use_value} }}",
             self.type_name(&expression.ty),
         ), pos);
         true

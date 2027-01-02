@@ -608,18 +608,6 @@ impl<'p> Checker<'p> {
             );
             return self.err_expr(pos);
         }
-        if let Some(parameter) = sig
-            .params
-            .iter()
-            .find(|p| !p.optional && p.ty().absence() == Some(crate::types::Absence::Undefined))
-        {
-            self.reject_subset(RejectionSite::OptionalParameterFunctionValue,
-                format!("`{f}` has parameter `{}` of type `T | undefined`, so it can only be called; pass a lambda that calls `{f}`", parameter.name), pos.clone());
-            return self.err_expr(pos);
-        }
-        if self.undefined_result_value(&sig.ret, &pos) {
-            return self.err_expr(pos);
-        }
         // compiler.md §406 rule 8: a lambda that calls the function is the
         // accepted form of a value.
         if sig.params.iter().any(|parameter| parameter.optional) {
@@ -811,37 +799,7 @@ impl<'p> Checker<'p> {
                 let direct_value = self.initializer_root == Some(id.span);
                 self.module_function_value(f, direct_value, pos)
             }
-            Some(ScopeItem::GenericFunc(symbol)) => {
-                let parameter = self.generic_fns.get(&symbol).and_then(|template| {
-                    template
-                        .function
-                        .params
-                        .items
-                        .iter()
-                        .find(|parameter| {
-                            !parameter.optional
-                                && parameter
-                                    .type_annotation
-                                    .as_ref()
-                                    .is_some_and(|annotation| {
-                                        super::super::annotation_positions::has_undefined(
-                                            &annotation.type_annotation,
-                                        )
-                                    })
-                        })
-                        .map(|parameter| {
-                            self.prog
-                                .snippet(parameter.pattern.span())
-                                .unwrap_or_default()
-                                .to_owned()
-                        })
-                });
-                if let Some(parameter) = parameter {
-                    self.reject_subset(RejectionSite::OptionalParameterFunctionValue,
-                        format!("`{name}` has parameter `{parameter}` of type `T | undefined`, so it can only be called; pass a lambda that calls `{name}`"), pos.clone());
-                    return self.err_expr(pos);
-                }
-
+            Some(ScopeItem::GenericFunc(_)) => {
                 self.reject_subset(
                     RejectionSite::GenericFunctionValue,
                     format!(

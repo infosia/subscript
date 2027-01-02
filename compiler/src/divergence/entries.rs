@@ -351,7 +351,6 @@ impl Divergence {
             Divergence::UndefinedResultReturn => undefined_result::UNDEFINED_RESULT_RETURN,
             Divergence::StrictEqualityAcrossSpellings => undefined_result::STRICT_EQUALITY_ACROSS_SPELLINGS,
             Divergence::UndefinedResultBoundary => undefined_result::UNDEFINED_RESULT_BOUNDARY,
-            Divergence::UndefinedResultFunctionValue => undefined_result::UNDEFINED_RESULT_FUNCTION_VALUE,
             Divergence::NullableElementSearch => undefined_result::NULLABLE_ELEMENT_SEARCH,
             Divergence::UndefinedEqualityPair => builtin_calls::UNDEFINED_EQUALITY_PAIR,
             Divergence::UndefinedEqualityNonMember => builtin_calls::UNDEFINED_EQUALITY_NON_MEMBER,

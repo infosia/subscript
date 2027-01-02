@@ -873,7 +873,15 @@ impl<'p> Checker<'p> {
                         // compiler.md §383 rule 1: the whole body is a return operand.
                         self.mark_typed_use(e, crate::check::staying::TypedUse::Return);
                         let mut checked = match &ret {
-                            Some(ret) => self.check_expr_as(e, Some(ret), result_kind, fx),
+                            Some(ret) => self
+                                .undefined_value_at(e, ret, false, fx)
+                                .map(|mut value| {
+                                    value.ty = ret.clone();
+                                    value
+                                })
+                                .unwrap_or_else(|| {
+                                    self.check_expr_as(e, Some(ret), result_kind, fx)
+                                }),
                             None => {
                                 let saved_operand =
                                     std::mem::replace(&mut self.inferring_result_operand, true);

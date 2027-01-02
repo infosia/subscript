@@ -451,7 +451,7 @@ impl<'p> Checker<'p> {
                 && pattern_type_ann(d).is_some_and(|ann| {
                     super::type_reference_name(Some(&ann.type_annotation)) == Some("TaskGroup")
                 });
-            // §455.1 rule 10: the declaration record permits the whole local annotation.
+            // §458.1: the declaration record permits the whole local annotation.
             let ann = pattern_type_ann(d).map(|ann| self.resolve_type(&ann.type_annotation));
             self.task_group_type = saved_group_type;
             let saved_group_local = self.task_group_local;

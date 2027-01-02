@@ -812,7 +812,7 @@ fn undefined_entries_give_their_section_195_rows() {
         checked += 1;
     }
     assert_eq!(
-        checked, 15,
+        checked, 12,
         "§195 rejected positions and the scalar annotation of §455.1 rule 2"
     );
 }

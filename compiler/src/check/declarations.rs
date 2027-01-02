@@ -785,21 +785,6 @@ impl<'p> Checker<'p> {
             );
             return;
         }
-        if let ast::TSType::TSUnionType(union) = &alias.type_annotation {
-            // §195.1 rule 5: a type alias is not the result position.
-            if let Some(member) = union
-                .types
-                .iter()
-                .find(|member| matches!(&**member, ast::TSType::TSUndefinedKeyword(_)))
-            {
-                self.reject_subset(
-                    RejectionSite::UndefinedUnionMember,
-                    "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local, a field, a required parameter, or a module variable",
-                    self.pos(member.span()),
-                );
-                return;
-            }
-        }
         let Some(members) = string_alias_members(&alias.type_annotation) else {
             // §202 rule 1: a second name of the aliased type, which
             // resolves after every module name is bound (rule 3).

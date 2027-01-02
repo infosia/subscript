@@ -3,9 +3,9 @@
 use super::DivergenceEntry;
 
 pub(super) const UNDEFINED_RESULT_POSITION: DivergenceEntry = DivergenceEntry {
-    ts: "class Box {} type F = (b: Box | undefined) => void;",
-    subscript: "class Box {} type F = (b: Box | null) => void;",
-    why: "Written undefined unions permit locals, declaration results, fields, required parameters and module variables (§455). Function types reject this spelling.",
+    ts: "class Box {} function f(b: Box | undefined = undefined): void {}",
+    subscript: "class Box {} function f(b: Box | null = null): void {}",
+    why: "A default parameter cannot have the `undefined` spelling (§458.1 rule 3).",
     collision: "C7",
 };
 
@@ -17,9 +17,9 @@ pub(super) const UNDEFINED_NULL_UNION: DivergenceEntry = DivergenceEntry {
 };
 
 pub(super) const UNDEFINED_SPELLING_OUTSIDE_VALUE: DivergenceEntry = DivergenceEntry {
-    ts: "class Box { v: i32 = 1; }\nfunction pick(): Box | undefined { return undefined; }\nfunction count(): i32 { const xs = [pick()]; return xs.length; }",
-    subscript: "class Box { v: i32 = 1; }\nfunction pick(): Box | undefined { return undefined; }\nfunction count(): i32 { const xs: Box[] = []; const b = pick(); if (b !== undefined) { xs.push(b); } return xs.length; }",
-    why: "The `undefined` spelling permits values, locals, results, fields, required parameters and module variables (§455); containers, type arguments and closure results reject it.",
+    ts: "class Box {} function f(x:Box|undefined):string{return JSON.stringify(x);}",
+    subscript: "class Box {} function f(x:Box|undefined):string{if(x===undefined)return \"absent\";return JSON.stringify(x);}",
+    why: "JSON.stringify gives JavaScript undefined for an absent value. Test the absence first (§458.1 rule 4).",
     collision: "C7",
 };
 
@@ -41,13 +41,6 @@ pub(super) const UNDEFINED_RESULT_BOUNDARY: DivergenceEntry = DivergenceEntry {
     ts: "class Box { v: i32 = 1; }\nexport function pick(): Box | undefined { return undefined; }",
     subscript: "class Box { v: i32 = 1; }\nfunction pick(): Box | undefined { return undefined; }\nexport function main(): void { print(`${pick() === undefined}`); }",
     why: "C has one null pointer, and the host reads an absent result as `NULL`, so a crossing function has no `T | undefined`.",
-    collision: "C7",
-};
-
-pub(super) const UNDEFINED_RESULT_FUNCTION_VALUE: DivergenceEntry = DivergenceEntry {
-    ts: "class Box { v: i32 = 1; }\nfunction pick(): Box | undefined { return undefined; }\nfunction absent(): boolean { const f = pick; return f() === undefined; }",
-    subscript: "class Box { v: i32 = 1; }\nfunction pick(): Box | undefined { return undefined; }\nfunction absent(): boolean { return pick() === undefined; }",
-    why: "A function type cannot name a `T | undefined` result, so a function whose result is `T | undefined` is only a callee.",
     collision: "C7",
 };
 

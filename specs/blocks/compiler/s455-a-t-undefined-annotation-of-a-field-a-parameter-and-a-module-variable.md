@@ -89,6 +89,7 @@ absent field, and `node` writes no key.
    with the text form of §416 for an optional parameter: it
    names the parameter and the lambda that calls the function.
    A function type holds no `undefined` spelling (rule 8).
+   *(Replaced by §458.1 rule 2.)*
 7. **A class with a field of the `undefined` spelling has no
    JSON form.** `JSON.stringify` of a value and `JSON.parse`
    to a type are rejected where the type has such a field,
@@ -97,7 +98,8 @@ absent field, and `node` writes no key.
    names the class and the field, and it shows the form
    `f: T | null = null`. The reason is the output: JavaScript
    omits the key of an absent field, and the helper has one
-   form of absence.
+   form of absence. *(Amended by §458.1 rule 4a: `JSON.parse`
+   to such a type is S012.)*
 8. **Each other position stays rejected** (S012): a lambda
    parameter, a function type, a type argument, a type alias,
    an arrow result, an `async` result, a generator result, an
@@ -108,7 +110,10 @@ absent field, and `node` writes no key.
    entry export and a `declare function`. A declaration of a
    mirror file (`declare class`) keeps its S012 in each
    position (§195.6 rule 1). A `@Descriptor`
-   member keeps the rules of §441.
+   member keeps the rules of §441. *(Amended by §458.1 rule 1:
+   the type positions of this rule are legal. The default
+   value, the optional property, the `@ValueType` field, the C
+   boundary, and the mirror file keep their rejection.)*
 9. **The text.** Each S012 text that lists the positions of
    the type or of the token names the field, the parameter,
    and the module variable. No text names one of them as

@@ -1463,3 +1463,33 @@ fn undefined_string_assignment_equality_orders() {
         }
     }
 }
+
+// §458: one corpus program, interpreter and JIT; 0.252 s measured.
+#[test]
+fn undefined_nested_corpus_matches_interpreter_and_jit() {
+    let accept = corpus::corpus_accept();
+    let id = "a646-undefined-below-the-top-level";
+    let module = lower_entry(&accept, id);
+    let golden = corpus::golden_bytes(&accept, id);
+    assert_eq!(
+        interpret(&module).expect("undefined nesting interprets"),
+        golden
+    );
+    assert_eq!(
+        run_jit(&corpus::entry_sources(&accept, id)).expect("undefined nesting JIT"),
+        golden
+    );
+}
+
+// §458.1 rule 8: top-level descriptor spelling keeps the pin output.
+#[test]
+fn descriptor_top_level_undefined_interprets() {
+    let source = r#"class A { constructor(public n: i32) {} }
+function g(n: i32): A | undefined { return n === 0 ? undefined : new A(n); }
+@Descriptor class Opt { target!: A | undefined; name?: string = "x"; }
+class W { t: A | undefined; constructor(o: Opt) { this.t = o.target; } }
+export function main(): void { const w = new W({ target: g(1) }); print(`${w.t === undefined}`); }"#;
+    let hir = check_program(&[SourceFile::entry("main.ts", source)]).unwrap();
+    let lir = lower_module(&hir).unwrap();
+    assert_eq!(interpret(&lir).unwrap(), b"false\n");
+}

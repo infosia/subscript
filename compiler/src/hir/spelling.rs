@@ -4,7 +4,7 @@
 //! HIR carries the `null` spelling only: [`erase_undefined`] maps each
 //! `undefined` spelling to `null` once, when the checker assembles the
 //! module. One walk visits every type that the module holds, so the check
-//! of §195.1 rule 6 and the erasure read the same slots.
+//! of §458.1 rule 3 and the erasure read the same slots.
 
 use super::{Callee, Expr, ExprKind, Function, HirChildMut, Module, Stmt};
 use crate::diag::Pos;
@@ -13,22 +13,14 @@ use crate::types::Type;
 /// The kind of HIR position that holds a type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TypeSlot {
-    /// The type of an expression.
-    Expression,
-    /// The type of a local: a declaration, a read, a capture, or a loop,
-    /// `catch`, or `using` binding.
-    Local,
-    /// The declared result of a module-level function or a class method.
-    FunctionResult,
-    /// Other storage or signatures: a lambda result, an index signature, a foreign signature,
-    /// or a type argument of a storage-byte operation.
+    /// A value type that has no boundary restriction.
+    Value,
+    /// A host boundary or storage-byte operation.
     Storage,
-    /// A class field (§455.1).
-    Field,
-    /// A required declaration parameter (§455.1).
-    Parameter,
-    /// A module variable or static field (§455.1).
-    Global,
+    /// A class index signature (§458.1 rule 3).
+    IndexSignature,
+    /// A source parameter with a default (§458.1 rule 3).
+    DefaultParameter,
 }
 
 /// Visits every type slot of the module in declaration order.
@@ -71,14 +63,22 @@ pub(crate) fn classes_and_globals(
 ) {
     for class in &mut module.classes {
         for field in &mut class.fields {
-            visit(&mut field.ty, TypeSlot::Field, &field.pos);
+            visit(&mut field.ty, TypeSlot::Value, &field.pos);
             if let Some(init) = &mut field.init {
                 expression(init, visit);
             }
         }
         if let Some(signature) = &mut class.index_signature {
-            visit(&mut signature.index_ty, TypeSlot::Storage, &class.pos);
-            visit(&mut signature.element_ty, TypeSlot::Storage, &class.pos);
+            visit(
+                &mut signature.index_ty,
+                TypeSlot::IndexSignature,
+                &class.pos,
+            );
+            visit(
+                &mut signature.element_ty,
+                TypeSlot::IndexSignature,
+                &class.pos,
+            );
         }
         if let Some(constructor) = &mut class.ctor {
             function(constructor, visit);
@@ -88,7 +88,7 @@ pub(crate) fn classes_and_globals(
         }
     }
     for global in &mut module.globals {
-        visit(&mut global.ty, TypeSlot::Global, &global.pos);
+        visit(&mut global.ty, TypeSlot::Value, &global.pos);
         expression(&mut global.init, visit);
     }
 }
@@ -97,19 +97,17 @@ pub(crate) fn classes_and_globals(
 pub(crate) fn function(declared: &mut Function, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
     for parameter in &mut declared.params {
         // compiler.md §416 rule 1: the declaration permits this parameter slot.
-        let slot = if declared.synthesized_helper {
-            TypeSlot::Storage
-        } else if parameter.optional {
-            TypeSlot::Local
+        let slot = if !parameter.optional && parameter.default.is_some() {
+            TypeSlot::DefaultParameter
         } else {
-            TypeSlot::Parameter
+            TypeSlot::Value
         };
         visit(&mut parameter.ty, slot, &parameter.pos);
         if let Some(default) = &mut parameter.default {
             expression(default, visit);
         }
     }
-    visit(&mut declared.ret, TypeSlot::FunctionResult, &declared.pos);
+    visit(&mut declared.ret, TypeSlot::Value, &declared.pos);
     for statement in &mut declared.body {
         stmt(statement, visit);
     }
@@ -119,15 +117,15 @@ fn stmt(statement: &mut Stmt, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) 
     match statement {
         Stmt::Let { ty, pos, .. }
         | Stmt::ForOf { ty, pos, .. }
-        | Stmt::GeneratorForOf { ty, pos, .. } => visit(ty, TypeSlot::Local, pos),
+        | Stmt::GeneratorForOf { ty, pos, .. } => visit(ty, TypeSlot::Value, pos),
         Stmt::Try {
             binding: Some((_, ty)),
             pos,
             ..
-        } => visit(ty, TypeSlot::Local, pos),
+        } => visit(ty, TypeSlot::Value, pos),
         Stmt::Using { bindings, .. } => {
             for binding in bindings {
-                visit(&mut binding.ty, TypeSlot::Local, &binding.pos);
+                visit(&mut binding.ty, TypeSlot::Value, &binding.pos);
             }
         }
         Stmt::Expr(_)
@@ -153,9 +151,9 @@ fn stmt(statement: &mut Stmt, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) 
 
 /// Visits every type slot in an expression and its children.
 pub(crate) fn expression(value: &mut Expr, visit: &mut dyn FnMut(&mut Type, TypeSlot, &Pos)) {
-    visit(&mut value.ty, TypeSlot::Expression, &value.pos);
+    visit(&mut value.ty, TypeSlot::Value, &value.pos);
     match &mut value.kind {
-        ExprKind::Local(_, ty, _) => visit(ty, TypeSlot::Local, &value.pos),
+        ExprKind::Local(_, ty, _) => visit(ty, TypeSlot::Value, &value.pos),
         ExprKind::Call {
             callee: Callee::ContextBytes { ty, .. },
             ..
@@ -167,11 +165,16 @@ pub(crate) fn expression(value: &mut Expr, visit: &mut dyn FnMut(&mut Type, Type
             ..
         } => {
             for parameter in params {
-                visit(&mut parameter.ty, TypeSlot::Storage, &parameter.pos);
+                let slot = if !parameter.optional && parameter.default.is_some() {
+                    TypeSlot::DefaultParameter
+                } else {
+                    TypeSlot::Value
+                };
+                visit(&mut parameter.ty, slot, &parameter.pos);
             }
-            visit(ret, TypeSlot::Storage, &value.pos);
+            visit(ret, TypeSlot::Value, &value.pos);
             for capture in captures {
-                visit(&mut capture.ty, TypeSlot::Local, &value.pos);
+                visit(&mut capture.ty, TypeSlot::Value, &value.pos);
             }
         }
         _ => {}

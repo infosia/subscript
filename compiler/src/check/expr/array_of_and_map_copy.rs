@@ -141,8 +141,9 @@ impl<'p> Checker<'p> {
                     self.reject_subset(
                         if matches!(self.apparent_type(&source.ty), Type::Nullable(inner, _) if matches!(self.apparent_type(&inner), Type::Map(..))) { RejectionSite::MapCopyNullableSource } else { RejectionSite::MapCopyNullableNonMap },
                         format!(
-                            "`{}` may be null here; narrow with a null check first",
-                            self.type_name(&source.ty)
+                            "`{}` may be {}",
+                            self.type_name(&source.ty),
+                            if self.apparent_type(&source.ty).absence() == Some(crate::types::Absence::Undefined) { "undefined here; narrow with `!== undefined` first" } else { "null here; narrow with a null check first" }
                         ),
                         source.pos.clone(),
                     );
@@ -205,7 +206,7 @@ impl<'p> Checker<'p> {
                     .filter(|_| !infer)
                     .map(|types| &types[index]);
                 let before = self.diags.len();
-                let value = self.check_expr(part, destination, fx);
+                let value = self.check_storage_initializer(part, destination, fx);
                 if self.diags.len() > before || self.apparent_type(&value.ty) == Type::Error {
                     return true;
                 }

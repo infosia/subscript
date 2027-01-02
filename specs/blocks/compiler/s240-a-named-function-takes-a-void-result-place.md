@@ -125,6 +125,7 @@ contract gained rule 2a, the places of rule 2 beside a spread and in
    "a function whose result is `T | undefined` may only be called" in
    a place with the result `void`. `tsc` accepts it. The lambda of rule
    2 does not read the result, so the C7 reason does not apply to it.
+   *(Closed by §458.1 rule 2.)*
 4. A conditional in the callback place of a built-in method is
    rejected: `[1].forEach(flag ? named : K.twice)`. `tsc` accepts it.
    The context of the place does not reach the branches there. As an

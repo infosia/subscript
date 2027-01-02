@@ -38,7 +38,7 @@ fn flat_nullable_keeps_absence_controls() {
         ("const b:A=n<A | null>(gn());", Some("S005")),
         ("const b:A | null=u(gu());", Some("S011")),
         ("const b:A | undefined=n(gn());", Some("S011")),
-        ("const b:A | undefined=id(gu());", Some("S012")),
+        ("const b:A | undefined=id(gu());", None),
     ] {
         let result = check_one(&format!("{pre} export function main():void{{{body}}}"));
         if let Some(code) = code {

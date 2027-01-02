@@ -217,7 +217,7 @@ impl<'p> Checker<'p> {
             ast::TSType::TSUndefinedKeyword(_) => {
                 self.reject_subset(
                     RejectionSite::UndefinedKeywordAnnotation,
-                    "`undefined` is legal only in `T | undefined`, the result type of a function declaration or a class method, or the type of a local, field, required parameter, or module variable",
+                    "bare `undefined` is not a type; use `T | undefined` (§458)",
                     pos,
                 );
                 Type::Error
@@ -746,10 +746,8 @@ impl<'p> Checker<'p> {
     fn resolve_undefined_union(
         &mut self,
         union: &ast::TSUnionType,
-        span: oxc_span::Span,
         undefined_result: bool,
     ) -> Type {
-        let pos = self.pos(span);
         let has_null = union
             .types
             .iter()
@@ -763,10 +761,11 @@ impl<'p> Checker<'p> {
             return Type::Error;
         }
         if !undefined_result {
-            self.reject_subset(
+            self.reject_with_example(
                 RejectionSite::UndefinedUnionMember,
-                "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local, a field, a required parameter, or a module variable",
-                pos,
+                "the `undefined` spelling cannot occur in a mirror declaration (§458.1 rule 3)",
+                self.pos(union.span),
+                &super::rejection::emission::MIRROR_UNDEFINED,
             );
             return Type::Error;
         }
@@ -802,7 +801,7 @@ impl<'p> Checker<'p> {
         self.reject_subset(
             RejectionSite::NullableNonReference,
             format!(
-                "unions are limited to `Ref | null` and a `Ref | undefined` result, local, field, required parameter, or module variable; `{name} | undefined` is not a reference type union"
+                "nullable unions require a nullable reference or value class; `{name} | undefined` is not a reference type union"
             ),
             self.pos(base.span()),
         );
@@ -837,8 +836,8 @@ impl<'p> Checker<'p> {
             ast::TSType::TSUndefinedKeyword(kw) => Some(kw.span),
             _ => None,
         });
-        if let Some(span) = undefined_member {
-            return self.resolve_undefined_union(union, span, undefined_result);
+        if undefined_member.is_some() {
+            return self.resolve_undefined_union(union, undefined_result);
         }
         if union.types.len() == 2 {
             let (base, has_null) = if is_null(&union.types[1]) {

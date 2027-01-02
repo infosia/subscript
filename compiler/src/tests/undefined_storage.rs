@@ -25,16 +25,16 @@ fn undefined_storage_positions_and_controls() {
         ),
         (
             "function g(a: A | undefined): void {} function h(): void { const f = g; }",
-            false,
+            true,
         ),
         ("class H { f?: A; }", false),
         (
             "class H { get f(): A | undefined { return undefined; } }",
-            false,
+            true,
         ),
-        ("const f = (a: A | undefined): void => {};", false),
+        ("const f = (a: A | undefined): void => {};", true),
         ("class H { static f: A | undefined; }", false),
-        ("type F = (a: A | undefined) => void;", false),
+        ("type F = (a: A | undefined) => void;", true),
         ("function g(a: A | undefined = undefined): void {}", false),
         ("class H { set f(a: A | undefined) {} }", false),
     ];
@@ -46,6 +46,7 @@ fn undefined_storage_positions_and_controls() {
             let code = if body.contains("h.f = null")
                 || body.contains("g();")
                 || body.contains("static f:")
+                || body.contains("set f(")
             {
                 "S100"
             } else {
@@ -116,8 +117,13 @@ fn undefined_storage_json_and_null_controls() {
         let source = format!("class A {{ x: i32 = 1; }} class H {{ f: A | undefined = undefined; }} class W {{ h: H = new H(); }} export function main(): void {{ {action}; }}");
         let diagnostics = check_one(&source).unwrap_err();
         assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
-        assert_eq!(diagnostics[0].code.as_str(), "S014");
-        assert!(diagnostics[0].message.contains("f: A | null = null"));
+        if action.contains("parse") {
+            assert_eq!(diagnostics[0].code.as_str(), "S012");
+            assert!(diagnostics[0].message.contains("null` of the text"));
+        } else {
+            assert_eq!(diagnostics[0].code.as_str(), "S014");
+            assert!(diagnostics[0].message.contains("f: A | null = null"));
+        }
         assert!(check_one(&source.replace("undefined", "null")).is_ok());
     }
 }
@@ -191,7 +197,7 @@ fn undefined_inferred_token_and_controls() {
     }
 }
 
-// §455.1 rule 6: direct calls accepted, function values S012; <0.5 s.
+// §455.1 rule 6: direct calls and function values accepted; invalid uses S100; <0.5 s.
 #[test]
 fn undefined_method_and_generic_function_values() {
     for (declaration, read, call) in [
@@ -214,12 +220,15 @@ fn undefined_method_and_generic_function_values() {
         let source = |body: &str| {
             format!("class A {{ x: i32 = 1; }} {declaration} export function main(): void {{ {body}; }}")
         };
-        let errors =
-            check_one(&source(&format!("const value = {read}"))).expect_err("function value");
-        assert!(
-            errors.iter().any(|error| error.code.as_str() == "S012"),
-            "{errors:?}"
-        );
+        let result = check_one(&source(&format!("const value = {read}")));
+        if read == "H.m" {
+            assert!(result.is_ok(), "{result:?}");
+        } else {
+            assert!(result
+                .unwrap_err()
+                .iter()
+                .any(|e| e.code.as_str() == "S100"));
+        }
         assert!(check_one(&source(call)).is_ok());
     }
 }
@@ -289,7 +298,7 @@ fn undefined_scalar_and_mirror_positions() {
     }
 }
 
-// §455.1 rule 10: imported annotations retain their identity; four checks <0.5 s.
+// §458.1: imported annotations retain their identity; four checks <0.5 s.
 #[test]
 fn undefined_annotation_identity_in_second_module() {
     for call in ["f(gu())", "f<A>(gu())"] {

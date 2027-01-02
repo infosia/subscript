@@ -123861,6 +123861,1200 @@ fn f15 "<module initializer>" kind=ModuleInitializer exported=false generator=fa
     StoreGlobal(GlobalId(0))(%0) @ a642-undefined-storage-flow.ts:9:5
     StoreGlobal(GlobalId(1))(Null:Nullable(Class(ClassId(1)))) @ a642-undefined-storage-flow.ts:10:5
     -> Return { value: None, pos: Pos { file: "a642-undefined-storage-flow.ts", line: 9, col: 5 } }
+===== a646-undefined-below-the-top-level =====
+module initializer=Some(FunctionId(38))
+class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0
+  field d0 "[[kind]]": U32 defaulted=false absence=false foreign=None @ :0:0
+  field d1 "name": Str defaulted=false absence=false foreign=None @ :0:0
+  field d2 "message": Str defaulted=false absence=false foreign=None @ :0:0
+  method m0 "constructor" -> f0
+class c1 "A" value=false descriptor=false boundary=false align=None @ a646-undefined-below-the-top-level.ts:7:7
+  field d3 "n": I32 defaulted=false absence=false foreign=None @ a646-undefined-below-the-top-level.ts:7:30
+  method m1 "constructor" -> f1
+class c2 "V" value=true descriptor=false boundary=false align=None @ a646-undefined-below-the-top-level.ts:8:18
+  field d4 "n": I32 defaulted=false absence=false foreign=None @ a646-undefined-below-the-top-level.ts:8:41
+  method m2 "constructor" -> f2
+class c3 "Holder" value=false descriptor=false boundary=false align=None @ a646-undefined-below-the-top-level.ts:67:7
+  field d5 "a": Nullable(Class(ClassId(1))) defaulted=false absence=false foreign=None @ a646-undefined-below-the-top-level.ts:68:3
+  method m3 "x" -> f3
+  method m4 "x=" -> f4
+class c4 "Box<A | undefined>" value=false descriptor=false boundary=false align=None @ a646-undefined-below-the-top-level.ts:9:7
+  field d6 "value": Nullable(Class(ClassId(1))) defaulted=false absence=false foreign=None @ a646-undefined-below-the-top-level.ts:9:35
+  method m5 "constructor" -> f5
+global g0 "Holder.b": Nullable(Class(ClassId(1))) mutable=true @ a646-undefined-below-the-top-level.ts:69:10
+intrinsic Ambient.0 "Print"
+intrinsic Ambient.1 "Unreachable"
+intrinsic Ambient.2 "Collect"
+intrinsic Ambient.3 "UnsafeDelete"
+intrinsic ContextBytes.0 "BytesOf"
+intrinsic ContextBytes.1 "BytesInto"
+intrinsic ContextBytes.2 "FromBytes"
+intrinsic Math.0 "Abs"
+intrinsic Math.1 "Acos"
+intrinsic Math.2 "Acosh"
+intrinsic Math.3 "Asin"
+intrinsic Math.4 "Asinh"
+intrinsic Math.5 "Atan"
+intrinsic Math.6 "Atanh"
+intrinsic Math.7 "Cbrt"
+intrinsic Math.8 "Ceil"
+intrinsic Math.9 "Cos"
+intrinsic Math.10 "Cosh"
+intrinsic Math.11 "Exp"
+intrinsic Math.12 "Expm1"
+intrinsic Math.13 "Floor"
+intrinsic Math.14 "Log"
+intrinsic Math.15 "Log1p"
+intrinsic Math.16 "Log10"
+intrinsic Math.17 "Log2"
+intrinsic Math.18 "Round"
+intrinsic Math.19 "Sign"
+intrinsic Math.20 "Sin"
+intrinsic Math.21 "Sinh"
+intrinsic Math.22 "Sqrt"
+intrinsic Math.23 "Tan"
+intrinsic Math.24 "Tanh"
+intrinsic Math.25 "Trunc"
+intrinsic Math.26 "Atan2"
+intrinsic Math.27 "Hypot"
+intrinsic Math.28 "Pow"
+intrinsic Math.29 "Max"
+intrinsic Math.30 "Min"
+intrinsic Math.31 "Random"
+intrinsic Math.32 "Clz32"
+intrinsic Math.33 "Imul"
+intrinsic Math.34 "Fround"
+intrinsic Math.35 "F32ToBits"
+intrinsic Math.36 "F32FromBits"
+intrinsic Number.0 "IsNaN"
+intrinsic Number.1 "IsFinite"
+intrinsic Number.2 "IsInteger"
+intrinsic Number.3 "IsSafeInteger"
+intrinsic Number.4 "ParseInt"
+intrinsic Number.5 "ParseFloat"
+intrinsic Number.6 "ToFixed"
+intrinsic Number.7 "ToStringF32"
+intrinsic Number.8 "ToStringF64"
+intrinsic Number.9 "ToExponential"
+intrinsic Number.10 "ToPrecision"
+intrinsic Date.0 "New"
+intrinsic Date.1 "Utc"
+intrinsic Date.2 "Now"
+intrinsic Date.3 "GetUtcFullYear"
+intrinsic Date.4 "GetUtcMonth"
+intrinsic Date.5 "GetUtcDate"
+intrinsic Date.6 "GetUtcDay"
+intrinsic Date.7 "GetUtcHours"
+intrinsic Date.8 "GetUtcMinutes"
+intrinsic Date.9 "GetUtcSeconds"
+intrinsic Date.10 "GetUtcMilliseconds"
+intrinsic Date.11 "ToIso"
+intrinsic Date.12 "ToUtcString"
+intrinsic Json.0 "Begin"
+intrinsic Json.1 "BeginTracked"
+intrinsic Json.2 "Finish"
+intrinsic Json.3 "Raw"
+intrinsic Json.4 "Str"
+intrinsic Json.5 "I32"
+intrinsic Json.6 "U32"
+intrinsic Json.7 "I64"
+intrinsic Json.8 "U64"
+intrinsic Json.9 "F32"
+intrinsic Json.10 "F64"
+intrinsic Json.11 "Bool"
+intrinsic Json.12 "Date"
+intrinsic Json.13 "Null"
+intrinsic Json.14 "Visit"
+intrinsic Json.15 "Leave"
+intrinsic Json.16 "ParseBegin"
+intrinsic Json.17 "ParseEnd"
+intrinsic Json.18 "ParseRoot"
+intrinsic Json.19 "ParseIsKind"
+intrinsic Json.20 "ParseNumberFits"
+intrinsic Json.21 "ParseNumber"
+intrinsic Json.22 "ParseInteger"
+intrinsic Json.23 "ParseBool"
+intrinsic Json.24 "ParseString"
+intrinsic Json.25 "ParseStringEquals"
+intrinsic Json.26 "ParseAliasValue"
+intrinsic Json.27 "ParseArrayLen"
+intrinsic Json.28 "ParseArrayGet"
+intrinsic Json.29 "ParseObjectGet"
+intrinsic Json.30 "ParseFailure"
+intrinsic Json.31 "ParseRecord"
+intrinsic Json.32 "ParseField"
+intrinsic Json.33 "ParseIndex"
+intrinsic Json.34 "ParseRelabel"
+intrinsic Json.35 "ParseMismatch"
+intrinsic String.0 "Slice"
+intrinsic String.1 "IndexOf"
+intrinsic String.2 "LastIndexOf"
+intrinsic String.3 "Includes"
+intrinsic String.4 "StartsWith"
+intrinsic String.5 "EndsWith"
+intrinsic String.6 "CharCodeAt"
+intrinsic String.7 "Split"
+intrinsic String.8 "Trim"
+intrinsic String.9 "TrimStart"
+intrinsic String.10 "TrimEnd"
+intrinsic String.11 "Repeat"
+intrinsic String.12 "PadStart"
+intrinsic String.13 "PadEnd"
+intrinsic String.14 "ToUpperCase"
+intrinsic String.15 "ToLowerCase"
+intrinsic String.16 "Replace"
+intrinsic String.17 "ReplaceAll"
+intrinsic String.18 "Substring"
+intrinsic String.19 "Substr"
+intrinsic String.20 "CharAt"
+intrinsic String.21 "CodePointAt"
+intrinsic String.22 "Concat"
+intrinsic String.23 "At"
+intrinsic String.24 "Normalize"
+intrinsic String.25 "GraphemeLength"
+intrinsic String.26 "SliceGraphemes"
+intrinsic Regex.0 "New"
+intrinsic Regex.1 "Test"
+intrinsic Regex.2 "Source"
+intrinsic Regex.3 "Flags"
+intrinsic Regex.4 "Search"
+intrinsic Regex.5 "Replace"
+intrinsic Regex.6 "ReplaceAll"
+intrinsic Regex.7 "Split"
+intrinsic Regex.8 "MatchStart"
+intrinsic Regex.9 "MatchEnd"
+intrinsic Regex.10 "Global"
+intrinsic Regex.11 "IgnoreCase"
+intrinsic Regex.12 "Multiline"
+intrinsic Regex.13 "DotAll"
+intrinsic Regex.14 "Unicode"
+intrinsic Regex.15 "HasIndices"
+intrinsic Regex.16 "Sticky"
+intrinsic Regex.17 "ToString"
+intrinsic Regex.18 "Literal"
+intrinsic Array.0 "IndexOf"
+intrinsic Array.1 "LastIndexOf"
+intrinsic Array.2 "Includes"
+intrinsic Array.3 "Join"
+intrinsic Array.4 "Slice"
+intrinsic Array.5 "Fill"
+intrinsic Array.6 "Reverse"
+intrinsic Array.7 "Concat"
+intrinsic Array.8 "ForEach"
+intrinsic Array.9 "Map"
+intrinsic Array.10 "Filter"
+intrinsic Array.11 "Reduce"
+intrinsic Array.12 "Some"
+intrinsic Array.13 "Every"
+intrinsic Array.14 "FindIndex"
+intrinsic Array.15 "Sort"
+intrinsic Array.16 "ReduceRight"
+intrinsic Array.17 "Splice"
+intrinsic Array.18 "Shift"
+intrinsic Array.19 "Unshift"
+intrinsic Array.20 "CopyWithin"
+intrinsic Array.21 "At"
+intrinsic Array.22 "Find"
+intrinsic Array.23 "FindLast"
+intrinsic Array.24 "FindLastIndex"
+intrinsic Array.25 "FlatMap"
+intrinsic Map.0 "New"
+intrinsic Map.1 "Size"
+intrinsic Map.2 "Get"
+intrinsic Map.3 "GetOr"
+intrinsic Map.4 "Set"
+intrinsic Map.5 "Has"
+intrinsic Map.6 "Delete"
+intrinsic Map.7 "Clear"
+intrinsic Map.8 "ForEach"
+intrinsic Map.9 "GroupBy"
+intrinsic Set.0 "New"
+intrinsic Set.1 "Size"
+intrinsic Set.2 "Add"
+intrinsic Set.3 "Has"
+intrinsic Set.4 "Delete"
+intrinsic Set.5 "Clear"
+intrinsic Set.6 "ForEach"
+intrinsic Set.7 "Union"
+intrinsic Set.8 "Intersection"
+intrinsic Set.9 "Difference"
+intrinsic Set.10 "SymmetricDifference"
+intrinsic Set.11 "IsSubsetOf"
+intrinsic Set.12 "IsSupersetOf"
+intrinsic Set.13 "IsDisjointFrom"
+intrinsic Worker.0 "Spawn"
+intrinsic Worker.1 "Post"
+intrinsic Worker.2 "Poll"
+intrinsic Worker.3 "Close"
+intrinsic Worker.4 "Join"
+intrinsic Worker.5 "InboxWait"
+intrinsic Worker.6 "InboxPoll"
+intrinsic Worker.7 "OutboxPost"
+intrinsic Worker.8 "Receive"
+intrinsic Text.0 "ErrorToString"
+intrinsic Text.1 "EncodeUri"
+intrinsic Text.2 "EncodeComponent"
+intrinsic Text.3 "DecodeUri"
+intrinsic Text.4 "DecodeComponent"
+intrinsic Text.5 "UriFailure"
+intrinsic Text.6 "ComponentFailure"
+fn f0 "constructor" kind=Constructor { class: ClassId(0), method: MethodId(0) } exported=false generator=false async=false -> Void entry=b0 @ :0:0
+  param %0 "this": Data(Class(ClassId(0))) kind=Receiver storage=None @ :0:0
+  param %1 "kind": Data(U32) kind=Explicit storage=None @ :0:0
+  param %2 "name": Data(Str) kind=Explicit storage=None @ :0:0
+  param %3 "message": Data(Str) kind=Explicit storage=None @ :0:0
+  value %0: Data(Class(ClassId(0))) name=Some("this")
+  value %1: Data(U32) name=Some("kind")
+  value %2: Data(Str) name=Some("name")
+  value %3: Data(Str) name=Some("message")
+  value %4: Address(AddressType { pointee: U32, array_base: None }) name=None
+  value %5: Address(AddressType { pointee: Str, array_base: None }) name=None
+  value %6: Address(AddressType { pointee: Str, array_base: None }) name=None
+  b0 Some("entry"):
+    %4: Address(AddressType { pointee: U32, array_base: None }) = AddressOfField(Class(FieldId(0)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%4, %1) @ :0:0
+    %5: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(1)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%5, %2) @ :0:0
+    %6: Address(AddressType { pointee: Str, array_base: None }) = AddressOfField(Class(FieldId(2)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "", line: 0, col: 0 } }] @ :0:0
+    StoreAddress(%6, %3) @ :0:0
+    -> Return { value: None, pos: Pos { file: "", line: 0, col: 0 } }
+fn f1 "constructor" kind=Constructor { class: ClassId(1), method: MethodId(1) } exported=false generator=false async=false -> Void entry=b0 @ a646-undefined-below-the-top-level.ts:7:11
+  param %0 "this": Data(Class(ClassId(1))) kind=Receiver storage=None @ a646-undefined-below-the-top-level.ts:7:11
+  param %1 "n": Data(I32) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:7:23
+  value %0: Data(Class(ClassId(1))) name=Some("this")
+  value %1: Data(I32) name=Some("n")
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(3)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 7, col: 23 } }] @ a646-undefined-below-the-top-level.ts:7:30
+    StoreAddress(%2, %1) @ a646-undefined-below-the-top-level.ts:7:30
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 7, col: 11 } }
+fn f2 "constructor" kind=Constructor { class: ClassId(2), method: MethodId(2) } exported=false generator=false async=false -> Void entry=b0 @ a646-undefined-below-the-top-level.ts:8:22
+  param %0 "this": Address(AddressType { pointee: Class(ClassId(2)), array_base: None }) kind=Receiver storage=None @ a646-undefined-below-the-top-level.ts:8:22
+  param %1 "n": Data(I32) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:8:34
+  value %0: Address(AddressType { pointee: Class(ClassId(2)), array_base: None }) name=Some("this")
+  value %1: Data(I32) name=Some("n")
+  value %2: Address(AddressType { pointee: I32, array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Address(AddressType { pointee: I32, array_base: None }) = AddressOfField(Class(FieldId(4)))(%0) @ a646-undefined-below-the-top-level.ts:8:41
+    StoreAddress(%2, %1) @ a646-undefined-below-the-top-level.ts:8:41
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 8, col: 22 } }
+fn f3 "x" kind=Method { class: ClassId(3), method: MethodId(3) } exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a646-undefined-below-the-top-level.ts:70:7
+  param %0 "this": Data(Class(ClassId(3))) kind=Receiver storage=None @ a646-undefined-below-the-top-level.ts:70:7
+  value %0: Data(Class(ClassId(3))) name=Some("this")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    %1: Data(Nullable(Class(ClassId(1)))) = LoadField(Class(FieldId(5)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 70, col: 35 } }] @ a646-undefined-below-the-top-level.ts:70:40
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 70, col: 28 } }
+fn f4 "x=" kind=Method { class: ClassId(3), method: MethodId(4) } exported=false generator=false async=false -> Void entry=b0 @ a646-undefined-below-the-top-level.ts:71:7
+  param %0 "this": Data(Class(ClassId(3))) kind=Receiver storage=None @ a646-undefined-below-the-top-level.ts:71:7
+  param %1 "v": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:71:9
+  value %0: Data(Class(ClassId(3))) name=Some("this")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=Some("v")
+  value %2: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) = AddressOfField(Class(FieldId(5)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 71, col: 29 } }] @ a646-undefined-below-the-top-level.ts:71:34
+    StoreAddress(%2, %1) @ a646-undefined-below-the-top-level.ts:71:34
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 71, col: 7 } }
+fn f5 "constructor" kind=Constructor { class: ClassId(4), method: MethodId(5) } exported=false generator=false async=false -> Void entry=b0 @ a646-undefined-below-the-top-level.ts:9:16
+  param %0 "this": Data(Class(ClassId(4))) kind=Receiver storage=None @ a646-undefined-below-the-top-level.ts:9:16
+  param %1 "value": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:9:28
+  value %0: Data(Class(ClassId(4))) name=Some("this")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=Some("value")
+  value %2: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) name=None
+  b0 Some("entry"):
+    %2: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) = AddressOfField(Class(FieldId(6)))(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 9, col: 28 } }] @ a646-undefined-below-the-top-level.ts:9:35
+    StoreAddress(%2, %1) @ a646-undefined-below-the-top-level.ts:9:35
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 9, col: 16 } }
+fn f6 "gx" kind=Free exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a646-undefined-below-the-top-level.ts:12:10
+  param %0 "n": Data(I32) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:12:13
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(Bool) name=None
+  value %2: Data(Nullable(Class(ClassId(1)))) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(Class(ClassId(1))) name=None
+  value %5: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a646-undefined-below-the-top-level.ts:12:10
+    %1: Data(Bool) = Binary(Eq)(%0, Integer(0):I32) @ a646-undefined-below-the-top-level.ts:12:42
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    %2: Data(Nullable(Class(ClassId(1)))) = Coerce(Null:Null) @ a646-undefined-below-the-top-level.ts:12:53
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 12, col: 53 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0))], ownership: [false] })
+  b3(%3: Data(I32)) Some("if.join"):
+    %4: Data(Class(ClassId(1))) = AllocateClass(ClassId(1))() traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 12, col: 80 } }] @ a646-undefined-below-the-top-level.ts:12:80
+    Call(CallTarget { kind: Method(MethodId(1)), parameter_types: [Data(Class(ClassId(1))), Data(I32)], return_type: None })(%4, %3) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 12, col: 80 } }] @ a646-undefined-below-the-top-level.ts:12:80
+    %5: Data(Nullable(Class(ClassId(1)))) = Coerce(%4) @ a646-undefined-below-the-top-level.ts:12:73
+    -> Return { value: Some(Value(ValueId(5))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 12, col: 73 } }
+fn f7 "absent" kind=Free exported=false generator=false async=false -> Bool entry=b0 @ a646-undefined-below-the-top-level.ts:14:10
+  param %0 "a": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:14:17
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("a")
+  value %1: Data(Bool) name=None
+  b0 Some("entry"):
+    %1: Data(Bool) = Binary(Eq)(%0, Null:Null) @ a646-undefined-below-the-top-level.ts:14:53
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 14, col: 46 } }
+fn f8 "value" kind=Free exported=false generator=false async=false -> I32 entry=b0 @ a646-undefined-below-the-top-level.ts:15:10
+  param %0 "a": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:15:16
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("a")
+  value %1: Data(Bool) name=None
+  value %2: Data(Nullable(Class(ClassId(1)))) name=None
+  value %3: Data(Class(ClassId(1))) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %1: Data(Bool) = Binary(Eq)(%0, Null:Null) @ a646-undefined-below-the-top-level.ts:15:45
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    -> Return { value: Some(Constant(Constant { ty: I32, kind: Integer(-1) })), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 15, col: 64 } }
+  b2 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0))], ownership: [false] })
+  b3(%2: Data(Nullable(Class(ClassId(1))))) Some("if.join"):
+    %3: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%2) @ a646-undefined-below-the-top-level.ts:15:84
+    %4: Data(I32) = LoadField(Class(FieldId(3)))(%3) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 15, col: 84 } }] @ a646-undefined-below-the-top-level.ts:15:86
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 15, col: 77 } }
+fn f9 "id<A | undefined>" kind=Free exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a646-undefined-below-the-top-level.ts:18:15
+  param %0 "x": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:13:16
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("x")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 13, col: 27 } }
+fn f10 "[[json.stringify#4.value#0]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Array(Array(Nullable(Class(ClassId(1)))))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Array(Array(Nullable(Class(ClassId(1)))))) name=Some("value")
+  value %2: Data(Str) name=None
+  value %3: Data(U64) name=None
+  value %4: Data(Array(Array(Nullable(Class(ClassId(1)))))) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(U64) name=None
+  value %7: Data(Array(Array(Nullable(Class(ClassId(1)))))) name=None
+  value %8: Data(I32) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(Bool) name=None
+  value %11: Data(Bool) name=None
+  value %12: Data(Str) name=None
+  value %13: Data(U64) name=None
+  value %14: Data(Array(Array(Nullable(Class(ClassId(1)))))) name=None
+  value %15: Data(I32) name=None
+  value %16: Address(AddressType { pointee: Array(Nullable(Class(ClassId(1)))), array_base: Some(ValueId(14)) }) name=None
+  value %17: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %18: Data(I32) name=None
+  value %19: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Str) = StringLiteral("[")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %2) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(0)), Value(ValueId(1)), Constant(Constant { ty: I32, kind: Integer(0) })], ownership: [false, false, false] })
+  b1(%3: Data(U64), %4: Data(Array(Array(Nullable(Class(ClassId(1)))))), %5: Data(I32)) Some("while.cond"):
+    %9: Data(I32) = Length(%4) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %10: Data(Bool) = Binary(Lt)(%5, %9) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(10)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] } }
+  b2 Some("while.body"):
+    %11: Data(Bool) = Binary(Ne)(%5, Integer(0):I32) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(11)), then_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
+  b3(%6: Data(U64), %7: Data(Array(Array(Nullable(Class(ClassId(1)))))), %8: Data(I32)) Some("while.exit"):
+    %19: Data(Str) = StringLiteral("]")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%6, %19) invalidates=[ValueId(1), ValueId(4), ValueId(7)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+  b4 Some("if.then"):
+    %12: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%3, %12) invalidates=[ValueId(1), ValueId(4)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b5 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b6(%13: Data(U64), %14: Data(Array(Array(Nullable(Class(ClassId(1)))))), %15: Data(I32)) Some("if.join"):
+    %16: Address(AddressType { pointee: Array(Nullable(Class(ClassId(1)))), array_base: Some(ValueId(14)) }) = AddressOfIndex { checked: true }(%14, %15) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: IndexRead, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %17: Data(Array(Nullable(Class(ClassId(1))))) = LoadAddress(%16) @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(11)), position: Received, parameter_types: [Data(U64), Data(Array(Nullable(Class(ClassId(1)))))], return_type: None })(%13, %17) invalidates=[ValueId(1), ValueId(4), ValueId(14), ValueId(17)] traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %18: Data(I32) = Binary(Add)(%15, Integer(1):I32) @ <subscript caller position>:0:0
+    CollectionPoll() @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(18))], ownership: [false, false, false] })
+fn f11 "[[json.stringify#4.value#1]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Array(Nullable(Class(ClassId(1))))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Array(Nullable(Class(ClassId(1))))) name=Some("value")
+  value %2: Data(Str) name=None
+  value %3: Data(U64) name=None
+  value %4: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(U64) name=None
+  value %7: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %8: Data(I32) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(Bool) name=None
+  value %11: Data(Bool) name=None
+  value %12: Data(Str) name=None
+  value %13: Data(U64) name=None
+  value %14: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %15: Data(I32) name=None
+  value %16: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(14)) }) name=None
+  value %17: Data(Nullable(Class(ClassId(1)))) name=None
+  value %18: Data(I32) name=None
+  value %19: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Str) = StringLiteral("[")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %2) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(0)), Value(ValueId(1)), Constant(Constant { ty: I32, kind: Integer(0) })], ownership: [false, false, false] })
+  b1(%3: Data(U64), %4: Data(Array(Nullable(Class(ClassId(1))))), %5: Data(I32)) Some("while.cond"):
+    %9: Data(I32) = Length(%4) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %10: Data(Bool) = Binary(Lt)(%5, %9) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(10)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] } }
+  b2 Some("while.body"):
+    %11: Data(Bool) = Binary(Ne)(%5, Integer(0):I32) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(11)), then_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
+  b3(%6: Data(U64), %7: Data(Array(Nullable(Class(ClassId(1))))), %8: Data(I32)) Some("while.exit"):
+    %19: Data(Str) = StringLiteral("]")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%6, %19) invalidates=[ValueId(1), ValueId(4), ValueId(7)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+  b4 Some("if.then"):
+    %12: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%3, %12) invalidates=[ValueId(1), ValueId(4)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b5 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b6(%13: Data(U64), %14: Data(Array(Nullable(Class(ClassId(1))))), %15: Data(I32)) Some("if.join"):
+    %16: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(14)) }) = AddressOfIndex { checked: true }(%14, %15) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: IndexRead, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %17: Data(Nullable(Class(ClassId(1)))) = LoadAddress(%16) @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(12)), position: Received, parameter_types: [Data(U64), Data(Nullable(Class(ClassId(1))))], return_type: None })(%13, %17) invalidates=[ValueId(1), ValueId(4), ValueId(14)] traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %18: Data(I32) = Binary(Add)(%15, Integer(1):I32) @ <subscript caller position>:0:0
+    CollectionPoll() @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(18))], ownership: [false, false, false] })
+fn f12 "[[json.stringify#4.value#2]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=Some("value")
+  value %2: Data(Bool) name=None
+  value %3: Data(Class(ClassId(1))) name=None
+  value %4: Data(U64) name=None
+  value %5: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    %2: Data(Bool) = Binary(Eq)(%1, Null:Null) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 13, type_argument: None, worker_entry: None }), parameter_types: [Data(U64)], return_type: None })(%0) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b2 Some("if.else"):
+    %3: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%1) @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(13)), position: Received, parameter_types: [Data(U64), Data(Class(ClassId(1)))], return_type: None })(%0, %3) traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b3(%4: Data(U64), %5: Data(Nullable(Class(ClassId(1))))) Some("if.join"):
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f13 "[[json.stringify#4.value#3]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Class(ClassId(1))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Class(ClassId(1))) name=Some("value")
+  value %2: Data(Str) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Str) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Str) = StringLiteral("{")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %2) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %3: Data(Str) = StringLiteral("n")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 4, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %3) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %4: Data(Str) = StringLiteral(":")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %4) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %5: Data(I32) = LoadField(Class(FieldId(3)))(%1) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(14)), position: Received, parameter_types: [Data(U64), Data(I32)], return_type: None })(%0, %5) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %6: Data(Str) = StringLiteral("}")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %6) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f14 "[[json.stringify#4.value#4]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(I32) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(I32) name=Some("value")
+  b0 Some("entry"):
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 5, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(I32)], return_type: None })(%0, %1) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f15 "[[json.stringify#4.root]]" kind=SynthesizedHelper exported=false generator=false async=false -> Str entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "value": Data(Array(Array(Nullable(Class(ClassId(1)))))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(Array(Array(Nullable(Class(ClassId(1)))))) name=Some("value")
+  value %1: Data(U64) name=None
+  value %2: Data(Str) name=None
+  b0 Some("entry"):
+    %1: Data(U64) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [], return_type: Some(Data(U64)) })() invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(10)), position: Received, parameter_types: [Data(U64), Data(Array(Array(Nullable(Class(ClassId(1))))))], return_type: None })(%1, %0) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %2: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(U64)], return_type: Some(Data(Str)) })(%1) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f16 "[[json.stringify#10.value#0]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Array(Nullable(Class(ClassId(2))))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Array(Nullable(Class(ClassId(2))))) name=Some("value")
+  value %2: Data(Str) name=None
+  value %3: Data(U64) name=None
+  value %4: Data(Array(Nullable(Class(ClassId(2))))) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(U64) name=None
+  value %7: Data(Array(Nullable(Class(ClassId(2))))) name=None
+  value %8: Data(I32) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(Bool) name=None
+  value %11: Data(Bool) name=None
+  value %12: Data(Str) name=None
+  value %13: Data(U64) name=None
+  value %14: Data(Array(Nullable(Class(ClassId(2))))) name=None
+  value %15: Data(I32) name=None
+  value %16: Address(AddressType { pointee: Nullable(Class(ClassId(2))), array_base: Some(ValueId(14)) }) name=None
+  value %17: Data(Nullable(Class(ClassId(2)))) name=None
+  value %18: Data(I32) name=None
+  value %19: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Str) = StringLiteral("[")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %2) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(0)), Value(ValueId(1)), Constant(Constant { ty: I32, kind: Integer(0) })], ownership: [false, false, false] })
+  b1(%3: Data(U64), %4: Data(Array(Nullable(Class(ClassId(2))))), %5: Data(I32)) Some("while.cond"):
+    %9: Data(I32) = Length(%4) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %10: Data(Bool) = Binary(Lt)(%5, %9) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(10)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] } }
+  b2 Some("while.body"):
+    %11: Data(Bool) = Binary(Ne)(%5, Integer(0):I32) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(11)), then_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
+  b3(%6: Data(U64), %7: Data(Array(Nullable(Class(ClassId(2))))), %8: Data(I32)) Some("while.exit"):
+    %19: Data(Str) = StringLiteral("]")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%6, %19) invalidates=[ValueId(1), ValueId(4), ValueId(7)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+  b4 Some("if.then"):
+    %12: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%3, %12) invalidates=[ValueId(1), ValueId(4)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b5 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b6(%13: Data(U64), %14: Data(Array(Nullable(Class(ClassId(2))))), %15: Data(I32)) Some("if.join"):
+    %16: Address(AddressType { pointee: Nullable(Class(ClassId(2))), array_base: Some(ValueId(14)) }) = AddressOfIndex { checked: true }(%14, %15) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: IndexRead, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %17: Data(Nullable(Class(ClassId(2)))) = LoadAddress(%16) @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(17)), position: Received, parameter_types: [Data(U64), Data(Nullable(Class(ClassId(2))))], return_type: None })(%13, %17) invalidates=[ValueId(1), ValueId(4), ValueId(14)] traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %18: Data(I32) = Binary(Add)(%15, Integer(1):I32) @ <subscript caller position>:0:0
+    CollectionPoll() @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(18))], ownership: [false, false, false] })
+fn f17 "[[json.stringify#10.value#1]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Nullable(Class(ClassId(2)))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Nullable(Class(ClassId(2)))) name=Some("value")
+  value %2: Data(Bool) name=None
+  value %3: Address(AddressType { pointee: Class(ClassId(2)), array_base: None }) name=None
+  value %4: Data(Class(ClassId(2))) name=None
+  value %5: Data(U64) name=None
+  value %6: Data(Nullable(Class(ClassId(2)))) name=None
+  b0 Some("entry"):
+    %2: Data(Bool) = Binary(Eq)(%1, Null:Null) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 13, type_argument: None, worker_entry: None }), parameter_types: [Data(U64)], return_type: None })(%0) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b2 Some("if.else"):
+    %3: Address(AddressType { pointee: Class(ClassId(2)), array_base: None }) = NarrowNonNull(Local)(%1) @ <subscript caller position>:0:0
+    %4: Data(Class(ClassId(2))) = LoadAddress(%3) @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(18)), position: Received, parameter_types: [Data(U64), Data(Class(ClassId(2)))], return_type: None })(%0, %4) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b3(%5: Data(U64), %6: Data(Nullable(Class(ClassId(2))))) Some("if.join"):
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f18 "[[json.stringify#10.value#2]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Class(ClassId(2))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Class(ClassId(2))) name=Some("value")
+  value %2: Data(Str) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Str) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Str) = StringLiteral("{")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %2) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %3: Data(Str) = StringLiteral("n")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 4, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %3) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %4: Data(Str) = StringLiteral(":")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %4) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %5: Data(I32) = LoadField(Class(FieldId(4)))(%1) @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(19)), position: Received, parameter_types: [Data(U64), Data(I32)], return_type: None })(%0, %5) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %6: Data(Str) = StringLiteral("}")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %6) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f19 "[[json.stringify#10.value#3]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(I32) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(I32) name=Some("value")
+  b0 Some("entry"):
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 5, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(I32)], return_type: None })(%0, %1) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f20 "[[json.stringify#10.root]]" kind=SynthesizedHelper exported=false generator=false async=false -> Str entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "value": Data(Array(Nullable(Class(ClassId(2))))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(Array(Nullable(Class(ClassId(2))))) name=Some("value")
+  value %1: Data(U64) name=None
+  value %2: Data(Str) name=None
+  b0 Some("entry"):
+    %1: Data(U64) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [], return_type: Some(Data(U64)) })() invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(16)), position: Received, parameter_types: [Data(U64), Data(Array(Nullable(Class(ClassId(2)))))], return_type: None })(%1, %0) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %2: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(U64)], return_type: Some(Data(Str)) })(%1) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f21 "[[json.stringify#15.value#0]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Array(Nullable(Class(ClassId(1))))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Array(Nullable(Class(ClassId(1))))) name=Some("value")
+  value %2: Data(Str) name=None
+  value %3: Data(U64) name=None
+  value %4: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(U64) name=None
+  value %7: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %8: Data(I32) name=None
+  value %9: Data(I32) name=None
+  value %10: Data(Bool) name=None
+  value %11: Data(Bool) name=None
+  value %12: Data(Str) name=None
+  value %13: Data(U64) name=None
+  value %14: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %15: Data(I32) name=None
+  value %16: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(14)) }) name=None
+  value %17: Data(Nullable(Class(ClassId(1)))) name=None
+  value %18: Data(I32) name=None
+  value %19: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Str) = StringLiteral("[")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %2) invalidates=[ValueId(1)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(0)), Value(ValueId(1)), Constant(Constant { ty: I32, kind: Integer(0) })], ownership: [false, false, false] })
+  b1(%3: Data(U64), %4: Data(Array(Nullable(Class(ClassId(1))))), %5: Data(I32)) Some("while.cond"):
+    %9: Data(I32) = Length(%4) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %10: Data(Bool) = Binary(Lt)(%5, %9) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(10)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] } }
+  b2 Some("while.body"):
+    %11: Data(Bool) = Binary(Ne)(%5, Integer(0):I32) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(11)), then_target: BlockTarget { block: BlockId(4), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] } }
+  b3(%6: Data(U64), %7: Data(Array(Nullable(Class(ClassId(1))))), %8: Data(I32)) Some("while.exit"):
+    %19: Data(Str) = StringLiteral("]")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%6, %19) invalidates=[ValueId(1), ValueId(4), ValueId(7)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+  b4 Some("if.then"):
+    %12: Data(Str) = StringLiteral(",")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%3, %12) invalidates=[ValueId(1), ValueId(4)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b5 Some("if.else"):
+    -> Branch(BlockTarget { block: BlockId(6), arguments: [Value(ValueId(3)), Value(ValueId(4)), Value(ValueId(5))], ownership: [false, false, false] })
+  b6(%13: Data(U64), %14: Data(Array(Nullable(Class(ClassId(1))))), %15: Data(I32)) Some("if.join"):
+    %16: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(14)) }) = AddressOfIndex { checked: true }(%14, %15) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: IndexRead, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %17: Data(Nullable(Class(ClassId(1)))) = LoadAddress(%16) @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(22)), position: Received, parameter_types: [Data(U64), Data(Nullable(Class(ClassId(1))))], return_type: None })(%13, %17) invalidates=[ValueId(1), ValueId(4), ValueId(14)] traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %18: Data(I32) = Binary(Add)(%15, Integer(1):I32) @ <subscript caller position>:0:0
+    CollectionPoll() @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(13)), Value(ValueId(14)), Value(ValueId(18))], ownership: [false, false, false] })
+fn f22 "[[json.stringify#15.value#1]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=Some("value")
+  value %2: Data(Bool) name=None
+  value %3: Data(Class(ClassId(1))) name=None
+  value %4: Data(U64) name=None
+  value %5: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    %2: Data(Bool) = Binary(Eq)(%1, Null:Null) @ <subscript caller position>:0:0
+    -> ConditionalBranch { condition: Value(ValueId(2)), then_target: BlockTarget { block: BlockId(1), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] } }
+  b1 Some("if.then"):
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 13, type_argument: None, worker_entry: None }), parameter_types: [Data(U64)], return_type: None })(%0) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b2 Some("if.else"):
+    %3: Data(Class(ClassId(1))) = NarrowNonNull(Local)(%1) @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(23)), position: Received, parameter_types: [Data(U64), Data(Class(ClassId(1)))], return_type: None })(%0, %3) traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(0)), Value(ValueId(1))], ownership: [false, false] })
+  b3(%4: Data(U64), %5: Data(Nullable(Class(ClassId(1))))) Some("if.join"):
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f23 "[[json.stringify#15.value#2]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(Class(ClassId(1))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(Class(ClassId(1))) name=Some("value")
+  value %2: Data(Str) name=None
+  value %3: Data(Str) name=None
+  value %4: Data(Str) name=None
+  value %5: Data(I32) name=None
+  value %6: Data(Str) name=None
+  b0 Some("entry"):
+    %2: Data(Str) = StringLiteral("{")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %2) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %3: Data(Str) = StringLiteral("n")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 4, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %3) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %4: Data(Str) = StringLiteral(":")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %4) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %5: Data(I32) = LoadField(Class(FieldId(3)))(%1) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(24)), position: Received, parameter_types: [Data(U64), Data(I32)], return_type: None })(%0, %5) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %6: Data(Str) = StringLiteral("}")() traps=[Trap { kind: Allocation, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(Str)], return_type: None })(%0, %6) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f24 "[[json.stringify#15.value#3]]" kind=SynthesizedHelper exported=false generator=false async=false -> Void entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "builder": Data(U64) kind=Explicit storage=None @ <subscript caller position>:0:0
+  param %1 "value": Data(I32) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(U64) name=Some("builder")
+  value %1: Data(I32) name=Some("value")
+  b0 Some("entry"):
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 5, type_argument: None, worker_entry: None }), parameter_types: [Data(U64), Data(I32)], return_type: None })(%0, %1) traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: None, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f25 "[[json.stringify#15.root]]" kind=SynthesizedHelper exported=false generator=false async=false -> Str entry=b0 @ <subscript caller position>:0:0
+  position-source Caller
+  param %0 "value": Data(Array(Nullable(Class(ClassId(1))))) kind=Explicit storage=None @ <subscript caller position>:0:0
+  value %0: Data(Array(Nullable(Class(ClassId(1))))) name=Some("value")
+  value %1: Data(U64) name=None
+  value %2: Data(Str) name=None
+  b0 Some("entry"):
+    %1: Data(U64) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [], return_type: Some(Data(U64)) })() invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    Call(CallTarget { kind: Function(FunctionId(21)), position: Received, parameter_types: [Data(U64), Data(Array(Nullable(Class(ClassId(1)))))], return_type: None })(%1, %0) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }, Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    %2: Data(Str) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Json, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(U64)], return_type: Some(Data(Str)) })(%1) invalidates=[ValueId(0)] traps=[Trap { kind: Call, pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }] @ <subscript caller position>:0:0
+    -> Return { value: Some(Value(ValueId(2))), pos: Pos { file: "<subscript caller position>", line: 0, col: 0 } }
+fn f26 "main" kind=Free exported=true generator=false async=false -> Void entry=b0 @ a646-undefined-below-the-top-level.ts:16:17
+  can-raise
+  value %0: Data(I32) name=None
+  value %1: Data(I32) name=None
+  value %2: Data(I32) name=None
+  value %3: Data(Bool) name=None
+  value %4: Data(Nullable(Class(ClassId(1)))) name=None
+  value %5: Data(Nullable(Class(ClassId(1)))) name=None
+  value %6: Data(I32) name=None
+  value %7: Data(Str) name=None
+  value %8: Data(Nullable(Class(ClassId(1)))) name=None
+  value %9: Data(Nullable(Class(ClassId(1)))) name=None
+  value %10: Data(I32) name=None
+  value %11: Data(Str) name=None
+  value %12: Data(Class(ClassId(4))) name=None
+  value %13: Data(Nullable(Class(ClassId(1)))) name=None
+  value %14: Data(Class(ClassId(4))) name=None
+  value %15: Data(Nullable(Class(ClassId(1)))) name=None
+  value %16: Data(Nullable(Class(ClassId(1)))) name=None
+  value %17: Data(I32) name=None
+  value %18: Data(Nullable(Class(ClassId(1)))) name=None
+  value %19: Data(I32) name=None
+  value %20: Data(Str) name=None
+  value %21: Data(Nullable(Class(ClassId(1)))) name=None
+  value %22: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %23: Data(Nullable(Class(ClassId(1)))) name=None
+  value %24: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %25: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(22)) }) name=None
+  value %26: Data(Nullable(Class(ClassId(1)))) name=None
+  value %27: Data(I32) name=None
+  value %28: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(24)) }) name=None
+  value %29: Data(Nullable(Class(ClassId(1)))) name=None
+  value %30: Data(I32) name=None
+  value %31: Data(Str) name=None
+  value %32: Data(Func(FuncType { params: [], ret: Nullable(Class(ClassId(1))) })) name=None
+  value %33: Data(Func(FuncType { params: [], ret: Nullable(Class(ClassId(1))) })) name=None
+  value %34: Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Nullable(Class(ClassId(1))) })) name=None
+  value %35: Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })) name=None
+  value %36: Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Bool })) name=None
+  value %37: Data(Nullable(Class(ClassId(1)))) name=None
+  value %38: Data(I32) name=None
+  value %39: Data(Nullable(Class(ClassId(1)))) name=None
+  value %40: Data(I32) name=None
+  value %41: Data(Nullable(Class(ClassId(1)))) name=None
+  value %42: Data(Nullable(Class(ClassId(1)))) name=None
+  value %43: Data(I32) name=None
+  value %44: Data(Nullable(Class(ClassId(1)))) name=None
+  value %45: Data(Bool) name=None
+  value %46: Data(Str) name=None
+  value %47: Data(Array(I32)) name=None
+  value %48: Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })) name=None
+  value %49: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %50: Data(I32) name=None
+  value %51: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %52: Data(I32) name=None
+  value %53: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %54: Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })) name=None
+  value %55: Data(I32) name=None
+  value %56: Data(I32) name=None
+  value %57: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %58: Data(I32) name=None
+  value %59: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %60: Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })) name=None
+  value %61: Data(I32) name=None
+  value %62: Data(I32) name=None
+  value %63: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %64: Data(I32) name=None
+  value %65: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %66: Data(Bool) name=None
+  value %67: Data(I32) name=None
+  value %68: Data(Nullable(Class(ClassId(1)))) name=None
+  value %69: Data(I32) name=None
+  value %70: Iterator(IteratorType { kind: ArrayValues, element: I32 }) name=None
+  value %71: Data(I32) name=None
+  value %72: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(65)) }) name=None
+  value %73: Data(Nullable(Class(ClassId(1)))) name=None
+  value %74: Data(I32) name=None
+  value %75: Data(Str) name=None
+  value %76: Data(Nullable(Class(ClassId(1)))) name=None
+  value %77: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %78: Data(Array(Array(Nullable(Class(ClassId(1)))))) name=None
+  value %79: Data(Func(FuncType { params: [Array(Nullable(Class(ClassId(1)))), Array(Nullable(Class(ClassId(1))))], ret: I32 })) name=None
+  value %80: Data(Array(Array(Nullable(Class(ClassId(1)))))) name=None
+  value %81: Data(Str) name=None
+  value %82: Data(Nullable(Class(ClassId(1)))) name=None
+  value %83: Data(I32) name=None
+  value %84: Data(Str) name=None
+  value %85: Data(Map(Str, Nullable(Class(ClassId(1))))) name=None
+  value %86: Data(Str) name=None
+  value %87: Data(Nullable(Class(ClassId(1)))) name=None
+  value %88: Data(Map(Str, Nullable(Class(ClassId(1))))) name=None
+  value %89: Data(Str) name=None
+  value %90: Data(Nullable(Class(ClassId(1)))) name=None
+  value %91: Data(I32) name=None
+  value %92: Data(Str) name=None
+  value %93: Data(Bool) name=None
+  value %94: Data(Nullable(Class(ClassId(2)))) name=None
+  value %95: Data(I32) name=None
+  value %96: Data(Nullable(Class(ClassId(2)))) name=None
+  value %97: Address(AddressType { pointee: Class(ClassId(2)), array_base: None }) name=None
+  value %98: Data(Class(ClassId(2))) name=None
+  value %99: Data(Nullable(Class(ClassId(2)))) name=None
+  value %100: Data(Array(Nullable(Class(ClassId(2))))) name=None
+  value %101: Data(Str) name=None
+  value %102: Data(I32) name=None
+  value %103: Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Bool })) name=None
+  value %104: Data(Nullable(Class(ClassId(1)))) name=None
+  value %105: Data(Bool) name=None
+  value %106: Data(Nullable(Class(ClassId(1)))) name=None
+  value %107: Data(Bool) name=None
+  value %108: Data(Str) name=None
+  value %109: Data(Nullable(Class(ClassId(1)))) name=None
+  value %110: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %111: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %112: Data(Str) name=None
+  value %113: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %114: Data(Str) name=None
+  value %115: Data(Class(ClassId(3))) name=None
+  value %116: Data(Nullable(Class(ClassId(1)))) name=None
+  value %117: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) name=None
+  value %118: Data(Nullable(Class(ClassId(1)))) name=None
+  value %119: Data(I32) name=None
+  value %120: Data(Nullable(Class(ClassId(1)))) name=None
+  value %121: Data(I32) name=None
+  value %122: Data(Str) name=None
+  value %123: Data(Generator(Nullable(Class(ClassId(1))))) name=None
+  value %124: Data(IterResult(Nullable(Class(ClassId(1))))) name=None
+  value %125: Data(Bool) name=None
+  value %126: Data(Nullable(Class(ClassId(1)))) name=None
+  value %127: Data(I32) name=None
+  value %128: Data(Str) name=None
+  value %129: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %130: Data(I32) name=None
+  value %131: Data(I32) name=None
+  value %132: Data(Array(Nullable(Class(ClassId(1))))) name=None
+  value %133: Data(Bool) name=None
+  value %134: Data(I32) name=None
+  value %135: Data(I32) name=None
+  value %136: Data(Str) name=None
+  value %137: Data(Str) name=None
+  value %138: Data(Func(FuncType { params: [], ret: Nullable(Class(ClassId(1))) })) name=None
+  value %139: Data(Nullable(Class(ClassId(1)))) name=None
+  value %140: Data(Bool) name=None
+  value %141: Data(Str) name=None
+  b0 Some("entry"):
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Constant(Constant { ty: I32, kind: Integer(0) })], ownership: [false] })
+  b1(%0: Data(I32)) Some("for.cond"):
+    %3: Data(Bool) = Binary(Lt)(%0, Integer(2):I32) @ a646-undefined-below-the-top-level.ts:17:24
+    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(4), arguments: [Value(ValueId(0))], ownership: [false] } }
+  b2 Some("for.body"):
+    %4: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 18, col: 18 } }] @ a646-undefined-below-the-top-level.ts:18:18
+    %5: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(9)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%4) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 18, col: 15 } }] @ a646-undefined-below-the-top-level.ts:18:15
+    %6: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%5) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 19, col: 14 } }] @ a646-undefined-below-the-top-level.ts:19:14
+    %7: Data(Str) = Template([Operand { index: 0, format: I32 }])(%6) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 19, col: 11 } }] @ a646-undefined-below-the-top-level.ts:19:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%7) @ a646-undefined-below-the-top-level.ts:19:5
+    %8: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 20, col: 33 } }] @ a646-undefined-below-the-top-level.ts:20:33
+    %9: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(9)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%8) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 20, col: 15 } }] @ a646-undefined-below-the-top-level.ts:20:15
+    %10: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%9) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 21, col: 14 } }] @ a646-undefined-below-the-top-level.ts:21:14
+    %11: Data(Str) = Template([Operand { index: 0, format: I32 }])(%10) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 21, col: 11 } }] @ a646-undefined-below-the-top-level.ts:21:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%11) @ a646-undefined-below-the-top-level.ts:21:5
+    %12: Data(Class(ClassId(4))) = AllocateClass(ClassId(4))() traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 22, col: 17 } }] @ a646-undefined-below-the-top-level.ts:22:17
+    %13: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 22, col: 25 } }] @ a646-undefined-below-the-top-level.ts:22:25
+    Call(CallTarget { kind: Method(MethodId(5)), parameter_types: [Data(Class(ClassId(4))), Data(Nullable(Class(ClassId(1))))], return_type: None })(%12, %13) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 22, col: 17 } }] @ a646-undefined-below-the-top-level.ts:22:17
+    %14: Data(Class(ClassId(4))) = AllocateClass(ClassId(4))() traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 23, col: 22 } }] @ a646-undefined-below-the-top-level.ts:23:22
+    %15: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 23, col: 45 } }] @ a646-undefined-below-the-top-level.ts:23:45
+    Call(CallTarget { kind: Method(MethodId(5)), parameter_types: [Data(Class(ClassId(4))), Data(Nullable(Class(ClassId(1))))], return_type: None })(%14, %15) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 23, col: 22 } }] @ a646-undefined-below-the-top-level.ts:23:22
+    %16: Data(Nullable(Class(ClassId(1)))) = LoadField(Class(FieldId(6)))(%12) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 24, col: 20 } }] @ a646-undefined-below-the-top-level.ts:24:24
+    %17: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%16) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 24, col: 14 } }] @ a646-undefined-below-the-top-level.ts:24:14
+    %18: Data(Nullable(Class(ClassId(1)))) = LoadField(Class(FieldId(6)))(%14) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 24, col: 40 } }] @ a646-undefined-below-the-top-level.ts:24:49
+    %19: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%18) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 24, col: 34 } }] @ a646-undefined-below-the-top-level.ts:24:34
+    %20: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%17, %19) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 24, col: 11 } }] @ a646-undefined-below-the-top-level.ts:24:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%20) @ a646-undefined-below-the-top-level.ts:24:5
+    %21: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 25, col: 17 } }] @ a646-undefined-below-the-top-level.ts:25:17
+    %22: Data(Array(Nullable(Class(ClassId(1))))) = ArrayLiteral(%21) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 25, col: 16 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 25, col: 17 } }] @ a646-undefined-below-the-top-level.ts:25:16
+    %23: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) invalidates=[ValueId(22)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 26, col: 36 } }] @ a646-undefined-below-the-top-level.ts:26:36
+    %24: Data(Array(Nullable(Class(ClassId(1))))) = ArrayLiteral(%23) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 26, col: 35 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 26, col: 36 } }] @ a646-undefined-below-the-top-level.ts:26:35
+    %25: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(22)) }) = AddressOfIndex { checked: true }(%22, Integer(0):I32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 27, col: 20 } }, Trap { kind: IndexRead, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 27, col: 20 } }] @ a646-undefined-below-the-top-level.ts:27:20
+    %26: Data(Nullable(Class(ClassId(1)))) = LoadAddress(%25) @ a646-undefined-below-the-top-level.ts:27:20
+    %27: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%26) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 27, col: 14 } }] @ a646-undefined-below-the-top-level.ts:27:14
+    %28: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(24)) }) = AddressOfIndex { checked: true }(%24, Integer(0):I32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 27, col: 36 } }, Trap { kind: IndexRead, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 27, col: 36 } }] @ a646-undefined-below-the-top-level.ts:27:36
+    %29: Data(Nullable(Class(ClassId(1)))) = LoadAddress(%28) @ a646-undefined-below-the-top-level.ts:27:36
+    %30: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%29) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 27, col: 30 } }] @ a646-undefined-below-the-top-level.ts:27:30
+    %31: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%27, %30) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 27, col: 11 } }] @ a646-undefined-below-the-top-level.ts:27:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%31) invalidates=[ValueId(22), ValueId(24)] @ a646-undefined-below-the-top-level.ts:27:5
+    %32: Data(Func(FuncType { params: [], ret: Nullable(Class(ClassId(1))) })) = MakeClosure(FunctionId(31))(%0) @ a646-undefined-below-the-top-level.ts:28:15
+    %33: Data(Func(FuncType { params: [], ret: Nullable(Class(ClassId(1))) })) = MakeClosure(FunctionId(32))(%0) @ a646-undefined-below-the-top-level.ts:29:15
+    %34: Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Nullable(Class(ClassId(1))) })) = MakeClosure(FunctionId(33))() @ a646-undefined-below-the-top-level.ts:30:19
+    %35: Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })) = FunctionRef(FunctionId(6))() @ a646-undefined-below-the-top-level.ts:31:18
+    %36: Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Bool })) = FunctionRef(FunctionId(7))() @ a646-undefined-below-the-top-level.ts:32:18
+    %37: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: Nullable(Class(ClassId(1))) }))], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%32) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 20 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 20 } }] @ a646-undefined-below-the-top-level.ts:33:20
+    %38: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%37) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 14 } }] @ a646-undefined-below-the-top-level.ts:33:14
+    %39: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: Nullable(Class(ClassId(1))) }))], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%33) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 34 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 34 } }] @ a646-undefined-below-the-top-level.ts:33:34
+    %40: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%39) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 28 } }] @ a646-undefined-below-the-top-level.ts:33:28
+    %41: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })), Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%35, %0) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 51 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 51 } }] @ a646-undefined-below-the-top-level.ts:33:51
+    %42: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Nullable(Class(ClassId(1))) })), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%34, %41) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 48 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 48 } }] @ a646-undefined-below-the-top-level.ts:33:48
+    %43: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%42) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 42 } }] @ a646-undefined-below-the-top-level.ts:33:42
+    %44: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 69 } }] @ a646-undefined-below-the-top-level.ts:33:69
+    %45: Data(Bool) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Bool })), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Bool)) })(%36, %44) invalidates=[ValueId(22), ValueId(24)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 64 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 64 } }] @ a646-undefined-below-the-top-level.ts:33:64
+    %46: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }, Text(" "), Operand { index: 2, format: I32 }, Text(" "), Operand { index: 3, format: Bool }])(%38, %40, %43, %45) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 33, col: 11 } }] @ a646-undefined-below-the-top-level.ts:33:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%46) invalidates=[ValueId(22), ValueId(24)] @ a646-undefined-below-the-top-level.ts:33:5
+    %47: Data(Array(I32)) = ArrayLiteral(%0) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 34, col: 20 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 34, col: 21 } }] @ a646-undefined-below-the-top-level.ts:34:20
+    %48: Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })) = MakeClosure(FunctionId(34))() @ a646-undefined-below-the-top-level.ts:34:28
+    %49: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorCreate { kind: ArrayValues, bound: Fixed }(%47) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 34, col: 20 } }] @ a646-undefined-below-the-top-level.ts:34:20
+    %50: Data(I32) = IteratorBound(%49) @ a646-undefined-below-the-top-level.ts:34:20
+    %51: Data(Array(Nullable(Class(ClassId(1))))) = ArrayWithCapacity(%50) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 34, col: 20 } }] @ a646-undefined-below-the-top-level.ts:34:20
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(0)), Value(ValueId(49)), Value(ValueId(48)), Constant(Constant { ty: I32, kind: Integer(0) }), Value(ValueId(50)), Value(ValueId(51))], ownership: [false, false, false, false, false, false] })
+  b3(%1: Data(I32)) Some("for.step"):
+    %102: Data(I32) = Binary(Add)(%1, Integer(1):I32) @ a646-undefined-below-the-top-level.ts:17:31
+    CollectionPoll() @ a646-undefined-below-the-top-level.ts:17:31
+    -> Branch(BlockTarget { block: BlockId(1), arguments: [Value(ValueId(102))], ownership: [false] })
+  b4(%2: Data(I32)) Some("for.exit"):
+    %103: Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Bool })) = MakeClosure(FunctionId(36))() @ a646-undefined-below-the-top-level.ts:48:21
+    %104: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(Integer(0):I32) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 49, col: 22 } }] @ a646-undefined-below-the-top-level.ts:49:22
+    %105: Data(Bool) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Bool })), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Bool)) })(%103, %104) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 49, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 49, col: 12 } }] @ a646-undefined-below-the-top-level.ts:49:12
+    %106: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 49, col: 42 } }] @ a646-undefined-below-the-top-level.ts:49:42
+    %107: Data(Bool) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [Nullable(Class(ClassId(1)))], ret: Bool })), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Bool)) })(%103, %106) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 49, col: 32 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 49, col: 32 } }] @ a646-undefined-below-the-top-level.ts:49:32
+    %108: Data(Str) = Template([Operand { index: 0, format: Bool }, Text(" "), Operand { index: 1, format: Bool }])(%105, %107) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 49, col: 9 } }] @ a646-undefined-below-the-top-level.ts:49:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%108) @ a646-undefined-below-the-top-level.ts:49:3
+    %109: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 50, col: 53 } }] @ a646-undefined-below-the-top-level.ts:50:53
+    %110: Data(Array(Nullable(Class(ClassId(1))))) = ArrayLiteral(%109) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 50, col: 52 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 50, col: 53 } }] @ a646-undefined-below-the-top-level.ts:50:52
+    %111: Data(Array(Nullable(Class(ClassId(1))))) = ArraySpreadLiteral([None, Some(Array), None])(Null:Nullable(Class(ClassId(1))), %110, Null:Nullable(Class(ClassId(1)))) count=Uncounted traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 50, col: 52 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 50, col: 37 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 50, col: 38 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 50, col: 52 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 50, col: 61 } }] @ a646-undefined-below-the-top-level.ts:50:37
+    %112: Data(Str) = Call(CallTarget { kind: Function(FunctionId(25)), position: Instruction, parameter_types: [Data(Array(Nullable(Class(ClassId(1)))))], return_type: Some(Data(Str)) })(%111) invalidates=[ValueId(110), ValueId(111)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 51, col: 24 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 51, col: 9 } }] @ a646-undefined-below-the-top-level.ts:51:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%112) invalidates=[ValueId(110), ValueId(111)] @ a646-undefined-below-the-top-level.ts:51:3
+    %113: Data(Array(Nullable(Class(ClassId(1))))) = ArraySpreadLiteral([None, Some(Array)])(Null:Nullable(Class(ClassId(1))), %111) count=Uncounted traps=[Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 52, col: 29 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 52, col: 14 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 52, col: 15 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 52, col: 29 } }] @ a646-undefined-below-the-top-level.ts:52:14
+    %114: Data(Str) = Call(CallTarget { kind: Function(FunctionId(30)), parameter_types: [Data(Array(Nullable(Class(ClassId(1)))))], return_type: Some(Data(Str)) })(%113) invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 52, col: 9 } }] @ a646-undefined-below-the-top-level.ts:52:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%114) invalidates=[ValueId(110), ValueId(111), ValueId(113)] @ a646-undefined-below-the-top-level.ts:52:3
+    %115: Data(Class(ClassId(3))) = AllocateClass(ClassId(3))() traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 53, col: 13 } }] @ a646-undefined-below-the-top-level.ts:53:13
+    %116: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(Integer(1):I32) invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 68, col: 22 } }] @ a646-undefined-below-the-top-level.ts:68:22
+    %117: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: None }) = AddressOfField(Class(FieldId(5)))(%115) @ a646-undefined-below-the-top-level.ts:68:3
+    StoreAddress(%117, %116) @ a646-undefined-below-the-top-level.ts:68:3
+    Call(CallTarget { kind: Method(MethodId(4)), parameter_types: [Data(Class(ClassId(3))), Data(Nullable(Class(ClassId(1))))], return_type: None })(%115, Null:Nullable(Class(ClassId(1)))) invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 54, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 54, col: 3 } }] @ a646-undefined-below-the-top-level.ts:54:3
+    Call(CallTarget { kind: Function(FunctionId(28)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: None })(Null:Nullable(Class(ClassId(1)))) invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 54, col: 20 } }] @ a646-undefined-below-the-top-level.ts:54:20
+    %118: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Method(MethodId(3)), parameter_types: [Data(Class(ClassId(3)))], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%115) invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 55, col: 18 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 55, col: 18 } }] @ a646-undefined-below-the-top-level.ts:55:18
+    %119: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%118) invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 55, col: 12 } }] @ a646-undefined-below-the-top-level.ts:55:12
+    %120: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(27)), parameter_types: [], return_type: Some(Data(Nullable(Class(ClassId(1))))) })() invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 55, col: 39 } }] @ a646-undefined-below-the-top-level.ts:55:39
+    %121: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%120) invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 55, col: 26 } }] @ a646-undefined-below-the-top-level.ts:55:26
+    %122: Data(Str) = Template([Operand { index: 0, format: I32 }, Text(" "), Operand { index: 1, format: I32 }])(%119, %121) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 55, col: 9 } }] @ a646-undefined-below-the-top-level.ts:55:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%122) invalidates=[ValueId(110), ValueId(111), ValueId(113)] @ a646-undefined-below-the-top-level.ts:55:3
+    %123: Data(Generator(Nullable(Class(ClassId(1))))) = Call(CallTarget { kind: Function(FunctionId(29)), parameter_types: [], return_type: Some(Data(Generator(Nullable(Class(ClassId(1)))))) })() invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 56, col: 19 } }] @ a646-undefined-below-the-top-level.ts:56:19
+    -> Branch(BlockTarget { block: BlockId(12), arguments: [], ownership: [] })
+  b5(%52: Data(I32), %53: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %54: Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })), %55: Data(I32), %56: Data(I32), %57: Data(Array(Nullable(Class(ClassId(1)))))) Some("array-callback.cond"):
+    %66: Data(Bool) = IteratorHasNext(%53, %55, %56) @ a646-undefined-below-the-top-level.ts:34:20
+    -> ConditionalBranch { condition: Value(ValueId(66)), then_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(8), arguments: [Value(ValueId(52)), Value(ValueId(57))], ownership: [false, false] } }
+  b6 Some("array-callback.body"):
+    %67: Data(I32) = IteratorValue(%53, %55, %56) @ a646-undefined-below-the-top-level.ts:34:20
+    %68: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: StaticClosure(FunctionId(34)), parameter_types: [Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })), Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%54, %67) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 34, col: 20 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 34, col: 20 } }] @ a646-undefined-below-the-top-level.ts:34:20
+    %69: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPushReserved), parameter_types: [Data(Array(Nullable(Class(ClassId(1))))), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%57, %68) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 34, col: 20 } }] @ a646-undefined-below-the-top-level.ts:34:20
+    -> Branch(BlockTarget { block: BlockId(7), arguments: [Value(ValueId(52)), Value(ValueId(53)), Value(ValueId(54)), Value(ValueId(55)), Value(ValueId(56)), Value(ValueId(57))], ownership: [false, false, false, false, false, false] })
+  b7(%58: Data(I32), %59: Iterator(IteratorType { kind: ArrayValues, element: I32 }), %60: Data(Func(FuncType { params: [I32], ret: Nullable(Class(ClassId(1))) })), %61: Data(I32), %62: Data(I32), %63: Data(Array(Nullable(Class(ClassId(1)))))) Some("array-callback.step"):
+    %70: Iterator(IteratorType { kind: ArrayValues, element: I32 }) = IteratorAdvance(%59, %61, %62) @ a646-undefined-below-the-top-level.ts:34:20
+    %71: Data(I32) = Binary(Add)(%61, Integer(1):I32) @ a646-undefined-below-the-top-level.ts:34:20
+    CollectionPoll() @ a646-undefined-below-the-top-level.ts:34:20
+    -> Branch(BlockTarget { block: BlockId(5), arguments: [Value(ValueId(58)), Value(ValueId(59)), Value(ValueId(60)), Value(ValueId(71)), Value(ValueId(62)), Value(ValueId(63))], ownership: [false, false, false, false, false, false] })
+  b8(%64: Data(I32), %65: Data(Array(Nullable(Class(ClassId(1)))))) Some("array-callback.exit"):
+    %72: Address(AddressType { pointee: Nullable(Class(ClassId(1))), array_base: Some(ValueId(65)) }) = AddressOfIndex { checked: true }(%65, Integer(0):I32) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 35, col: 20 } }, Trap { kind: IndexRead, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 35, col: 20 } }] @ a646-undefined-below-the-top-level.ts:35:20
+    %73: Data(Nullable(Class(ClassId(1)))) = LoadAddress(%72) @ a646-undefined-below-the-top-level.ts:35:20
+    %74: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%73) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 35, col: 14 } }] @ a646-undefined-below-the-top-level.ts:35:14
+    %75: Data(Str) = Template([Operand { index: 0, format: I32 }])(%74) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 35, col: 11 } }] @ a646-undefined-below-the-top-level.ts:35:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%75) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65)] @ a646-undefined-below-the-top-level.ts:35:5
+    %76: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%64) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 36, col: 43 } }] @ a646-undefined-below-the-top-level.ts:36:43
+    %77: Data(Array(Nullable(Class(ClassId(1))))) = ArrayLiteral(%76) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 36, col: 42 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 36, col: 43 } }] @ a646-undefined-below-the-top-level.ts:36:42
+    %78: Data(Array(Array(Nullable(Class(ClassId(1)))))) = ArrayLiteral(%77) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 36, col: 41 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 36, col: 42 } }] @ a646-undefined-below-the-top-level.ts:36:41
+    %79: Data(Func(FuncType { params: [Array(Nullable(Class(ClassId(1)))), Array(Nullable(Class(ClassId(1))))], ret: I32 })) = MakeClosure(FunctionId(35))() @ a646-undefined-below-the-top-level.ts:37:17
+    %80: Data(Array(Array(Nullable(Class(ClassId(1)))))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 15, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Array(Nullable(Class(ClassId(1)))))), Data(Func(FuncType { params: [Array(Nullable(Class(ClassId(1)))), Array(Nullable(Class(ClassId(1))))], ret: I32 }))], return_type: Some(Data(Array(Array(Nullable(Class(ClassId(1))))))) })(%78, %79) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 37, col: 5 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 37, col: 5 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 37, col: 5 } }] @ a646-undefined-below-the-top-level.ts:37:5
+    %81: Data(Str) = Call(CallTarget { kind: Function(FunctionId(15)), position: Instruction, parameter_types: [Data(Array(Array(Nullable(Class(ClassId(1))))))], return_type: Some(Data(Str)) })(%78) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 38, col: 26 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 38, col: 11 } }] @ a646-undefined-below-the-top-level.ts:38:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%81) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] @ a646-undefined-below-the-top-level.ts:38:5
+    %82: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%64) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 39, col: 26 } }] @ a646-undefined-below-the-top-level.ts:39:26
+    %83: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%82) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 40, col: 14 } }] @ a646-undefined-below-the-top-level.ts:40:14
+    %84: Data(Str) = Template([Operand { index: 0, format: I32 }])(%83) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 40, col: 11 } }] @ a646-undefined-below-the-top-level.ts:40:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%84) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] @ a646-undefined-below-the-top-level.ts:40:5
+    %85: Data(Map(Str, Nullable(Class(ClassId(1))))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [], return_type: Some(Data(Map(Str, Nullable(Class(ClassId(1)))))) })() count=Uncounted invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 41, col: 15 } }] @ a646-undefined-below-the-top-level.ts:41:15
+    %86: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 42, col: 11 } }] @ a646-undefined-below-the-top-level.ts:42:11
+    %87: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%64) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 42, col: 16 } }] @ a646-undefined-below-the-top-level.ts:42:16
+    %88: Data(Map(Str, Nullable(Class(ClassId(1))))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 4, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Nullable(Class(ClassId(1))))), Data(Str), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Map(Str, Nullable(Class(ClassId(1)))))) })(%85, %86, %87) count=Uncounted invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 42, col: 5 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 42, col: 5 } }] @ a646-undefined-below-the-top-level.ts:42:5
+    %89: Data(Str) = StringLiteral("a")() traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 43, col: 28 } }] @ a646-undefined-below-the-top-level.ts:43:28
+    %90: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Map, operation: 3, type_argument: None, worker_entry: None }), parameter_types: [Data(Map(Str, Nullable(Class(ClassId(1))))), Data(Str), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%85, %89, Null:Nullable(Class(ClassId(1)))) count=Uncounted invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 43, col: 20 } }, Trap { kind: DevOnlyLifetime(2), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 43, col: 33 } }] @ a646-undefined-below-the-top-level.ts:43:20
+    %91: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%90) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 43, col: 14 } }] @ a646-undefined-below-the-top-level.ts:43:14
+    %92: Data(Str) = Template([Operand { index: 0, format: I32 }])(%91) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 43, col: 11 } }] @ a646-undefined-below-the-top-level.ts:43:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%92) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] @ a646-undefined-below-the-top-level.ts:43:5
+    %93: Data(Bool) = Binary(Eq)(%64, Integer(0):I32) @ a646-undefined-below-the-top-level.ts:44:30
+    -> ConditionalBranch { condition: Value(ValueId(93)), then_target: BlockTarget { block: BlockId(9), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(10), arguments: [], ownership: [] } }
+  b9 Some("cond.then"):
+    %96: Data(Nullable(Class(ClassId(2)))) = Coerce(Null:Null) @ a646-undefined-below-the-top-level.ts:44:40
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [Value(ValueId(96)), Value(ValueId(64))], ownership: [false, false] })
+  b10 Some("cond.else"):
+    %97: Address(AddressType { pointee: Class(ClassId(2)), array_base: None }) = AllocateClass(ClassId(2))() @ a646-undefined-below-the-top-level.ts:44:52
+    Call(CallTarget { kind: Method(MethodId(2)), parameter_types: [Address(AddressType { pointee: Class(ClassId(2)), array_base: None }), Data(I32)], return_type: None })(%97, %64) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 44, col: 52 } }] @ a646-undefined-below-the-top-level.ts:44:52
+    %98: Data(Class(ClassId(2))) = LoadAddress(%97) @ a646-undefined-below-the-top-level.ts:44:52
+    %99: Data(Nullable(Class(ClassId(2)))) = BoxValue { payload: ClassId(2) }(%98) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 44, col: 52 } }] @ a646-undefined-below-the-top-level.ts:44:52
+    -> Branch(BlockTarget { block: BlockId(11), arguments: [Value(ValueId(99)), Value(ValueId(64))], ownership: [false, false] })
+  b11(%94: Data(Nullable(Class(ClassId(2)))), %95: Data(I32)) Some("cond.merge"):
+    %100: Data(Array(Nullable(Class(ClassId(2))))) = ArrayLiteral(%94) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 45, col: 35 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 45, col: 36 } }] @ a646-undefined-below-the-top-level.ts:45:35
+    %101: Data(Str) = Call(CallTarget { kind: Function(FunctionId(20)), position: Instruction, parameter_types: [Data(Array(Nullable(Class(ClassId(2)))))], return_type: Some(Data(Str)) })(%100) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80), ValueId(100)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 46, col: 26 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 46, col: 11 } }] @ a646-undefined-below-the-top-level.ts:46:11
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%101) invalidates=[ValueId(22), ValueId(24), ValueId(47), ValueId(51), ValueId(57), ValueId(65), ValueId(77), ValueId(78), ValueId(80), ValueId(100)] @ a646-undefined-below-the-top-level.ts:46:5
+    -> Branch(BlockTarget { block: BlockId(3), arguments: [Value(ValueId(95))], ownership: [false] })
+  b12 Some("generator-for-of.next"):
+    %124: Data(IterResult(Nullable(Class(ClassId(1))))) = Call(CallTarget { kind: BuiltinMethod(GeneratorNext), parameter_types: [Data(Generator(Nullable(Class(ClassId(1)))))], return_type: Some(Data(IterResult(Nullable(Class(ClassId(1)))))) })(%123) invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 56, col: 19 } }, Trap { kind: DevReloadOnlyStaleCoroutine, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 56, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 56, col: 3 } }] @ a646-undefined-below-the-top-level.ts:56:3
+    %125: Data(Bool) = LoadField(IterDone)(%124) @ a646-undefined-below-the-top-level.ts:56:3
+    -> ConditionalBranch { condition: Value(ValueId(125)), then_target: BlockTarget { block: BlockId(14), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(13), arguments: [], ownership: [] } }
+  b13 Some("generator-for-of.body"):
+    %126: Data(Nullable(Class(ClassId(1)))) = LoadField(IterValue)(%124) @ a646-undefined-below-the-top-level.ts:56:3
+    %127: Data(I32) = Call(CallTarget { kind: Function(FunctionId(8)), parameter_types: [Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%126) invalidates=[ValueId(110), ValueId(111), ValueId(113)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 56, col: 40 } }] @ a646-undefined-below-the-top-level.ts:56:40
+    %128: Data(Str) = Template([Operand { index: 0, format: I32 }])(%127) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 56, col: 37 } }] @ a646-undefined-below-the-top-level.ts:56:37
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%128) invalidates=[ValueId(110), ValueId(111), ValueId(113)] @ a646-undefined-below-the-top-level.ts:56:31
+    CollectionPoll() @ a646-undefined-below-the-top-level.ts:56:31
+    -> Branch(BlockTarget { block: BlockId(12), arguments: [], ownership: [] })
+  b14 Some("generator-for-of.exhausted"):
+    -> Branch(BlockTarget { block: BlockId(16), arguments: [], ownership: [] })
+  b15 Some("generator-for-of.consumer-exit"):
+    -> Unreachable { pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 16, col: 17 } }
+  b16 Some("generator-for-of.exit"):
+    AsyncHandleArrayRelease(%123) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 56, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 56, col: 3 } }] @ a646-undefined-below-the-top-level.ts:56:3
+    %129: Data(Array(Nullable(Class(ClassId(1))))) = ArrayLiteral(Null:Nullable(Class(ClassId(1)))) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 57, col: 37 } }, Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 57, col: 38 } }] @ a646-undefined-below-the-top-level.ts:57:37
+    %130: Data(I32) = Call(CallTarget { kind: BuiltinMethod(ArrayPush), parameter_types: [Data(Array(Nullable(Class(ClassId(1))))), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%129, Null:Nullable(Class(ClassId(1)))) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 58, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 58, col: 3 } }] @ a646-undefined-below-the-top-level.ts:58:3
+    %131: Data(I32) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 19, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Nullable(Class(ClassId(1))))), Data(Nullable(Class(ClassId(1))))], return_type: Some(Data(I32)) })(%129, Null:Nullable(Class(ClassId(1)))) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 59, col: 3 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 59, col: 3 } }] @ a646-undefined-below-the-top-level.ts:59:3
+    %132: Data(Array(Nullable(Class(ClassId(1))))) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 5, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Nullable(Class(ClassId(1))))), Data(Nullable(Class(ClassId(1)))), Data(I32), Data(I32)], return_type: Some(Data(Array(Nullable(Class(ClassId(1)))))) })(%129, Null:Nullable(Class(ClassId(1))), Integer(0):I32, Integer(2147483647):I32) count=Uncounted invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 60, col: 3 } }] @ a646-undefined-below-the-top-level.ts:60:3
+    %133: Data(Bool) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 2, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Nullable(Class(ClassId(1))))), Data(Nullable(Class(ClassId(1)))), Data(I32)], return_type: Some(Data(Bool)) })(%129, Null:Nullable(Class(ClassId(1))), Integer(0):I32) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129), ValueId(132)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 61, col: 12 } }, Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 61, col: 28 } }] @ a646-undefined-below-the-top-level.ts:61:12
+    %134: Data(I32) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Nullable(Class(ClassId(1))))), Data(Nullable(Class(ClassId(1)))), Data(I32)], return_type: Some(Data(I32)) })(%129, Null:Nullable(Class(ClassId(1))), Integer(0):I32) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129), ValueId(132)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 61, col: 42 } }, Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 61, col: 57 } }] @ a646-undefined-below-the-top-level.ts:61:42
+    %135: Data(I32) = Call(CallTarget { kind: Intrinsic(Intrinsic { family: Array, operation: 1, type_argument: None, worker_entry: None }), parameter_types: [Data(Array(Nullable(Class(ClassId(1))))), Data(Nullable(Class(ClassId(1)))), Data(I32)], return_type: Some(Data(I32)) })(%129, Null:Nullable(Class(ClassId(1))), Integer(2147483647):I32) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129), ValueId(132)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 61, col: 71 } }, Trap { kind: DevOnlyLifetime(1), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 61, col: 90 } }] @ a646-undefined-below-the-top-level.ts:61:71
+    %136: Data(Str) = Template([Operand { index: 0, format: Bool }, Text(" "), Operand { index: 1, format: I32 }, Text(" "), Operand { index: 2, format: I32 }])(%133, %134, %135) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 61, col: 9 } }] @ a646-undefined-below-the-top-level.ts:61:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%136) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129), ValueId(132)] @ a646-undefined-below-the-top-level.ts:61:3
+    %137: Data(Str) = Call(CallTarget { kind: Function(FunctionId(25)), position: Instruction, parameter_types: [Data(Array(Nullable(Class(ClassId(1)))))], return_type: Some(Data(Str)) })(%129) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129), ValueId(132)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 62, col: 24 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 62, col: 9 } }] @ a646-undefined-below-the-top-level.ts:62:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%137) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129), ValueId(132)] @ a646-undefined-below-the-top-level.ts:62:3
+    %138: Data(Func(FuncType { params: [], ret: Nullable(Class(ClassId(1))) })) = MakeClosure(FunctionId(37))() @ a646-undefined-below-the-top-level.ts:63:17
+    %139: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Indirect, parameter_types: [Data(Func(FuncType { params: [], ret: Nullable(Class(ClassId(1))) }))], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%138) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129), ValueId(132)] traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 64, col: 12 } }, Trap { kind: Raise(Propagate), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 64, col: 12 } }] @ a646-undefined-below-the-top-level.ts:64:12
+    %140: Data(Bool) = Binary(Eq)(%139, Null:Null) @ a646-undefined-below-the-top-level.ts:64:12
+    %141: Data(Str) = Template([Operand { index: 0, format: Bool }])(%140) traps=[Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 64, col: 9 } }] @ a646-undefined-below-the-top-level.ts:64:9
+    Call(CallTarget { kind: Intrinsic(Intrinsic { family: Ambient, operation: 0, type_argument: None, worker_entry: None }), parameter_types: [Data(Str)], return_type: None })(%141) invalidates=[ValueId(110), ValueId(111), ValueId(113), ValueId(129), ValueId(132)] @ a646-undefined-below-the-top-level.ts:64:3
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 16, col: 17 } }
+fn f27 "Holder.y" kind=Free exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a646-undefined-below-the-top-level.ts:72:14
+  value %0: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    %0: Data(Nullable(Class(ClassId(1)))) = LoadGlobal(GlobalId(0))() @ a646-undefined-below-the-top-level.ts:72:49
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 72, col: 35 } }
+fn f28 "Holder.y=" kind=Free exported=false generator=false async=false -> Void entry=b0 @ a646-undefined-below-the-top-level.ts:73:14
+  param %0 "v": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:73:16
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("v")
+  b0 Some("entry"):
+    StoreGlobal(GlobalId(0))(%0) @ a646-undefined-below-the-top-level.ts:73:43
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 73, col: 14 } }
+fn f29 "values" kind=Free exported=false generator=true async=false -> Generator(Nullable(Class(ClassId(1)))) entry=b0 @ a646-undefined-below-the-top-level.ts:75:11
+  creation-traps [Trap { kind: Allocation, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 75, col: 11 } }]
+  cleanup None: []
+  cleanup Some(BlockId(0)): []
+  cleanup Some(BlockId(3)): []
+  value %0: Data(Nullable(Class(ClassId(1)))) name=None
+  value %1: Data(Bool) name=None
+  value %2: Data(Nullable(Class(ClassId(1)))) name=None
+  value %3: Data(Bool) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a646-undefined-below-the-top-level.ts:75:11
+    %0: Data(Nullable(Class(ClassId(1)))) = Copy(Null:Nullable(Class(ClassId(1)))) @ a646-undefined-below-the-top-level.ts:75:48
+    -> Suspend { kind: Yield(Some(ValueId(0))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 75, col: 48 }, successor: BlockId(1), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [] }
+  b1 Some("yield.resume"):
+    %1: Data(Bool) = GeneratorIsClosing() @ a646-undefined-below-the-top-level.ts:75:48
+    -> ConditionalBranch { condition: Value(ValueId(1)), then_target: BlockTarget { block: BlockId(2), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(3), arguments: [], ownership: [] } }
+  b2 Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 75, col: 48 } }
+  b3 Some("generator.next"):
+    %2: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 75, col: 71 } }] @ a646-undefined-below-the-top-level.ts:75:71
+    -> Suspend { kind: Yield(Some(ValueId(2))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 75, col: 65 }, successor: BlockId(4), resume_value: None, arguments: [], ownership: [], invalidates: [], traps: [] }
+  b4 Some("yield.resume"):
+    %3: Data(Bool) = GeneratorIsClosing() @ a646-undefined-below-the-top-level.ts:75:65
+    -> ConditionalBranch { condition: Value(ValueId(3)), then_target: BlockTarget { block: BlockId(5), arguments: [], ownership: [] }, else_target: BlockTarget { block: BlockId(6), arguments: [], ownership: [] } }
+  b5 Some("generator.close"):
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 75, col: 65 } }
+  b6 Some("generator.next"):
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 75, col: 11 } }
+fn f30 "show" kind=Free exported=false generator=false async=false -> Str entry=b0 @ a646-undefined-below-the-top-level.ts:77:10
+  param %0 "xs": Data(Array(Nullable(Class(ClassId(1))))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:77:15
+  value %0: Data(Array(Nullable(Class(ClassId(1))))) name=Some("xs")
+  value %1: Data(Str) name=None
+  b0 Some("entry"):
+    %1: Data(Str) = Call(CallTarget { kind: Function(FunctionId(25)), position: Instruction, parameter_types: [Data(Array(Nullable(Class(ClassId(1)))))], return_type: Some(Data(Str)) })(%0) invalidates=[ValueId(0)] traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 77, col: 70 } }, Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 77, col: 55 } }] @ a646-undefined-below-the-top-level.ts:77:55
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 77, col: 48 } }
+fn f31 "<lambda a646-undefined-below-the-top-level.ts:28:15>" kind=Lambda exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a646-undefined-below-the-top-level.ts:28:15
+  param %0 "n": Data(I32) kind=Capture storage=None @ a646-undefined-below-the-top-level.ts:28:15
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a646-undefined-below-the-top-level.ts:28:15
+    %1: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 28, col: 21 } }] @ a646-undefined-below-the-top-level.ts:28:21
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 28, col: 21 } }
+fn f32 "<lambda a646-undefined-below-the-top-level.ts:29:15>" kind=Lambda exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a646-undefined-below-the-top-level.ts:29:15
+  param %0 "n": Data(I32) kind=Capture storage=None @ a646-undefined-below-the-top-level.ts:29:15
+  value %0: Data(I32) name=Some("n")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a646-undefined-below-the-top-level.ts:29:15
+    %1: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 29, col: 36 } }] @ a646-undefined-below-the-top-level.ts:29:36
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 29, col: 36 } }
+fn f33 "<lambda a646-undefined-below-the-top-level.ts:30:19>" kind=Lambda exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a646-undefined-below-the-top-level.ts:30:19
+  param %0 "a": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:30:19
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("a")
+  b0 Some("entry"):
+    -> Return { value: Some(Value(ValueId(0))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 30, col: 56 } }
+fn f34 "<lambda a646-undefined-below-the-top-level.ts:34:28>" kind=Lambda exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a646-undefined-below-the-top-level.ts:34:28
+  param %0 "k": Data(I32) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:34:28
+  value %0: Data(I32) name=Some("k")
+  value %1: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    CollectionPoll() @ a646-undefined-below-the-top-level.ts:34:28
+    %1: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(%0) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 34, col: 40 } }] @ a646-undefined-below-the-top-level.ts:34:40
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 34, col: 40 } }
+fn f35 "<lambda a646-undefined-below-the-top-level.ts:37:17>" kind=Lambda exported=false generator=false async=false -> I32 entry=b0 @ a646-undefined-below-the-top-level.ts:37:17
+  param %0 "a": Data(Array(Nullable(Class(ClassId(1))))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:37:17
+  param %1 "b": Data(Array(Nullable(Class(ClassId(1))))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:37:17
+  value %0: Data(Array(Nullable(Class(ClassId(1))))) name=Some("a")
+  value %1: Data(Array(Nullable(Class(ClassId(1))))) name=Some("b")
+  value %2: Data(I32) name=None
+  value %3: Data(I32) name=None
+  value %4: Data(I32) name=None
+  b0 Some("entry"):
+    %2: Data(I32) = Length(%0) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 37, col: 27 } }] @ a646-undefined-below-the-top-level.ts:37:29
+    %3: Data(I32) = Length(%1) traps=[Trap { kind: DevOnlyLifetime(0), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 37, col: 38 } }] @ a646-undefined-below-the-top-level.ts:37:40
+    %4: Data(I32) = Binary(Sub)(%2, %3) @ a646-undefined-below-the-top-level.ts:37:27
+    -> Return { value: Some(Value(ValueId(4))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 37, col: 27 } }
+fn f36 "<lambda a646-undefined-below-the-top-level.ts:48:21>" kind=Lambda exported=false generator=false async=false -> Bool entry=b0 @ a646-undefined-below-the-top-level.ts:48:21
+  param %0 "a": Data(Nullable(Class(ClassId(1)))) kind=Explicit storage=None @ a646-undefined-below-the-top-level.ts:48:21
+  value %0: Data(Nullable(Class(ClassId(1)))) name=Some("a")
+  value %1: Data(Bool) name=None
+  b0 Some("entry"):
+    %1: Data(Bool) = Binary(Eq)(%0, Null:Null) @ a646-undefined-below-the-top-level.ts:48:52
+    -> Return { value: Some(Value(ValueId(1))), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 48, col: 52 } }
+fn f37 "<lambda a646-undefined-below-the-top-level.ts:63:17>" kind=Lambda exported=false generator=false async=false -> Nullable(Class(ClassId(1))) entry=b0 @ a646-undefined-below-the-top-level.ts:63:17
+  b0 Some("entry"):
+    -> Return { value: Some(Constant(Constant { ty: Nullable(Class(ClassId(1))), kind: Null })), pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 63, col: 38 } }
+fn f38 "<module initializer>" kind=ModuleInitializer exported=false generator=false async=false -> Void entry=b0 @ a646-undefined-below-the-top-level.ts:69:10
+  value %0: Data(Nullable(Class(ClassId(1)))) name=None
+  b0 Some("entry"):
+    %0: Data(Nullable(Class(ClassId(1)))) = Call(CallTarget { kind: Function(FunctionId(6)), parameter_types: [Data(I32)], return_type: Some(Data(Nullable(Class(ClassId(1))))) })(Integer(1):I32) traps=[Trap { kind: Call, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 69, col: 29 } }] @ a646-undefined-below-the-top-level.ts:69:29
+    StoreGlobal(GlobalId(0))(%0) @ a646-undefined-below-the-top-level.ts:69:10
+    -> Return { value: None, pos: Pos { file: "a646-undefined-below-the-top-level.ts", line: 69, col: 10 } }
 ===== a79-for-of-generator =====
 module initializer=None
 class c0 "Error" value=false descriptor=false boundary=false align=None @ :0:0

@@ -92,8 +92,13 @@ impl<'p> Checker<'p> {
             };
         }
         let field_diagnostics = self.diags.len();
-        if let Some(message) = self.json_undefined_field(&target) {
-            self.reject_subset(RejectionSite::JsonParseDomain, message, member_pos);
+        if let Some(message) = self.json_parse_undefined(&target) {
+            self.reject_with_example(
+                RejectionSite::UndefinedSpellingOutsideValue,
+                message,
+                member_pos,
+                &crate::check::rejection::emission::PARSE_UNDEFINED,
+            );
             return self.err_expr(pos);
         }
         if self.diags.len() != field_diagnostics {
@@ -167,5 +172,48 @@ impl<'p> Checker<'p> {
             ty: target,
             pos,
         }
+    }
+}
+
+impl Checker<'_> {
+    /// Checks the resolved parse graph (§458.1 rule 4a).
+    fn json_parse_undefined(&mut self, ty: &Type) -> Option<String> {
+        fn visit(
+            checker: &mut Checker<'_>,
+            ty: &Type,
+            seen: &mut HashSet<ClassId>,
+        ) -> Option<String> {
+            let ty = checker.apparent_type(ty);
+            if let Type::Class(id) = &ty {
+                if !seen.insert(*id) {
+                    return None;
+                }
+                let class = checker.classes[id.0].name.clone();
+                let fields = crate::check::initializer::field_inputs(&checker.classes[id.0].fields);
+                for field in fields {
+                    let field_ty = checker.field_type(*id, &field);
+                    let field_ty = checker.apparent_type(&field_ty);
+                    if let Type::Nullable(inner, crate::types::Absence::Undefined) = &field_ty {
+                        let name = checker.type_name(inner);
+                        let inner = if matches!(checker.apparent_type(inner), Type::Func(..)) {
+                            format!("({name})")
+                        } else {
+                            name
+                        };
+                        return Some(format!("class `{class}` has field `{}` of the `undefined` spelling: a `null` of the text is `null` in JavaScript, never `undefined`; use `{}: {inner} | null = null`", field.name, field.name));
+                    }
+                    if let Some(message) = visit(checker, &field_ty, seen) {
+                        return Some(message);
+                    }
+                }
+            }
+            if ty.absence() == Some(crate::types::Absence::Undefined) {
+                return Some("`JSON.parse` cannot produce JavaScript `undefined`: a `null` of the text is `null` in JavaScript, never `undefined`; use the `null` spelling, for example `A | null`".into());
+            }
+            ty.contained_types()
+                .into_iter()
+                .find_map(|inner| visit(checker, inner, seen))
+        }
+        visit(self, ty, &mut HashSet::new())
     }
 }

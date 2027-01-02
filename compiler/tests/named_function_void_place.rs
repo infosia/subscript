@@ -222,13 +222,10 @@ fn a_logical_place_decides_with_the_value() {
 /// Rule 1: a function whose result is `T | undefined` keeps its C7
 /// diagnostic in a place with the result `void` (§240.4 item 3).
 #[test]
-fn an_undefined_result_keeps_its_diagnostic() {
-    let diagnostic = rejects("function f(): void { const cb: (x: i32) => void = undef; }");
+fn an_undefined_result_takes_a_void_place() {
+    accepts("function f(): void { const cb: (x: i32) => void = undef; }");
+    let diagnostic = rejects("function f(): void { const cb: (x: string) => void = undef; }");
     assert_eq!(diagnostic.code, RuleCode::S100, "{diagnostic:?}");
-    assert_eq!(
-        diagnostic.message,
-        "a function whose result is `T | undefined` may only be called"
-    );
 }
 
 /// The first lambda of `expr`, depth first.

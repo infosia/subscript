@@ -65,9 +65,15 @@ impl<'p> Checker<'p> {
             && matches!(self.apparent_type(&elem), Type::Nullable(inner, _) if matches!(self.apparent_type(&inner), Type::Class(id) if self.classes[id.0].is_value))
         {
             let name = self.type_name(&elem);
+            let test =
+                if self.apparent_type(&elem).absence() == Some(crate::types::Absence::Undefined) {
+                    "a `=== undefined` test"
+                } else {
+                    "a null test"
+                };
             let mut diagnostic = crate::check::rejection::diagnostic(
                 RejectionSite::ErasedAssignableEquality,
-                format!("`{}` on `{name}` elements compares box references, like `===` on two `{name}` operands; use a loop with a null test and a field comparison", f.name()),
+                format!("`{}` on `{name}` elements compares box references, like `===` on two `{name}` operands; use a loop with {test} and a field comparison", f.name()),
                 pos.clone(),
             );
             {
@@ -77,7 +83,20 @@ impl<'p> Checker<'p> {
                     why: "Equality searches compare box references, like === on two nullable value operands. Use a loop with a null test and a field comparison.",
                     collision: "C24; compiler.md §409 rule 4",
                 };
-                diagnostic.example = Some(&EXAMPLE);
+                const UNDEFINED_EXAMPLE: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+                    ts: "@ValueType class V { x:i32=1; } function f(xs:(V|undefined)[],v:V):boolean{return xs.includes(v);}",
+                    subscript: "@ValueType class V { x:i32=1; } function f(xs:(V|undefined)[],v:V):boolean{for(const x of xs){if(x===undefined)continue;if(x.x===v.x)return true;}return false;}",
+                    why: "Equality searches compare box references. Use a loop with a === undefined test and a field comparison.",
+                    collision: "C24; compiler.md §409 rule 4",
+                };
+                diagnostic.example = Some(
+                    if self.apparent_type(&elem).absence() == Some(crate::types::Absence::Undefined)
+                    {
+                        &UNDEFINED_EXAMPLE
+                    } else {
+                        &EXAMPLE
+                    },
+                );
             }
             self.diags.push(diagnostic);
             return self.err_expr(pos);
@@ -459,6 +478,13 @@ impl<'p> Checker<'p> {
                 mk(args, arr_ty, pos)
             }
             A::Sort => {
+                if self.apparent_type(&elem).absence() == Some(crate::types::Absence::Undefined) {
+                    self.reject_with_example(RejectionSite::ArrayElementDomain,
+                        "`sort` is rejected: JavaScript puts each `undefined` element last and does not call the comparator for it; use the `null` spelling, for example `(A | null)[]`",
+                        pos.clone(), &crate::check::rejection::emission::SORT_UNDEFINED);
+                    return self.err_expr(pos);
+                }
+
                 if c.arguments.is_empty() {
                     self.reject_api_form("T[]", "sort()", "sort()", pos.clone());
                     return self.err_expr(pos);
@@ -522,7 +548,7 @@ impl<'p> Checker<'p> {
                 // not default to `i32` and poison `U`. Only an
                 // un-annotated arrow leaves `U` to `init` itself.
                 let (acc_ctx, checked_cb, resolved_acc) = self.reduce_acc_context(c, fx);
-                let mut init = self.check_expr(
+                let mut init = self.check_storage_initializer(
                     crate::check::argument_expression(&c.arguments[1]),
                     acc_ctx.as_ref(),
                     fx,

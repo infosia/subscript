@@ -156,7 +156,8 @@ This rule restates §144.1 rule 1, as §144.1 rule 2 requires.
 2. A function whose result is `T | undefined` is only a callee
    (S100). A read of it as a value is rejected, as a method read is
    rejected at the pin. A function type cannot name its result
-   (§195.1 rule 5).
+   (§195.1 rule 5). *(Replaced by §458.1 rule 2: the function
+   is a value.)*
 
 ### 195.7 The form
 

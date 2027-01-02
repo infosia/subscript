@@ -4399,9 +4399,9 @@ export function main(): void {}
 END FILE
 END PROGRAM
 PROGRAM	c-undefined-union			0
-FILE	E	target/s154/forms/c-undefined-union/undefined-union.ts
-type F = (x: string | undefined) => void;
-export function main(): void {}
+FILE	E	main.ts
+class Box {} function f(b: Box | undefined = undefined): void {}
+export function main():void{}
 END FILE
 END PROGRAM
 PROGRAM	c-union-unknown-rejected	TS2304		0
@@ -9710,9 +9710,8 @@ END FILE
 END PROGRAM
 PROGRAM	s195-nested-spelling			0
 FILE	E	main.ts
-class Box { v: i32 = 1; }
-function pick(): Box | undefined { return undefined; }
-export function main(): void { const xs = [pick()]; print(`${xs.length}`); }
+class Box {} function f(x:Box|undefined):string{return JSON.stringify(x);}
+export function main():void{}
 END FILE
 END PROGRAM
 PROGRAM	s195-bare-return			0
@@ -9755,13 +9754,6 @@ FILE	E	main.ts
 class Box { v: i32 = 1; }
 export function pick(): Box | undefined { return undefined; }
 export function main(): void {}
-END FILE
-END PROGRAM
-PROGRAM	s195-function-value			0
-FILE	E	main.ts
-class Box { v: i32 = 1; }
-function pick(): Box | undefined { return undefined; }
-export function main(): void { const f = pick; print(`${f() === undefined}`); }
 END FILE
 END PROGRAM
 PROGRAM	descriptor-private-name			0

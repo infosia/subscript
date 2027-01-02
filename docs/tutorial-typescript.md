@@ -26,7 +26,7 @@ program type-checks under stock `tsc --strict`.
 | Structural types | Nominal types; same shape is not the same type |
 | `class` | Reference class (`new`, heap) or `@ValueType` value class (copied) |
 | `interface` | A constraint for `T extends I`, which a class opts into with `implements I`; no value of an interface type |
-| `undefined`, `T \| U` | `Ref \| null`, narrowed before use; `Ref \| undefined` as a function result, an optional reference parameter, a written or inferred local, a field, a required parameter, or a module variable |
+| `undefined`, `T \| U` | `Ref \| null`, narrowed before use; `Ref \| undefined` in each position that permits the null spelling (§458) |
 | `enum` of strings | `type Mode = "fast" \| "safe"`, closed and nominal |
 | Garbage collection | Write no release code; the host controls when a collection runs. Three levels: automatic (the default), host-timed, and manual (`Context.free`). No object moves. `Context.free`, `Context.collect()`, and `using` are valid at each level |
 | `throw` / `try` | The seven `Error`-family classes only; `finally` runs on each exit; faults are traps, which no `catch` or `finally` stops |
@@ -438,9 +438,15 @@ lazy true
 ## Nullable reference unions require narrowing
 
 There is no optional property that means absence. `undefined` is an
-absence spelling for reference results, locals, fields, module variables,
-required and optional reference parameters, and typed assignments, conditionals, and nullish fallbacks
-(see below). The nullable union is `Ref | null`, where `Ref` is a
+absence spelling in every type position where `T | null` is legal (§458), including
+containers, type arguments, aliases, function signatures, and value classes.
+The token needs a contextual `T | undefined` type, including array elements,
+builtin arguments, setter assignments, and yield operands. Default parameters,
+mixed spellings, descriptor members, host boundaries, and Worker messages retain
+their restrictions. `JSON.stringify` rejects a top-level undefined type;
+`JSON.parse` rejects the spelling at every depth of its resolved target.
+`sort` rejects a top-level undefined element type. Use the null spelling there.
+The nullable union is `Ref | null`, where `Ref` is a
 reference class, an opaque handle, a function type, or a boundary
 struct pointer. A value class also has a nullable form, `V | null`. A
 member access needs narrowing first. `i32 | null` is rejected: a
@@ -540,22 +546,20 @@ missing=true absent=true
 
 The two spellings are different types, as in `tsc`:
 
-- `Ref | undefined` is legal as a function result, an optional
-  reference parameter, and the type of a local or expression holding
-  that result or a join such as `c ? undefined : mk()`. A local can
-  have a written annotation; a `let` without an initializer starts
-  as `undefined`. Instance and static fields, constructor parameter
-  properties, required function, method and constructor parameters, and
-  module variables also permit it (§455). An instance field without an
-  initializer starts absent. Static fields and module variables require
-  initializers. Arrow results and type arguments reject it (S012).
-  A function with such a required parameter can only be called; pass a
-  lambda that calls it when a function value is needed. A class with an
-  undefined field has no JSON form; use `f: Ref | null = null` for JSON.
+- `Ref | undefined` follows `Ref | null` in each type position (§458).
+  This includes containers, aliases, type arguments, and function signatures.
+  Functions with such signatures are values.
+  JSON rejects the spelling at the top level and in class fields.
+  Test `v !== undefined` before `JSON.stringify(v)`.
+  Arrays have the `JSON.stringify` form of their `null` twins.
+  `JSON.parse` rejects nested `undefined` types: JSON `null` stays `null` in JavaScript.
+  `sort` rejects an undefined element type: JavaScript puts absent elements
+  last without the comparator. Use the `null` spelling, such as `(A | null)[]`.
 - The `undefined` token is legal as a `T | undefined` or a `void`
   result, in an absence comparison, at an optional argument, and in
   local, field and module variable initializers, required arguments, assignments, conditional expressions, and
-  nullish fallbacks of a `T | undefined` type (§450). In a `void`
+  nullish fallbacks, array elements, and builtin arguments of a
+  `T | undefined` type (§458). In a `void`
   function, `return undefined;` is `return;`.
 - A `Ref | undefined` value does not convert to `Ref | null`. Write
   `x ?? null` or test `x === undefined` first.
@@ -1891,7 +1895,7 @@ pinned corpus example, is in
 | S009 | A capturing lambda that a local outside the block of a counted capture receives; an async arrow, or a lambda that is not the direct callback of a built-in, called at once, or a `const` lambda that its function only calls, that captures a binding with a write that can run after the lambda starts (a write after the lambda, in the same loop, or in a function that can run later), a value type binding with a store to its storage included; a direct callback or a lambda called at once that captures an assigned `for…of` variable or an assigned handle; an async arrow that captures `this`; a `TaskGroup` outside one `const` local |
 | S010 | An exception form outside the decided surface: a `throw` of a value outside the `Error` family, `catch (e: any)` |
 | S011 | Unions beyond `Ref \| null`, and unnarrowed access |
-| S012 | `undefined` outside the permitted result, local, field, parameter, module variable, absence comparison, and typed value positions |
+| S012 | `undefined` without a contextual type or in a restricted position (§458 rules 1, 3, 7); top-level undefined defaults; top-level undefined JSON.stringify inputs (rule 4); undefined at any depth of a JSON.parse target (rule 4a). Sort of undefined elements is S014 (rule 5) |
 | S013 | The `Promise` object surface, and an async handle never awaited |
 | S014 | Standard-library use outside the subset, and `f16` arithmetic |
 | S016 | A name with no declaration |

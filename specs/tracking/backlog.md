@@ -133,24 +133,26 @@ implementation commit of that section.
     are not total, and one `unwrap()` is in the `+` block
     (item 3).
 
-111. A `T | undefined` type (§451, §455). §455 took the field,
-    the required parameter, and the module variable. `tsc`
-    accepts and these stay rejected (§455.3): a
-    lambda parameter, a function type, and an array element
-    (item 11), JSON of a class with such a field (item 12),
-    `g &&= undefined`, and `case undefined`. The text of
-    `b?: A | undefined` shows no correction (item 5). A `for`
-    declaration that stores the absence in its update is S011
-    in both spellings (§451.3 item 2). §456 made an optional
-    chain a value of the type `T | undefined`. Open there
-    (§456.3): no fact for the receiver after a test of the
-    chain, a number or a `boolean` at the last step in a
-    comparison (`if (a?.x === 1)`), and the text of a `string`
-    chain as an operand. §457 made a union of a type parameter
-    with a nullable binding flat. Open there (§457.3): an
-    inferred `A | undefined` type argument, a mixed spelling,
-    and a callback with no annotation beside a nullable
-    argument.
+111. A `T | undefined` type (§451, §455, §458). §458 made the
+    type legal in each position where `T | null` is legal.
+    `tsc` accepts and these stay rejected: JSON of a class with
+    such a field (§455.3 item 12), `JSON.stringify` of a value
+    with the spelling at its top level, `JSON.parse` to a type
+    that holds the spelling, `sort` on such elements, and a
+    default parameter of the type (§458.1 rules 3 to 5: each
+    has an output that differs from `node`); `Map.get` and
+    `find` on such a value, a class index signature, a
+    descriptor member with the spelling below its top level
+    (§458.3 items 1, 3, 4); `g &&= undefined` and
+    `case undefined` (§455.3). The text of `b?: A | undefined`
+    shows no correction (§455.3 item 5). A `for` declaration
+    that stores the absence in its update is S011 in both
+    spellings (§451.3 item 2). Open in §456.3: no fact for the
+    receiver after a test of an optional chain, a number or a
+    `boolean` at the last step in a comparison
+    (`if (a?.x === 1)`), and the text of a `string` chain as an
+    operand. Open in §457.3: a mixed spelling, and a callback
+    with no annotation beside a nullable argument.
 
 110. A truth test of a nullable value with no false value
     (§447): `xs.at(-1)` for `A[]` has a result type with no
@@ -221,7 +223,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §457 did not run on that host. The Windows
+    `525f516d`: §407 to §458 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

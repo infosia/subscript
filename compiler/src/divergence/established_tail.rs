@@ -385,7 +385,7 @@ pub(super) const GENERALUNIONANDUNDEFINED: DivergenceEntry = DivergenceEntry {
                      function absent(): void { const maybe = undefined; }",
     subscript: "class Cell { value: i32 = 0; }\n\
                             let maybe: Cell | null = null;",
-    why: "General unions lack a single C layout; nullable references support `undefined` in results, locals, fields, required parameters, module variables, and reference optional parameters.",
+    why: "General unions lack a single C layout; nullable types support the undefined spelling in each position of the null twin (§458).",
     collision: "C7",
 };
 
@@ -948,8 +948,7 @@ const [first = 1] = xs;
     subscript: "const xs: i32[] = [];\n\
                             const first: i32 = xs.length > 0 ? xs[0] : 1;",
     why: "A default fires on a missing element, which TypeScript reads as \
-                      `undefined`. An array element has no `undefined` spelling \
-                      (compiler.md §195.1 rule 6).",
+                      `undefined`. Use an explicit length test (§107.3).",
     collision: "compiler.md §107.3",
 };
 

@@ -74,7 +74,7 @@ TypeScript the union `(A | null) | null` is `A | null`.
 ### 457.3 Open
 
 1. Rule 6: 1,538 programs of the matrix of M114 are S012 where
-   the `null` twin is accepted.
+   the `null` twin is accepted. *(Closed by §458.)*
 2. Rule 3: `const b: A | null = must(gu());`. `tsc` infers `A`
    from the argument.
 3. A recursive generic with the argument `T | null` is S100:
@@ -101,7 +101,7 @@ TypeScript the union `(A | null) | null` is `A | null`.
    names a type parameter only.
 7. An array element annotation `(A | undefined)[]` is S012
    (§455.3 item 11), so `first<T>(xs: T[]): T | undefined` has
-   no accepted twin of the `null` row.
+   no accepted twin of the `null` row. *(Closed by §458.)*
 8. No program of the corpus fails if the change of the instance
    substitution goes: `a645` stays accepted. One unit test
    calls the substitution with a nullable result and a nullable

@@ -38,9 +38,7 @@ fn assert_accepted(body: &str) {
     }
 }
 
-const POSITION: &str =
-    "`T | undefined` is legal only as the result type of a function declaration or a class method";
-const TOKEN: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, and as a value of a `T | undefined` type";
+const TOKEN: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, as an assignment value, conditional operand, or nullish fallback of a `T | undefined` type, as an array literal element with or without spread, as a builtin method argument, as a setter assignment value, and as a yield operand with that contextual type";
 
 #[test]
 fn return_undefined_in_a_null_result_is_the_token_row_without_a_block() {
@@ -83,7 +81,7 @@ fn null_and_undefined_in_one_union_is_s011() {
 }
 
 #[test]
-fn each_other_annotation_position_is_the_position_row() {
+fn nested_undefined_annotation_positions_are_accepted() {
     for body in [
         "type MaybeBox = Box | undefined;",
         "function apply(f: () => Box | undefined): void {}",
@@ -92,12 +90,7 @@ fn each_other_annotation_position_is_the_position_row() {
         "function f(): (Box | undefined)[] { return []; }",
         "class Holder { get item(): Box | undefined { return undefined; } }",
     ] {
-        let diagnostic = assert_row(body, RuleCode::S012, POSITION);
-        assert_eq!(
-            diagnostic.divergence,
-            Some(Divergence::UndefinedResultPosition),
-            "{body}"
-        );
+        assert_accepted(body);
     }
     // Control: a method result and a generic method result are legal.
     assert_accepted("class Holder { item(): Box | undefined { return undefined; } }");
@@ -400,18 +393,12 @@ fn a_let_local_takes_a_value_of_the_same_spelling() {
 }
 
 #[test]
-fn an_inferred_type_argument_and_a_closure_result_are_the_nested_row() {
-    const NESTED: &str = "the `undefined` spelling is legal only as the whole type of a value";
+fn inferred_undefined_type_arguments_and_closure_results_are_accepted() {
     for body in [
         "function same<T>(x: T): T { return x; }\nexport function main(): void { const b = same(pick()); }",
         "export function main(): void { const f = (): boolean => pick() === undefined; const g = () => pick(); }",
     ] {
-        let diagnostic = assert_row(body, RuleCode::S012, NESTED);
-        assert_eq!(
-            diagnostic.divergence,
-            Some(Divergence::UndefinedSpellingOutsideValue),
-            "{body}"
-        );
+        assert_accepted(body);
     }
 }
 

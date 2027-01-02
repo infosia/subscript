@@ -521,7 +521,7 @@ impl Type {
     }
 
     /// Whether the `undefined` spelling occurs below the top level of this
-    /// type (§195.1 rule 6).
+    /// type (§458.1).
     #[must_use]
     pub fn holds_nested_undefined(&self) -> bool {
         self.contained_types()

@@ -1,4 +1,4 @@
-//! Annotation identities permitted by §455.1 rule 10.
+//! Union spans and optional-parameter identities (§458.1 rules 1 and 3).
 use oxc_ast::{ast, AstKind};
 use oxc_ast_visit::Visit;
 use oxc_span::{GetSpan, Span};
@@ -13,28 +13,6 @@ pub(super) fn collect(program: &ast::Program<'_>) -> RecordedPositions {
         optional: HashMap<Span, (String, Span)>,
     }
     impl Positions {
-        fn annotation(&mut self, annotation: Option<&ast::TSTypeAnnotation<'_>>) {
-            if let Some(annotation) = annotation {
-                let mut ty = &annotation.type_annotation;
-                loop {
-                    self.spans.insert(ty.span());
-                    if let ast::TSType::TSParenthesizedType(parenthesized) = ty {
-                        ty = &parenthesized.type_annotation;
-                    } else {
-                        break;
-                    }
-                }
-            }
-        }
-        fn function(&mut self, function: &ast::Function<'_>) {
-            if function.declare {
-                return;
-            }
-            self.parameters(&function.params);
-            if !function.r#async && !function.generator {
-                self.annotation(function.return_type.as_deref());
-            }
-        }
         fn parameters(&mut self, params: &ast::FormalParameters<'_>) {
             for parameter in &params.items {
                 if parameter.optional {
@@ -67,9 +45,6 @@ pub(super) fn collect(program: &ast::Program<'_>) -> RecordedPositions {
                         }
                     }
                 }
-                if !parameter.optional && parameter.initializer.is_none() {
-                    self.annotation(parameter.type_annotation.as_deref());
-                }
             }
         }
     }
@@ -81,11 +56,14 @@ pub(super) fn collect(program: &ast::Program<'_>) -> RecordedPositions {
             if self.mirror_depth != 0 {
                 return;
             }
+            if let AstKind::TSUnionType(union) = kind {
+                self.spans.insert(union.span);
+            }
             match kind {
                 AstKind::Function(function)
                     if function.r#type == ast::FunctionType::FunctionDeclaration =>
                 {
-                    self.function(function)
+                    self.parameters(&function.params)
                 }
                 AstKind::MethodDefinition(method)
                     if matches!(
@@ -93,19 +71,12 @@ pub(super) fn collect(program: &ast::Program<'_>) -> RecordedPositions {
                         ast::MethodDefinitionKind::Method | ast::MethodDefinitionKind::Constructor
                     ) =>
                 {
-                    self.function(&method.value)
+                    self.parameters(&method.value.params)
                 }
                 AstKind::TSMethodSignature(method)
                     if method.kind == ast::TSMethodSignatureKind::Method =>
                 {
                     self.parameters(&method.params);
-                    self.annotation(method.return_type.as_deref());
-                }
-                AstKind::PropertyDefinition(field) => {
-                    self.annotation(field.type_annotation.as_deref())
-                }
-                AstKind::VariableDeclarator(variable) => {
-                    self.annotation(variable.type_annotation.as_deref());
                 }
                 _ => {}
             }

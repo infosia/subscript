@@ -1027,7 +1027,6 @@ rejection_classes! {
     Self::StrictEqualityAcrossSpellings => (RuleCode::S012, Diverges(Divergence::StrictEqualityAcrossSpellings)),
     Self::ConversionAcrossSpellings => (RuleCode::S012, TscRejects),
     Self::UndefinedResultHostEntry => (RuleCode::S012, Diverges(Divergence::UndefinedResultBoundary)),
-    Self::UndefinedResultFunctionValue => (RuleCode::S100, Diverges(Divergence::UndefinedResultFunctionValue)),
     Self::NullableNonReference => {
         (RuleCode::S011, Diverges(Divergence::NullableNonReference))
     }

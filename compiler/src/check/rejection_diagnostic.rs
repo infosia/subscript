@@ -33,6 +33,18 @@ impl Checker<'_> {
         self.diags.push(diagnostic);
     }
 
+    pub(in crate::check) fn reject_with_example(
+        &mut self,
+        site: RejectionSite,
+        message: impl Into<String>,
+        pos: Pos,
+        example: &'static crate::divergence::DivergenceEntry,
+    ) {
+        let mut d = diagnostic(site, message, pos);
+        d.example = Some(example);
+        self.diags.push(d);
+    }
+
     pub(in crate::check) fn reject_subset(
         &mut self,
         site: RejectionSite,
@@ -175,3 +187,76 @@ pub(in crate::check) const TRUTH_EXAMPLES: [crate::divergence::DivergenceEntry; 
     NULLABLE_ALIAS_TEST,
     OPTIONAL_ALIAS_TEST,
 ];
+
+// §458.1 rules 3, 4a, and 5: each operation shows its own correction.
+pub(in crate::check) const PARSE_UNDEFINED: crate::divergence::DivergenceEntry =
+    crate::divergence::DivergenceEntry {
+        ts: "class A {} const a: A | undefined = JSON.parse(\"null\");",
+        subscript: "class A {} const a: A | null = JSON.parse(\"null\");",
+        why: "A null of JSON text is null in JavaScript, never undefined. Use the null spelling.",
+        collision: "C7",
+    };
+pub(in crate::check) const DEFAULT_UNDEFINED: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+ ts: "class A {} function g(): A | undefined { return undefined; } function f(a = g()): void {}",
+ subscript: "class A {} function g(): A | null { return null; } function f(a = g()): void {}",
+ why: "JavaScript substitutes the default for an undefined argument. Use the null spelling to preserve an absent argument.", collision: "C7",
+};
+pub(in crate::check) const SORT_UNDEFINED: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+ ts: "class A { n:i32=1; } const xs:(A|undefined)[]=[]; xs.sort((a,b):i32=>0);",
+ subscript: "class A { n:i32=1; } const xs:(A|null)[]=[]; xs.sort((a,b):i32=>0);",
+ why: "JavaScript puts undefined elements last without a comparator call. Use the null spelling.", collision: "C7",
+};
+
+pub(in crate::check) const DESCRIPTOR_UNDEFINED: crate::divergence::DivergenceEntry =
+    crate::divergence::DivergenceEntry {
+        ts: "class A {} @Descriptor class D { x!: (A | undefined)[]; }",
+        subscript: "class A {} @Descriptor class D { x!: (A | null)[]; }",
+        why:
+            "A descriptor member keeps the restriction below its top level. Use the null spelling.",
+        collision: "C7",
+    };
+pub(in crate::check) const MIRROR_UNDEFINED: crate::divergence::DivergenceEntry =
+    crate::divergence::DivergenceEntry {
+        ts: "declare class A { x: A | undefined; }",
+        subscript: "declare class A { x: A | null; }",
+        why: "A mirror declaration keeps the boundary restriction. Use the null spelling.",
+        collision: "C7",
+    };
+pub(in crate::check) const INDEX_UNDEFINED: crate::divergence::DivergenceEntry =
+    crate::divergence::DivergenceEntry {
+        ts: "class A { [i: i32]: A | undefined; get(i:i32):A|undefined{return undefined;} set(i:i32,v:A|undefined):void{} }",
+        subscript: "class A { [i: i32]: A | null; get(i:i32):A|null{return null;} set(i:i32,v:A|null):void{} }",
+        why: "A class index signature keeps its spelling restriction. Use the null spelling.",
+        collision: "C7",
+    };
+
+// §458: each operation example rejects, and each shown correction checks.
+#[test]
+fn undefined_operation_examples_check() {
+    fn check_one(source: &str) -> Result<crate::hir::Module, Vec<crate::Diagnostic>> {
+        crate::check_program(&[crate::SourceFile::new("main.ts", source)])
+    }
+    for (example, code, message) in [
+        (DEFAULT_UNDEFINED, "S012", "default parameter"),
+        (PARSE_UNDEFINED, "S012", "JSON.parse"),
+        (SORT_UNDEFINED, "S014", "sort"),
+        (DESCRIPTOR_UNDEFINED, "S012", "descriptor member"),
+        (MIRROR_UNDEFINED, "S012", "mirror declaration"),
+        (INDEX_UNDEFINED, "S012", "index signature"),
+    ] {
+        let errors = check_one(&format!("{} export function main():void{{}}", example.ts))
+            .expect_err("operation example");
+        assert!(
+            errors
+                .iter()
+                .any(|d| d.code.as_str() == code && d.message.contains(message)),
+            "{errors:?}"
+        );
+        let corrected = format!("{} export function main():void{{}}", example.subscript);
+        assert!(
+            check_one(&corrected).is_ok(),
+            "{corrected}: {:?}",
+            check_one(&corrected)
+        );
+    }
+}

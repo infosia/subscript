@@ -768,6 +768,10 @@ impl<'p> Checker<'p> {
                                 key.name
                             ), pos.clone());
                     }
+                    if is_descriptor && self.descriptor_nested_undefined(&ty) {
+                        self.reject_with_example(RejectionSite::UndefinedUnionMember,
+                            "a descriptor member cannot hold the `undefined` spelling below its top level (§458.1 rule 3)", pos.clone(), &super::rejection::emission::DESCRIPTOR_UNDEFINED);
+                    }
                     let is_absence_capable = is_descriptor
                         && !prop.definite
                         && prop.optional

@@ -1043,7 +1043,7 @@ pub(crate) struct Checker<'p> {
     pub index_accessor_method: bool,
     /// Optional annotations rejected with parameter-specific text (§455.1 rule 9).
     pub undefined_optional_annotations: HashMap<(usize, oxc_span::Span), String>,
-    /// Annotation identities permitted by §455.1 rule 10.
+    /// Annotation identities permitted by §458.1.
     pub undefined_annotations: HashSet<(usize, oxc_span::Span)>,
     /// True while resolving a boundary position that accepts a wire-mapped
     /// alias: a foreign-function signature, a boundary-struct member, or a

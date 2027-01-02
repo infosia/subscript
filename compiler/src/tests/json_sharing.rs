@@ -144,7 +144,7 @@ export function main(): void {
         );
     }
     {
-        let errors = check_one(
+        let _module = check_one(
             r#"class P { n: i32 = 1; }
 function find(b: boolean): P | undefined { if (b) { return new P(); } return undefined; }
 export function main(): void {
@@ -153,14 +153,7 @@ export function main(): void {
 }
 "#,
         )
-        .unwrap_err();
-        assert_eq!(
-            errors
-                .iter()
-                .map(|d| (d.code.as_str(), d.pos.line, d.pos.col))
-                .collect::<Vec<_>>(),
-            vec![("S012", 5, 9), ("S012", 5, 24)]
-        );
+        .unwrap();
     }
     {
         let errors = check_one(
@@ -176,23 +169,23 @@ export function main(): void { print(j(find(true))); }
                 .iter()
                 .map(|d| (d.code.as_str(), d.pos.line, d.pos.col))
                 .collect::<Vec<_>>(),
-            vec![("S012", 4, 38)]
+            vec![("S012", 3, 38)]
         );
     }
 }
 
 #[test]
-fn json_parse_optional_slots_accept() {
+fn json_parse_optional_slots_reject() {
     for source in [
         "class P { n: i32 = 1; } function load<T>(s: string): T | undefined { return JSON.parse(s); } export function main(): void { const p = load<P>(\"{\\\"n\\\":7}\"); if (p !== undefined) { print(`${p.n}`); } }",
         "class P { n: i32 = 1; } function load(s: string): P | undefined { try { return JSON.parse(s); } catch (e) { return undefined; } } export function main(): void { const p = load(\"{\\\"n\\\":7}\"); if (p !== undefined) { print(`${p.n}`); } }",
         "class P { n: i32 = 1; } function show(p?: P): void { if (p !== undefined) { print(`${p.n}`); } } export function main(): void { show(JSON.parse(\"{\\\"n\\\":7}\")); }",
         "class P { n: i32 = 1; } function show(p?: P): void { p = JSON.parse(\"{\\\"n\\\":7}\"); if (p !== undefined) { print(`${p.n}`); } } export function main(): void { show(); }",
-    ] { check_one(source).unwrap(); }
+    ] { let errors=check_one(source).expect_err("undefined parse target"); assert!(errors.iter().any(|e| e.code.as_str()=="S012"), "{errors:?}"); }
 }
 
 #[test]
-fn json_error_rejection_precedes_helper_spelling() {
+fn json_top_level_spelling_rejection_precedes_error_type() {
     let errors = check_one(
         "export function main(): void { const errs: Error[] = []; JSON.stringify(errs.pop()); }",
     )
@@ -202,8 +195,9 @@ fn json_error_rejection_precedes_helper_spelling() {
             .iter()
             .map(|d| (d.code.as_str(), d.pos.line, d.pos.col))
             .collect::<Vec<_>>(),
-        vec![("S014", 1, 63)]
+        vec![("S012", 1, 58)]
     );
+    assert!(errors[0].message.contains("gives JavaScript `undefined`"));
 }
 
 #[test]
@@ -250,7 +244,7 @@ export function main(): void { print(JSON.stringify(find(true))); }
                 .iter()
                 .map(|d| (d.code.as_str(), d.pos.line, d.pos.col))
                 .collect::<Vec<_>>(),
-            vec![("S012", 2, 17)]
+            vec![("S012", 3, 38)]
         );
     }
     {
@@ -269,7 +263,7 @@ export function main(): void {
                 .iter()
                 .map(|d| (d.code.as_str(), d.pos.line, d.pos.col))
                 .collect::<Vec<_>>(),
-            vec![("S100", 5, 18)]
+            vec![("S012", 4, 9), ("S100", 5, 18)]
         );
     }
     {
@@ -368,8 +362,8 @@ function f(p?: P, q?: Q): void {
 }
 
 #[test]
-fn json_class_errors_follow_declaration_walk_order() {
-    let errors = check_one(
+fn json_class_method_serializes_nullable_array_elements() {
+    let _module = check_one(
         r#"class P { n: i32 = 1; }
 class Store {
   items: Map<string, P> = new Map<string, P>();
@@ -381,19 +375,7 @@ class Store {
 export function main(): void { print(new Store().dump("a")); }
 "#,
     )
-    .unwrap_err();
-    assert_eq!(
-        errors
-            .iter()
-            .map(|d| (d.code.as_str(), d.pos.line, d.pos.col))
-            .collect::<Vec<_>>(),
-        vec![
-            ("S012", 5, 11),
-            ("S012", 5, 18),
-            ("S012", 6, 27),
-            ("S012", 6, 12)
-        ]
-    );
+    .unwrap();
 }
 
 #[test]

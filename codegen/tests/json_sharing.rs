@@ -52,40 +52,28 @@ fn json_opaque_snapshot_helpers_verify() {
 }
 
 #[test]
-fn json_undefined_results_and_value_operands_run() {
-    for (source, expected) in [
-        (
-            include_str!("../../corpus/accept/a566-json-parse-undefined-result.ts"),
-            "7\n8\na\n",
-        ),
-        (
-            include_str!("../../corpus/accept/a567-json-value-class-operands.ts"),
-            "{\"x\":0}\n{\"x\":0}\n{\"x\":0}\n{\"x\":0}\n{\"x\":0}\n",
-        ),
-    ] {
-        let hir = check_program(&[SourceFile::new("main.ts", source)]).unwrap();
-        let lir = lower_module(&hir).unwrap();
-        verify_module(&lir).unwrap();
-        assert_eq!(
-            subscript_codegen::interpreter::interpret(&lir).unwrap(),
-            expected.as_bytes()
-        );
-    }
+fn json_value_operands_run() {
+    let source = include_str!("../../corpus/accept/a567-json-value-class-operands.ts");
+    let hir = check_program(&[SourceFile::new("main.ts", source)]).unwrap();
+    let lir = lower_module(&hir).unwrap();
+    verify_module(&lir).unwrap();
+    assert_eq!(
+        subscript_codegen::interpreter::interpret(&lir).unwrap(),
+        b"{\"x\":0}\n{\"x\":0}\n{\"x\":0}\n{\"x\":0}\n{\"x\":0}\n"
+    );
 }
 
 #[test]
-fn json_optional_variants_preserve_output() {
-    for (source, expected) in [
-        ("class P { n: i32 = 1; }\nfunction load(s: string): P | undefined { return JSON.parse(s); }\nexport function main(): void { const p = load('{\"n\":7}'); if (p !== undefined) { print(`${p.n}`); } const q = load(\"null\"); if (q === undefined) { print(\"undefined\"); } }", "7\nundefined\n"),
-        ("class P { n: i32 = 1; }\nfunction load<T>(s: string): T | undefined { return JSON.parse(s); } export function main(): void { const p = load<P>('{\"n\":7}'); if (p !== undefined) { print(`${p.n}`); } }", "7\n"),
-        ("class P { n: i32 = 1; }\nfunction load(s: string): P | undefined { try { return JSON.parse(s); } catch(e) { return undefined; } } export function main(): void { const p = load('{\"n\":7}'); if (p !== undefined) { print(`${p.n}`); } }", "7\n"),
-        ("class P { n: i32 = 1; }\nfunction show(p?: P): void { if(p !== undefined) { print(`${p.n}`); } } export function main(): void { show(JSON.parse('{\"n\":7}')); }", "7\n"),
-        ("class P { n: i32 = 1; }\nfunction show(p?: P): void { p = JSON.parse('{\"n\":7}'); if(p !== undefined) { print(`${p.n}`); } } export function main(): void { show(); }", "7\n"),
+fn json_optional_parse_variants_reject() {
+    for source in [
+        "class P { n: i32 = 1; }\nfunction load(s: string): P | undefined { return JSON.parse(s); }\nexport function main(): void { const p = load('{\"n\":7}'); if (p !== undefined) { print(`${p.n}`); } const q = load(\"null\"); if (q === undefined) { print(\"undefined\"); } }",
+        "class P { n: i32 = 1; }\nfunction load<T>(s: string): T | undefined { return JSON.parse(s); } export function main(): void { const p = load<P>('{\"n\":7}'); if (p !== undefined) { print(`${p.n}`); } }",
+        "class P { n: i32 = 1; }\nfunction load(s: string): P | undefined { try { return JSON.parse(s); } catch(e) { return undefined; } } export function main(): void { const p = load('{\"n\":7}'); if (p !== undefined) { print(`${p.n}`); } }",
+        "class P { n: i32 = 1; }\nfunction show(p?: P): void { if(p !== undefined) { print(`${p.n}`); } } export function main(): void { show(JSON.parse('{\"n\":7}')); }",
+        "class P { n: i32 = 1; }\nfunction show(p?: P): void { p = JSON.parse('{\"n\":7}'); if(p !== undefined) { print(`${p.n}`); } } export function main(): void { show(); }",
     ] {
-        let hir = check_program(&[SourceFile::new("main.ts", source)]).unwrap();
-        let lir = lower_module(&hir).unwrap();
-        verify_module(&lir).unwrap();
-        assert_eq!(subscript_codegen::interpreter::interpret(&lir).unwrap(), expected.as_bytes());
+        let errors=check_program(&[SourceFile::new("main.ts", source)]).expect_err("undefined parse target");
+        assert!(errors.iter().any(|e|e.code.as_str()=="S012"),"{errors:?}");
     }
 }
 

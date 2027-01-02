@@ -539,7 +539,6 @@ const ALLOWLIST: &[AllowGroup] = &[
         reason: "§455.1 rules 4, 6, 7 and 10 inspect the declared storage absence spelling before constraint projection.",
         sites: &[
             ("bodies.rs", "require_field_values", 0x1f55d7c0883f02f0),
-            ("expr/literal.rs", "module_function_value", 0x0fcf0b13202f9357),
             ("json.rs", "visit", 0xb1b8631b756a7fea),
             ("signatures.rs", "resolve_param_pat_kind", 0xc28c23bf86fcb01f),
             ("stmt.rs", "check_storage_initializer", 0x1f55d7c0883f02f0),
@@ -579,13 +578,13 @@ const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup {
         name: "concrete-spelling-walk",
         reason: "The absence spelling walk reads the assembled module, which holds no opaque instance (§135 rule 1, §195.1 rule 6).",
-        sites: &[("undefined_spelling.rs", "type_diagnostic", 0x2c602b16c6c9e2fe)],
+        sites: &[("undefined_spelling.rs", "type_diagnostic", 0x009abef554a95826)],
     },
     AllowGroup {
         name: "inferred-argument-identity",
-        reason: "Inference compares declared candidate identities (§149 rules 2–4) and rejects the declared undefined spelling in type arguments (§455 rule 8). Instance edges preserve symbolic parameter identity before constraint projection (§140 rule 1). A contextual candidate reads the apparent type that contextual_instance returns (§197 rule 3). A contextual result candidate keeps a type parameter of the context, so its `| null` match reads the declared type (§212 rule 1).",
+        reason: "Inference compares declared candidate identities (§149 rules 2–4). Instance edges preserve symbolic parameter identity before constraint projection (§140 rule 1). A contextual candidate reads the apparent type that contextual_instance returns (§197 rule 3). A contextual result candidate keeps a type parameter of the context, so its `| null` match reads the declared type (§212 rule 1).",
         sites: &[
-            ("inference.rs", "infer_arguments", 0x87546be438e51b52),
+            ("inference.rs", "infer_arguments", 0xb1b3d73756c508d1),
             ("inference.rs", "join_candidates", 0xb463c42da0fab087),
             ("inference.rs", "contextual_result_candidates", 0x51a4525d7dde06e6),
             ("inference.rs", "infer_constructor_arguments", 0x7764f382d2239c63),
@@ -685,7 +684,7 @@ const ALLOWLIST: &[AllowGroup] = &[
     AllowGroup { name: "union-members", reason: "Union decomposition preserves T identity; each member then uses apparent_type (§143 rule 1c).", sites: &[
         ("expr/call.rs", "check_indirect_call_with_arguments", 0xd1d96b7d1c977bb1),
         ("expr/method_call.rs", "check_method_call_on", 0x193473593e642b0b),
-        ("expr/member.rs", "member_on_raw", 0x7369cbb270ad7d20),
+        ("expr/member.rs", "member_on_raw", 0xb1ffa3a2183a7b30),
     ] },
     AllowGroup { name: "instance-identity", reason: "Instance keys compare declared type arguments and preserve T identity (§143 rule 1b).", sites: &[
         ("generics.rs", "numeric_normal_form", 0x717a414a03404ca1),

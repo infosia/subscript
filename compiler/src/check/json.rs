@@ -143,6 +143,22 @@ impl<'p> Checker<'p> {
                 pos,
             };
         }
+        if self.apparent_type(&value.ty).absence() == Some(crate::types::Absence::Undefined) {
+            if !self.opaque_params.is_empty() {
+                return hir::Expr {
+                    source_end: 0,
+                    pending_work: None,
+                    kind: ExprKind::Null,
+                    ty: Type::Str,
+                    pos,
+                };
+            }
+
+            self.reject_subset(RejectionSite::UndefinedSpellingOutsideValue,
+                "`JSON.stringify` gives JavaScript `undefined` for an absent value; test `v !== undefined` before `JSON.stringify(v)`",
+                pos.clone());
+            return self.err_expr(pos);
+        }
         let field_diagnostics = self.diags.len();
         if let Some(message) = self.json_undefined_field(&value.ty) {
             self.reject_subset(RejectionSite::JsonStringifyDomain, message, member_pos);

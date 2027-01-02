@@ -127,7 +127,7 @@ fn writes_establish_null_facts_and_value_writes_clear_them() {
 
 #[test]
 fn other_positions_keep_their_exact_text() {
-    let token = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, and as a value of a `T | undefined` type";
+    let token = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, as an assignment value, conditional operand, or nullish fallback of a `T | undefined` type, as an array literal element with or without spread, as a builtin method argument, as a setter assignment value, and as a yield operand with that contextual type";
     for (source, message) in [
         ("function f(): void { let a = undefined; }", token),
         ("function f(): void { const a = [undefined]; }", token),
@@ -660,7 +660,6 @@ fn written_local_no_initializer_fact_control() {
 
 #[test]
 fn written_local_other_positions() {
-    let message = "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local, a field, a required parameter, or a module variable";
     for form in [
         "function f(): void { const a = new Box<A | undefined>(); }",
         "type U = A | undefined;",
@@ -669,17 +668,12 @@ fn written_local_other_positions() {
         "async function f(): Promise<A | undefined> { return undefined; }",
         "function* f(): Generator<A | undefined> { yield undefined; }",
     ] {
-        let errors = check(&format!("class A {{}} class Box<T> {{}} {form}")).unwrap_err();
-        assert!(
-            errors
-                .iter()
-                .any(|d| d.code.as_str() == "S012" && d.message == message),
-            "{form}: {errors:?}"
-        );
+        let source = format!("class A {{}} class Box<T> {{}} {form}");
+        assert!(check(&source).is_ok(), "{source}: {:?}", check(&source));
     }
     for (form, code, text) in [
         ("let a: A | null | undefined;", "S011", "`T | null | undefined` has no representation; a nullable type has one absence spelling, `null` or `undefined`"),
-        ("let a: undefined;", "S012", "`undefined` is legal only in `T | undefined`, the result type of a function declaration or a class method, or the type of a local, field, required parameter, or module variable"),
+        ("let a: undefined;", "S012", "bare `undefined` is not a type; use `T | undefined` (§458)"),
     ] {
         let errors = check(&format!("class A {{}} function f(): void {{ {form} }}")).unwrap_err();
         assert!(errors.iter().any(|d| d.code.as_str() == code && d.message == text), "{form}: {errors:?}");

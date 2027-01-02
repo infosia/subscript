@@ -68,8 +68,11 @@ impl<'p> Checker<'p> {
                 crate::check::argument_expression(argument),
                 crate::check::staying::TypedUse::Argument,
             );
-            let mut value =
-                self.check_expr(crate::check::argument_expression(argument), Some(elem), fx);
+            let mut value = self.check_storage_initializer(
+                crate::check::argument_expression(argument),
+                Some(elem),
+                fx,
+            );
             self.clear_typed_use(crate::check::argument_expression(argument));
             self.require_expr_assignable(&mut value, elem, fx, "the argument");
             if self.transfers_async_origins(elem) {

@@ -203,10 +203,10 @@ fn the_lambda_has_the_result_void() {
 
 /// Rule 5: an async lambda and a lambda whose result holds a handle name
 /// the handle that the place drops (compiler.md §247 rule 1). A
-/// `T | undefined` annotation keeps its diagnostic. A generator lambda has
+/// `T | undefined` result takes the void place (§458). A generator lambda has
 /// no source form: an arrow is never a generator.
 #[test]
-fn an_async_lambda_names_the_dropped_handle_and_an_undefined_result_keeps_its_diagnostic() {
+fn an_async_lambda_names_the_handle_and_an_undefined_result_takes_void() {
     let diagnostic =
         rejects("function f(): void { each([1], async (x: i32): Promise<i32> => x); }");
     assert_eq!(diagnostic.code, RuleCode::S013, "{diagnostic:?}");
@@ -223,14 +223,8 @@ fn an_async_lambda_names_the_dropped_handle_and_an_undefined_result_keeps_its_di
         diagnostic.message,
         "`Map.forEach` callback returns `Promise<i32>[]`, which the place `(i32, i32) => void` drops, and no holder awaits the handle; a place with the result `Promise<i32>[]` can await it"
     );
-    let errors =
-        check("function f(): void { const cb: CB = (x: i32): B | undefined => undefined; }")
-            .expect_err("a `T | undefined` annotation");
-    assert!(
-        errors.iter().any(|error| error.message
-            == "`T | undefined` is legal only as the result type of a function declaration or a class method, and as the type of a local, a field, a required parameter, or a module variable"),
-        "{errors:?}"
-    );
+    accepts("function f(): void { const cb: CB = (x: i32): B | undefined => undefined; }");
+    rejects("function f(): void { const cb: CB = (x: string): B | undefined => undefined; }");
 }
 
 /// Rule 1a: each leaf of a conditional, at any depth, takes the place of

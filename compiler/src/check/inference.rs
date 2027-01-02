@@ -1231,15 +1231,6 @@ impl<'p> Checker<'p> {
                 );
                 return None;
             };
-            // §455.1 rule 8: a type argument cannot hold the spelling.
-            if inferred.holds_undefined() {
-                self.reject_subset(
-                    RejectionSite::UndefinedSpellingOutsideValue,
-                    super::undefined_spelling::OUTSIDE_VALUE_MESSAGE,
-                    pos.clone(),
-                );
-                return None;
-            }
             types.push(inferred);
         }
         let site = (pos.file.clone(), pos.line, pos.col);

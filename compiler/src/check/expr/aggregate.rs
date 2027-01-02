@@ -93,7 +93,13 @@ impl<'p> Checker<'p> {
                 let elem_ty = (**elem_ty).clone();
                 let mut out = Vec::new();
                 for e in elems {
-                    let mut checked = self.check_expr_as(e, Some(&elem_ty), kind, fx);
+                    let mut checked = self
+                        .undefined_value_at(e, &elem_ty, false, fx)
+                        .map(|mut value| {
+                            value.ty = elem_ty.clone();
+                            value
+                        })
+                        .unwrap_or_else(|| self.check_expr_as(e, Some(&elem_ty), kind, fx));
                     self.require_expr_assignable(&mut checked, &elem_ty, fx, "the array element");
                     out.push(checked);
                 }
@@ -122,7 +128,13 @@ impl<'p> Checker<'p> {
                 }
                 let mut out = Vec::new();
                 for e in elems {
-                    let mut checked = self.check_expr_as(e, Some(&elem_ty), kind, fx);
+                    let mut checked = self
+                        .undefined_value_at(e, &elem_ty, false, fx)
+                        .map(|mut value| {
+                            value.ty = elem_ty.clone();
+                            value
+                        })
+                        .unwrap_or_else(|| self.check_expr_as(e, Some(&elem_ty), kind, fx));
                     self.require_expr_assignable(&mut checked, &elem_ty, fx, "the array element");
                     out.push(checked);
                 }
@@ -448,6 +460,15 @@ impl<'p> Checker<'p> {
             });
             let mut expr = if function_list && !is_spread {
                 self.check_function_list_element(expression, inferred.as_ref(), fx)
+            } else if !is_spread {
+                hint.and_then(|ty| {
+                    self.undefined_value_at(expression, ty, false, fx)
+                        .map(|mut value| {
+                            value.ty = ty.clone();
+                            value
+                        })
+                })
+                .unwrap_or_else(|| self.check_expr_as(expression, hint, element_kind, fx))
             } else {
                 self.check_expr_as(
                     expression,

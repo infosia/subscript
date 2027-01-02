@@ -553,7 +553,6 @@ pub(crate) enum RejectionSite {
     StrictEqualityAcrossSpellings,
     ConversionAcrossSpellings,
     UndefinedResultHostEntry,
-    UndefinedResultFunctionValue,
     ConstructorTypeAnnotation,
     FunctionTypeParameterAnnotationMissing,
     FunctionTypeRestParameter,

@@ -57,7 +57,8 @@ lowering exists.
 6. A diagnostic that prints the type prints `T`, not `N`.
 7. These stay rejected with their existing texts:
    - a generic alias (`type P<T> = …`);
-   - an alias with a `T | undefined` member (§195.1 rule 5);
+   - an alias with a `T | undefined` member (§195.1 rule 5)
+     *(legal by §458.1 rule 1)*;
    - an alias that holds a `TaskGroup`;
    - an async function result that names an alias of `Promise<T>`.
      §26 requires the written `Promise<T>`.

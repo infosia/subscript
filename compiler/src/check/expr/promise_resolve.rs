@@ -63,7 +63,7 @@ impl<'p> Checker<'p> {
         }
         // Rule 3: a type argument, or else the place `Promise<U>`, gives `T`.
         let place = explicit.or_else(|| self.promise_resolve_place());
-        let checked = self.check_expr(
+        let checked = self.check_storage_initializer(
             crate::check::argument_expression(argument),
             place.as_ref(),
             fx,

@@ -8,4 +8,4 @@ pub(crate) const RECEIVER_RULE: &str = "An async arrow owns const captures. A di
 
 /// The places where the token `undefined` is legal (§195, §416, §450, §451).
 pub(crate) const UNDEFINED_PLACES: &str =
-    "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, and as a value of a `T | undefined` type";
+    "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, as an assignment value, conditional operand, or nullish fallback of a `T | undefined` type, as an array literal element with or without spread, as a builtin method argument, as a setter assignment value, and as a yield operand with that contextual type";

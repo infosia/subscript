@@ -109,9 +109,11 @@ Measured after the round with the prototype binary, `tsc`, and
   comparator.
 - These forms match `node` with P3: `reduce`, `forEach`, `some`,
   `every`, `findIndex`, `concat`, `reverse`, `slice`,
-  `lastIndexOf`, `pop`, a spread, `JSON.stringify` of an array
-  with an absent element at each depth, and `JSON.parse` to such
-  an array.
+  `lastIndexOf`, `pop`, a spread, and `JSON.stringify` of an
+  array with an absent element at each depth.
+- Correction (§458.5, review 1): `JSON.parse` to such an array
+  was in this list. The probe printed a length only. A test of
+  the parsed element gives `true` where `node` gives `false`.
 - These forms stay rejected with P3 by a rule of their own: a
   default parameter of a type with the spelling, for a written
   type and for an instance of a generic; a default in a binding
