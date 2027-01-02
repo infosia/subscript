@@ -141,6 +141,8 @@ This rule restates §144.1 rule 1, as §144.1 rule 2 requires.
    result is correct. `has` and `getOr` stay legal. At the pin, `get`
    on such a map returns `Box | null`, and a miss and a stored `null`
    give the same value. No corpus entry uses this form at the pin.
+   *(Amended by §459: an element with the `undefined` spelling
+   is legal, and the result is the element type.)*
 4. `collisions.md` C22 narrows to the generator `value`. A `Map.get`,
    `find`, or `findLast` miss tests with `=== undefined` and agrees
    with `node`. The divergence entry of the reference search miss

@@ -499,3 +499,4 @@ Every section, with its status:
 | §456 | An optional chain is a value | active | [`s456-an-optional-chain-is-a-value.md`](compiler/s456-an-optional-chain-is-a-value.md) |
 | §457 | A union of a type parameter with a nullable binding is flat | active | [`s457-a-union-of-a-type-parameter-with-a-nullable-binding-is-flat.md`](compiler/s457-a-union-of-a-type-parameter-with-a-nullable-binding-is-flat.md) |
 | §458 | The `undefined` spelling below the top level of a type | active | [`s458-the-undefined-spelling-below-the-top-level-of-a-type.md`](compiler/s458-the-undefined-spelling-below-the-top-level-of-a-type.md) |
+| §459 | A search on elements with the `undefined` spelling | active | [`s459-a-search-on-elements-with-the-undefined-spelling.md`](compiler/s459-a-search-on-elements-with-the-undefined-spelling.md) |
