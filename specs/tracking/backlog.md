@@ -162,7 +162,10 @@ implementation commit of that section.
 
 110. A truth test of a nullable value with no false value
     (§447): `xs.at(-1)` for `A[]` has a result type with no
-    absence (§447.4 item 5).
+    absence (§447.4 item 5). M116 measured it: `at` is the
+    index read, `tsc` reads `T` through the prelude, and the
+    owner decision of 2026-09-27 (a miss traps) has a reason
+    that holds. A change needs an owner decision.
     A link of an optional chain to a descriptor member in a
     test is S012 (§448.4 item 6). `tsc` accepts each.
 
