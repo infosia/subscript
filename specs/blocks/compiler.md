@@ -498,3 +498,4 @@ Every section, with its status:
 | §455 | A `T \| undefined` annotation of a field, a parameter, and a module variable | active | [`s455-a-t-undefined-annotation-of-a-field-a-parameter-and-a-module-variable.md`](compiler/s455-a-t-undefined-annotation-of-a-field-a-parameter-and-a-module-variable.md) |
 | §456 | An optional chain is a value | active | [`s456-an-optional-chain-is-a-value.md`](compiler/s456-an-optional-chain-is-a-value.md) |
 | §457 | A union of a type parameter with a nullable binding is flat | active | [`s457-a-union-of-a-type-parameter-with-a-nullable-binding-is-flat.md`](compiler/s457-a-union-of-a-type-parameter-with-a-nullable-binding-is-flat.md) |
+| §458 | The `undefined` spelling below the top level of a type | active | [`s458-the-undefined-spelling-below-the-top-level-of-a-type.md`](compiler/s458-the-undefined-spelling-below-the-top-level-of-a-type.md) |

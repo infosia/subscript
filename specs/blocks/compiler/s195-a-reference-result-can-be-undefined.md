@@ -60,7 +60,9 @@ Problem, measured at the pin `ee65e587`:
    type argument, and a closure result. A module variable and a field
    whose type comes from an initializer are storage, not a local, so
    the spelling is rejected there too. *(Amended by §455: the
-   spelling is legal there.)*
+   spelling is legal there.)* *(Rules 5 and 6 are replaced by
+   §458: the type is legal in each position where `T | null` is
+   legal.)*
 7. A `let` local of the `undefined` spelling accepts an assignment of a
    value of the same type.
 
