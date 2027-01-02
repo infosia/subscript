@@ -51,6 +51,22 @@ enum Checked {
 }
 
 impl<'p> Checker<'p> {
+    // §460 rule 1: the token takes the storage type before assignment checks.
+    fn logical_undefined_value(
+        &mut self,
+        expression: &ast::Expression<'_>,
+        storage: &Type,
+        fx: &FnCtx<'p>,
+    ) -> Option<hir::Expr> {
+        self.undefined_value_at(expression, storage, false, fx)
+            .map(|mut value| {
+                if self.apparent_type(&value.ty) != Type::Error {
+                    value.ty = storage.clone();
+                }
+                value
+            })
+    }
+
     /// Checks a logical assignment in value position (§199.1 rule 5).
     pub(super) fn check_logical_assign_value(
         &mut self,
@@ -198,7 +214,9 @@ impl<'p> Checker<'p> {
                 ) else {
                     return self.err_expr(pos);
                 };
-                let mut value = self.check_expr(&a.right, Some(&inner), fx);
+                let mut value = self
+                    .logical_undefined_value(&a.right, &storage.ty, fx)
+                    .unwrap_or_else(|| self.check_expr(&a.right, Some(&inner), fx));
                 let result_ty = self
                     .nullish_assignment_type(&mut value, &inner, &storage.ty, fx)
                     .map(|result_ty| (inner, result_ty));
@@ -210,7 +228,9 @@ impl<'p> Checker<'p> {
                 let (present, _) = self.narrowing_paths(&test, fx);
                 fx.narrowed.extend_facts(present);
                 fx.replace_finally_causes_at_facts();
-                let mut value = self.check_expr(&a.right, Some(&storage.ty), fx);
+                let mut value = self
+                    .logical_undefined_value(&a.right, &storage.ty, fx)
+                    .unwrap_or_else(|| self.check_expr(&a.right, Some(&storage.ty), fx));
                 self.require_expr_assignable(&mut value, &storage.ty, fx, "the assignment");
                 (value, Some((storage.ty.clone(), storage.ty.clone())))
             }
@@ -324,7 +344,9 @@ impl<'p> Checker<'p> {
         op: LogicalAssign,
         fx: &mut FnCtx<'p>,
     ) -> Option<hir::Expr> {
-        let mut value = self.check_expr(&a.right, Some(target_ty), fx);
+        let mut value = self
+            .logical_undefined_value(&a.right, target_ty, fx)
+            .unwrap_or_else(|| self.check_expr(&a.right, Some(target_ty), fx));
         if self.apparent_type(&value.ty) == Type::Error {
             return None;
         }
@@ -664,7 +686,9 @@ impl<'p> Checker<'p> {
                 ) else {
                     return Checked::Expr(self.err_expr(pos));
                 };
-                let mut value = self.check_expr(&a.right, Some(&inner), fx);
+                let mut value = self
+                    .logical_undefined_value(&a.right, &parameter, fx)
+                    .unwrap_or_else(|| self.check_expr(&a.right, Some(&inner), fx));
                 if self.apparent_type(&value.ty) != Type::Error {
                     self.require_expr_assignable(&mut value, &parameter, fx, "the assignment");
                 }
@@ -676,7 +700,9 @@ impl<'p> Checker<'p> {
                 let (present, _) = self.narrowing_paths(&test, fx);
                 fx.narrowed.extend_facts(present);
                 fx.replace_finally_causes_at_facts();
-                let mut value = self.check_expr(&a.right, Some(&parameter), fx);
+                let mut value = self
+                    .logical_undefined_value(&a.right, &parameter, fx)
+                    .unwrap_or_else(|| self.check_expr(&a.right, Some(&parameter), fx));
                 self.require_expr_assignable(&mut value, &parameter, fx, "the assignment");
                 value
             }

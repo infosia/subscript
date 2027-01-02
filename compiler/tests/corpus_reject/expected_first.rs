@@ -5,6 +5,16 @@
 use subscript_compiler::RuleCode;
 
 pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
+    (
+        "r777-switch-null-label-on-undefined-subject.ts",
+        RuleCode::S100,
+        7,
+    ),
+    (
+        "r778-switch-undefined-label-on-null-subject.ts",
+        RuleCode::S100,
+        7,
+    ),
     ("r759-never-truth-member.ts", RuleCode::S011, 13),
     ("r760-never-truth-call.ts", RuleCode::S011, 13),
     ("r761-never-string-truth.ts", RuleCode::S100, 13),
@@ -71,8 +81,6 @@ pub(super) const EXPECTED_FIRST: &[(&str, RuleCode, u32)] = &[
     ("r680-unrelated-constructor-type.ts", RuleCode::S005, 10),
     ("r681-earlier-constructor-type.ts", RuleCode::S100, 8),
     ("r671-switch-optional-alias.ts", RuleCode::S100, 10),
-    ("r672-switch-optional-string.ts", RuleCode::S100, 9),
-    ("r673-switch-map-result.ts", RuleCode::S100, 9),
     ("r674-switch-nullable-alias-label.ts", RuleCode::S100, 9),
     ("r675-switch-nullable-string-label.ts", RuleCode::S100, 8),
     ("r676-switch-nullable-assignment.ts", RuleCode::S100, 8),

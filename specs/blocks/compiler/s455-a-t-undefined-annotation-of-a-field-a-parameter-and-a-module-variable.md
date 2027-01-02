@@ -204,9 +204,10 @@ absent field, and `node` writes no key.
    §456.)*
 3. `g &&= undefined` for a `T | undefined` place is S012; `tsc`
    accepts, and the `null` twin runs. The pin rejects it for a
-   local.
+   local. *(Closed by §460.)*
 4. `switch (s) { case undefined: … }` for `s: string | undefined`
    is S100; the `null` twin runs. The pin is the same.
+   *(Closed by §460.)*
 5. The S012 of `b?: A | undefined` shows no correction; `b?: A`
    checks. The block under the text shows the form of a
    nullable optional parameter, which is another case. For

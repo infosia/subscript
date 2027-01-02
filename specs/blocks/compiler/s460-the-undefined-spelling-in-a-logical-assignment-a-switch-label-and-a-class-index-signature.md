@@ -91,4 +91,80 @@ a class index signature calls the declared accessor (C10).
 
 ### 460.3 Open
 
-None at the contract.
+1. After `x &&= undefined` the place has no absence fact:
+   `x?.n`, `let y = x; y = g(1);`, and
+   `if (x !== undefined) { x.n }` check, and `tsc` rejects each
+   (TS2339, TS2322). The `null` twin is equal at the pin. A
+   plain store `x = undefined` gives the fact. The output is
+   equal to `node`. Contrived.
+2. A subject that a test narrows to the absence is accepted:
+   `if (s === undefined) { switch (s) { case "a": … } }`, and
+   a `const s: string | undefined = undefined` subject. `tsc`
+   gives TS2678 for the string label. The `null` twin is equal
+   at the pin. The output is equal to `node`. Contrived.
+3. A second `case undefined` is accepted, as a second
+   `case null` is at the pin. `tsc` accepts. The measured
+   program has a subject with a value; its output is equal to
+   `node`.
+4. A subject `A | undefined` of a class, `i32 | undefined`,
+   and `T | undefined` of a type parameter stay rejected, as
+   the `null` twins are (rule 4). `tsc` accepts each.
+5. `x ??= (c ? null : g())` is S100 at the pin, and the
+   `undefined` twin runs. The `null` form is the open one.
+6. Not checked by a review: the interpreter as a separate run,
+   a reload, a Worker message, a mirror class of a bound
+   header, and an import across modules.
+
+### 460.4 Amended sections
+
+- §428.1 rule 1: a subject `string | undefined` is legal (rule
+  2). `r672` and `r673` pinned that rejection and are retired;
+  `a648` has their forms.
+- §455.3 items 3 and 4 and §458.3 items 3 and 5 close.
+- §458.1 rule 7: the right operand of a logical assignment and
+  a `case` label are positions of the token (rules 1 and 2).
+- `collisions.md` C7 (rule 3) and C10 (`a649`).
+
+### 460.5 Phase Review
+
+*(Added 2027-01-02.)* Four rounds and one review, by a fresh
+reviewer on the tree against `826e7fb0`.
+
+- Round 1 stopped at its stop condition: the first `a648` read
+  a member after `x &&= undefined`, and `tsc` rejects that
+  read. The `null` twin has the same pair of verdicts at the
+  pin (open item 1), so rule 1 holds and no code changed. The
+  stop condition of the handoff did not exclude a difference
+  that the `null` twin has.
+- Round 2: the three rules, in the checker only. Matrices of
+  372 programs: each new accept checks with `tsc`, each
+  comparable one is equal to `node`, and each verdict is equal
+  to the `null` twin. The 577 accept entries that run at the
+  pin give the output and the emitted C of the pin. Two reject
+  entries, `r672` and `r673`, pinned the rejection that rule 2
+  removes; the contract did not name them.
+- Round 3: the retirement, their forms in `a648`, the file
+  names of `r777` and `r778`, and four texts.
+- Review, on the tree of round 3: CRITICAL 0, MAJOR 0, MINOR 9.
+  5,028 program files with the pin CLI, the new CLI, and
+  `tsc`; each accept on the dev tier and in `node`; about 480
+  on the ship tier. No output differs from `node`. No path
+  lets a label of one spelling select on a subject of the
+  other. No file under `codegen/` or `runtime/` changed; 95 of
+  95 compared accept entries emit the C of the pin. MINOR: a
+  second diagnostic for the label of a rejected subject; three
+  texts; a slot kind with no reader; two tests with no control
+  that can fail; open items 1 and 2; records of `specs/`.
+- Round 4: one diagnostic for a rejected subject; the texts;
+  `TypeSlot::IndexSignature` is gone; the controls. No verdict
+  changes against round 3 in 1,594 entries; the first
+  diagnostic changes in `r117`, `r641` (the S012 list of
+  positions), `r777`, and `r778` (C7). No review ran on the
+  tree of round 4.
+- Gates: `gate full 826e7fb06bf3624a1ba6c6ff41248bdb17d68513
+  dirty:22 debug 4994/0/10 release 4971/0/10 skips 2/0 clippy
+  5/10/12 goldens-moved 0 exit 0` (round 3);
+  `gate full 826e7fb06bf3624a1ba6c6ff41248bdb17d68513 dirty:29
+  debug 4996/0/10 release 4973/0/10 skips 2/0 clippy 5/10/12
+  goldens-moved 0 exit 0` (round 4).
+- The gate did not run on a Linux host or on a Windows host.

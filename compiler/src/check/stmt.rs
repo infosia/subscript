@@ -1526,7 +1526,7 @@ impl<'p> Checker<'p> {
         }
         let disc_ty = disc.ty.clone();
         let label_ty = match self.apparent_type(&disc_ty) {
-            Type::Nullable(inner, crate::types::Absence::Null) if nullable_switch => *inner,
+            Type::Nullable(inner, _) if nullable_switch => *inner,
             ty => ty,
         };
         let alias_switch = match &label_ty {
@@ -1545,7 +1545,7 @@ impl<'p> Checker<'p> {
                 matches!(
                     super::expr::unparen_expr(test),
                     ast::Expression::NullLiteral(_)
-                )
+                ) || self.is_undefined_token(test, fx)
             })
         });
         let condition = hir::Expr {

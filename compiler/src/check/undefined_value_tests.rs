@@ -127,7 +127,7 @@ fn writes_establish_null_facts_and_value_writes_clear_them() {
 
 #[test]
 fn other_positions_keep_their_exact_text() {
-    let token = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, as an assignment value, conditional operand, or nullish fallback of a `T | undefined` type, as an array literal element with or without spread, as a builtin method argument, as a setter assignment value, and as a yield operand with that contextual type";
+    let token = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, as an assignment value, conditional operand, or nullish fallback of a `T | undefined` type, as an array literal element with or without spread, as a builtin method argument, as a setter assignment value, as a yield operand with that contextual type, and as a case label of a switch on `string | undefined`";
     for (source, message) in [
         ("function f(): void { let a = undefined; }", token),
         ("function f(): void { const a = [undefined]; }", token),

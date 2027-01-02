@@ -193,15 +193,6 @@ pub(super) fn type_diagnostic(ty: &Type, slot: TypeSlot, pos: &Pos) -> Option<Di
         d.example = Some(&super::rejection::emission::DEFAULT_UNDEFINED);
         return Some(d);
     }
-    if slot == TypeSlot::IndexSignature && ty.holds_undefined() {
-        let mut d = diagnostic(
-            RejectionSite::UndefinedSpellingOutsideValue,
-            "a class index signature cannot hold the `undefined` spelling; use `T | null`",
-            pos.clone(),
-        );
-        d.example = Some(&super::rejection::emission::INDEX_UNDEFINED);
-        return Some(d);
-    }
     (slot == TypeSlot::Storage && ty.holds_undefined()).then(|| {
         diagnostic(
             RejectionSite::UndefinedSpellingOutsideValue,

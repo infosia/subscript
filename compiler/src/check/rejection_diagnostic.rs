@@ -222,14 +222,6 @@ pub(in crate::check) const MIRROR_UNDEFINED: crate::divergence::DivergenceEntry 
         why: "A mirror declaration keeps the boundary restriction. Use the null spelling.",
         collision: "C7",
     };
-pub(in crate::check) const INDEX_UNDEFINED: crate::divergence::DivergenceEntry =
-    crate::divergence::DivergenceEntry {
-        ts: "class A { [i: i32]: A | undefined; get(i:i32):A|undefined{return undefined;} set(i:i32,v:A|undefined):void{} }",
-        subscript: "class A { [i: i32]: A | null; get(i:i32):A|null{return null;} set(i:i32,v:A|null):void{} }",
-        why: "A class index signature keeps its spelling restriction. Use the null spelling.",
-        collision: "C7",
-    };
-
 // §458: each operation example rejects, and each shown correction checks.
 #[test]
 fn undefined_operation_examples_check() {
@@ -242,7 +234,6 @@ fn undefined_operation_examples_check() {
         (SORT_UNDEFINED, "S014", "sort"),
         (DESCRIPTOR_UNDEFINED, "S012", "descriptor member"),
         (MIRROR_UNDEFINED, "S012", "mirror declaration"),
-        (INDEX_UNDEFINED, "S012", "index signature"),
     ] {
         let errors = check_one(&format!("{} export function main():void{{}}", example.ts))
             .expect_err("operation example");
@@ -260,3 +251,28 @@ fn undefined_operation_examples_check() {
         );
     }
 }
+
+// §460 rule 3: each correction uses the absence label of the subject.
+pub(in crate::check) const SWITCH_UNDEFINED_LABEL: crate::divergence::DivergenceEntry =
+    crate::divergence::DivergenceEntry {
+        ts: "function f(s:string|undefined):void { switch(s) { case null: break; } }",
+        subscript: "function f(s:string|undefined):void { switch(s) { case undefined: break; } }",
+        why: "The label null never equals a string | undefined value; write case undefined.",
+        collision: "C7",
+    };
+pub(in crate::check) const SWITCH_NULL_LABEL: crate::divergence::DivergenceEntry =
+    crate::divergence::DivergenceEntry {
+        ts: "function f(s:string|null):void { switch(s) { case undefined: break; } }",
+        subscript: "function f(s:string|null):void { switch(s) { case null: break; } }",
+        why: "The label undefined never equals a string | null value; write case null.",
+        collision: "C7",
+    };
+
+// §460: a nonnullable subject needs an explicit undefined test.
+pub(in crate::check) const SWITCH_NONNULL_UNDEFINED: crate::divergence::DivergenceEntry =
+    crate::divergence::DivergenceEntry {
+        ts: "function f(s:string):void { switch(s) { case undefined: break; } }",
+        subscript: "function f(s:string|undefined):void { switch(s) { case undefined: break; } }",
+        why: "Only a nullable type has an undefined value.",
+        collision: "C7",
+    };

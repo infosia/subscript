@@ -126,7 +126,7 @@ fn debug_prints_the_null_spelling_without_a_spelling_field() {
 }
 
 #[test]
-fn nullable_switch_discriminant_requires_null() {
+fn nullable_switch_discriminant_preserves_alias_rule() {
     for inner in [
         super::Type::Str,
         super::Type::StringAlias(super::StringAliasId(0)),
@@ -134,7 +134,14 @@ fn nullable_switch_discriminant_requires_null() {
         let null = super::Type::Nullable(Box::new(inner.clone()), super::Absence::Null);
         let undefined = super::Type::Nullable(Box::new(inner.clone()), super::Absence::Undefined);
         assert_eq!(null.nullable_switch_discriminant(), Some(&inner));
-        assert_eq!(undefined.nullable_switch_discriminant(), None);
+        assert_eq!(
+            undefined.nullable_switch_discriminant(),
+            if inner == super::Type::Str {
+                Some(&inner)
+            } else {
+                None
+            }
+        );
         assert_eq!(inner.nullable_switch_discriminant(), None);
     }
 }

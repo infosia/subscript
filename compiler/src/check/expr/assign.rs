@@ -194,7 +194,7 @@ impl<'p> Checker<'p> {
         let mut value = if a.operator == A::Assign {
             self.undefined_value_at(&a.right, &target_ty, false, fx)
                 .map(|mut value| {
-                    if matches!(place, Place::Accessor { .. }) {
+                    if matches!(place, Place::Accessor { .. } | Place::IndexSignature { .. }) {
                         value.ty = target_ty.clone();
                     }
                     value

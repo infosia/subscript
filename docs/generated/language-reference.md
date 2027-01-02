@@ -366,7 +366,7 @@ export function main(): void { const e = new Error("x"); print(`${e.stack}`); pr
 
 Constructs outside the decided language surface are rejected.
 
-Pinned corpus: [`corpus/reject/r761-never-string-truth.ts`](../corpus/reject/r761-never-string-truth.ts), line 13.
+Pinned corpus: [`corpus/reject/r777-switch-null-label-on-undefined-subject.ts`](../corpus/reject/r777-switch-null-label-on-undefined-subject.ts), line 7.
 
 Header guidance:
 
@@ -376,11 +376,10 @@ Header guidance:
 ```
 
 ```ts
-  ["x"].forEach((v: string): void => { o = v; });
-  if (o !== null) {
-    if (o) {}
-  }
-}
+// tsc: accepts
+// expected-error: S100
+function f(s:string|undefined):void { switch(s){case null:break;case "a":break;} }
+export function main():void { f(undefined); }
 ```
 
 ## Listed diagnostic examples (§182)

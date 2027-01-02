@@ -446,6 +446,14 @@ JavaScript. A default parameter whose type has the spelling at its
 top level is rejected, also when the type comes from the
 initializer: JavaScript gives the default for an `undefined`
 argument. Accept: `a646`. Reject: `r772`–`r776`.
+*Revised 2027-01-02 (`compiler.md` §460):* the `undefined` token is
+legal as the right operand of `??=`, `||=`, and `&&=` on a place
+with the spelling, and as a `case` label of a `switch` on
+`string | undefined`. A `case null` on such a subject and a
+`case undefined` on a `string | null` subject are rejected. `tsc`
+accepts each, and JavaScript never selects the clause; the two
+spellings have one representation here, so an accepted label
+selects it. Accept: `a648`. Reject: `r777`, `r778`.
 
 Accept: `a17`, `a91` (Q32 aliases). Reject: `r12-general-union`
 (`i32 | string` field; `tsc`-clean), `r13-undefined` (`undefined` in
@@ -595,7 +603,8 @@ signature on a value class all fail at check time. *(Revised
 2026-09-02, R39.3, `compiler.md` §82.1: `a[i] op= v`, `a[i]++`, and
 `a[i]--` rewrite to `a[i] = a[i] op v`; `r130` retired.)*
 
-Accept: `a136`, `a176`. Reject: `r128-readonly-index-write`,
+Accept: `a136`, `a176`, `a649` (a value type with the `undefined`
+spelling, `compiler.md` §460). Reject: `r128-readonly-index-write`,
 `r129-index-signature-no-get`, `r173-compound-write-as-value`,
 retired:r130.
 

@@ -140,10 +140,13 @@ implementation commit of that section.
     with the spelling at its top level, `JSON.parse` to a type
     that holds the spelling, `sort` on such elements, and a
     default parameter of the type (§458.1 rules 3 to 5: each
-    has an output that differs from `node`); a class index
-    signature, a descriptor member with the spelling below its
-    top level (§458.3 items 3, 4); `g &&= undefined` and
-    `case undefined` (§455.3). The text of `b?: A | undefined`
+    has an output that differs from `node`); a descriptor
+    member with the spelling below its top level (§458.3 item
+    4). §460 took the class index signature, `g &&= undefined`,
+    and `case undefined` on a `string | undefined` subject;
+    open there (§460.3): no absence fact after
+    `x &&= undefined`, and a `switch` on `A | undefined` of a
+    class. The text of `b?: A | undefined`
     shows no correction (§455.3 item 5). A `for` declaration
     that stores the absence in its update is S011 in both
     spellings (§451.3 item 2). Open in §456.3: no fact for the
@@ -226,7 +229,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §459 did not run on that host. The Windows
+    `525f516d`: §407 to §460 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

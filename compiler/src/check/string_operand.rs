@@ -1,5 +1,7 @@
 //! The alias-to-string decision for value places (§259) and operands (§299).
 
+use oxc_span::GetSpan;
+
 use super::rejection::RejectionSite;
 use super::type_rules::cast_value;
 use super::{Checker, FnCtx};
@@ -232,7 +234,39 @@ impl<'p> Checker<'p> {
         let mut subject_value = disc.clone();
         let disc = &mut subject_value;
         self.mark_operand_calls(t);
-        let mut checked = self.check_expr(t, Some(&disc.ty), fx);
+        let undefined = self.is_undefined_token(t, fx);
+        let absence_label = undefined
+            || matches!(
+                super::expr::unparen_expr(t),
+                ast::Expression::NullLiteral(_)
+            );
+        let apparent = self.apparent_type(&disc.ty);
+        if absence_label && apparent.nullable_switch_discriminant().is_some() {
+            let needs_undefined = apparent.absence() == Some(crate::types::Absence::Undefined);
+            if undefined != needs_undefined {
+                let label = if needs_undefined { "undefined" } else { "null" };
+                self.reject_with_example(
+                    RejectionSite::NullableSwitchLabel,
+                    format!(
+                        "the label `{}` never equals a `{}` value; write `case {label}`",
+                        if undefined { "undefined" } else { "null" },
+                        self.type_name(&disc.ty)
+                    ),
+                    self.pos(t.span()),
+                    if needs_undefined {
+                        &super::rejection::emission::SWITCH_UNDEFINED_LABEL
+                    } else {
+                        &super::rejection::emission::SWITCH_NULL_LABEL
+                    },
+                );
+            }
+        }
+        let mut checked = if undefined {
+            self.null_literal(self.pos(t.span()))
+        } else {
+            self.check_expr(t, Some(&disc.ty), fx)
+        };
+        let label = if undefined { "undefined" } else { "null" };
         if self.apparent_type(&checked.ty) == Type::Null
             && matches!(checked.kind, hir::ExprKind::Null)
         {
@@ -243,21 +277,32 @@ impl<'p> Checker<'p> {
             {
                 if self.involves_type_parameter(&disc.ty) {
                     self.reject_subset(RejectionSite::SwitchDiscriminantKind,
-                        format!("case null needs a concrete nullable string or alias discriminant; type parameter in `{}` has no instance label representation", self.type_name(&disc.ty)), checked.pos.clone());
+                        format!("case {label} needs a concrete nullable string or alias discriminant; type parameter in `{}` has no instance label representation", self.type_name(&disc.ty)), checked.pos.clone());
                 } else if self.apparent_type(&disc.ty).is_integer()
                     || matches!(
                         self.apparent_type(&disc.ty),
                         Type::Enum(_) | Type::Str | Type::StringAlias(_)
                     )
                 {
-                    self.reject_subset(
-                        RejectionSite::NonNullableNullEquality,
-                        format!(
-                        "case null is not defined for `{}`; only a nullable type has a null value",
-                        self.type_name(&disc.ty)
-                    ),
-                        checked.pos.clone(),
+                    let message = format!(
+                        "case {label} is not defined for `{}`; only a nullable type has {} {label} value",
+                        self.type_name(&disc.ty),
+                        if undefined { "an" } else { "a" }
                     );
+                    if undefined {
+                        self.reject_with_example(
+                            RejectionSite::NonNullableNullEquality,
+                            message,
+                            checked.pos.clone(),
+                            &super::rejection::emission::SWITCH_NONNULL_UNDEFINED,
+                        );
+                    } else {
+                        self.reject_subset(
+                            RejectionSite::NonNullableNullEquality,
+                            message,
+                            checked.pos.clone(),
+                        );
+                    }
                 }
             }
             return checked;
@@ -273,7 +318,7 @@ impl<'p> Checker<'p> {
                     "null"
                 };
                 self.reject_subset(RejectionSite::NullableSwitchLabel,
-                    format!("case label has nullable type `{}`; test the label value with `!== {absence}` first, or use `case null`", self.type_name(&checked.ty)), checked.pos.clone());
+                    format!("case label has nullable type `{}`; test the label value with `!== {absence}` first, or use `case {}`", self.type_name(&checked.ty), if apparent.absence() == Some(crate::types::Absence::Undefined) { "undefined" } else { "null" }), checked.pos.clone());
                 return self.err_expr(checked.pos.clone());
             }
             disc.ty = inner.clone();

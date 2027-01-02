@@ -38,7 +38,7 @@ fn assert_accepted(body: &str) {
     }
 }
 
-const TOKEN: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, as an assignment value, conditional operand, or nullish fallback of a `T | undefined` type, as an array literal element with or without spread, as a builtin method argument, as a setter assignment value, and as a yield operand with that contextual type";
+const TOKEN: &str = "`undefined` is legal only as a result `T | undefined`, as a result `void`, in an absence comparison, as an argument at an optional parameter position, as the initializer of a local, field, or module variable with a `T | undefined` type, as an argument of a required `T | undefined` parameter, as an assignment value, conditional operand, or nullish fallback of a `T | undefined` type, as an array literal element with or without spread, as a builtin method argument, as a setter assignment value, as a yield operand with that contextual type, and as a case label of a switch on `string | undefined`";
 
 #[test]
 fn return_undefined_in_a_null_result_is_the_token_row_without_a_block() {

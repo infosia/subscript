@@ -1907,8 +1907,10 @@ impl Type {
     /// Returns the non-null discriminant type admitted by §428 rule 1.
     pub fn nullable_switch_discriminant(&self) -> Option<&Type> {
         match self {
-            Self::Nullable(inner, Absence::Null)
-                if matches!(inner.as_ref(), Self::Str | Self::StringAlias(_)) =>
+            Self::Nullable(inner, absence)
+                if matches!(inner.as_ref(), Self::Str)
+                    || (*absence == Absence::Null
+                        && matches!(inner.as_ref(), Self::StringAlias(_))) =>
             {
                 Some(inner)
             }

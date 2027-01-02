@@ -1435,3 +1435,6 @@ mod method_temporary_tests;
 
 #[cfg(test)]
 mod undefined_value_tests;
+
+#[cfg(test)]
+mod undefined_surface_tests;

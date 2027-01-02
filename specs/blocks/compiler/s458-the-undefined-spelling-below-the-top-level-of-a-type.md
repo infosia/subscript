@@ -163,11 +163,12 @@ each `undefined` element last with no call of the comparator.
    `[i: i32]: A | undefined`. The `null` twin runs. `tsc`
    accepts. The text names a host boundary and a storage-byte
    operation; the program has neither. Rare.
+   *(Closed by §460.)*
 4. A member of a descriptor class with the spelling below its
    top level is S012: `xs!: (A | undefined)[]`. The `null` twin
    checks. The pin is equal.
 5. `xs[0] &&= undefined` and `y &&= undefined` are S012
-   (§455.3). The `null` twins run.
+   (§455.3). The `null` twins run. *(Closed by §460.)*
 6. The correction of rule 4 does not check in a generic:
    in `show<T>(a: T)` the test `a === undefined` is S012,
    because `T` is not a nullable type there. A parameter

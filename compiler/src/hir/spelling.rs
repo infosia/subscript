@@ -17,8 +17,6 @@ pub(crate) enum TypeSlot {
     Value,
     /// A host boundary or storage-byte operation.
     Storage,
-    /// A class index signature (§458.1 rule 3).
-    IndexSignature,
     /// A source parameter with a default (§458.1 rule 3).
     DefaultParameter,
 }
@@ -69,16 +67,8 @@ pub(crate) fn classes_and_globals(
             }
         }
         if let Some(signature) = &mut class.index_signature {
-            visit(
-                &mut signature.index_ty,
-                TypeSlot::IndexSignature,
-                &class.pos,
-            );
-            visit(
-                &mut signature.element_ty,
-                TypeSlot::IndexSignature,
-                &class.pos,
-            );
+            visit(&mut signature.index_ty, TypeSlot::Value, &class.pos);
+            visit(&mut signature.element_ty, TypeSlot::Value, &class.pos);
         }
         if let Some(constructor) = &mut class.ctor {
             function(constructor, visit);

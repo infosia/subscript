@@ -52,6 +52,8 @@ chain of comparisons.
    The absence is `null`: `A | undefined` and
    `string | undefined` (an optional parameter, a `Map.get`
    result) keep their rejection.
+   *(Amended 2027-01-02, §460 rule 2: a discriminant
+   `string | undefined` is legal, with the label `undefined`.)*
 2. **`case null`.** The label `null` is legal if the type of the
    discriminant is one of rule 1. A `switch` on `T | null` of a
    type parameter `T` checks with no `case null`; its
