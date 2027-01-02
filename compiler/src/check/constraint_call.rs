@@ -249,6 +249,7 @@ impl<'p> Checker<'p> {
             (
                 hir::ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee: hir::Callee::Method {
                         recv: receiver,

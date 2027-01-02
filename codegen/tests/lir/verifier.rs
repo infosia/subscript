@@ -367,6 +367,7 @@ fn intrinsic_call_is_checked_against_the_module_signature_table() {
                 count_action: None,
                 result: Some(lir::ValueId(3)),
                 kind: InstructionKind::Call(lir::CallTarget {
+                    empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                     position: subscript_compiler::lir::CallPosition::None,
                     kind: lir::CallTargetKind::Intrinsic(lir::Intrinsic {
                         family: lir::IntrinsicFamily::Math,

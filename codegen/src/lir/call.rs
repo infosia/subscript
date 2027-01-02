@@ -268,6 +268,10 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             declared_parameter_types
         };
         let target = l::CallTarget {
+            empty_removal: match &expr.kind {
+                hir::ExprKind::Call { empty_removal, .. } => *empty_removal,
+                _ => hir::EmptyRemoval::Trap,
+            },
             position: l::CallPosition::None,
             kind,
             parameter_types: if table_signature {

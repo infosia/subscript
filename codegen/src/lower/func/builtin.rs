@@ -94,7 +94,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
 
     pub(super) fn builtin_call(
         &mut self,
-        method: l::BuiltinMethod,
+        (method, empty_removal): (l::BuiltinMethod, subscript_compiler::hir::EmptyRemoval),
         operands: &[RV],
         parameter_types: &[l::ValueType],
         return_type: Option<&l::ValueType>,
@@ -288,7 +288,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 self.zero_bytes(output, size.max(8), align.max(8));
                 let position = self.position_id(pos)?;
                 // compiler.md §196.1: the zeroed output is the absent value.
-                let absent = crate::lir_types::removal_gives_absent(element, return_type);
+                let absent = empty_removal == subscript_compiler::hir::EmptyRemoval::Absent;
                 let function = if absent {
                     self.ml.rt.array_pop_or_absent
                 } else {

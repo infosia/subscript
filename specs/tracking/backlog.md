@@ -140,10 +140,9 @@ implementation commit of that section.
     with the spelling at its top level, `JSON.parse` to a type
     that holds the spelling, `sort` on such elements, and a
     default parameter of the type (§458.1 rules 3 to 5: each
-    has an output that differs from `node`); `Map.get` and
-    `find` on such a value, a class index signature, a
-    descriptor member with the spelling below its top level
-    (§458.3 items 1, 3, 4); `g &&= undefined` and
+    has an output that differs from `node`); a class index
+    signature, a descriptor member with the spelling below its
+    top level (§458.3 items 3, 4); `g &&= undefined` and
     `case undefined` (§455.3). The text of `b?: A | undefined`
     shows no correction (§455.3 item 5). A `for` declaration
     that stores the absence in its update is S011 in both
@@ -152,7 +151,11 @@ implementation commit of that section.
     `boolean` at the last step in a comparison
     (`if (a?.x === 1)`), and the text of a `string` chain as an
     operand. Open in §457.3: a mixed spelling, and a callback
-    with no annotation beside a nullable argument.
+    with no annotation beside a nullable argument. §459 took
+    `Map.get`, `find`, and `findLast` on such a value, and the
+    empty `pop` and `shift`. Open there (§459.3): an inferred
+    type predicate of a lambda with no result annotation,
+    `at` out of range, and the `null` twin of the empty `pop`.
 
 110. A truth test of a nullable value with no false value
     (§447): `xs.at(-1)` for `A[]` has a result type with no
@@ -223,7 +226,7 @@ implementation commit of that section.
     §360.6 item 4 (the compound literal under MSVC), §349.6 item 4,
     §365.5 item 2 (the width of a `long` constant on Linux and Windows),
     §352.4 item 6. The Linux full gate has no record after
-    `525f516d`: §407 to §458 did not run on that host. The Windows
+    `525f516d`: §407 to §459 did not run on that host. The Windows
     gate has no record after `48ec01ea`.
 32. The stress sweep failed one time with no record (§346.5 item 1).
     If it fails again, keep the log first.

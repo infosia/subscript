@@ -226,6 +226,7 @@ impl<'p> Checker<'p> {
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
+                            empty_removal: crate::hir::EmptyRemoval::Trap,
                             box_fill: false,
                             callee: Callee::Func(hir::Symbol::from_full_text(
                                 static_member_symbol(id, &class_name, prop),
@@ -497,6 +498,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Math(f),
                 args,
@@ -598,6 +600,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Num(f),
                 args,
@@ -664,6 +667,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Num(f),
                 args,
@@ -1060,6 +1064,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Regex(RegexFn::New),
                 args,
@@ -1094,6 +1099,7 @@ impl<'p> Checker<'p> {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee: Callee::Regex(RegexFn::ToString),
                     args,
@@ -1144,6 +1150,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Regex(function),
                 args,
@@ -1285,6 +1292,7 @@ impl<'p> Checker<'p> {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee: Callee::Regex(function),
                     args,
@@ -1323,6 +1331,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Str(function),
                 args,
@@ -1419,6 +1428,7 @@ impl<'p> Checker<'p> {
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
+                        empty_removal: crate::hir::EmptyRemoval::Trap,
                         box_fill: false,
                         callee: Callee::Date(DateFn::Utc),
                         args,
@@ -1441,6 +1451,7 @@ impl<'p> Checker<'p> {
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
+                        empty_removal: crate::hir::EmptyRemoval::Trap,
                         box_fill: false,
                         callee: Callee::Date(DateFn::Now),
                         args,
@@ -1489,6 +1500,7 @@ impl<'p> Checker<'p> {
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
+                        empty_removal: crate::hir::EmptyRemoval::Trap,
                         box_fill: false,
                         callee: Callee::Date(DateFn::New),
                         args,
@@ -1567,6 +1579,7 @@ impl<'p> Checker<'p> {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee: Callee::Date(method.operation()),
                     args: vec![recv],

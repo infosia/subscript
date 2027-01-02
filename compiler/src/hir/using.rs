@@ -71,6 +71,7 @@ impl UsingBinding {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Method {
                     recv: Box::new(local(&self.name, receiver_type)),
@@ -127,6 +128,7 @@ mod tests {
             kind:
                 ExprKind::Call {
                     reference_writes: _,
+                    empty_removal: _,
                     box_fill: _,
                     callee: Callee::Method { recv, name },
                     args,

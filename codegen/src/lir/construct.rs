@@ -146,6 +146,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
                 .collect();
             self.emit_store_instruction(
                 l::InstructionKind::Call(l::CallTarget {
+                    empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                     position: l::CallPosition::None,
                     kind: l::CallTargetKind::Method(record.method.expect("constructor method id")),
                     parameter_types,

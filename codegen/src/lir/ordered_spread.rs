@@ -76,6 +76,7 @@ impl FunctionBuilder<'_, '_> {
                     }
                     self.emit(
                         l::InstructionKind::Call(l::CallTarget {
+                            empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                             position: l::CallPosition::None,
                             kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend),
                             parameter_types: vec![],
@@ -111,6 +112,7 @@ impl FunctionBuilder<'_, '_> {
                 let output = self.read_binding(binding, pos)?;
                 self.emit_store_instruction(
                     l::InstructionKind::Call(l::CallTarget {
+                        empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                         position: l::CallPosition::None,
                         kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPush),
                         parameter_types: vec![],

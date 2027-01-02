@@ -184,6 +184,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Num(f),
                 args,
@@ -296,6 +297,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Str(f),
                 args: all,
@@ -354,6 +356,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Str(StrFn::Normalize),
                 args: vec![recv],
@@ -403,7 +406,26 @@ impl<'p> Checker<'p> {
         hir::ArrElemKind::of(ty, &|id| classes.get(id.0).is_some_and(|c| c.is_value))
     }
 
-    /// The result of `pop()` or `shift()` on `T[]` (compiler.md §196.1):
+    /// Empty removal decision before spelling erasure (§459.1 rule 1b).
+    pub(super) fn empty_removal(&self, elem: &Type) -> hir::EmptyRemoval {
+        let shape = self.apparent_type(elem);
+        let base = match &shape {
+            Type::Nullable(_, crate::types::Absence::Undefined)
+                if shape.counted_type().is_none() =>
+            {
+                return hir::EmptyRemoval::Absent;
+            }
+            Type::Nullable(_, _) => return hir::EmptyRemoval::Trap,
+            other => other,
+        };
+        if base.counted_type().is_none() && self.map_get_value_ok(base) {
+            hir::EmptyRemoval::Absent
+        } else {
+            hir::EmptyRemoval::Trap
+        }
+    }
+
+    /// The result of `pop()` or `shift()` (§196.1 and §459.1 rule 1a):
     /// `T | undefined` for a non-nullable `T` in the `Map.get` set, else `T`.
     /// A counted `T` (§171) keeps `T`: a nullable counted owner has no
     /// release.
@@ -443,6 +465,63 @@ impl<'p> Checker<'p> {
                     | HandleKind::Str
             )
         )
+    }
+
+    /// A correction must itself be a legal annotation (§459.1 rule 4).
+    pub(super) fn reject_nullable_search(
+        &mut self,
+        value: &Type,
+        group: &str,
+        member: &str,
+        pos: Pos,
+    ) {
+        let shape = self.apparent_type(value);
+        let Type::Nullable(inner, _) = shape else {
+            return;
+        };
+        let Some(mut rejection) = crate::ambient::form_rejection(group, member) else {
+            return;
+        };
+        if self.allows_undefined(&inner) {
+            self.emit_api_rejection(rejection, member, pos);
+            return;
+        }
+        rejection.replacement = Some(match member {
+            "get(key)" => "`has(key) and getOr`",
+            "find" => "`findIndex`",
+            _ => "`findLastIndex`",
+        });
+        rejection.summary = if member == "get(key)" {
+            "On a nullable value, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5)."
+        } else {
+            "On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5)."
+        };
+        let mut diagnostic = crate::check::rejection::diagnostic(
+            rejection.site,
+            crate::ambient::rejection_message(rejection, member),
+            pos,
+        );
+        const MAP: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+            ts: "class Box { v: i32 = 1; }\nfunction stored(m: Map<string, Box | null>): boolean { return m.get(\"k\") === undefined; }",
+            subscript: "class Box { v: i32 = 1; }\nfunction stored(m: Map<string, Box | null>): boolean { return m.has(\"k\"); }",
+            why: "On a nullable value or element, the result needs both `null` and `undefined`; a miss and a stored `null` have one representation.", collision: "C7",
+        };
+        const FIND: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+            ts: "class C {} const xs: (C | null)[] = [null]; xs.find((x: C | null): boolean => x === null);",
+            subscript: "class C {} const xs: (C | null)[] = [null]; xs.findIndex((x: C | null): boolean => x === null);",
+            ..MAP
+        };
+        const LAST: crate::divergence::DivergenceEntry = crate::divergence::DivergenceEntry {
+            ts: "class C {} const xs: (C | null)[] = [null]; xs.findLast((x: C | null): boolean => x === null);",
+            subscript: "class C {} const xs: (C | null)[] = [null]; xs.findLastIndex((x: C | null): boolean => x === null);",
+            ..MAP
+        };
+        diagnostic.example = Some(match member {
+            "get(key)" => &MAP,
+            "find" => &FIND,
+            _ => &LAST,
+        });
+        self.diags.push(diagnostic);
     }
 
     /// Checks the Q27 static `Map.groupBy` intrinsic. Both generic
@@ -563,6 +642,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Map(MapFn::GroupBy),
                 args: vec![items, callback],
@@ -786,6 +866,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Map(f),
                 args,
@@ -795,13 +876,17 @@ impl<'p> Checker<'p> {
         };
         match operation {
             M::Get => {
-                if matches!(self.apparent_type(&value), Type::Nullable(_, _)) {
-                    // §195.5 rule 3: the result needs both spellings.
-                    self.reject_api_form("Map<K, V | null>", "get(key)", "get(key)", prop_pos);
+                if matches!(
+                    self.apparent_type(&value),
+                    Type::Nullable(_, crate::types::Absence::Null)
+                ) {
+                    // §459.1 rule 4: the result needs both spellings.
+                    self.reject_nullable_search(&value, "Map<K, V | null>", "get(key)", prop_pos);
                     return self.err_expr(pos);
                 }
                 // §217.1 rule 2a: the result is an alias with no holder count.
-                if !self.map_get_value_ok(&value)
+                if (self.apparent_type(&value).absence() != Some(crate::types::Absence::Undefined)
+                    && !self.map_get_value_ok(&value))
                     || self.apparent_type(&value).counted_type().is_some()
                 {
                     let group = if self.apparent_type(&value).is_numeric()
@@ -826,8 +911,13 @@ impl<'p> Checker<'p> {
                     &pos,
                     "Map.get",
                 ));
-                let ty =
-                    Type::nullable_spelled(value, crate::ambient::nullable_result("Map", "get"));
+                let ty = if self.apparent_type(&value).absence()
+                    == Some(crate::types::Absence::Undefined)
+                {
+                    value
+                } else {
+                    Type::nullable_spelled(value, crate::ambient::nullable_result("Map", "get"))
+                };
                 mk(MapFn::Get, args, ty, pos)
             }
             M::GetOr => {
@@ -963,6 +1053,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Set(f),
                 args,

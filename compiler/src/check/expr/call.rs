@@ -325,6 +325,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Func(hir::Symbol::from_full_text(fn_name)),
                 args,
@@ -363,6 +364,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Foreign(name.to_string()),
                 args,
@@ -413,6 +415,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Ambient(ambient),
                 args,
@@ -707,6 +710,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::ContextBytes {
                     function,
@@ -843,6 +847,7 @@ impl<'p> Checker<'p> {
                         pending_work: None,
                         kind: ExprKind::Call {
                             reference_writes: Vec::new(),
+                            empty_removal: crate::hir::EmptyRemoval::Trap,
                             box_fill: false,
                             callee: if let Some(defaults) = defaults {
                                 Callee::NamedLambda {

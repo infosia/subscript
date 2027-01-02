@@ -46,6 +46,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Arr(f),
                 args,
@@ -128,13 +129,19 @@ impl<'p> Checker<'p> {
             return self.err_expr(pos);
         }
         if matches!(f, A::Find | A::FindLast)
-            && matches!(self.apparent_type(&elem), Type::Nullable(_, _))
+            && matches!(
+                self.apparent_type(&elem),
+                Type::Nullable(_, crate::types::Absence::Null)
+            )
         {
-            // §195.5 rule 3: the result needs both spellings.
-            self.reject_api_form("(T | null)[]", f.name(), f.name(), pos.clone());
+            // §459.1 rule 4: the result needs both spellings.
+            self.reject_nullable_search(&elem, "(T | null)[]", f.name(), pos.clone());
             return self.err_expr(pos);
         }
-        if matches!(f, A::Find | A::FindLast) && !self.map_get_value_ok(&elem) {
+        if matches!(f, A::Find | A::FindLast)
+            && self.apparent_type(&elem).absence() != Some(crate::types::Absence::Undefined)
+            && !self.map_get_value_ok(&elem)
+        {
             self.arr_subset_rejection(f.name(), pos.clone());
             return self.err_expr(pos);
         }
@@ -401,8 +408,13 @@ impl<'p> Checker<'p> {
                     &pos,
                     "shift",
                 ));
+                let decision = self.empty_removal(&elem);
                 let ty = self.removal_result(elem, "shift");
-                mk(args, ty, pos)
+                let mut call = mk(args, ty, pos);
+                if let ExprKind::Call { empty_removal, .. } = &mut call.kind {
+                    *empty_removal = decision;
+                }
+                call
             }
             A::Unshift => {
                 if c.arguments.len() > 1 {
@@ -672,6 +684,12 @@ impl<'p> Checker<'p> {
                     A::Filter => arr_ty,
                     A::Some | A::Every => Type::Bool,
                     A::FindIndex | A::FindLastIndex => Type::I32,
+                    A::Find | A::FindLast
+                        if self.apparent_type(&elem).absence()
+                            == Some(crate::types::Absence::Undefined) =>
+                    {
+                        elem
+                    }
                     A::Find | A::FindLast => Type::nullable_spelled(
                         elem,
                         crate::ambient::nullable_result("Array", f.name()),

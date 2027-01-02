@@ -664,6 +664,8 @@ impl FormatKind {
 /// checker-derived signature table instead.
 #[derive(Clone, PartialEq, Eq)]
 pub struct CallTarget {
+    /// Checker-selected empty removal behavior (§459.1 rule 1b).
+    pub empty_removal: crate::hir::EmptyRemoval,
     /// Position passed to the script callee (§426 rule 3).
     pub position: CallPosition,
     /// Executable target identity.
@@ -1193,6 +1195,7 @@ mod tests {
 
     fn async_target() -> CallTarget {
         CallTarget {
+            empty_removal: crate::hir::EmptyRemoval::Trap,
             position: crate::lir::CallPosition::None,
             kind: CallTargetKind::Function(FunctionId(0)),
             parameter_types: Vec::new(),
@@ -1509,6 +1512,9 @@ impl std::fmt::Debug for CallTarget {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut record = f.debug_struct("CallTarget");
         record.field("kind", &self.kind);
+        if self.empty_removal == crate::hir::EmptyRemoval::Absent {
+            record.field("empty_removal", &self.empty_removal);
+        }
         if self.position != CallPosition::None {
             record.field("position", &self.position);
         }

@@ -126,6 +126,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: hir::ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: hir::Callee::Standard(op),
                 args,

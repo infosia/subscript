@@ -111,6 +111,51 @@ fn parity(receiver: &str, operation: &str, calls: &mut usize, accepted: bool) {
         "acceptance {receiver}: {operation}: {:?}",
         verdicts[0]
     );
+    if ["xs.find(", "xs.findLast(", "xs.get("]
+        .iter()
+        .any(|call| operation.starts_with(call))
+    {
+        let (member, noun, replacement, alias_replacement, q) = if operation.starts_with("xs.get(")
+        {
+            (
+                "get(key)",
+                "value",
+                "`has(key)` and `getOr`, or `Map<K, V | undefined>`",
+                "`has(key) and getOr`",
+                "Q24",
+            )
+        } else if operation.starts_with("xs.findLast(") {
+            (
+                "findLast",
+                "element",
+                "`findLastIndex` or `(T | undefined)[]`",
+                "`findLastIndex`",
+                "Q22",
+            )
+        } else {
+            (
+                "find",
+                "element",
+                "`findIndex` or `(T | undefined)[]`",
+                "`findIndex`",
+                "Q22",
+            )
+        };
+        for (index, verdict) in verdicts.iter().enumerate() {
+            let (rule, fix) = if index == 0 {
+                ("459.1 rule 4", replacement)
+            } else {
+                ("195.5", alias_replacement)
+            };
+            let expected = format!("`{member}` is rejected: On a nullable {noun}, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §{rule}); use {fix} ({q})");
+            assert_eq!(
+                verdict,
+                &Err(vec![("S014".to_owned(), expected)]),
+                "{operation}"
+            );
+        }
+        return;
+    }
     assert_eq!(verdicts[0], verdicts[1], "{receiver}: {operation}");
     assert_eq!(verdicts[0], verdicts[2], "wire {receiver}: {operation}");
 }

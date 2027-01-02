@@ -46,7 +46,7 @@ pub(super) const UNDEFINED_RESULT_BOUNDARY: DivergenceEntry = DivergenceEntry {
 
 pub(super) const NULLABLE_ELEMENT_SEARCH: DivergenceEntry = DivergenceEntry {
     ts: "class Box { v: i32 = 1; }\nfunction stored(m: Map<string, Box | null>): boolean { return m.get(\"k\") === undefined; }",
-    subscript: "class Box { v: i32 = 1; }\nfunction stored(m: Map<string, Box | null>): boolean { return m.has(\"k\"); }",
-    why: "On a nullable value or element, the result needs both `null` and `undefined`; a miss and a stored `null` have one representation.",
+    subscript: "class Box { v: i32 = 1; }\nfunction stored(m: Map<string, Box | undefined>): boolean { return m.get(\"k\") === undefined; }",
+    why: "A miss and stored `null` need two spellings. Use the `undefined` spelling of the element type (§459.1 rule 4).",
     collision: "C7",
 };

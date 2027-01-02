@@ -209,6 +209,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         }
         self.emit_store_instruction(
             l::InstructionKind::Call(l::CallTarget {
+                empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                 position: l::CallPosition::None,
                 kind: if let Some(lambda) = environment_function {
                     l::CallTargetKind::ClosureDefault { helper: id, lambda }

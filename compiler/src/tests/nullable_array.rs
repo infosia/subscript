@@ -364,3 +364,105 @@ fn nullable_value_searches_name_and_check_the_field_loop() {
         .is_ok());
     }
 }
+
+#[test]
+fn undefined_element_search_results_and_null_controls() {
+    for method in ["get", "find", "findLast"] {
+        for (ty, decl) in [
+            ("A", "class A { n: i32 = 1; }"),
+            ("string", ""),
+            ("V", "@ValueType class V { n: i32 = 1; }"),
+        ] {
+            for absence in ["undefined", "null"] {
+                let search = if method == "get" {
+                    format!("function f(m: Map<string, {ty} | {absence}>): {ty} | {absence} {{ return m.get(\"a\"); }}")
+                } else {
+                    format!("function f(xs: ({ty} | {absence})[]): {ty} | {absence} {{ return xs.{method}((x) => true); }}")
+                };
+                let source = format!("{decl} {search} export function main(): void {{}}");
+                let result = check_one(&source);
+                if absence == "undefined" {
+                    result.expect(&source);
+                } else {
+                    let diagnostics = result.expect_err(&source);
+                    assert_eq!(diagnostics[0].code, RuleCode::S014);
+                    assert!(diagnostics[0].message.contains(if method == "get" {
+                        "or `Map<K, V | undefined>`"
+                    } else {
+                        "or `(T | undefined)[]`"
+                    }));
+                    let example = diagnostics[0]
+                        .example
+                        .copied()
+                        .unwrap_or(Divergence::NullableElementSearch.entry());
+                    check_one(&format!(
+                        "{} export function main(): void {{}}",
+                        example.subscript
+                    ))
+                    .expect("legal correction");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn generic_search_undefined_binding() {
+    for search in [
+        "return xs.find((x: T): boolean => true);",
+        "return xs.findLast((x: T): boolean => true);",
+        "const m = new Map<string, T>(); m.set(\"a\", xs[0]); return m.get(\"a\");",
+    ] {
+        for (ty, decl, value) in [
+            ("A", "class A { n: i32 = 1; }", "new A()"),
+            ("string", "", "\"word\""),
+            ("V", "@ValueType class V { n: i32 = 1; }", "new V()"),
+        ] {
+            let source = format!("{decl} function first<T>(xs: T[]): T | undefined {{ {search} }} export function main(): void {{ const xs: ({ty} | undefined)[] = [{value}]; const a: {ty} | undefined = first(xs); print(`${{a === undefined}}`); }}");
+            check_one(&source).expect("generic undefined binding");
+            let errors = check_one(&source.replace(
+                &format!("const a: {ty} | undefined"),
+                &format!("const a: {ty}"),
+            ))
+            .expect_err("result retains absence");
+            assert!(
+                errors
+                    .iter()
+                    .any(|d| matches!(d.code, RuleCode::S005 | RuleCode::S100)),
+                "{errors:?}"
+            );
+            let errors = check_one(&source.replace("| undefined)[]", "| null)[]"))
+                .expect_err("null control");
+            assert!(
+                errors.iter().any(|d| d.code == RuleCode::S014),
+                "{errors:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn alias_null_search_keeps_legal_correction() {
+    for (call, replacement) in [
+        ("m.get(\"x\")", "`has(key) and getOr`"),
+        ("xs.find((x: S | null): boolean => true)", "`findIndex`"),
+        (
+            "xs.findLast((x: S | null): boolean => true)",
+            "`findLastIndex`",
+        ),
+    ] {
+        let source = format!("type S = \"a\" | \"b\"; export function main(): void {{ const m = new Map<string, S | null>(); const xs: (S | null)[] = [null]; {call}; }}");
+        let errors = check_one(&source).expect_err("null search");
+        assert!(errors[0].message.ends_with(&format!(
+            "use {replacement} ({})",
+            if call.starts_with("m.") { "Q24" } else { "Q22" }
+        )));
+        let example = errors[0].example.expect("example");
+        assert!(!example.why.contains("Use the `undefined` spelling"));
+        check_one(&format!(
+            "{} export function main(): void {{}}",
+            example.subscript
+        ))
+        .expect("legal correction");
+    }
+}

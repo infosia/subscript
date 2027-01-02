@@ -223,6 +223,7 @@ fn wrong_declared_call_module(kind: l::CallTargetKind) -> l::Module {
                     count_action: None,
                     result: Some(l::ValueId(1)),
                     kind: l::InstructionKind::Call(l::CallTarget {
+                        empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                         position: l::CallPosition::None,
                         kind,
                         parameter_types: vec![
@@ -383,6 +384,7 @@ pub(super) fn hand_built_call_module_with_count(
                 count_action,
                 result,
                 kind: l::InstructionKind::Call(l::CallTarget {
+                    empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                     position: l::CallPosition::None,
                     kind,
                     parameter_types: target_parameters,
@@ -835,6 +837,7 @@ mod positions {
 
     fn call(id: u32, position: l::CallPosition) -> l::InstructionKind {
         l::InstructionKind::Call(l::CallTarget {
+            empty_removal: hir::EmptyRemoval::Trap,
             kind: l::CallTargetKind::Function(l::FunctionId(id)),
             position,
             parameter_types: vec![],
@@ -1123,4 +1126,59 @@ fn default_capture_requires_an_owner() {
     assert!(errors.iter().any(|error| error
         .message
         .contains("default function capture parameters differ from its owner")));
+}
+
+/// §459.1 rule 1b: construct malformed calls independently of lowering.
+#[test]
+fn removal_decisions_require_consistent_types_and_targets() {
+    for (kind, result, decision, message) in [
+        (
+            l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPop),
+            Type::Nullable(
+                Box::new(Type::I32),
+                subscript_compiler::types::Absence::Undefined,
+            ),
+            hir::EmptyRemoval::Trap,
+            "non-nullable element requires absent",
+        ),
+        (
+            l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPop),
+            Type::I32,
+            hir::EmptyRemoval::Absent,
+            "requires a nullable result",
+        ),
+        (
+            l::CallTargetKind::Function(l::FunctionId(0)),
+            Type::Nullable(
+                Box::new(Type::I32),
+                subscript_compiler::types::Absence::Undefined,
+            ),
+            hir::EmptyRemoval::Absent,
+            "requires ArrayPop or Shift",
+        ),
+    ] {
+        let mut module = base_module();
+        module.functions[0].blocks[0]
+            .instructions
+            .push(l::Instruction {
+                kind: l::InstructionKind::Call(l::CallTarget {
+                    kind,
+                    empty_removal: decision,
+                    position: l::CallPosition::Instruction,
+                    parameter_types: vec![],
+                    return_type: Some(l::ValueType::Data(result)),
+                }),
+                operands: vec![l::Operand::Value(l::ValueId(0))],
+                result: None,
+                count_action: None,
+                invalidates: vec![],
+                traps: vec![],
+                pos: pos(),
+            });
+        let errors = verify_module(&module).expect_err("malformed removal");
+        assert!(
+            errors.iter().any(|e| e.message.contains(message)),
+            "{errors:?}"
+        );
+    }
 }

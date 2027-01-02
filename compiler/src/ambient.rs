@@ -621,9 +621,9 @@ const FORM_REJECTIONS: &[ApiRejection] = &[
     rejection((ApiRejectionId::FormNonCallbackTMethods, Divergence::FixedArrayMethods), "FixedArray<T, N>", "non-callback T[] methods", "Q22/Q27", None, "Q27 accepts the closure-taking callback family; the other checker-owned Array methods remain dynamic-array-only.", None),
     rejection((ApiRejectionId::MapScalarGet, Divergence::MapScalarGet), "Map<K, scalar V>", "get(key)", "Q24", Some("getOr"), "A scalar value type has no null miss value.", Some("r41-map-scalar-get.ts")),
     rejection((ApiRejectionId::MapNonNullableGet, Divergence::MapNonNullableGet), "Map<K, V with no shared nullable-pointer form>", "get(key)", "Q24", Some("getOr"), "`Map.get` requires a shared nullable-pointer representation.", Some("r250-map-generator-get.ts")),
-    rejection((ApiRejectionId::MapNullableGet, Divergence::NullableElementSearch), "Map<K, V | null>", "get(key)", "Q24", Some("has(key) and getOr"), "On a nullable value, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5).", Some("r435-map-get-nullable-value.ts")),
-    rejection((ApiRejectionId::ArrayNullableFind, Divergence::NullableElementSearch), "(T | null)[]", "find", "Q22", Some("findIndex"), "On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5).", None),
-    rejection((ApiRejectionId::ArrayNullableFindLast, Divergence::NullableElementSearch), "(T | null)[]", "findLast", "Q22", Some("findLastIndex"), "On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5).", None),
+    rejection((ApiRejectionId::MapNullableGet, Divergence::NullableElementSearch), "Map<K, V | null>", "get(key)", "Q24", Some("`has(key)` and `getOr`, or `Map<K, V | undefined>`"), "On a nullable value, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §459.1 rule 4).", Some("r435-map-get-nullable-value.ts")),
+    rejection((ApiRejectionId::ArrayNullableFind, Divergence::NullableElementSearch), "(T | null)[]", "find", "Q22", Some("`findIndex` or `(T | undefined)[]`"), "On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §459.1 rule 4).", None),
+    rejection((ApiRejectionId::ArrayNullableFindLast, Divergence::NullableElementSearch), "(T | null)[]", "findLast", "Q22", Some("`findLastIndex` or `(T | undefined)[]`"), "On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §459.1 rule 4).", None),
     rejection((ApiRejectionId::FormNewMapIterable, Divergence::NoTupleType), "Map", "new Map(iterable)", "Q30", Some("construct empty, then set"), "`new Map([[k, v]])` requires a pair element, but the language has no tuple type.", Some("r43-map-iterable-constructor.ts")),
     rejection((ApiRejectionId::FormNewSetMap, Divergence::NoTupleType), "Set", "new Set(Map)", "Q30", Some("pass a T[], FixedArray<T, N>, Set<T>, or string"), "A Map yields a key-value pair, but the language has no tuple type to represent that pair (invariant 5).", None),
     rejection((ApiRejectionId::FormNewSetGeneratorT, Divergence::GeneratorSingleUse), "Set", "new Set(Generator<T>)", "Q30", Some("collect the generator with for…of, then add"), "A generator is single-use, and construction is a value expression (stdlib.md §14.4).", Some("r199-set-source-generator.ts")),
@@ -665,7 +665,11 @@ impl ApiRejection {
         self.replacement.map(|replacement| {
             if matches!(
                 self.id,
-                ApiRejectionId::FormNumberValue | ApiRejectionId::FormNewNumberValue
+                ApiRejectionId::FormNumberValue
+                    | ApiRejectionId::FormNewNumberValue
+                    | ApiRejectionId::MapNullableGet
+                    | ApiRejectionId::ArrayNullableFind
+                    | ApiRejectionId::ArrayNullableFindLast
             ) {
                 replacement.to_owned()
             } else {
@@ -1265,7 +1269,7 @@ pub(crate) fn accepted_api() -> Vec<ApiItem> {
         ),
         (
             "pop(): T | undefined",
-            "Removes the last element. For a `T` that `Map.get` accepts, an empty array gives `undefined`. For each other `T`, the result is `T`, and an empty array traps.",
+            "Removes the last element. On an empty array, gives `undefined` for a non-nullable `T` in the `Map.get` set or an `X | undefined` owning no counted value (§459). The null spelling, scalars, and a plain value class element trap.",
         ),
     ] {
         out.push(ApiItem {

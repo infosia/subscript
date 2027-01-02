@@ -5,6 +5,7 @@ use super::*;
 impl Interpreter<'_> {
     pub(super) fn intrinsic_array(
         &mut self,
+        empty_removal: subscript_compiler::hir::EmptyRemoval,
         operation: &str,
         operands: Vec<Value>,
         parameter_types: &[l::ValueType],
@@ -203,7 +204,7 @@ impl Interpreter<'_> {
                 let mut bytes = vec![0; layout.size];
                 // compiler.md §196.1: the zeroed bytes are the absent value.
                 let absent = operation == "Shift"
-                    && crate::lir_types::removal_gives_absent(element_ty, result_ty);
+                    && empty_removal == subscript_compiler::hir::EmptyRemoval::Absent;
                 // SAFETY: live array and writable element storage.
                 unsafe {
                     if operation == "At" {

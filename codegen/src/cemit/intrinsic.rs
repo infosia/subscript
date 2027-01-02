@@ -213,13 +213,15 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 self.consume_runtime_traps(out, &instruction.traps, true, true)
             }
             l::BuiltinMethod::ArrayPop => {
-                let l::ValueType::Data(Type::Array(element)) = &operand_types[0] else {
+                let l::ValueType::Data(Type::Array(_)) = &operand_types[0] else {
                     return Err(internal("array pop receiver is not an array"));
                 };
                 let destination = result.ok_or_else(|| internal("array pop has no result"))?;
                 let pos = self.position_operand(&instruction.pos)?;
                 // compiler.md §196.1: the zeroed destination is the absent value.
-                let symbol = if removal_gives_absent(element, target.return_type.as_ref()) {
+                let symbol = if target.empty_removal
+                    == subscript_compiler::hir::EmptyRemoval::Absent
+                {
                     let _ = writeln!(out, "    memset(&{destination}, 0, sizeof {destination});");
                     "subscript_rt_array_pop_or_absent"
                 } else {

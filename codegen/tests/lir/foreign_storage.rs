@@ -250,6 +250,7 @@ fn foreign_fixed_array_value_is_rejected_against_the_callee_declaration() {
     // The foreign declaration independently requires an address (compiler.md §324 rule 5).
     block.instructions[index + 1] = lir::Instruction {
         kind: InstructionKind::Call(lir::CallTarget {
+            empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
             position: subscript_compiler::lir::CallPosition::None,
             kind: target.kind.clone(),
             parameter_types: vec![ty],

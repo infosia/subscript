@@ -192,6 +192,7 @@ impl<'p> Checker<'p> {
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
+                        empty_removal: crate::hir::EmptyRemoval::Trap,
                         box_fill: false,
                         callee: Callee::Method {
                             recv: Box::new(receiver),
@@ -288,6 +289,7 @@ impl<'p> Checker<'p> {
                     pending_work: None,
                     kind: ExprKind::Call {
                         reference_writes: Vec::new(),
+                        empty_removal: crate::hir::EmptyRemoval::Trap,
                         box_fill: false,
                         callee,
                         args: vec![result.expr],

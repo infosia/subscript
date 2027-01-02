@@ -570,6 +570,7 @@ mod tests {
                                 count_action: None,
                                 result: None,
                                 kind: l::InstructionKind::Call(l::CallTarget {
+                                    empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                                     position: l::CallPosition::None,
                                     kind: l::CallTargetKind::Function(l::FunctionId(0)),
                                     parameter_types: vec![array],

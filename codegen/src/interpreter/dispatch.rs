@@ -5,7 +5,7 @@ use super::*;
 impl Interpreter<'_> {
     pub(super) fn invoke_intrinsic(
         &mut self,
-        intrinsic: &l::Intrinsic,
+        (intrinsic, empty_removal): (&l::Intrinsic, subscript_compiler::hir::EmptyRemoval),
         operation: &str,
         operands: Vec<Value>,
         parameter_types: &[l::ValueType],
@@ -51,6 +51,7 @@ impl Interpreter<'_> {
             l::IntrinsicFamily::Text => self.intrinsic_text(operation, operands),
             l::IntrinsicFamily::Json => self.intrinsic_json(operation, operands, result_ty),
             l::IntrinsicFamily::Array => self.intrinsic_array(
+                empty_removal,
                 operation,
                 operands,
                 parameter_types,
@@ -165,6 +166,7 @@ impl Interpreter<'_> {
 
     pub(super) fn invoke_builtin(
         &mut self,
+        empty_removal: subscript_compiler::hir::EmptyRemoval,
         method: l::BuiltinMethod,
         operands: Vec<Value>,
         parameter_types: &[l::ValueType],
@@ -315,8 +317,8 @@ impl Interpreter<'_> {
                 let mut bytes = vec![0; layout.size];
                 // compiler.md §196.1: the zeroed bytes are the absent value.
                 let pop = match parameter_types.first() {
-                    Some(l::ValueType::Data(Type::Array(element)))
-                        if crate::lir_types::removal_gives_absent(element, result_ty) =>
+                    Some(l::ValueType::Data(Type::Array(_)))
+                        if empty_removal == subscript_compiler::hir::EmptyRemoval::Absent =>
                     {
                         ffi::subscript_rt_array_pop_or_absent
                     }

@@ -97,6 +97,7 @@ fn first_lambda_body(module: &hir::Module) -> Vec<hir::Stmt> {
                 kind:
                     hir::ExprKind::Call {
                         reference_writes: _,
+                        empty_removal: _,
                         box_fill: _,
                         args,
                         ..

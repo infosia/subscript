@@ -225,6 +225,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         });
         self.emit_store_instruction(
             l::InstructionKind::AsyncHandleCreate(l::CallTarget {
+                empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                 position: l::CallPosition::None,
                 kind: l::CallTargetKind::Function(id),
                 parameter_types: vec![l::ValueType::Data(error_type.clone())],

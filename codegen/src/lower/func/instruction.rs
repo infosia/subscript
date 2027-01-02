@@ -126,7 +126,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 pos,
             )?,
             l::CallTargetKind::Intrinsic(intrinsic) => self.intrinsic_call(
-                intrinsic,
+                (intrinsic, target.empty_removal),
                 operands,
                 parameter_types,
                 target.return_type.as_ref(),
@@ -134,7 +134,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 pos,
             )?,
             l::CallTargetKind::BuiltinMethod(method) => self.builtin_call(
-                *method,
+                (*method, target.empty_removal),
                 operands,
                 parameter_types,
                 target.return_type.as_ref(),

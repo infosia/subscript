@@ -959,7 +959,12 @@ prints `true` and `x === null` prints `false`:
 spelling. `x === undefined` agrees with `node`, and `x === null` is
 rejected (C7).
 
-Accept: `a308`, `a309`.
+*Revised 2027-01-02 (`compiler.md` §459):* on an element with the
+`undefined` spelling the result of `Map.get`, `find`, and `findLast`
+is the element type, and `pop` and `shift` give the absence on an
+empty array. The `null` spelling keeps its rejection and its trap.
+
+Accept: `a308`, `a309`, `a647`.
 
 ### C23. A finished generator's value traps when its zero is not a value
 
@@ -1689,6 +1694,8 @@ Accept: `a369`, `a370`. Reject: `r421`.
   *(Amended 2026-10-27 by `compiler.md` §196: on an element in the
   `Map.get` set, `pop` and `shift` give `T | undefined` and do not
   trap; every other element keeps the trap.)*
+  *(Amended by `compiler.md` §459.1 rule 1a: an element with the
+  `undefined` spelling and no counted value gives the absence.)*
 
   `Set` algebra takes a `Set<K>`, not JS's "set-like" duck type, which
   would need a protocol the language does not have. Result order is

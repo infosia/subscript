@@ -345,7 +345,7 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
         RejectionSite::Api(ApiRejectionId::ArrayNullableFind, _) => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
                 ts: "class C {} const xs: (C | null)[] = [null]; xs.find((x: C | null): boolean => x === null);",
-                subscript: "class C {} const xs: (C | null)[] = [null]; xs.findIndex((x: C | null): boolean => x === null);",
+                subscript: "class C {} const xs: (C | undefined)[] = [undefined]; xs.find((x: C | undefined): boolean => x === undefined);",
                 ..Divergence::NullableElementSearch.entry()
             };
             Some(&ENTRY)
@@ -353,7 +353,7 @@ pub(super) fn example(site: RejectionSite) -> Option<&'static DivergenceEntry> {
         RejectionSite::Api(ApiRejectionId::ArrayNullableFindLast, _) => {
             const ENTRY: DivergenceEntry = DivergenceEntry {
                 ts: "class C {} const xs: (C | null)[] = [null]; xs.findLast((x: C | null): boolean => x === null);",
-                subscript: "class C {} const xs: (C | null)[] = [null]; xs.findLastIndex((x: C | null): boolean => x === null);",
+                subscript: "class C {} const xs: (C | undefined)[] = [undefined]; xs.findLast((x: C | undefined): boolean => x === undefined);",
                 ..Divergence::NullableElementSearch.entry()
             };
             Some(&ENTRY)

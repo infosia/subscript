@@ -156,6 +156,7 @@ each `undefined` element last with no call of the comparator.
    an `(A | undefined)[]` are S014. JavaScript gives `undefined`
    for a miss and for a stored absence, so the `undefined` twin
    needs one state.
+   *(Closed by §459.)*
 2. A `Set` of an element with the spelling is S014, as the
    `null` twin is.
 3. A class index signature with the spelling is S012:

@@ -552,6 +552,42 @@ pub(super) fn verify_instruction_contract(
             }
         }
         l::InstructionKind::Call(target) => {
+            if target.empty_removal == hir::EmptyRemoval::Absent
+                && !matches!(
+                    target.return_type,
+                    Some(l::ValueType::Data(Type::Nullable(..)))
+                )
+            {
+                bad("absent empty removal requires a nullable result", errors);
+            }
+            let removal = match &target.kind {
+                l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPop) => true,
+                l::CallTargetKind::Intrinsic(intrinsic) => {
+                    module.intrinsic_operations.iter().any(|op| {
+                        op.family == l::IntrinsicFamily::Array
+                            && op.family == intrinsic.family
+                            && op.operation == intrinsic.operation
+                            && op.semantic_name == "Shift"
+                    })
+                }
+                _ => false,
+            };
+            if target.empty_removal == hir::EmptyRemoval::Absent && !removal {
+                bad("absent empty removal requires ArrayPop or Shift", errors);
+            }
+            if removal
+                && matches!(operand_types.first(), Some(l::ValueType::Data(Type::Array(element))) if !matches!(element.as_ref(), Type::Nullable(..)))
+                && matches!(
+                    target.return_type,
+                    Some(l::ValueType::Data(Type::Nullable(..)))
+                )
+                && target.empty_removal != hir::EmptyRemoval::Absent
+            {
+                bad(
+                    "nullable removal of a non-nullable element requires absent empty removal",
+                    errors,
+                );
+            }
             let append =
                 target.kind == l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayAppend);
             if append {

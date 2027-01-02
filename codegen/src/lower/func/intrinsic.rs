@@ -48,7 +48,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
 
     pub(super) fn intrinsic_call(
         &mut self,
-        intrinsic: &l::Intrinsic,
+        (intrinsic, empty_removal): (&l::Intrinsic, subscript_compiler::hir::EmptyRemoval),
         operands: &[RV],
         parameter_types: &[l::ValueType],
         return_type: Option<&l::ValueType>,
@@ -213,6 +213,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
             }
             l::IntrinsicFamily::Date => self.date_intrinsic(&name, operands, checked, pos)?,
             l::IntrinsicFamily::Array => self.array_intrinsic(
+                empty_removal,
                 intrinsic,
                 &name,
                 operands,
@@ -326,6 +327,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
 
     fn array_intrinsic(
         &mut self,
+        empty_removal: subscript_compiler::hir::EmptyRemoval,
         intrinsic: &l::Intrinsic,
         name: &str,
         operands: &[RV],
@@ -494,7 +496,7 @@ impl<'f, 'm, 'a, 'l, M: Module> Body<'f, 'm, 'a, 'l, M> {
                 match return_type {
                     Some(l::ValueType::Data(result))
                         if name == "Shift"
-                            && crate::lir_types::removal_gives_absent(&element, return_type) =>
+                            && empty_removal == subscript_compiler::hir::EmptyRemoval::Absent =>
                     {
                         let function = self.ml.rt.arr_shift_or_absent;
                         self.call_runtime(function, &arguments, checked)?;

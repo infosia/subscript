@@ -1396,6 +1396,7 @@ mod tests {
                 instruction(
                     Some(2),
                     l::InstructionKind::Call(l::CallTarget {
+                        empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                         position: l::CallPosition::None,
                         kind: l::CallTargetKind::Function(l::FunctionId(1)),
                         parameter_types: vec![address],

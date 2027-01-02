@@ -64,6 +64,7 @@ mod lifetime_sites {
         let mut expression = template();
         expression.kind = ExprKind::Call {
             reference_writes: Vec::new(),
+            empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
             box_fill: false,
             callee,
             args,
@@ -600,6 +601,7 @@ fn a_map_set_value_that_is_not_the_value_type_is_missing() {
                 kind:
                     hir::ExprKind::Call {
                         reference_writes: _,
+                        empty_removal: _,
                         box_fill: _,
                         args,
                         ..

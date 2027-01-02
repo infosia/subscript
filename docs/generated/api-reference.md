@@ -238,7 +238,7 @@
 |---|---|
 | `length: i32` | Returns the element count. |
 | `push(value: T): i32` | Appends one element and returns the new length. |
-| `pop(): T \| undefined` | Removes the last element. For a `T` that `Map.get` accepts, an empty array gives `undefined`. For each other `T`, the result is `T`, and an empty array traps. |
+| `pop(): T \| undefined` | Removes the last element. On an empty array, gives `undefined` for a non-nullable `T` in the `Map.get` set or an `X \| undefined` owning no counted value (§459). The null spelling, scalars, and a plain value class element trap. |
 | `toString(): string` | Joins interpolatable elements with a comma. |
 | `indexOf(value: T, fromIndex?: i32): i32` | Returns the first `===`-equal element index, or -1. |
 | `lastIndexOf(value: T, fromIndex?: i32): i32` | Returns the last `===`-equal element index, or -1. |
@@ -258,7 +258,7 @@
 | `sort(comparator: (left: T, right: T) => i32): T[]` | Stable-sorts in place with a required comparator. |
 | `reduceRight<U>(callback: ((acc: U, value: T) => U) \| ((acc: U, value: T, index: i32) => U), init: U): U` | Folds right-to-left from a required initial accumulator. |
 | `splice(start: i32, deleteCount?: i32): T[]` | Deletes a clamped range in place and returns the removed elements. |
-| `shift(): T \| undefined` | Removes the first element. For a `T` that `Map.get` accepts, an empty array gives `undefined`. For each other `T`, the result is `T`, and an empty array traps. |
+| `shift(): T \| undefined` | Removes the first element. On an empty array, gives `undefined` for a non-nullable `T` in the `Map.get` set or an `X \| undefined` owning no counted value (§459). The null spelling, scalars, and a plain value class element trap. |
 | `unshift(value: T): i32` | Prepends one element and returns the new length. |
 | `copyWithin(target: i32, start: i32, end?: i32): T[]` | Copies a clamped range within the receiver and returns the receiver. |
 | `at(index: i32): T` | Reads a signed index; an out-of-range index traps. |
@@ -431,9 +431,9 @@ These are the checker's named S-code rejections, not a list of every unknown pro
 | FixedArray<T, N> | `non-callback T[] methods` | S014 | Q22/Q27 | — | Q27 accepts the closure-taking callback family; the other checker-owned Array methods remain dynamic-array-only. | — |
 | Map<K, scalar V> | `get(key)` | S014 | Q24 | `getOr` | A scalar value type has no null miss value. | `r41-map-scalar-get.ts` |
 | Map<K, V with no shared nullable-pointer form> | `get(key)` | S014 | Q24 | `getOr` | `Map.get` requires a shared nullable-pointer representation. | `r250-map-generator-get.ts` |
-| Map<K, V \| null> | `get(key)` | S014 | Q24 | `has(key) and getOr` | On a nullable value, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5). | `r435-map-get-nullable-value.ts` |
-| (T \| null)[] | `find` | S014 | Q22 | `findIndex` | On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5). | — |
-| (T \| null)[] | `findLast` | S014 | Q22 | `findLastIndex` | On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §195.5). | — |
+| Map<K, V \| null> | `get(key)` | S014 | Q24 | `has(key)` and `getOr`, or `Map<K, V \| undefined>` | On a nullable value, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §459.1 rule 4). | `r435-map-get-nullable-value.ts` |
+| (T \| null)[] | `find` | S014 | Q22 | `findIndex` or `(T \| undefined)[]` | On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §459.1 rule 4). | — |
+| (T \| null)[] | `findLast` | S014 | Q22 | `findLastIndex` or `(T \| undefined)[]` | On a nullable element, the result needs both `null` and `undefined`, and a miss and a stored `null` have one representation (compiler.md §459.1 rule 4). | — |
 | Map | `new Map(iterable)` | S014 | Q30 | `construct empty, then set` | `new Map([[k, v]])` requires a pair element, but the language has no tuple type. | `r43-map-iterable-constructor.ts` |
 | Set | `new Set(Map)` | S014 | Q30 | `pass a T[], FixedArray<T, N>, Set<T>, or string` | A Map yields a key-value pair, but the language has no tuple type to represent that pair (invariant 5). | — |
 | Set | `new Set(Generator<T>)` | S014 | Q30 | `collect the generator with for…of, then add` | A generator is single-use, and construction is a value expression (stdlib.md §14.4). | `r199-set-source-generator.ts` |

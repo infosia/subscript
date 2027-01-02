@@ -63,6 +63,7 @@ impl<'p> Checker<'p> {
             ty: signature.ret.clone(),
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::LambdaSelf {
                     name: std::sync::Arc::new(name.name.to_string()),

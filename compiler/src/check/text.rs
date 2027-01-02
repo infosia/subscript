@@ -24,6 +24,7 @@ fn call(function: TextFn, args: Vec<hir::Expr>, pos: &Pos) -> hir::Expr {
         pending_work: None,
         kind: ExprKind::Call {
             reference_writes: Vec::new(),
+            empty_removal: crate::hir::EmptyRemoval::Trap,
             box_fill: false,
             callee: Callee::Text(function),
             args,
@@ -170,6 +171,7 @@ impl<'p> Checker<'p> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Func(hir::Symbol::from_full_text(name)),
                 args,

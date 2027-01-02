@@ -140,6 +140,7 @@ impl Body<'_> {
             pending_work: None,
             kind: ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Value(Box::new(local(name, &callback.ty, true, &callback.pos))),
                 args: argument.into_iter().take(callback.arity).collect(),

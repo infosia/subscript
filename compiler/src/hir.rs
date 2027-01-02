@@ -204,6 +204,15 @@ pub enum OperationSignatureTarget {
     BuiltinMethod(BuiltinMethod),
 }
 
+/// Checker-selected empty removal behavior (§459.1 rule 1b).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EmptyRemoval {
+    /// Report the empty-pop trap.
+    Trap,
+    /// Return the absent value.
+    Absent,
+}
+
 /// A built-in receiver method whose signature the checker declares.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BuiltinMethod {
@@ -1163,6 +1172,8 @@ pub enum ExprKind {
         reference_writes: Vec<String>,
         /// Allocate a separate box for each filled element (§409).
         box_fill: bool,
+        /// Empty removal behavior, decided before spelling erasure.
+        empty_removal: EmptyRemoval,
         /// Dispatch target.
         callee: Callee,
         /// Arguments, in order.

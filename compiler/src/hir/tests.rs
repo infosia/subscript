@@ -131,6 +131,7 @@ fn expr_children_yield_every_child() {
         (
             ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Value(Box::new(child_expr(1))),
                 args: vec![child_expr(2)],
@@ -140,6 +141,7 @@ fn expr_children_yield_every_child() {
         (
             ExprKind::Call {
                 reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Method {
                     recv: Box::new(child_expr(1)),
@@ -975,6 +977,7 @@ fn counted_map_operations_and_free_carry_call_traps() {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee,
                     args: vec![Expr {

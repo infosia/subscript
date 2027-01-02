@@ -36,6 +36,9 @@ pointer of `T | null`.
    element was not released (measured by the implementation round). The call is not
    rejected: a discarded call and a scalar read are common, and the
    trap is the existing answer.
+   *(Amended by §459.1 rules 1a and 1b: a nullable `T` with the
+   `undefined` spelling and no counted value gives the absence,
+   and the call carries the decision to the tiers.)*
 3. The builtin spelling table of §195.5 rule 2 has a row for each of
    `pop` and `shift`. The unit test of §195.5 rule 2 compares each row
    against the lib declaration.

@@ -58,7 +58,8 @@ fn names_take_the_existing_adapter_in_each_place() {
     assert!(
         matches!(&body[0], hir::Stmt::Return { value: Some(hir::Expr {
         kind: hir::ExprKind::Call { reference_writes: _,
-                    box_fill: _, callee: hir::Callee::Func(_), args }, ..
+                    empty_removal: _,
+                box_fill: _, callee: hir::Callee::Func(_), args }, ..
     }), .. } if args.len() == 1)
     );
     eprintln!("names and places: {:?}", start.elapsed());

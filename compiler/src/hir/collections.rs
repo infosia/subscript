@@ -309,7 +309,7 @@ impl ArrFn {
             ArrFn::Sort => "Stable-sorts in place with a required comparator.",
             ArrFn::ReduceRight => "Folds right-to-left from a required initial accumulator.",
             ArrFn::Splice => "Deletes a clamped range in place and returns the removed elements.",
-            ArrFn::Shift => "Removes the first element. For a `T` that `Map.get` accepts, an empty array gives `undefined`. For each other `T`, the result is `T`, and an empty array traps.",
+            ArrFn::Shift => "Removes the first element. On an empty array, gives `undefined` for a non-nullable `T` in the `Map.get` set or an `X | undefined` owning no counted value (§459). The null spelling, scalars, and a plain value class element trap.",
             ArrFn::Unshift => "Prepends one element and returns the new length.",
             ArrFn::CopyWithin => {
                 "Copies a clamped range within the receiver and returns the receiver."

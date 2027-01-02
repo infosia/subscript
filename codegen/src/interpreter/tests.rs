@@ -851,6 +851,7 @@ fn suspend_restores_resume_value_then_remaining_live_ins() {
                     ownership: Vec::new(),
                     kind: l::SuspendKind::AsyncCall {
                         target: l::CallTarget {
+                            empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                             position: l::CallPosition::None,
                             kind: l::CallTargetKind::Function(l::FunctionId(1)),
                             parameter_types: Vec::new(),

@@ -100,6 +100,7 @@ mod tests {
                 Box::new(expr(if call_child {
                     K::Call {
                         reference_writes: vec![],
+                        empty_removal: crate::hir::EmptyRemoval::Trap,
                         box_fill: false,
                         callee: Callee::Func(Symbol::from_full_text("child")),
                         args: vec![],
@@ -164,6 +165,7 @@ mod tests {
                 (
                     K::Call {
                         reference_writes: vec![],
+                        empty_removal: crate::hir::EmptyRemoval::Trap,
                         box_fill: false,
                         callee: Callee::Func(sym()),
                         args: vec![],

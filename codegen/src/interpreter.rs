@@ -1485,7 +1485,7 @@ impl<'m> Interpreter<'m> {
                     .semantic_name
                     .clone();
                 self.invoke_intrinsic(
-                    intrinsic,
+                    (intrinsic, target.empty_removal),
                     &operation,
                     operands,
                     operand_types.ok_or_else(|| {
@@ -1496,6 +1496,7 @@ impl<'m> Interpreter<'m> {
                 )
             }
             l::CallTargetKind::BuiltinMethod(method) => self.invoke_builtin(
+                target.empty_removal,
                 *method,
                 operands,
                 operand_types.ok_or_else(|| {

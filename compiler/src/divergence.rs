@@ -430,7 +430,7 @@ pub enum Divergence {
     StrictEqualityAcrossSpellings,
     /// C has one null pointer, so a signature that crosses the C boundary has no `T | undefined` (compiler.md §195.6 rule 1).
     UndefinedResultBoundary,
-    /// On a nullable value or element, a search result needs both `null` and `undefined`, and the two share one representation (compiler.md §195.5 rule 3).
+    /// On a nullable value or element, a search result needs both `null` and `undefined`, and the two share one representation (compiler.md §459.1 rule 4).
     NullableElementSearch,
     /// The token is a result, an absence comparison, an optional argument, or a nullable value in the positions of §450.
     UndefinedEqualityPair,

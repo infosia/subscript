@@ -1461,6 +1461,7 @@ fn direct_free_local(stmt: &Stmt) -> Option<&str> {
         kind:
             ExprKind::Call {
                 reference_writes: _,
+                empty_removal: _,
                 box_fill: _,
                 callee: Callee::Ambient(AmbientFn::UnsafeDelete),
                 args,

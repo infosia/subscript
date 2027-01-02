@@ -430,6 +430,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let mut next = subject.clone();
         next.kind = hir::ExprKind::Call {
             reference_writes: Vec::new(),
+            empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
             box_fill: false,
             callee: hir::Callee::Method {
                 recv: Box::new(receiver),
@@ -867,6 +868,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
             (signature.ret != Type::Void).then(|| l::ValueType::Data(signature.ret.clone()));
         let result = self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                 position: l::CallPosition::None,
                 kind: callback.target.clone(),
                 parameter_types,
@@ -900,6 +902,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let traps = self.read_lifetime(&self.operand_type(&array, pos)?, pos);
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                 position: l::CallPosition::None,
                 kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPushReserved),
                 parameter_types: Vec::new(),
@@ -930,6 +933,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let traps = self.read_lifetime(&array_type, pos);
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                 position: l::CallPosition::None,
                 kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayStoreKept),
                 parameter_types: Vec::new(),
@@ -967,6 +971,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         let traps = self.read_lifetime(&array_type, pos);
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                 position: l::CallPosition::None,
                 kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayTruncateKept),
                 parameter_types: Vec::new(),
@@ -1663,6 +1668,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         }
         self.emit(
             l::InstructionKind::Call(l::CallTarget {
+                empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                 position: l::CallPosition::None,
                 kind: l::CallTargetKind::Indirect,
                 parameter_types: std::iter::once(l::ValueType::Data(callback.ty.clone()))

@@ -102,6 +102,7 @@ impl<'p> Checker<'p> {
             source_end: 0,
             pending_work: None,
             kind: ExprKind::Call { reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                 callee: Callee::Method {
                     recv: Box::new(recv),
@@ -187,6 +188,7 @@ impl<'p> Checker<'p> {
                     source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call { reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                         callee: Callee::Worker(function),
                         args,
@@ -227,6 +229,7 @@ impl<'p> Checker<'p> {
                     source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call { reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                         callee: Callee::Worker(function),
                         args,
@@ -273,6 +276,7 @@ impl<'p> Checker<'p> {
                     source_end: 0,
                     pending_work: None,
                     kind: ExprKind::Call { reference_writes: Vec::new(),
+                empty_removal: crate::hir::EmptyRemoval::Trap,
                 box_fill: false,
                         callee: Callee::Worker(WorkerFn::OutboxPost),
                         args,
@@ -293,7 +297,11 @@ impl<'p> Checker<'p> {
                         "pop",
                     );
                     let ty = checker.removal_result((*elem).clone(), "pop");
-                    mk(recv, args, ty, pos)
+                    let mut call = mk(recv, args, ty, pos);
+                    if let ExprKind::Call { empty_removal, .. } = &mut call.kind {
+                        *empty_removal = checker.empty_removal(&elem);
+                    }
+                    call
                 }
                 other => {
                     // The §9 method intrinsics (stdlib.md §9, Q22).

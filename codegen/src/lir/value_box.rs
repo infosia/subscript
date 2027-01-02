@@ -157,6 +157,7 @@ impl FunctionBuilder<'_, '_> {
         }
         self.emit_store_instruction(
             l::InstructionKind::Call(l::CallTarget {
+                empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
                 position: l::CallPosition::None,
                 kind: l::CallTargetKind::BuiltinMethod(l::BuiltinMethod::ArrayPush),
                 parameter_types: Vec::new(),
@@ -405,6 +406,7 @@ impl FunctionBuilder<'_, '_> {
         }
         call.kind = hir::ExprKind::Call {
             reference_writes: vec![],
+            empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
             box_fill: false,
             callee: hir::Callee::Arr(hir::ArrFn::Fill),
             args: operands.clone(),

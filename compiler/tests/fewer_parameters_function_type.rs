@@ -112,6 +112,7 @@ fn a_named_function_takes_the_parameters_of_the_place() {
                 kind:
                     hir::ExprKind::Call {
                         reference_writes: _,
+                        empty_removal: _,
                         box_fill: _,
                         args,
                         ..
@@ -139,6 +140,7 @@ fn a_named_function_takes_the_parameters_of_the_place() {
             [hir::Stmt::Expr(hir::Expr {
                 kind: hir::ExprKind::Call {
                     reference_writes: _,
+                    empty_removal: _,
                     box_fill: _,
                     ..
                 },
@@ -251,6 +253,7 @@ fn a_padded_lambda_keeps_its_own_parameter_types() {
         kind:
             hir::ExprKind::Call {
                 reference_writes: _,
+                empty_removal: _,
                 box_fill: _,
                 args,
                 ..

@@ -792,9 +792,7 @@ impl<'p> Checker<'p> {
         }
         // compiler.md §407 rule 1: the nullable form of a string-literal
         // alias is `A | null` only.
-        if self.allows_nullable(&inner)
-            && !matches!(self.apparent_type(&inner), Type::StringAlias(_))
-        {
+        if self.allows_undefined(&inner) {
             return Type::nullable_spelled(inner, crate::types::Absence::Undefined);
         }
         let name = self.type_name(&inner);
@@ -806,6 +804,11 @@ impl<'p> Checker<'p> {
             self.pos(base.span()),
         );
         Type::Error
+    }
+
+    /// The annotation legality rule for the undefined spelling (§458.1 rule 3).
+    pub(super) fn allows_undefined(&self, inner: &Type) -> bool {
+        self.allows_nullable(inner) && !matches!(self.apparent_type(inner), Type::StringAlias(_))
     }
 
     /// The shared acceptance rule for a written or inferred `T | null`.

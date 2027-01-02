@@ -101,11 +101,11 @@ fn undefined_operation_controls() {
         ),
         ("const s=new Set<A|undefined>();", "const s=new Set<A>();"),
         (
-            "const m=new Map<string,A|undefined>();m.get(\"a\");",
+            "const m=new Map<string,A|null>();m.get(\"a\");",
             "const m=new Map<string,A>();m.get(\"a\");",
         ),
         (
-            "const x:(A|undefined)[]=[];x.find((a:A|undefined):boolean=>true);",
+            "const x:(A|null)[]=[];x.find((a:A|null):boolean=>true);",
             "const x:A[]=[];x.find((a:A):boolean=>true);",
         ),
         (

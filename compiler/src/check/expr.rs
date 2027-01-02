@@ -137,6 +137,7 @@ impl Place {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee: Callee::Method {
                         recv: Box::new(receiver),
@@ -158,6 +159,7 @@ impl Place {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee: if let Some(receiver) = receiver {
                         Callee::Method {

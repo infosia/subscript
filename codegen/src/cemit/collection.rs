@@ -194,7 +194,7 @@ impl<'e, 'm, 'f> Body<'e, 'm, 'f> {
                 args.extend([format!("&{destination}"), position.to_string()]);
                 // compiler.md §196.1: the zeroed destination is the absent value.
                 let symbol = if name == "Shift"
-                    && removal_gives_absent(element, target.return_type.as_ref())
+                    && target.empty_removal == subscript_compiler::hir::EmptyRemoval::Absent
                 {
                     let _ = writeln!(out, "    memset(&{destination}, 0, sizeof {destination});");
                     "subscript_rt_arr_shift_or_absent"

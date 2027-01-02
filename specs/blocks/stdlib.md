@@ -554,6 +554,8 @@ Added by Q27 (2026-07-25):
   §219: a reference or `string` element gives `T | undefined`.)*
   *(Amended 2026-10-27 by `compiler.md` §196: on a reference element,
   `pop()` and `shift()` give `T | undefined` and do not trap.)*
+  *(Amended by `compiler.md` §459.1 rule 1a: the same holds for an
+  element with the `undefined` spelling and no counted value.)*
 - `unshift(x: T): i32` — **one element**, matching `push`; returns the
   new length. JS's variadic form is the same missing prerequisite as
   `splice`'s.
@@ -843,6 +845,8 @@ nullable-capable type**: a type whose `| null` form shares its
 nullable-pointer representation (`compiler.md` §123.1 rule 1), and
 that is not itself nullable (`compiler.md` §195.5 rule 3, amended
 2026-10-26). For every other `V`, `get` is rejected (S014) and the program uses `has` plus a total accessor:
+*(Amended by `compiler.md` §459: a `V` with the `undefined` spelling
+is accepted, and the result is `V`.)*
 
 - `getOr(k, fallback: V): V` — this contract's addition, not a lib
   member. It is `tsc`-clean because it is declared in the prelude's

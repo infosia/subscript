@@ -61,6 +61,7 @@ impl<'p> Checker<'p> {
                                 pending_work: None,
                                 kind: ExprKind::Call {
                                     reference_writes: Vec::new(),
+                                    empty_removal: crate::hir::EmptyRemoval::Trap,
                                     box_fill: false,
                                     callee: Callee::Method {
                                         recv: Box::new(receiver),
@@ -312,6 +313,7 @@ impl<'p> Checker<'p> {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee: Callee::Method {
                         recv: Box::new(receiver),
@@ -395,6 +397,7 @@ impl<'p> Checker<'p> {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee: Callee::Func(hir::Symbol::from_full_text(static_member_symbol(
                         id,
@@ -482,6 +485,7 @@ impl<'p> Checker<'p> {
                 pending_work: None,
                 kind: ExprKind::Call {
                     reference_writes: Vec::new(),
+                    empty_removal: crate::hir::EmptyRemoval::Trap,
                     box_fill: false,
                     callee: Callee::Method {
                         recv: Box::new(recv),

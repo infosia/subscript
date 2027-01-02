@@ -289,6 +289,7 @@ impl<'a, 'm> FunctionBuilder<'a, 'm> {
         operands.extend(self.finish_call_arguments(pending)?);
         let boundary = if guarded { self.handlers.pop() } else { None };
         let target = l::CallTarget {
+            empty_removal: subscript_compiler::hir::EmptyRemoval::Trap,
             position: l::CallPosition::None,
             kind,
             parameter_types,

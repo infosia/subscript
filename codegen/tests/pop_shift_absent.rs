@@ -132,3 +132,113 @@ export async function main(): Promise<void> { await use(true); }
         );
     }
 }
+
+/// §459.1: generic instances preserve the checker decision across erasure.
+/// Cost: one C compile.
+#[test]
+fn undefined_elements_and_generic_removal_give_absence() {
+    let files = [SourceFile::new(
+        "undefined-removal.ts",
+        r#"
+class A { n: i32 = 1; }
+function popOf<T>(xs: T[]): T | undefined { return xs.pop(); }
+export function main(): void {
+    const xs: (A | undefined)[] = [];
+    const ss: (string | undefined)[] = [];
+    print(`${xs.pop() === undefined} ${xs.shift() === undefined}`);
+    print(`${ss.pop() === undefined} ${ss.shift() === undefined}`);
+    print(`${popOf<A | undefined>(xs) === undefined}`);
+}
+"#,
+    )];
+    let hir = check_program(&files).expect("checked fixture");
+    let lir = lower_module(&hir).expect("verified fixture");
+    let expected = b"true true\ntrue true\ntrue\n";
+    assert_eq!(interpret(&lir).expect("interpreter"), expected);
+    assert_eq!(run_jit(&files).expect("dev JIT"), expected);
+    assert_eq!(run_c_aot(&files).expect("ship C"), expected);
+}
+
+/// §459.1 rule 1a: an absent result and discarded calls on a plain class
+/// remain bounded; this does not exercise counted-value ownership.
+/// Cost: two JIT runs of 100,000 push/removal pairs.
+#[test]
+fn discarded_removal_loop_has_bounded_memory() {
+    for member in ["pop", "shift"] {
+        let source = format!(
+            r#"
+class A {{ n: i32 = 1; }}
+export function main(): void {{
+    const xs: (A | undefined)[] = [];
+    for (let i: i32 = 0; i < 100000; i++) {{ xs.push(new A()); xs.{member}(); if (i % 128 === 0) {{ Context.collect(); }} }}
+    print(`${{xs.length}}`);
+}}
+"#
+        );
+        let files = [SourceFile::new("discarded-removal.ts", source)];
+        let (output, accounting) = subscript_codegen::run_jit_with_memory_accounting(&files, false)
+            .expect("bounded discarded removal");
+        assert_eq!(output, b"0\n");
+        assert!(
+            accounting.reserved_bytes < 32768,
+            "{member}: {accounting:?}"
+        );
+        eprintln!("{member}: {accounting:?}");
+    }
+}
+
+/// §459.1: null spelling retains the trap in every tier.
+/// Cost: four C compiles.
+#[test]
+fn null_spelling_removals_trap_in_three_tiers() {
+    for element in ["A", "string"] {
+        for member in ["pop", "shift"] {
+            let source = format!("class A {{ n: i32 = 1; }} export function main(): void {{ const xs: ({element} | null)[] = []; xs.{member}(); }}");
+            assert!(trap_rules("null-removal", &source, true)
+                .iter()
+                .all(|r| r == "empty-pop"));
+        }
+    }
+}
+
+/// §459.1: the same generic body preserves both spellings in either order.
+/// Cost: two C compiles.
+#[test]
+fn generic_removal_preserves_both_spellings_in_both_orders() {
+    for null_first in [false, true] {
+        let null = "const ns: (A | null)[] = [new A()]; popOf<A | null>(ns); popOf<A | null>(ns);";
+        let undefined = "const us: (A | undefined)[] = []; popOf<A | undefined>(us);";
+        let calls = if null_first {
+            format!("{null} {undefined}")
+        } else {
+            format!("{undefined} {null}")
+        };
+        let source = format!("class A {{ n: i32 = 1; }} function popOf<T>(xs: T[]): void {{ print(`${{xs.pop() == undefined}}`); }} export function main(): void {{ {calls} }}");
+        assert!(trap_rules("generic-spellings", &source, true)
+            .iter()
+            .all(|r| r == "empty-pop"));
+    }
+}
+
+/// §459.1 rule 1a: nullable value boxes drain to absence.
+/// Cost: one C compile and two bounded JIT accounting runs.
+#[test]
+fn nullable_value_boxes_drain_and_discard() {
+    let source = "@ValueType class V { constructor(public n: i32) {} } export function main(): void { const q: (V | undefined)[] = [new V(1), new V(2)]; let sum: i32 = 0; let x: V | undefined = undefined; while ((x = q.shift()) !== undefined) { sum += x.n; } print(`${sum}`); }";
+    let files = [SourceFile::new("boxes.ts", source)];
+    let lir = lower_module(&check_program(&files).expect("checked")).expect("lowered");
+    assert_eq!(interpret(&lir).expect("interpret"), b"3\n");
+    assert_eq!(run_jit(&files).expect("dev"), b"3\n");
+    assert_eq!(run_c_aot(&files).expect("ship"), b"3\n");
+    for member in ["pop", "shift"] {
+        let source = format!("@ValueType class V {{ constructor(public n: i32) {{}} }} export function main(): void {{ const q: (V | undefined)[] = []; for (let i: i32 = 0; i < 100000; i++) {{ q.push(new V(i)); q.{member}(); if (i % 128 === 0) Context.collect(); }} print(`${{q.length}}`); }}");
+        let (out, accounting) = subscript_codegen::run_jit_with_memory_accounting(
+            &[SourceFile::new("box-discard.ts", source)],
+            false,
+        )
+        .expect("bounded boxes");
+        assert_eq!(out, b"0\n");
+        eprintln!("box {member}: {accounting:?}");
+        assert!(accounting.reserved_bytes < 32768, "{accounting:?}");
+    }
+}
